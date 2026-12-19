@@ -1,0 +1,39 @@
+# DEMONSTRATION ONLY — not applied, not compiled.
+# Target: RecoilEngine @ bf703434be9d504d48ccbf3d2ca5ee8f37e37d00 (2026.11.11)
+# See docs/engine-development/adding-game-command.md
+--- a/rts/Game/SyncedGameCommands.cpp
++++ b/rts/Game/SyncedGameCommands.cpp
+@@ -567,6 +567,24 @@
+ 	}
+ };
+ 
++class ExampleActionExecutor : public ISyncedActionExecutor {
++public:
++	ExampleActionExecutor() : ISyncedActionExecutor(
++		"Example",
++		"Demonstration synced command; logs the issuing player and its arguments.",
++		false
++	) {
++	}
++
++	bool Execute(const SyncedAction& action) const final {
++		if (!playerHandler.IsValidPlayer(action.GetPlayerID()))
++			return false;
++
++		LOG("ExampleAction: player=%d args=\"%s\"", action.GetPlayerID(), action.GetArgs().c_str());
++		return true;
++	}
++};
++
+ } // namespace (unnamed)
+ 
+ 
+@@ -599,6 +617,8 @@
+ 		AddActionExecutor(AllocActionExecutor<TakeActionExecutor>());
+ 
+ 	AddActionExecutor(AllocActionExecutor<SkipActionExecutor>());
++
++	AddActionExecutor(AllocActionExecutor<ExampleActionExecutor>());
+ }
+ 
+ 

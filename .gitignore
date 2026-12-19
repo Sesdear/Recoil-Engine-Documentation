@@ -1,0 +1,30 @@
+# MkDocs build output
+site/
+.cache/
+/site/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+
+# Editors / OS
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Local temporary artifacts
+build/
+dist/
+*.log
+infolog.txt
+/tmp/
+
+# Runtime verification evidence (kept in repository)
+!reports/runtime/*.log
+!reports/runtime/examples/*.log

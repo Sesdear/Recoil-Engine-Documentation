@@ -1,0 +1,46 @@
+# DEMONSTRATION ONLY — not applied, not compiled.
+# Target: RecoilEngine @ bf703434be9d504d48ccbf3d2ca5ee8f37e37d00 (2026.11.11)
+# See docs/engine-development/adding-lua-api.md
+--- a/rts/Lua/LuaUnsyncedRead.h
++++ b/rts/Lua/LuaUnsyncedRead.h
+@@ -19,6 +19,7 @@
+ 		static int GetGameName(lua_State* L);
+ 		static int GetReplayFilePath(lua_State* L);
+ 		static int GetReplayRecordingFilePath(lua_State* L);
++		static int GetExampleValue(lua_State* L);
+ 		static int GetMenuName(lua_State* L);
+ 
+ 		static int GetProfilerTimeRecord(lua_State* L);
+--- a/rts/Lua/LuaUnsyncedRead.cpp
++++ b/rts/Lua/LuaUnsyncedRead.cpp
+@@ -112,6 +112,7 @@
+ 	REGISTER_LUA_CFUNC(GetGameName);
+ 	REGISTER_LUA_CFUNC(GetReplayFilePath);
+ 	REGISTER_LUA_CFUNC(GetReplayRecordingFilePath);
++	REGISTER_LUA_CFUNC(GetExampleValue);
+ 	REGISTER_LUA_CFUNC(GetMenuName);
+ 
+ 	REGISTER_LUA_CFUNC(GetProfilerTimeRecord);
+@@ -591,6 +592,22 @@
+ }
+ 
+ /***
++ * Returns an example integer value.
++ *
++ * @function Spring.GetExampleValue
++ *
++ * @return number exampleValue Always 42.
++ */
++int LuaUnsyncedRead::GetExampleValue(lua_State* L)
++{
++	if (CLuaHandle::GetHandleSynced(L))
++		return 0;
++
++	lua_pushnumber(L, 42);
++	return 1;
++}
++
++/***
+  *
+  * @function Spring.GetMenuName
+  *

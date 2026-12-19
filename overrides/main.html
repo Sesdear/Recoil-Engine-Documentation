@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+
+{% block announce %}
+  <span>
+    Документация привязана к <strong>Recoil Engine 2026.11.11</strong>
+    (<code>{{ config.extra.engine_commit_short }}</code>)
+  </span>
+{% endblock %}
+
+{% block extrahead %}
+  {{ super() }}
+  <meta name="recoil-engine-version" content="{{ config.extra.version_display }}">
+  <meta name="recoil-engine-commit" content="{{ config.extra.engine_commit }}">
+{% endblock %}
+
+{% block footer %}
+  {{ super() }}
+{% endblock %}

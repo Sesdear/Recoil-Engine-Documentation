@@ -1,0 +1,99 @@
+# Читать данные карты
+
+**Статус:** `VERIFIED_SOURCE` для `Game.*`, `Spring.GetGroundHeight`, `GetGroundNormal`, `GetGroundInfo`, `GetMetalMapSize`, `GetMetalAmount`, `GetTerrainTypeData`; пример проверен статически (`luac -p`), **в движке не запускался** (`PARTIAL`).
+
+## Задача
+
+Получить размеры карты, высоту/наклон рельефа, залежи металла и параметры типа поверхности — для размещения юнитов, генерации построек, ИИ или HUD.
+
+## Контекст
+
+- `Game.*` — константы, доступные во всех окружениях (`LuaRules`, `LuaUI`, `LuaMenu`, `LuaIntro`) ([`LuaConstGame.cpp#L47`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaConstGame.cpp#L47), [`LuaConstGame.cpp#L95`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaConstGame.cpp#L95)).
+- Функции чтения рельефа/металла/типов поверхности находятся в `LuaSyncedRead` (`Spring.GetGroundHeight`, `GetGroundNormal`, `GetGroundInfo`, `GetMetalMapSize`, `GetMetalAmount`, `GetTerrainTypeData`) и доступны как в synced, так и в unsynced-контекстах (с оговоркой: высота в `LuaUI` читается из unsynced-карты, см. `CGround::GetHeightReal(..., synced=false)`).
+
+## Минимальный пример
+
+```lua
+-- Фрагмент для synced-гаджета или LuaUI-виджета
+local function DescribeMap(x, z)
+    local sizeX, sizeZ = Game.mapSizeX, Game.mapSizeZ
+    local square = Game.squareSize
+    local metalSquare = Game.metalMapSquareSize
+
+    local inPlayArea, inMap = Spring.IsPosInMap(x, z)
+    if not inMap then
+        return string.format("map %dx%d elmos (pos %.0f,%.0f is outside)", sizeX, sizeZ, x, z)
+    end
+
+    local height = Spring.GetGroundHeight(x, z)
+    local nx, ny, nz, slope = Spring.GetGroundNormal(x, z)
+
+    local ix, iz, terrainTypeIndex, terrainName, metalExtraction,
+          hardness, tankSpeed, kbotSpeed, hoverSpeed, shipSpeed, receiveTracks =
+        Spring.GetGroundInfo(x, z)
+
+    -- Металл-карта: координаты в клетках metal map
+    local mx = math.floor(x / metalSquare)
+    local mz = math.floor(z / metalSquare)
+    local metalMapX, metalMapZ = Spring.GetMetalMapSize()
+    mx = math.max(0, math.min(metalMapX - 1, mx))
+    mz = math.max(0, math.min(metalMapZ - 1, mz))
+    local metal = Spring.GetMetalAmount(mx, mz)
+
+    return string.format(
+        "map=%dx%d sq=%d height=%.1f slope=%.2f terrain=%s(%d) metal=%0.f(клетка %d,%d)",
+        sizeX, sizeZ, square, height, slope or 0, terrainName or "?", terrainTypeIndex or -1,
+        metal or 0, mx, mz
+    ), {
+        ix = ix, iz = iz, hardness = hardness, tankSpeed = tankSpeed,
+        kbotSpeed = kbotSpeed, hoverSpeed = hoverSpeed, shipSpeed = shipSpeed,
+        receiveTracks = receiveTracks, normal = { nx, ny, nz },
+    }
+end
+```
+
+## Пояснение
+
+### Размеры и координаты
+
+| Константа | Что содержит | Источник |
+|---|---|---|
+| `Game.mapSizeX`, `Game.mapSizeZ` | размеры карты в elmos (в мировых координатах OpenGL) | [`LuaConstGame.cpp#L95`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaConstGame.cpp#L95) |
+| `Game.squareSize` | размер клетки height/yield/type-карт (`SQUARE_SIZE`, 8 elmos); делите `mapSizeX` на него, чтобы получить `mapDims` | [`LuaConstGame.cpp#L47`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaConstGame.cpp#L47) |
+| `Game.metalMapSquareSize` | размер клетки metal-карты (`METAL_MAP_SQUARE_SIZE`) | [`LuaConstGame.cpp#L49`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaConstGame.cpp#L49) |
+| `Game.mapDamage` | включена ли деформация рельефа | [`LuaConstGame.cpp#L84`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaConstGame.cpp#L84) |
+
+Функции `Spring.GetMapSize`/`Spring.GetMapDimensions`/`Spring.GetMapName` в `2026.11.11` **отсутствуют**. Используйте `Game.mapSizeX/Z`, `Game.mapName` (человекочитаемое имя), `Game.mapDescription`, `Game.mapHardness`, `Game.extractorRadius`, `Game.tidal`, `Game.gravity`, `Game.waterDamage` — эти поля заполняются из `MapInfo` ([`LuaConstGame.cpp#L101`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaConstGame.cpp#L101)). Не выдумывайте `Spring.GetMapName`, если он не зарегистрирован в вашем билде.
+
+### Высота и нормаль
+
+- `Spring.GetGroundHeight(x, z)` возвращает высоту земли (для воды — отрицательную глубину дна) ([`LuaSyncedRead.cpp#L7854`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedRead.cpp#L7854)).
+- `Spring.GetGroundNormal(x, z, smoothed?)` возвращает `nx, ny, nz, slope`; `smoothed` по умолчанию `false` (сырая нормаль клетки vs сглаженная) ([`LuaSyncedRead.cpp#L7921`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedRead.cpp#L7921)).
+- `Spring.IsPosInMap(x, z)` возвращает `inPlayArea, inMap` — используйте перед чтением/спавном ([`LuaSyncedRead.cpp#L7809`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedRead.cpp#L7809)).
+- `Spring.GetGroundExtremes()` возвращает `initMin, initMax, currMin, currMax` высот карты ([`LuaSyncedRead.cpp#L8073`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedRead.cpp#L8073)).
+
+### `Spring.GetGroundInfo(x, z)`
+
+Возвращает `ix, iz, terrainTypeIndex, name, metalExtraction, hardness, tankSpeed, kbotSpeed, hoverSpeed, shipSpeed, receiveTracks` ([`LuaSyncedRead.cpp#L7951`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedRead.cpp#L7951)). Координаты `x,z` переводятся в индексы type-карты (`SQUARE_SIZE * 2`); `metalExtraction` — множитель добычи металла в этой клетке.
+
+### Металл-карта
+
+- `Spring.GetMetalMapSize()` возвращает `x, z` — размер metal-карты в клетках (`мир / Game.metalMapSquareSize`) ([`LuaMetalMap.cpp#L35`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaMetalMap.cpp#L35)).
+- `Spring.GetMetalAmount(x, z)` принимает **индексы клеток** metal-карты (не elmos) и возвращает количество металла; выход за границы обрезается/клэмпится ([`LuaMetalMap.cpp#L47`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaMetalMap.cpp#L47)).
+- Для изменения металла в synced-коде используйте `Spring.SetMetalAmount(x, z, amount)` (см. [../lua-api/namespaces/spring.md](../lua-api/namespaces/spring.md)).
+
+### Типы поверхности
+
+`Spring.GetTerrainTypeData(terrainTypeInfo)` возвращает `index, name, hardness, tankSpeed, kbotSpeed, hoverSpeed, shipSpeed, receiveTracks` для типа по индексу `0..NUM_TERRAIN_TYPES-1` ([`LuaSyncedRead.cpp#L8091`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedRead.cpp#L8091)). Обычно достаточно `Spring.GetGroundInfo(x, z)`, который сразу отдаёт индекс и свойства типа для клетки.
+
+## Ограничения
+
+- В `LuaUI` данные высот/металла могут отличаться от synced-состояния (например, после терраформирования/изменения металла), если unsynced-карта ещё не обновилась; для точной игровой логики используйте synced-гаджет.
+- Координаты metal-карты и terrain-карты имеют другое разрешение, чем elmos и heightmap; не путайте elmos с индексами клеток.
+- `Spring.GetGroundHeight` возвращает высоту дна под водой (отрицательную), а не уровень воды; уровень воды — `Spring.GetWaterLevel(x,z)` / `Spring.GetWaterPlaneLevel()`.
+- Не кэшируйте высоты/металл навсегда: рельеф может измениться (терраформинг), металл — выработаться/измениться гаджетом.
+
+## Связанные разделы
+
+- [../maps/index.md](../maps/index.md) · [../maps/heightmap-terrain.md](../maps/heightmap-terrain.md) · [../maps/map-creation.md](../maps/map-creation.md)
+- [modify-terrain.md](modify-terrain.md) · [../maps/terrain-deformation.md](../maps/terrain-deformation.md) · [../lua-api/constants/game.md](../lua-api/constants/game.md)

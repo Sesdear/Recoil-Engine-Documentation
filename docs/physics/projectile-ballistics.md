@@ -1,0 +1,112 @@
+# Баллистика снарядов
+
+Источники: `rts/Sim/Weapons/WeaponDef.cpp`, `Cannon.cpp`, `LaserCannon.cpp`, `MissileLauncher.cpp`, `TorpedoLauncher.cpp`, `StarburstLauncher.cpp`, `BombDropper.cpp`, `rts/Sim/Projectiles/Projectile.cpp`, `ProjectileParams.h`, `WeaponProjectiles/*`, `rts/Lua/LuaSyncedCtrl.cpp`; pinned commit `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`.
+
+## Общая модель
+
+- Снаряд (`CProjectile`) хранит `pos`, `speed` (`float4`, `.w` — модуль скорости), `dir`, `mygravity`, `ttl`, `radius`, `weaponDef`, `target`/`targetPos` ([Projectile.h](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Projectiles/Projectile.h#L80-L150)).
+- Базовый шаг симуляции (`CProjectile::Update`, вызывается раз в sim-кадр при `luaMoveCtrl == false`):
+  ```text
+  speed += UpVector * mygravity;   // эльмы/кадр²
+  pos   += speed;                  // эльмы/кадр
+  ```
+  ([Projectile.cpp](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Projectiles/Projectile.cpp#L149-L157)).
+- `mygravity` по умолчанию равен `mapInfo->map.gravity` (отрицательный, эльмы/кадр²) ([Projectile.cpp](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Projectiles/Projectile.cpp#L78-L105)).
+- `ProjectileParams` (используется фабрикой `WeaponProjectileFactory`): `pos, end, speed, spread, error, target, owner, weaponDef, ttl, gravity, tracking, maxRange, upTime, ...` ([ProjectileParams.h](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Projectiles/ProjectileParams.h#L13-L43)).
+- Тип снаряда определяется `WeaponDef::projectileType` (`WEAPON_*_PROJECTILE`): base, beamlaser, emg, explosive, fireball, flame, largebeamlaser, laser, lightning, missile, starburst, torpedo ([WeaponProjectileTypes.h](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Projectiles/WeaponProjectiles/WeaponProjectileTypes.h#L6-L19)).
+
+## Типы оружия (`weaponType`) и их поведение
+
+Список из описания `WeaponDef::type` ([WeaponDef.cpp](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L29-L45)):
+
+| `weaponType` | Класс/поведение | Ключевые теги | Статус |
+|---|---|---|---|
+| `Cannon` | Баллистический снаряд (`CExplosiveProjectile`), гравитация + расчёт угла запуска для низкой/высокой траектории; взрыв по TTL/попаданию | `weaponVelocity`, `highTrajectory`, `gravityAffected`? нет: Cannon всегда гравитация; `myGravity`, `heightBoostFactor`, `heightMod` | `VERIFIED_SOURCE` [WeaponDef.cpp](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L29-L45), [Cannon.cpp](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/Cannon.cpp#L32-L144) |
+| `LaserCannon` | Небаллистический лазерный болт (`CLaserProjectile`), постоянная скорость, TTL = дистанция/скорость или дальность; `duration` — визуальная длина, `laserHardStop` | `projectilespeed`, `duration`, `falloffRate`, `selfExplode`/`burnblow`, `collisionSize` | `VERIFIED_SOURCE` [LaserCannon.cpp](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/LaserCannon.cpp#L28-L68), [LaserProjectile.cpp](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Projectiles/WeaponProjectiles/LaserProjectile.cpp#L32-L119) |
+| `BeamLaser` | Hitscan: `TraceRay` в `Fire`; визуальный луч `CBeamLaserProjectile` живёт `beamTTL`/`beamtime` | `beamtime`, `beamTTL`, `sweepFire`, `largeBeamLaser`, `minIntensity` | `VERIFIED_SOURCE` [BeamLaser.cpp](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/BeamLaser.cpp#L319-L362), [WeaponDef.cpp](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L140-L147) |
+| `MissileLauncher` | `CMissileProjectile`: стартовая скорость `startvelocity`, разгон `weaponAcceleration` до `projectilespeed`; наведение `tracks`/`turnRate`, `trajectoryHeight` (дуга), `wobble`, `dance`; по истечении `flighttime`/TTL — падение с гравитацией либо `selfExplode` | `startvelocity`, `weaponAcceleration`, `turnRate`, `tracks`, `trajectoryHeight`, `wobble`, `dance`, `flighttime`, `selfExplode` | `VERIFIED_SOURCE` [MissileLauncher.cpp](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/MissileLauncher.cpp#L40-L69), [MissileProjectile.cpp](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Projectiles/WeaponProjectiles/MissileProjectile.cpp#L51-L104), [MissileProjectile.cpp](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Projectiles/WeaponProjectiles/MissileProjectile.cpp#L136-L245) |
+| `TorpedoLauncher` | `CTorpedoProjectile`: водное оружие; старт `startvelocity`, ускорение/наведение только под водой, вне воды/после топлива — гравитация; `submissile` позволяет выходить из воды и быть ракетой | `startvelocity`, `turnRate`, `tracks`, `submissile`, `waterweapon`, `fireSubmersed`, `trajectoryHeight` | `VERIFIED_SOURCE` [TorpedoLauncher.cpp](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/TorpedoLauncher.cpp#L28-L78), [TorpedoProjectile.cpp](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Projectiles/WeaponProjectiles/TorpedoProjectile.cpp#L94-L173) |
+| `StarburstLauncher` | `CStarburstProjectile`: 3 стадии — вертикальный подъём `uptime` с ускорением, поворот к цели, финальный участок с `tracking`; после топлива (`ttl`/`range`) — падение по баллистике | `uptime`/`weaponTimer`, `flighttime`, `startvelocity`, `weaponAcceleration`, `tracks`, `turnRate`, `fixedLauncher`, `trajectoryHeight` | `VERIFIED_SOURCE` [StarburstLauncher.cpp](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/StarburstLauncher.cpp#L20-L60), [StarburstProjectile.cpp](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Projectiles/WeaponProjectiles/StarburstProjectile.cpp#L62-L257) |
+| `AircraftBomb` | `CBombDropper`: наследует скорость самолёта, гравитация карты/`myGravity`, предсказывает время падения; `dropTorpedoes` переключает на торпеду | `myGravity`, `gravityAffected`? для бомбы — гравитация всегда; `aimFrom` и т.п. | `VERIFIED_SOURCE` [BombDropper.cpp](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/BombDropper.cpp#L47-L77), [BombDropper.cpp](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/BombDropper.cpp#L118-L168) |
+| `Flame` | `CFlameProjectile`: расширяющийся спрайт, не баллистический (см. `FlameProjectile.cpp`) | — | `VERIFIED_SOURCE` [WeaponDef.cpp](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L39) |
+| `LightningCannon` | Hitscan `TraceRay`, визуальный `CLightningProjectile` | — | `VERIFIED_SOURCE` [LightningCannon.cpp](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/LightningCannon.cpp#L59-L73) |
+| `Melee` | Наносит урон напрямую, без снаряда | — | `VERIFIED_SOURCE` [WeaponDef.cpp](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L41) |
+| `DGun` | `deprecated`, огненный шар; гравитация только при `gravityAffected=true`; не реализует dgun-механику | `gravityAffected`, `myGravity` | `VERIFIED_SOURCE` [WeaponDef.cpp](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L42), [FireBallProjectile.cpp](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Projectiles/WeaponProjectiles/FireBallProjectile.cpp#L102-L109) |
+| `EmgCannon`, `Rifle` | `deprecated` | — | `VERIFIED_SOURCE` [WeaponDef.cpp](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L43-L44) |
+| `Shield` | Не оружие-снаряд; `CPlasmaRepulser` (щит) | `shield.*` | `VERIFIED_SOURCE` [WeaponDef.cpp](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L179-L219) |
+
+## Ballistic Cannon: расчёт наведения и полёт
+
+- `CCannon::gravity = mix(mapGravity, -myGravity, myGravity != 0)` (эльмы/кадр², отрицательное) ([Cannon.cpp](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/Cannon.cpp#L32-L35)).
+- `CalcWantedDir(targetVec)` решает баллистическую задачу по формулам:
+  - `v² = speed²`, `g = gravity` (отрицательное), `dy = target.y`, `D² = |target|²`, `D_xz² = x²+z²`;
+  - дискриминант `root1 = v⁴ + 2 v² g dy - g² D_xz²`;
+  - `Vxz = sqrt(root2)/(2 D²)`, `Vy = Vxz*dy/dxz - dxz*g/(2*Vxz)`;
+  - выбор корня `highTrajectory ? -1 : +1` для высокой/низкой траектории ([Cannon.cpp](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/Cannon.cpp#L177-L223)).
+- TTL в `FireImpl`: прогноз времени `predict = ceil(-2*speed*launchDir.y/gravity)` (если горизонтальная скорость ≈0) или `sqrt(D_xz²/(speed²*L2D²))`; для обычного снаряда `ttl = 2*predict`, для `selfExplode` — `predict + rand*2.5-0.5`, для bounce — с учётом `numBounce/bounceRebound` ([Cannon.cpp](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/Cannon.cpp#L111-L144)).
+- `CExplosiveProjectile` использует переданную `params.gravity` как `mygravity`; при `ttl == 0` — взрыв; при `ttl > 0` генерирует CEG; `noExplode && TraveledRange()` — коллизия/взрыв; поддержка ground/water bounce ([ExplosiveProjectile.cpp](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Projectiles/WeaponProjectiles/ExplosiveProjectile.cpp#L25-L79), [WeaponDef.cpp](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L85-L90)).
+- Проверка свободной линии огня (`HaveFreeLineOfFire`): если не `avoidGround`, старт под землёй → нельзя; проверка подводных целей для не-`waterweapon`; `TrajectoryGroundCol` (приближённые высоты клеток с шагом 8 эльмов, не последние 1/16 траектории) и `TestTrajectoryCone` (конус по параболе для союзников/нейтралов/фич) ([Cannon.cpp](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/Cannon.cpp#L60-L109), [Ground.cpp](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Map/Ground.cpp#L591-L621)).
+- Дальность баллистики зависит от разницы высот (`heightmod`/`heightBoostFactor`), а `targetBorder`/`cylinderTargeting` влияют на выбор точки прицеливания ([WeaponDef.cpp](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L106-L114)).
+
+## Ракеты и самонаводящиеся снаряды
+
+- `CMissileProjectile`:
+  - `mygravity = mix(mygravity, params.gravity, params.gravity != 0)`; `params.gravity = -weaponDef->myGravity` (т.е. 0, если тег не задан) ([MissileLauncher.cpp](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/MissileLauncher.cpp#L61-L67), [MissileProjectile.cpp](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Projectiles/WeaponProjectiles/MissileProjectile.cpp#L74));
+  - пока `ttl > 0`: ускорение `speed.w += weaponDef->weaponacceleration * (speed.w < maxSpeed)`; наведение: `turnrate` ограничивает поворот направления к упреждающей точке (`targetVel * (dist/maxSpeed) * 0.7`); `trajectoryHeight` задаёт `extraHeight = dist*trajectoryHeight` и `extraHeightTime = max(dist,maxSpeed)/maxSpeed`, временно поднимая `targetPos.y`; `wobble`/`dance` добавляют случайные отклонения ([MissileProjectile.cpp](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Projectiles/WeaponProjectiles/MissileProjectile.cpp#L79-L93), [MissileProjectile.cpp](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Projectiles/WeaponProjectiles/MissileProjectile.cpp#L136-L245));
+  - после `ttl <= 0`: если `selfExplode` — `Collision()`; иначе `speed = speed*0.98 + Up*mygravity` (падение), позиция продолжает обновляться ([MissileProjectile.cpp](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Projectiles/WeaponProjectiles/MissileProjectile.cpp#L231-L243)).
+- `CTorpedoProjectile`:
+  - вне воды (если не `submissile`): только гравитация; под водой или для `submissile`: ускорение `speed.w += max(0.2, tracking) * (speed.w < maxSpeed)`, наведение к цели по `tracking`, TTL уменьшается; после TTL — падение `speed*0.98 + Up*mygravity` ([TorpedoProjectile.cpp](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Projectiles/WeaponProjectiles/TorpedoProjectile.cpp#L113-L173)).
+  - `CTorpedoLauncher::TestTarget`: надводный/воздушный пусковой может бить только по целям в воде; подводный — только по воде, если не `submissile` ([TorpedoLauncher.cpp](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/TorpedoLauncher.cpp#L28-L53)).
+- `CStarburstProjectile::UpdateTrajectory`:
+  - stage 1 (`uptime > 0`): `speed.w += weaponacceleration`, clamp `maxSpeed`, направление `dir`;
+  - stage 2 (`turnToTarget && ttl>0 && distanceToTravel>0`): поворот к цели по `turnrate` (или 0.06 при 0), обновление `distanceToTravel -= speed.Length2D()`;
+  - stage 3: `tracking`/`maxGoodDif` наведение, ускорение до `maxSpeed`;
+  - out of fuel: `SetDirectionAndSpeed((dir + Up*mygravity).Normalize(), speed.w - mygravity)` — баллистическое падение ([StarburstProjectile.cpp](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Projectiles/WeaponProjectiles/StarburstProjectile.cpp#L193-L257)).
+
+## Лазеры, hitscan и bounces
+
+- `CLaserProjectile` не вызывает базовый `CProjectile::Update` (летит с постоянной `speedf`, пока `ttl` уменьшается); `checkCol &= ((ttl -= 1) >= 0)`; визуальная длина растёт/убывает по `duration`; `laserHardStop` останавливает болт на максимальной дальности, иначе затухает `intensity` ([LaserProjectile.cpp](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Projectiles/WeaponProjectiles/LaserProjectile.cpp#L32-L119)).
+- `CBeamLaserProjectile` — только визуальный (`ttl`, декей цветов), `CBeamLaser` наносит урон сразу через `TraceRay`; при `beamtime` > 1 кадра луч может наносить урон в течение `beamtime` (см. `CBeamLaser::Fire`) ([BeamLaserProjectile.cpp](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Projectiles/WeaponProjectiles/BeamLaserProjectile.cpp#L80-L106), [BeamLaser.cpp](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/BeamLaser.cpp#L319-L362)).
+- `UpdateGroundBounce` вызывается у `CExplosiveProjectile`, `CLaserProjectile`, `CTorpedoProjectile`, `CStarburstProjectile`, `CWeaponProjectile::Update`; теги `waterBounce/groundBounce/bounceSlip/bounceRebound/numBounce` ([WeaponDef.cpp](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L85-L90), [WeaponProjectile.cpp](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Projectiles/WeaponProjectiles/WeaponProjectile.cpp#L292-L298)).
+
+## Взрыв и урон
+
+- При коллизии (`CProjectile::Collision`/`Collision(unit/feature/weapon)`) `CWeaponProjectile::Explode` формирует `CExplosionParams`: `damageArray` (динамический урон `GetDynamicDamages(startPos, impactPos)`), `pos/impactDir`, `craterAreaOfEffect`, `damageAreaOfEffect`, `edgeEffectiveness`, `explosionSpeed`, `impactOnly`, `damageGround=true`, `maxGroundDeformation=0` и вызывает `helper->Explosion(params)` ([WeaponProjectile.cpp](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Projectiles/WeaponProjectiles/WeaponProjectile.cpp#L190-L290)).
+- `CGameHelper::Explosion`:
+  - урон по юнитам/фичам в радиусе `damageAOE` с линейным падением (или `edgeEffectiveness`), поверхность коллизии — `GetPointSurfaceDistance`; при `expSpeed > 0` урон может откладываться на кадры (`waitingDamages`);
+  - импульс: направление от эпицентра к центру объёма, величина `impulseFactor * expDistanceMod * (damage + impulseBoost)`; для юнитов импульс делится на массу;
+  - кратер (если не `impactOnly`, `damageGround`, `craterAOE > altitude`, `craterMult > 0`) — см. [maps/terrain-deformation.md](../maps/terrain-deformation.md#взрывы-и-кратеры);
+  - звук попадания выбирается по высоте (над водой/в воде) из `weaponDef->hitSound` ([GameHelper.cpp](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/GameHelper.cpp#L102-L355)).
+
+## Lua-управление снарядами
+
+| Функция | Назначение | Источник |
+|---|---|---|
+| `Spring.SetProjectileGravity(projectileID, gravity)` | Меняет `proj->mygravity` (эльмы/кадр²); `0` по умолчанию | `VERIFIED_SOURCE` [LuaSyncedCtrl.cpp](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L5911-L5926) |
+| `Spring.GetProjectileGravity(projectileID)` | Читает `mygravity` | `VERIFIED_SOURCE` [LuaSyncedRead.cpp](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedRead.cpp#L7483-L7498) |
+| `Spring.SetProjectileMoveControl(projectileID, enable)` | Отключает встроенное обновление позиции/скорости для weapon/piece-снарядов; для base-снарядов (не weapon/piece) возвращает без изменений | `VERIFIED_SOURCE` [LuaSyncedCtrl.cpp](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L5623-L5646) |
+| `Spring.SetProjectilePosition/Velocity` | Прямая установка `pos`/`speed` | `VERIFIED_SOURCE` [LuaSyncedCtrl.cpp](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L5648-L5688) |
+| `Spring.SetProjectileCollision`, `SetProjectileTarget`, `SetProjectileTimeToLive`, `SetProjectileDamages`, `SetProjectileCEG` | Управление флагами/целью/TTL/уроном/CEG | `VERIFIED_SOURCE` [LuaSyncedCtrl.cpp](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L5690-L5908) |
+| `Spring.SpawnProjectile(weaponDefID, paramsTable)` | Создаёт снаряд; параметры см. `ProjectileParams`/API | `VERIFIED_SOURCE` [LuaSyncedCtrl.cpp](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L7516) |
+
+Пример (наземная артиллерия с форсированной гравитацией у снаряда):
+
+```lua
+-- Внутри Gadget:ProjectileCreated(projID) можно переопределить гравитацию
+function Gadget:ProjectileCreated(projID)
+    local defID = Spring.GetProjectileDefID(projID)
+    -- допустим, у оружия есть тег customParams.zeroGravity
+    Spring.SetProjectileGravity(projID, -0.05) -- эльмы/кадр^2 (вниз)
+end
+```
+
+Статус примера `PARTIAL` (иллюстрация; конкретный defID/логика не проверялись, `-0.05` — значение в эльмах/кадр²).
+
+## Ограничения и тонкости
+
+- Все расчёты используют дискретное интегрирование Эйлера без подшагов; на высокой скорости возможны туннелирования, частично компенсируемые `DetectHit` по отрезку `ppos0..ppos1` ([Projectile.cpp](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Projectiles/Projectile.cpp#L149-L157), [ProjectileHandler.cpp](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Projectiles/ProjectileHandler.cpp#L583-L592)).
+- `gravityAffected` относится только к `DGun`/fireball; для `Cannon`/ракет используется `myGravity` (см. тег) ([WeaponDef.cpp](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L119-L120)).
+- `myGravity` у ракеты влияет **только после истечения `flighttime`** (комментарий в описании тега и код `MissileProjectile.cpp`), у Cannon — с самого старта ([WeaponDef.cpp](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L120), [Cannon.cpp](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/Cannon.cpp#L32-L35)).
+- Прогноз падения бомбы (`GetPredictedImpactTime`) использует постоянную вертикальную скорость самолёта и квадратичное уравнение; горизонтальная скорость влияет через `FireImpl` ([BombDropper.cpp](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/BombDropper.cpp#L47-L77)).
+- `Cannon::HaveFreeLineOfFire` может давать ложные срабатывания/пропуски из-за приближённой высоты клеток (`GetApproximateHeight` в `TrajectoryGroundCol`); в коде есть оговорка про последнюю 1/16 траектории ([Cannon.cpp](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/Cannon.cpp#L90-L108), [Ground.cpp](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Map/Ground.cpp#L608-L618)).
+- `SetProjectileGravity` не проверяет тип снаряда и меняет `mygravity` даже у типов, которые его не используют (например, LaserProjectile) — эффект зависит от реализации типа (`PARTIAL`).

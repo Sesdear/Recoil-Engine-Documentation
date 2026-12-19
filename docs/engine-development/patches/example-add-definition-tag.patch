@@ -1,0 +1,36 @@
+# DEMONSTRATION ONLY — not applied, not compiled.
+# Target: RecoilEngine @ bf703434be9d504d48ccbf3d2ca5ee8f37e37d00 (2026.11.11)
+# See docs/engine-development/adding-definition-tag.md
+# NOTE: DEFTAG/WEAPONTAG is used by WeaponDef in this version; UnitDef/FeatureDef/MoveDef parse LuaTable manually.
+--- a/rts/Sim/Weapons/WeaponDef.h
++++ b/rts/Sim/Weapons/WeaponDef.h
+@@ -116,6 +116,7 @@
+ 	bool tracks;
+ 	bool paralyzer;             ///< weapon will only paralyze not do real damage
+ 	bool impactOnly;            ///< The weapon damages by impacting, not by exploding
++	bool exampleFlag = false;    ///< Demonstration weapon definition flag.
+ 
+ 	bool noAutoTarget;          ///< cant target stuff (for antinuke,dgun)
+ 	bool manualfire;            ///< if true, slave us to the ManualFire button
+--- a/rts/Sim/Weapons/WeaponDef.cpp
++++ b/rts/Sim/Weapons/WeaponDef.cpp
+@@ -66,6 +66,9 @@
+ WEAPONDUMMYTAG(float, explosionSpeed).description("How fast does the shockwave propagate? Note that units cannot actually dodge the shockwave (they are tagged immediately and just damaged after a delay)");
+ WEAPONTAG(bool, impactOnly).defaultValue(false).description("Does the projectile only damage a single thing it hits? Mostly equivalent to having 0 AoE without the issues with 0. Also removes cratering.");
+ WEAPONTAG(bool, noSelfDamage).defaultValue(false).description("Is the unit unable to damage itself with the weapon?");
++WEAPONTAG(bool, exampleFlag)
++	.defaultValue(false)
++	.description("Demonstration weapon definition tag.");
+ WEAPONTAG(bool, noExplode).defaultValue(false).description("The projectile will not be removed when exploding and instead continue on. It will keep exploding every sim frame while inside a collision volume, massively multiplying nominal damage.");
+ WEAPONTAG(bool, selfExplode).externalName("burnblow").defaultValue(false).description("For LaserCannon, expire when reaching the target (at max range otherwise). For Cannon, explode when reaching the target (keep falling otherwise). For Missile/Starburst/TorpedoLauncher, explode when running out of fuel (fall down otherwise).");
+ WEAPONTAG(float, damageAreaOfEffect, damages.damageAreaOfEffect).fallbackName("areaOfEffect").defaultValue(8.0f).scaleValue(0.5f).description("The diameter (not radius!) for damage. Cratering controlled separately. Also the collision radius for projectile-based interceptors.");
+--- a/rts/Lua/LuaWeaponDefs.cpp
++++ b/rts/Lua/LuaWeaponDefs.cpp
+@@ -485,6 +485,7 @@
+ 	ADD_BOOL("dynDamageInverted", wd.damages.dynDamageInverted);
+ 
+ 	ADD_BOOL("noSelfDamage",  wd.noSelfDamage);
++	ADD_BOOL("exampleFlag",    wd.exampleFlag);
+ 	ADD_BOOL("impactOnly",    wd.impactOnly);
+ 
+ 	ADD_FLOAT("craterAreaOfEffect", wd.damages.craterAreaOfEffect);

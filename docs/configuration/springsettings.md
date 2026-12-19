@@ -1,0 +1,191 @@
+# `springsettings.cfg` и расположение конфигурации
+
+Как Recoil Engine 2026.11.11 находит файлы конфигурации, какие источники
+имеют приоритет, где лежат конфиги на разных ОС и как читать/менять значения
+из Lua.
+
+## Файлы и расположение
+
+`ConfigLocater::GetDefaultLocations` формирует список файлов:
+
+1. В **writable data-dir**:
+   - `springsettings.cfg` (создаётся пустым, если отсутствует; должен быть
+     доступен для чтения и записи);
+   - `springsettings-<version>.cfg` (если существует);
+   - на Unix также `springrc` / `.springrc` и `springrc-<version>` (ниже
+     приоритетом).
+2. Затем в каждом остальном data-dir (read-only) — те же файлы в том же
+   порядке.
+
+Источник: [`ConfigLocater.cpp`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/Config/ConfigLocater.cpp#L34-L93).
+Первый файл списка считается записываемым (`Using writeable configuration
+source`), остальные — read-only.
+
+### Где находится writable data-dir
+
+Порядок выбора (`DataDirLocater::LocateDataDirs`):
+
+1. `--write-dir <dir>` или `SPRING_WRITEDIR` (и `--isolation-dir`/изоляция);
+2. Isolation mode: `--isolation`, `SPRING_ISOLATED=<dir>`, файл
+   `isolated.txt` рядом с бинарником → используется один каталог данных;
+3. Portable mode: бинарник, `libunitsync` и `springsettings.cfg` лежат рядом,
+   каталог доступен для записи → используется каталог бинарника (и
+   родительский multi-version data-dir, если есть `maps/`, `games/`,
+   `engines/`);
+4. Home dirs:
+   - Linux/BSD: `${XDG_CONFIG_HOME:-~/.config}/spring`, затем `~/.spring`;
+   - Windows: `Documents/My Games/Spring`, `Documents/Spring`,
+     `ProgramData/Spring`;
+   - macOS bundle: `Spring.app/Contents/Resources/share/games/spring`;
+5. `/etc/spring/datadir` (Unix, список каталогов), `SPRING_DATADIR`,
+   `SpringData` из конфига.
+
+Источник: [`DataDirLocater.cpp`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/FileSystem/DataDirLocater.cpp#L251-L560).
+Первый подходящий (доступный для записи) каталог становится writable; движок
+выполняет `chdir` в него, поэтому `infolog.txt`, `cache/`, `demos/`, `Saves/`,
+скриншоты создаются там. Если writable data-dir не найден — фатальная ошибка
+`Not a single writable data directory found!`.
+
+В каждом data-dir сканируются корни `base`, `maps`, `games`, `packages`;
+`SpringDataRoot` (read-only config) позволяет добавить дополнительные корни
+([`DataDirLocater.cpp`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/FileSystem/DataDirLocater.cpp#L590-L596)).
+
+### `--config` и CLI-флаги
+
+- `--config <file>` — **эксклюзивный** файл конфигурации: `ConfigHandler`
+  использует только его (плюс дефолты/safemode/headless/dedicated значения
+  стека) и не читает `springsettings.cfg`/`springrc` из data-dir.
+- Флаги `--write-dir`, `--isolation`, `--isolation-dir`, `--safemode`,
+  `--fullscreen`, `--window`, `--hidden`, `--background-window`,
+  `--name`, `--server`, `--only-local`, `--nocolor`, `--sync-version`,
+  `--calc-checksum`, `--list-*`, `--test-creg`, `--textureatlas`,
+  `--gen-fontconfig` — см. `inventory/runtime/help.txt` (`../../inventory/runtime/help.txt`)
+  и [`SpringApp.cpp`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/SpringApp.cpp#L128-L165).
+- `--name <player>` записывает `name` в конфиг (заменяя пробелы на `_`).
+- `--safemode` добавляет `SafemodeConfigSource` (значения `safemodeValue`
+  для ключей, где они заданы) — выше файлов, ниже overlay.
+- `--version`/`--sync-version` печатают версию (sync-версию) и завершаются
+  (`VERIFIED_RUNTIME`: `spring version 2026.11.11`,
+  `spring-headless version 2026.11.11 (Headless)`).
+
+## Приоритет источников
+
+`ConfigHandlerImpl` (от высшего к низшему):
+
+1. **overlay** — изменения только в памяти (`useOverlay=true` в `SetConfig*`);
+2. **safemode** (`--safemode`);
+3. **writableSource** — первый файл (`springsettings.cfg` или `--config`);
+4. остальные read-only файлы (`springsettings-<ver>.cfg`, `springrc`,
+   конфиги других data-dir);
+5. `DedicatedConfigSource` (в `spring-dedicated`) / `HeadlessConfigSource`
+   (в `spring-headless`);
+6. `DefaultConfigSource` — значения `CONFIG(...).defaultValue(...)`.
+
+Источник: [`ConfigHandler.cpp`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/Config/ConfigHandler.cpp#L90-L140).
+При чтении строка приводится к типу и зажимается в `minimumValue`/
+`maximumValue` по типу объявления (`ConfigVariable.h`,
+[`ConfigVariable.h`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/Config/ConfigVariable.h#L120-L140)).
+
+### Что происходит при изменении/записи
+
+- Формат файла: `key = value`, комментарии `#`, пустые строки; нераспознанная
+  строка логируется как ошибка. При записи файл перезаписывается (read-modify-write
+  под файловой блокировкой), комментарии сохраняются по ключам
+  ([`ConfigSource.cpp`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/Config/ConfigSource.cpp#L94-L180)).
+- `StoreDefaultSettings` (bool, default `false`): если `false`, значения,
+  совпадающие с дефолтом, при записи удаляются из файла; `true` — сохраняются
+  явно заданные значения, даже равные дефолту
+  ([`ConfigHandler.cpp`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/Config/ConfigHandler.cpp#L140-L180)).
+- `RemoveDeprecated` удаляет из файлов ключи с `deprecated=1`.
+- Read-only (`readOnly(true)`) и deprecated ключи нельзя изменить через
+  `Spring.SetConfig*` (логируется ошибка)
+  ([`LuaUnsyncedCtrl.cpp`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedCtrl.cpp#L3330-L3405)).
+- Часть ключей применяется на лету (подписчики через
+  `ConfigHandler::NotifyOnChange`, PR 3547); для остальных требуется рестарт
+  или перезагрузка подсистемы.
+
+## Lua API
+
+Только **unsynced** (в synced-контексте `io/os` и этих функций нет):
+
+| Функция | Описание |
+|---|---|
+| `Spring.GetConfigInt(name, default?)` | int; если `default` опущен/`nil` и ключ не задан — возвращает `nil` (изменение относительно Spring: раньше `nil` трактовался как 0) |
+| `Spring.GetConfigFloat(name, default?)` | float; аналогично |
+| `Spring.GetConfigString(name, default?)` | string; аналогично |
+| `Spring.SetConfigInt(name, value, useOverlay?)` | запись; `useOverlay=true` — только память |
+| `Spring.SetConfigFloat(name, value, useOverlay?)` | запись |
+| `Spring.SetConfigString(name, value, useOverlay?)` | запись |
+| `Spring.GetConfigParams()` | массив метаданных всех `CONFIG(...)` |
+| `Spring.GetLogSections()` / `Spring.SetLogSectionFilterLevel(section, level)` | управление фильтрами логов |
+
+Источники: [`LuaUnsyncedRead.cpp`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L4901-L5050),
+[`LuaUnsyncedCtrl.cpp`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedCtrl.cpp#L3328-L3405).
+Ключ `LuaWritableConfigFile` (bool, default `true` в `GlobalConfig.cpp`)
+управляет тем, разрешено ли Lua сохранять изменения в файл; при `false`
+запись в файл блокируется (`EnableWriting`). В комментарии `GlobalConfig.h`
+указано `false`, но фактическое значение по умолчанию в
+[`GlobalConfig.cpp`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/GlobalConfig.cpp#L67)
+— `true` (`VERIFIED_SOURCE`, расхождение комментария и кода).
+
+## Объявление переменных и поиск всех параметров
+
+- Переменные объявляются макросом `CONFIG(type, name).defaultValue(...)`
+  с цепочкой `.minimumValue()`, `.maximumValue()`, `.description()`,
+  `.readOnly()`, `.deprecated()`, `.safemodeValue()`, `.headlessValue()`,
+  `.dedicatedValue()` ([`ConfigVariable.h`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/Config/ConfigVariable.h#L140-L220)).
+- `./spring --list-config-vars` печатает JSON-карту всех переменных
+  ([`ConfigVariable.cpp`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/Config/ConfigVariable.cpp#L137-L150));
+  снимок 2026.11.11 — `inventory/runtime/configs.json` (`../../inventory/runtime/configs.json`)
+  (347 переменных), сгенерированные страницы —
+  [engine-config.md](engine-config.md).
+
+## Пример `springsettings.cfg`
+
+```ini
+# Локальные настройки (пример; значения — дефолты 2026.11.11)
+WorkerThreadCount = -1
+ThreadPinPolicy = 1
+Fullscreen = 1
+VSync = -1
+Water = 1
+Shadows = 2
+GrassDetail = 7
+UseShaderCache = 1
+LuaGarbageCollectionMemLoadMult = 1.33
+LuaGarbageCollectionRunTimeMult = 5
+LogSections = VFS:30,ArchiveScanner:30
+LogFlushLevel = 50
+RotateLogFiles = 0
+```
+
+Не используйте в новых конфигах `deprecated`-ключи (`UnitLodDist`, `UseVBO`,
+`UsePBO`, `AdvSky`, `AdvUnitShading` и др. — см.
+`inventory/runtime/configs.json` (`../../inventory/runtime/configs.json`) и
+[../migration/from-spring.md](../migration/from-spring.md)).
+
+## Типичные ошибки
+
+- Запуск без прав записи в data-dir → ошибка writable data-dir; задайте
+  `--write-dir` или `SPRING_WRITEDIR` (см. `DataDirLocater::Check`).
+- Ожидание, что `--config` дозагрузит остальные конфиги: он **эксклюзивен**.
+- Поиск `springsettings.cfg` не в writable data-dir (движок делает `chdir` в
+  него).
+- Использование `Spring.GetConfigInt(key)` без default и сравнение с числом
+  при отсутствии ключа: вернётся `nil`.
+- Попытка изменить read-only/deprecated ключ через Lua — будет отклонено.
+
+## Связанные разделы
+
+- [engine-config.md](engine-config.md), [commands.md](commands.md)
+- [../performance/level3-engine-settings.md](../performance/level3-engine-settings.md)
+- [../file-formats/archives.md](../file-formats/archives.md)
+- [../debugging/logging.md](../debugging/logging.md)
+- [../troubleshooting/engine-wont-start.md](../troubleshooting/engine-wont-start.md)
+
+## Источники
+
+`rts/System/Config/ConfigLocater.cpp`, `ConfigHandler.cpp`, `ConfigSource.cpp`,
+`ConfigVariable.h/.cpp`, `rts/System/FileSystem/DataDirLocater.cpp`,
+`rts/System/SpringApp.cpp`, `rts/Lua/LuaUnsyncedRead.cpp`,
+`rts/Lua/LuaUnsyncedCtrl.cpp`, `doc/site/content/docs/guides/migrating-from-spring.md`.

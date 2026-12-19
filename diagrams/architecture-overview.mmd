@@ -1,0 +1,24 @@
+flowchart TD
+    App["SpringApp / Game loop"] --> Net["Net / CNet / UDPConnection"]
+    App --> Lua["Lua hosts: LuaRules / LuaGaia / LuaUI / LuaMenu / LuaIntro"]
+    App --> Sim["Simulation: CWorld / CUnitHandler / CProjectileHandler / CFeatureHandler"]
+    App --> Render["Rendering: OpenGL 4 / CGlobalRendering / drawers"]
+    App --> Audio["Sound: ISound / CSound"]
+    App --> VFS["VFS: CVFSHandler / CArchiveScanner"]
+    Lua --> Sim
+    Lua --> Render
+    Lua --> VFS
+    Sim --> Collision["Collision: CCollisionHandler / CQuadField"]
+    Sim --> Moves["Movement: AMoveType / CMoveDef"]
+    Moves --> Path["Pathfinding: PathManager / QTPFS"]
+    Sim --> Map["Map: CReadMap / CSMFReadMap / CMapDamage"]
+    Render --> Models["Models: CModelLoader / S3O / 3DO / glTF / Assimp"]
+    Render --> Textures["Textures / Materials / Shaders"]
+    Render --> Map
+    Net --> Sim
+    Net --> Lua
+    VFS --> Sim
+    VFS --> Render
+    VFS --> Lua
+    AI["AI: CommandAI / Skirmish AI"] --> Sim
+    Lua --> AI

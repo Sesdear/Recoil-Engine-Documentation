@@ -1,0 +1,10 @@
+flowchart LR
+    S3O["objects3d/*.s3o"] --> Parser["CS3OParser::Load"]
+    Parser --> Header["S3OHeader: magic, version, radius, height, mid, rootPiece, textures"]
+    Parser --> Pieces["LoadPiece: name, offset, vertices, indices, children"]
+    Pieces --> Tri["Trianglize: triangles / strips / quads -> triangles"]
+    Tri --> Post["PostProcessGeometry: bounds, tangents, VBO/VAO"]
+    Header --> Tex["S3OTextureHandler: texture1 + texture2 (team color)"]
+    Tex --> Model["S3DModel + S3DModelPiece hierarchy"]
+    Post --> Model
+    Model --> Render["Unit/Feature renderers (LOD, materials, UnitRendering API)"]

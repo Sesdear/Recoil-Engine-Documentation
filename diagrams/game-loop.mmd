@@ -1,0 +1,21 @@
+sequenceDiagram
+    participant App as SpringApp
+    participant Game as CGame
+    participant Net as CNet
+    participant Sim as Simulation (CWorld/Units/Projectiles)
+    participant Events as CEventHandler
+    participant Lua as Lua handles
+    participant Render as Renderer
+
+    loop Main loop
+        App->>Game: Update()
+        Game->>Net: Process packets / commands
+        Game->>Sim: SimFrame() (fixed 30 Hz game speed)
+        Sim->>Events: Unit/Projectile/Feature events
+        Events->>Lua: Call-ins (synced/unsynced per context)
+        Sim->>Lua: Synced Gadgets (GameFrame)
+        Game->>Lua: Unsynced call-ins (Update/GameFrame)
+        App->>Render: Draw()
+        Render->>Events: Draw* call-ins (LuaUI/DrawWorld etc.)
+        Render->>Render: OpenGL frame
+    end

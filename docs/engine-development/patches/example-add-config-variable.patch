@@ -1,0 +1,27 @@
+# DEMONSTRATION ONLY — not applied, not compiled.
+# Target: RecoilEngine @ bf703434be9d504d48ccbf3d2ca5ee8f37e37d00 (2026.11.11)
+# See docs/engine-development/adding-config-variable.md
+--- a/rts/System/SpringApp.cpp
++++ b/rts/System/SpringApp.cpp
+@@ -111,6 +111,11 @@
+ CONFIG(unsigned, SetCoreAffinity).defaultValue(0).safemodeValue(1).description("Defines a bitmask indicating which CPU cores the main-thread should use.");
+ CONFIG(unsigned, TextureMemPoolSize).defaultValue(512).minimumValue(0).description("Set to 0 to disable, otherwise specify a predefined memory to serve Bitmap allocation requests");
+ CONFIG(bool, UseLuaMemPools).defaultValue(true).description("Whether Lua VM memory allocations are made from pools.");
++CONFIG(bool, EnableExampleFeature)
++	.defaultValue(false)
++	.safemodeValue(false)
++	.headlessValue(false)
++	.description("Whether the example feature is enabled (demonstration only).");
+ CONFIG(bool, UseHighResTimer).defaultValue(false).description("On Windows, sets whether Spring will use low- or high-resolution timer functions for tasks like graphical interpolation between game frames.");
+ CONFIG(bool, UseFontConfigLib).defaultValue(true).description("Whether the system fontconfig library (if present and enabled at compile-time) should be used for handling fonts.");
+ CONFIG(bool, UseFontConfigSystemFonts).defaultValue(true).description("Whether the system fonts will be searched by fontconfig.");
+@@ -244,6 +249,9 @@
+ {
+ 	SpringMath::Init();
+ 	LuaMemPool::InitStatic(configHandler->GetBool("UseLuaMemPools"));
++	if (configHandler->GetBool("EnableExampleFeature")) {
++		LOG("[SpringApp::Init] EnableExampleFeature is enabled");
++	}
+ 
+ 	CGlobalRendering::InitStatic();
+ 	globalRendering->backgroundWindow = FLAGS_background_window;

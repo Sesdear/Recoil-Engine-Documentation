@@ -1,0 +1,62 @@
+# Жизненный цикл юнита
+
+**Статус:** `VERIFIED_SOURCE` (порядок и условия вызовов сверены с `Unit.cpp`, `Factory.cpp`, `Builder.cpp`, `UnitHandler.cpp`).
+
+## Создание
+
+Создание проходит через `CUnitLoader::LoadUnit` ([`UnitLoader.cpp#L83`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/UnitLoader.cpp#L83)):
+
+1. Проверяется `unitHandler.CanAddUnit(unitID)` и корректность команды (при `teamID < 0` берётся Gaia-команда).
+2. `CUnitHandler::NewUnit(ud)` выделяет объект нужного подкласса из пула (`CUnit`, `CBuilder`, `CFactory`, `CExtractorBuilding`).
+3. Создаётся ECS-сущность `Sim::registry.create()` и записывается в `unit->entityReference`.
+4. `unit->PreInit(params)` ([`Unit.cpp#L202`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/Unit.cpp#L202)): ID, команда/альянс, позиция (clamp по карте), `buildFacing` и поворот `xsize/zsize`, модель и `localModel`, `collisionVolume`/`selectionVolume`, `moveType`, начальные ресурсы/здоровье/броня/категория, сенсоры, флаги маскировки, `flankingBonus*`, `harvestStorage`, `moveType`, `script`, `commandAI`. Для `beingBuilt` здоровье стартует с `0.1`, `mass` не из `UnitDef` до завершения.
+5. `unit->PostInit(builder)` ([`Unit.cpp#L335`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/Unit.cpp#L335)): загружаются оружия (`CWeaponLoader::LoadWeapons`/`InitWeapons`), вызывается `script->Create()` (для COB — `Create` и `SetMaxReloadTime`; для Lua-скрипта `Create` намеренно пуст), блокируется footprint, регистрируются wind/tidal-генераторы, выставляются `moveState`/`fireState` (наследуются от билдера или берутся из `UnitDef`), затем отправляется `eventHandler.UnitCreated(this, builder)` (и `eoh->UnitCreated` для внешних AI).
+6. Если юнит не строится (`!beingBuilt`), сразу вызывается `FinishedBuilding(true)` → `UnitFinished`. У фабрик и строителей обычно `beingBuilt=true`, поэтому `UnitFinished` откладывается до завершения стройки.
+
+Начальное состояние задаётся `UnitDef`: `initCloaked` → `startCloaked`, `cloakedOnFire`, `fireState`, `moveState`, `highTrajectory`, `fullHealthFactory`, `factoryHeadingTakeoff` и др. ([`UnitDef.cpp#L274`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/UnitDef.cpp#L274)).
+
+## Строительство и завершение
+
+- Прогресс строительства хранится в `buildProgress` (0…1) и `beingBuilt`; `CUnit::AddBuildPower(builder, amount > 0)` увеличивает и то и другое, тратя `cost * step` у команды строителя. При `buildProgress >= 1` вызывается `FinishedBuilding(false)` ([`Unit.cpp#L2071`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/Unit.cpp#L2071), [`Unit.cpp#L429`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/Unit.cpp#L429)).
+- `FinishedBuilding` снимает `beingBuilt`, ставит `buildProgress=1`, массу из `UnitDef`, удаляет `soloBuilder`, при `activateWhenBuilt` вызывает `Activate()`, применяет `storage`, синхронизирует направление, уведомляет `UnitFinished`. Если `UnitDef::isFeature=true`, при завершении создаётся фича-объект через `featureHandler.CreateWreckage(...)`, юнит разблокируется и уничтожается как превращённый в фичу.
+- Фабрика (`CFactory::StartBuild`) создаёт нанофрейм (`beingBuilt=true`, `buildProgress=0`) в точке `QueryBuildInfo()` и затем каждый кадр добавляет `buildSpeed` через `AddBuildPower`. Когда `FinishBuild` видит готовый юнит (и при `fullHealthFactory` — полное здоровье), она выдаёт ему очередь `newUnitCommands` (или `SendToEmptySpot`), уведомляет `UnitFromFactory` и `StopBuild` ([`Factory.cpp#L179`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/UnitTypes/Factory.cpp#L179), [`Factory.cpp#L286`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/UnitTypes/Factory.cpp#L286)).
+- Если строитель перестаёт вкладывать build power, недостроенное здание может «декаить» при `modInfo.constructionDecay` (по умолчанию включено; задержка `constructionDecayTime`, скорость `constructionDecaySpeed`). При потере прогресса/здоровья до нуля вызывается `KillUnit(..., reclaimed=true)`, а перед этим — `UnitConstructionDecayed` ([`Unit.cpp#L1112`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/Unit.cpp#L1112), `ModInfo.cpp`).
+- `TurnIntoNanoframe()` возвращает живой юнит в состояние стройки (при реклейме) и вызывает `UnitReverseBuilt` ([`Unit.cpp#L2055`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/Unit.cpp#L2055)).
+
+## Активация и переключение
+
+`Activate()`/`Deactivate()` ([`Unit.cpp#L2387`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/Unit.cpp#L2387)) выставляют `activated`, вызывают одноимённые script-callin'ы, для `targfac` меняют множитель ошибки радара у альянса. Команда `CMD_ONOFF` (`onoffable=true`) вызывает `Activate`/`Deactivate`; `UnitDef::activateWhenBuilt` активирует юнит при завершении стройки. `CExtractorBuilding::Activate` дополнительно запускает расчёт добычи металла.
+
+## Смена команды (`TeamChanged`/`UnitTaken`/`UnitGiven`)
+
+`CUnit::ChangeTeam(newteam, ChangeType)` ([`Unit.cpp#L1600`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/Unit.cpp#L1600)):
+
+- запрещена для мёртвого юнита и при превышении `maxThisUnit` у новой команды;
+- спрашивает `AllowUnitTransfer(unitID, unitDefID, oldTeam, newTeam, capture)`;
+- снимает выделение и группу (`SetGroup(nullptr)`), уведомляет `UnitTaken` (юнит ещё в старой команде) и `eoh->UnitCaptured`;
+- переносит запись команды (в статистику `RemoveGiven`/`RemoveCaptured` и `AddGiven`/`AddCaptured`), обновляет `team`, `allyteam`, `paletteIndex`, `resStorage` (если не строится);
+- пересчитывает `losStatus` для всех альянсов, возвращает в `quadField`, уведомляет `UnitGiven` (юнит уже в новой команде);
+- если команды не союзные — `ChangeTeamReset()` сбрасывает приказы (`CMD_STOP`), чистит очередь фабрики, выключает `onoff`, `repeat`, `cloak`, ставит `moveState`/`fireState`/`trajectory` по умолчанию. Захваченный юнит (`ChangeType::ChangeCaptured`) проходит тот же путь; `Spring.TransferUnit` использует его.
+
+События Lua: `UnitTaken(unitID, unitDefID, oldTeam, newTeam)` и `UnitGiven(unitID, unitDefID, newTeam, oldTeam)` (`LuaHandle.cpp#L1291`, `#L1320`), а также `AllowUnitTransfer`. Захват дополнительно использует `AllowUnitCaptureStep` в процессе накопления `captureProgress` (см. [repair-reclaim-capture.md](repair-reclaim-capture.md)).
+
+## Смерть и удаление
+
+1. Урон накапливается, и при `health <= 0` (или внешнем вызове `KillUnit`/`Spring.DestroyUnit`) вызывается `KillUnit` → `ForcedKillUnit` ([`Unit.cpp#L484`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/Unit.cpp#L484)).
+2. `ForcedKillUnit` ставит `isDead=true`, освобождает транспортируемых (`ReleaseTransportees`), вызывает `UnitDestroyed(unitID, unitDefID, team, attackerID, attackerDefID, team, weaponDefID)` (до смерти скрипта), убирает генератор ветра, вычисляет `deathScriptFinished = (reclaimed || beingBuilt)`.
+3. Если юнит не был реклеймнут/недостроен: выполняется взрыв `deathExplosion` или `selfDExplosion` (WeaponDef `explodeAs` / `selfDestructAs`), затем `script->Killed()`. Скрипт (`Killed`) обязан сообщить о завершении: COB возвращает уровень обломка (или -1), Lua вызывает `Spring.UnitScript.SetDeathScriptFinished(wreckLevel)` или возвращает число; для COB без функции Killed или Lua без Killed движок завершает скрипт сам.
+4. `KilledScriptFinished(wreckLevel)` выставляет `deathScriptFinished=true` и `delayedWreckLevel=wreckLevel` (`Unit.h#L236`).
+5. `CUnitHandler::QueueDeleteUnits` откладывает удаление до следующего тика, если `deathScriptFinished == false` (юнит остаётся «зомби» до конца смерти-анимации). `DeleteUnit` шлёт `RenderUnitDestroyed`, удаляет юнит из `team`/`unitHandler`, освобождает ID и объект; деструктор `~CUnit` при `delayedWreckLevel >= 0` создаёт обломок `CreateWreck(delayedWreckLevel - 1, 1)` ([`Unit.cpp#L103`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/Unit.cpp#L103), [`Unit.cpp#L159`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/Unit.cpp#L159)). Подробнее — [wrecks-and-death.md](wrecks-and-death.md).
+
+## Форсированное уничтожение и ресёррект
+
+- `Spring.DestroyUnit(unitID, selfd?, reclaimed?, attackerID?, cleanupImmediately?)` вызывает `ForcedKillUnit`; `reclaimed=true` подавляет взрыв/скрипт и обломок; `cleanupImmediately` вызывает `GarbageCollectUnit(id)` ([`LuaSyncedCtrl.cpp#L1963`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L1963)).
+- Начало самоуничтожения: команда `CMD_SELFD` или `Spring.SetUnitSelfDTime` → `StartSelfD(seconds)`/`CancelSelfD()`; отсчёт идёт в `CUnit::Update` только у неоглушённых, по истечении — `KillUnit(nullptr, !beingBuilt, beingBuilt, -DAMAGE_SELFD_EXPIRED)`.
+- Ресёррект (только Lua-гаджеты/фичи): фича-труп с `udef != nullptr` и `resurrectable` превращается строителем в нового юнита через `CBuilder::UpdateResurrect` → `unitLoader->LoadUnit`; старый юнит при этом не воскрешается, а заменяется новым экземпляром (см. [features/reclaim-resurrect.md](../features/reclaim-resurrect.md)).
+
+## Ссылки
+
+- [`rts/Sim/Units/Unit.cpp` — PreInit/PostInit/FinishedBuilding/ForcedKillUnit](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/Unit.cpp#L202)
+- [`rts/Sim/Units/UnitHandler.cpp` — Add/QueueDelete/Delete](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/UnitHandler.cpp#L207)
+- [`rts/Sim/Units/UnitTypes/Factory.cpp` — StartBuild/UpdateBuild/FinishBuild](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/UnitTypes/Factory.cpp#L179)
+- [`rts/Lua/LuaHandle.cpp` — реализации Callins:Unit*](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandle.cpp#L1123)

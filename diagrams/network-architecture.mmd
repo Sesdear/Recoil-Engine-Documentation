@@ -1,0 +1,19 @@
+flowchart TB
+    subgraph Host["Host or Dedicated Server"]
+        Server["CNetServer / UDP relay"]
+        Demo["CDemoRecorder"]
+        Server --> Demo
+    end
+    P1["Client A: CNetClient"] <-->|"UDP commands / sync checks"| Server
+    P2["Client B: CNetClient"] <-->|"UDP commands / sync checks"| Server
+    Spec["Spectator"] <--> Server
+    subgraph LocalA["Client A simulation"]
+        SimA["Synced simulation"] --- LuaA["LuaRules synced"]
+        UIA["LuaUI unsynced"] -. "SYNCED copy / SendToUnsynced" .-> LuaA
+    end
+    subgraph LocalB["Client B simulation"]
+        SimB["Synced simulation"] --- LuaB["LuaRules synced"]
+        UIB["LuaUI unsynced"] -. "SYNCED copy / SendToUnsynced" .-> LuaB
+    end
+    P1 --> SimA
+    P2 --> SimB

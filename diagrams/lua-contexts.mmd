@@ -1,0 +1,22 @@
+flowchart LR
+    subgraph Synced["Synced contexts"]
+        RulesS["LuaRules main.lua (synced)"]
+        GaiaS["LuaGaia main.lua (synced)"]
+    end
+    subgraph Unsynced["Unsynced contexts"]
+        RulesU["LuaRules draw.lua (unsynced)"]
+        GaiaU["LuaGaia draw.lua (unsynced)"]
+        UI["LuaUI (luaui.lua / main.lua)"]
+        Menu["LuaMenu main.lua"]
+        Intro["LuaIntro main.lua"]
+    end
+    RulesS -- "SendToUnsynced / RecvFromSynced" --> RulesU
+    GaiaS -- "SendToUnsynced / RecvFromSynced" --> GaiaU
+    RulesU -- "SYNCED proxy (copy)" --> RulesS
+    GaiaU -- "SYNCED proxy (copy)" --> GaiaS
+    UI -- "Script.LuaRules / Script.LuaGaia (XCall)" --> RulesU
+    UI -- "Script.LuaGaia (XCall)" --> GaiaU
+    RulesS -- "Script.LuaUI / Script.LuaGaia" --> UI
+    UnitScript["Lua Unit Scripts (Spring.UnitScript)"] --- RulesS
+    UnitScript --- GaiaS
+    Rml["RmlUi / Sol2 (LuaUI only)"] --- UI
