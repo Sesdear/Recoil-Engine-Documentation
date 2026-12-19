@@ -1,60 +1,66 @@
+---
+hide:
+  - footer
+---
+
 # Введение в Recoil Engine
 
-Этот раздел объясняет, что такое Recoil Engine, откуда он взялся, на каких
-платформах работает, как устроен архитектурно и какой путь обучения выбрать.
-Материал привязан к исходникам `RecoilEngine` на коммите
-`bf703434be9d504d48ccbf3d2ca5ee8f37e37d00` (тег `2026.11.11`) и к
-runtime-бинарникам версии `2026.11.11`.
+Хотите создать собственную стратегию, но пока не знаете, с чего начать? В этом разделе разберёмся, что умеет Recoil и какие знания нужны для первой игры.
+
+**На старте не нужно знать C++ или изучать исходный код движка.** Достаточно уметь создавать папки, редактировать текстовые файлы и понемногу осваивать Lua — язык, на котором мы будем писать игровую логику.
 
 ## Страницы раздела
 
-| Страница | О чём |
-|---|---|
-| [what-is-recoil.md](what-is-recoil.md) | Назначение движка, разделение ответственности движка и игры, типы игр, ограничения. |
-| [history-and-spring.md](history-and-spring.md) | Связь со Spring Engine 105.0, датированные версии, ключевые изменения. |
-| [platforms.md](platforms.md) | Официальные платформы, архитектуры, CI и готовые сборки. |
-| [architecture-overview.md](architecture-overview.md) | Обзор подсистем движка и их взаимодействия (Mermaid). |
-| [comparison.md](comparison.md) | Техническое сравнение с Unity, Godot, Unreal Engine и OpenRA. |
-| [capabilities-and-limitations.md](capabilities-and-limitations.md) | Что движок умеет и чего от него не ждать. |
-| [learning-roadmap.md](learning-roadmap.md) | Маршруты обучения для новичков, опытных разработчиков и разработчиков движка. |
-| [development-process.md](development-process.md) | Как устроен цикл разработки игры и какие знания нужны. |
+### Начните с этих двух страниц
+
+1. [Что такое Recoil](what-is-recoil.md) — зачем нужен движок, что уже работает и что предстоит сделать самому.
+2. [Дорожная карта обучения](learning-roadmap.md) — в каком порядке создавать свою первую игру.
+
+Затем переходите к [установке](../getting-started/first-steps.md) и практическим урокам.
+
+### Дополнительные материалы
+
+Не обязательно читать их перед первым запуском. Возвращайтесь к ним, когда появится интерес или конкретная задача.
+
+- [Возможности и ограничения](capabilities-and-limitations.md)
+- [Процесс разработки игры](development-process.md)
+- [Поддерживаемые платформы](platforms.md)
+- [История Recoil и Spring](history-and-spring.md)
+- [Сравнение с другими движками](comparison.md)
+- [Архитектурный обзор](architecture-overview.md) — для тех, кому нужно разобраться с устройством движка.
 
 ## Как читать статусы источников
 
-На страницах используются метки:
+Документация рассчитана на Recoil **2026.11.11**. У технических утверждений и примеров указано, как они проверялись.
 
-- `VERIFIED_SOURCE` — утверждение проверено по исходникам движка на закреплённом коммите.
-- `VERIFIED_RUNTIME` — проверено запуском runtime-бинарника `2026.11.11` (например, `--help`, `--version`, `--list-*`).
-- `DOCUMENTED` — так написано в документации движка на том же коммите; не обязательно проверялось исполнением.
-- `PARTIAL` — проверена только часть цепочки (например, статически или без запуска движка).
-- `UNSUPPORTED` — функциональность отсутствует или официально не поддерживается.
+??? note "Расшифровка технических меток"
+    - `VERIFIED_SOURCE` — утверждение проверено по исходникам движка на закреплённом коммите.
+    - `VERIFIED_RUNTIME` — проверено запуском runtime-бинарника `2026.11.11` (например, `--help`, `--version`, `--list-*`).
+    - `DOCUMENTED` — так написано в документации движка на том же коммите; не обязательно проверялось исполнением.
+    - `PARTIAL` — проверена только часть цепочки (например, статически или без запуска движка).
+    - `UNSUPPORTED` — функциональность отсутствует или официально не поддерживается.
 
-Ссылки на исходники ведут на GitHub-репозиторий
-`beyond-all-reason/RecoilEngine`, в закреплённый коммит
-`bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`, с указанием файла и строк
-(`blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/<path>#L<line>`).
-В конце каждой страницы приведён список pinned-ссылок на использованные
-файлы движка.
+    Ссылки на исходники ведут на GitHub-репозиторий
+    `beyond-all-reason/RecoilEngine`, в закреплённый коммит
+    `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`, с указанием файла и строк
+    (`blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/<path>#L<line>`).
+    На страницах указаны ссылки на использованные источники.
 
 ## Быстрые ссылки
 
-- Первый запуск и структура установки: [../getting-started/first-steps.md](../getting-started/first-steps.md)
-- CLI движка: [../getting-started/cli.md](../getting-started/cli.md)
-- Сборка из исходников: [../installation/index.md](../installation/index.md)
-- Структура игрового проекта: [../project-structure/index.md](../project-structure/index.md)
-- Lua API: [../lua-api/index.md](../lua-api/index.md)
-- Определения сущностей: [../definitions/index.md](../definitions/index.md)
-- Конфигурация: [../configuration/engine-config.md](../configuration/engine-config.md)
-- Lua-руководства: [../lua/index.md](../lua/index.md)
-
-> Источники: `README.markdown` L1-L17
-> ([ссылка](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/README.markdown#L1-L17))
-> — `VERIFIED_SOURCE`; runtime-версии `inventory/runtime/version.txt` и
-> `inventory/runtime/headless-version.txt` — `VERIFIED_RUNTIME`.
+[Курс для начинающих](../getting-started/index.md) · [Справочник Lua](../lua-api/index.md) · [Установка и сборка](../installation/index.md)
 
 ## Ссылки на источники (pinned commit)
 
+??? note "Источники (закреплённая версия)"
+    - [README проекта](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/README.markdown#L1-L17) — VERIFIED_SOURCE.
+    - Версия бинарников приведена в `inventory/runtime/version.txt` и `inventory/runtime/headless-version.txt` — VERIFIED_RUNTIME.
 
-Все ссылки ниже указывают на коммит `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`:
 
-- [`README.markdown L1`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/README.markdown#L1)
+<div class="lesson-nav" markdown>
+
+
+
+[Что такое Recoil →](what-is-recoil.md){ .md-button .md-button--primary .lesson-next }
+
+</div>

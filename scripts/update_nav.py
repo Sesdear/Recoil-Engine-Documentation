@@ -127,6 +127,10 @@ def sort_pages(paths: list[str], base: str) -> list[str]:
         # Keep the onboarding page before its technical references.
         if base == "getting-started" and name == "first-steps.md":
             return (1, [])
+        if base == "getting-started" and name == "hello-world.md":
+            return (1, ["hello"])
+        if base == "introduction" and name in ("what-is-recoil.md", "learning-roadmap.md"):
+            return (1, [0 if name == "what-is-recoil.md" else 1])
         # natural sort by digit groups
         natural = [int(x) if x.isdigit() else x.lower() for x in re.split(r"(\d+)", name)]
         return (0 if is_index else 1 if is_ref_index else 2, natural)
