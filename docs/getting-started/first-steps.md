@@ -89,7 +89,7 @@ Recoil/
     - [Официальное руководство по первому запуску](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/doc/site/content/docs/guides/getting-started/first-steps-with-the-engine.md).
     - [Справочник запуска, каталогов и журналов](launch-reference.md).
     - [Все параметры командной строки](cli.md).
-    - Версия закреплена на коммите `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`. Новый пошаговый маршрут отдельно на Windows и Linux пока не прогонялся.
+    - Версия закреплена на коммите `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`. Новый пошаговый маршрут отдельно на Windows и Linux пока не прогонялся (`PARTIAL`).
 
 <div class="lesson-nav" markdown>
 

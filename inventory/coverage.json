@@ -7,11 +7,11 @@
     "note": "Percentages are computed only for measured denominators. Rendering every discovered entry does not mean every semantic detail has been independently verified."
   },
   "documentation": {
-    "pages_total": 552,
+    "pages_total": 553,
     "pages_generated": 147,
-    "pages_authored": 405,
-    "words": 929867,
-    "lines": 119819,
+    "pages_authored": 406,
+    "words": 930197,
+    "lines": 119964,
     "pages_with_pinned_sources": 513,
     "pages_with_status": 478,
     "pages_with_mermaid": 102
@@ -19,7 +19,7 @@
   "lua_api": {
     "entries_total": 1674,
     "entries_rendered": 1674,
-    "coverage_rendered_pct": 100.0,
+    "coverage_rendered_pct": 100,
     "unique_names": 1532,
     "callables": 1373,
     "methods": 126,
@@ -37,7 +37,7 @@
   "callins": {
     "total": 175,
     "rendered": 175,
-    "coverage_rendered_pct": 100.0,
+    "coverage_rendered_pct": 100,
     "unit_script_callins": 40
   },
   "definitions": {

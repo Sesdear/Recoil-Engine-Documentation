@@ -103,7 +103,7 @@ end
     - [Файлы учебного шаблона](https://github.com/Sesdear/Recoil-Engine-Documentation/tree/main/examples/templates/minimal-game).
     - [Сохранённый headless-лог](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/reports/runtime/minimal-game-headless.log) подтверждает инициализацию исходного гаджета и начало матча на встроенной пустой карте.
     - [Технический разбор шаблона](../getting-started/hello-world.md) и [официальное руководство](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/doc/site/content/docs/guides/getting-started/first-steps-with-the-engine.md).
-    - Изменённый учебный скрипт и рендеринг на пользовательской карте в этом аудите не запускались.
+    - Изменённый учебный скрипт и рендеринг на пользовательской карте в этом аудите не запускались (`PARTIAL`).
 
 <div class="lesson-nav" markdown>
 
