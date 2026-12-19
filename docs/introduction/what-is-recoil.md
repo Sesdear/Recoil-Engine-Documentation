@@ -1,150 +1,139 @@
 # Что такое Recoil Engine
 
-**Recoil Engine** — открытый игровой движок для масштабных RTS (real-time
-strategy), форк и продолжение Spring Engine версии 105.0
-(`README.markdown` L1-L9). Движок написан на C++23 и предоставляет игровую
-логику через встроенный Lua 5.1 с изменениями Recoil; игры обычно
-распространяются как архивы `.sd7`, `.sdz` или каталоги `.sdd`.
+**Recoil Engine** — свободный игровой движок для стратегий в реальном времени (RTS). Он основан на Spring Engine 105.0 и предоставляет готовые системы управления юнитами, симуляции, рендеринга и сетевой игры.
 
-> Источники: `README.markdown` L1-L9; `CMakeLists.txt` L1-L5 (C++23);
-> `rts/lib/lua/include/lua.h` L19-L21 (`Lua 5.1 with Recoil-specific changes`,
-> `LUA_VERSION_NUM 501`); `doc/site/content/_index.md` L29 (hard fork from
-> 105 tree). `VERIFIED_SOURCE` / `DOCUMENTED`.
+Вам не нужно писать собственный RTS-движок с нуля. Вместо этого вы определяете юнитов, оружие, карты, правила игры и интерфейс.
+
+| Характеристика | Значение |
+|---|---|
+| Язык ядра | C++23 |
+| Скриптовый язык | Lua 5.1.5 с изменениями Recoil |
+| Форматы игровых архивов | `.sd7`, `.sdz`, каталог `.sdd` |
+| Лицензия движка | GPL-2.0-or-later |
+
+Документация относится к версии **2026.11.11**. Технические источники закреплены за одним коммитом; список приведён в конце статьи.
 
 ## Назначение и архитектурный подход
 
-Recoil концентрируется на **управлении юнитами, симуляции и рендеринге**, а
-не на предоставлении готовой игры «из коробки». Официальный гайд прямо
-говорит: «Recoil's focus as an engine is unit management and rendering.
-Pretty much everything else is up to you» (`basecontent.md`).
+Recoil разделяет игровой мир на два окружения выполнения кода.
 
-Движок построен вокруг детерминированной симуляции (`synced`) и отдельного
-клиентского окружения (`unsynced`):
+| Окружение | Для чего используется | Пример |
+|---|---|---|
+| **Synced** (синхронизированное) | Изменение состояния симуляции | Начисление ресурсов, команды юнитам |
+| **Unsynced** (локальное) | Интерфейс, ввод, визуальные эффекты | Отображение HUD, управление камерой |
 
-- **Synced-симуляция** выполняется всеми участниками матча и должна давать
-  одинаковый результат; для этого включены `SYNCCHECK` и `streflop`
-  (программная/контролируемая арифметика), а сетевой протокол и команды
-  синхронизируются.
-- **Unsynced-окружение** отвечает за интерфейс, ввод, отрисовку и локальные
-  эффекты. Wiджеты LuaUI видят только доступные игроку данные (LoS/радар), а
-  synced-гаджеты LuaRules имеют полный доступ к симуляции.
-- **Basecontent** (`springcontent.sdz` и др.) поставляется вместе с движком и
-  подключается автоматически к играм; он содержит базовые обработчики
-  Lua-аддонов и определения по умолчанию, которые игра может переопределить
-  через VFS.
+В сетевом матче участники выполняют одну и ту же синхронизированную симуляцию. При одинаковых исходных данных и командах результат должен совпадать. В настройках сборки по умолчанию включены `SYNCCHECK` и `ENABLE_STREFLOP` для контроля синхронизации и воспроизводимой арифметики.
 
-> Источники: `doc/site/content/docs/guides/getting-started/basecontent.md` L10-L14;
-> `doc/site/content/docs/guides/getting-started/widgets-and-gadgets.md` L9-L14;
-> `CMakeLists.txt` L250-L254, L440-L446; `rts/Lua/LuaREADME.txt` L14-L35;
-> `rts/System/FileSystem/ArchiveScanner.cpp` L795-L805 (автозависимость
-> `Spring content v1`). `DOCUMENTED` / `VERIFIED_SOURCE`.
+!!! note "Доступ к игровым данным"
+    LuaUI обычного игрока получает ограниченный обзор мира. Наблюдатель с полным обзором может получать больше данных. LuaRules и LuaGaia имеют более широкие права; нельзя считать весь unsynced-код одинаково ограниченным.
+
+Движок также поставляет **basecontent** — общие ресурсы и Lua-скрипты. В частности, обработчики гаджетов и виджетов реализованы на Lua, а не являются отдельной встроенной системой C++. Игра может заменять эти скрипты через виртуальную файловую систему (VFS).
+
+Подробнее: [архитектурный обзор](architecture-overview.md) и [Lua и контексты выполнения](../lua/index.md).
 
 ## Что реализует движок, а что — игра
 
-| Область | Движок Recoil | Разработчик игры |
-|---|---|---|
-| Симуляция | Единицы, оружие, снаряды, физика/коллизии, движение, ресурсная модель, команды, pathfinding, LoS/радар, synced-сеть, реплеи | Баланс, правила (modrules), типы юнитов/оружия, игровые режимы, победы/поражения, стартовые условия |
-| Расширение логики | Загрузчик Lua-окружений (`LuaRules`, `LuaUI`, `LuaGaia`, `LuaIntro`, `LuaMenu`), C++ API и Lua API | `LuaRules/main.lua`, `LuaRules/draw.lua`, гаджеты, виджеты, `gamedata/*`, скрипты юнитов |
-| Контент | Загрузка и рендеринг моделей (S3O/3DO/glTF/Assimp), текстур, шейдеров, карт, звуков; basecontent | Модели, текстуры, иконки, карты/предоставление карт, звуки, описание фракций, баланс |
-| Интерфейс | Базовые консоль/миникарта/ресурсная панель, OpenGL-биндинги, встроенный RmlUi | Собственный HUD/меню, виджеты, RML/RCSS-документы |
-| Сеть | Клиент/сервер, хост, dedicated, синхронизация, реплеи | Лобби/стартовые скрипты, правила мод-опций, распространение контента |
-| Инструменты | `unitsync`, `pr-downloader`, сборка движка, `spring-headless`/`spring-dedicated` | Сборка контента, упаковка `.sd7/.sdz`, локализация, лаунчер/лобби |
+### Что уже реализовано
 
-> Источники: `doc/site/content/docs/guides/getting-started/basecontent.md` L10-L14;
-> `doc/site/content/_index.md` L29 (RTS-движок с Lua API);
-> `doc/site/content/articles/choose-recoil.md` L11-L20 (встроенные RTS-подсистемы
-> и GPL);
-> `rts/Game/Game.cpp` L356-L480 (этапы загрузки карты, defs, интерфейса, Lua);
-> `rts/System/SpringApp.cpp` L704-L750 (выбор игры/карты и запуск);
-> `cont/base/CMakeLists.txt` L1-L50 (сборка basecontent-архивов). `VERIFIED_SOURCE` / `DOCUMENTED`.
+- Управление юнитами, командами и поиском пути.
+- Оружие, снаряды, коллизии, видимость и радар.
+- Ресурсная система, сетевая синхронизация и реплеи.
+- Загрузка игрового контента и рендеринг.
+- Lua API и окружения для игровой логики, интерфейса и меню.
+
+### Что нужно разработать самостоятельно
+
+- Юниты, вооружение, характеристики и баланс.
+- Правила игры, фракции, стартовые условия и условия победы.
+- Модели, текстуры, карты, звуки и анимации.
+- Собственный HUD, меню и обработчики игровой логики.
+- Упаковку и распространение игры, при необходимости — лобби и лаунчер.
+
+Например, для создания нового танка не требуется реализовывать базовое перемещение и наведение с нуля. Разработчик описывает его характеристики, модель и вооружение, а дополнительные правила реализует через Lua.
+
+Для работы с контентом см. [структуру проекта](../project-structure/directory-layout.md), [определения](../definitions/index.md) и [модели](../models/index.md). Для интерфейса — [пользовательский интерфейс](../user-interface/index.md); для сетевой части — [мультиплеер](../multiplayer/index.md).
 
 ## Типы игр, для которых подходит движок
 
-- **Классические Total Annihilation-подобные RTS**: большой масштаб,
-  потоки юнитов, экономика металла/энергии, фабрики, апгрейды, артиллерия,
-  щиты, транспорт — движок уже содержит соответствующие сущности и API.
-- **Total conversion / самостоятельные игры**: движок используется как
-  платформа, а весь контент и правила задаются игрой (примеры сообщества:
-  Beyond All Reason, Zero-K и др. — `_index.md` L16-L30).
-- **Моды и расширения существующих игр**: механика описывается
-  гаджетами/виджетами, контент переопределяется через VFS и зависимости
-  архивов.
-- **Сценарии, симуляции и автоматизация**: `spring-headless` и
-  `spring-dedicated` позволяют прогонять симуляцию без рендера, собирать
-  данные из реплеев и проводить AI-vs-AI матчи.
-- **Менее подходящие жанры**: шутеры от первого лица, MMO с единым
-  серверным миром, 2D-платформеры и т. п. — движок не предоставляет для них
-  специализированных подсистем; это не запрещено технически, но выходит за
-  рамки его назначения.
+Recoil прежде всего ориентирован на RTS в традиции Total Annihilation. На его основе можно разрабатывать самостоятельные стратегии, модификации существующих игр и экспериментальные сценарии.
 
-> Источники: `doc/site/content/docs/guides/getting-started/headless-and-dedicated.md`
-> L7-L36; `doc/site/content/docs/guides/getting-started/unit-types-basics.md` L1-L40;
-> `doc/site/content/_index.md` L16-L30; `rts/Sim/Weapons/WeaponDef.cpp` L29-L40
-> (типы оружия). `DOCUMENTED` / `VERIFIED_SOURCE`.
+Для автоматизированных задач доступны разные исполняемые файлы:
+
+| Файл | Симуляция | Назначение |
+|---|---|---|
+| `spring` | Да | Обычная игра с графикой |
+| `spring-headless` | Да | Запуск без рендеринга, тестирование, анализ реплеев, AI-vs-AI |
+| `spring-dedicated` | Нет | Ретрансляция сетевого трафика и хостинг матчей |
+
+!!! important "Headless и dedicated — не одно и то же"
+    Dedicated не выполняет игровую симуляцию. Для проверки результатов матча, расчёта состояния игры или анализа реплея используйте симулирующий клиент, например headless.
+
+Для шутеров, платформеров и других жанров Recoil может оказаться менее удобным: его основные подсистемы ориентированы на RTS. Это оценка пригодности, а не технический запрет.
 
 ## Ограничения, которые важно знать сразу
 
-- **Лицензия GPL**: движок распространяется под GPL v2 или новее
-  (заголовки исходников; `README.markdown` L59-L61); контент игры может
-  оставаться проприетарным, но код игры, связанный с GPL-движком, обычно
-  должен быть открыт. Движок не является «безлицензионной песочницей».
-- **Нет встроенного визуального редактора уровней/юнитов**: карты и модели
-  готовятся внешними инструментами (Blender/S3O Kit, PyMapConv,
-  SpringBoard и др.); в репозитории есть лишь отдельные утилиты и
-  генератор пустых карт.
-- **Нужна карта и контент**: пустой игры без определений/карты недостаточно
-  для полноценного матча; `modinfo.lua` должен иметь обязательные поля
-  `name` и `modtype`, а движок ищет игру и карту в каталогах данных.
-- **Lua 5.1, а не современный Lua 5.4**: доступны специфичные для 5.1
-  `setfenv`, `loadstring`, `unpack`; часть библиотек удалена/ограничена в
-  целях синхронизации и безопасности.
-- **Официально поддерживаются только 64-битные Linux (amd64/arm64) и
-  Windows (amd64)**; 32-битные сборки удалены, macOS официально не
-  собирается в CI.
+### Контент и инструменты
 
-> Источники: `README.markdown` L59-L61; `doc/site/content/docs/guides/tools.md`
-> L1-L25; `rts/System/FileSystem/ArchiveScanner.cpp` L74-L87, L221-L247;
-> `rts/lib/lua/include/lua.h` L19-L21; `CMakeLists.txt` L105-L118;
-> `.github/workflows/engine-build.yml` (матрица платформ);
-> `doc/site/content/changelogs/changelog-2025-06.markdown` L10-L12
-> (удаление 32-битных сборок). `VERIFIED_SOURCE`.
+Для полноценного матча требуются игра и карта. Метаданные игрового архива должны содержать обязательные поля `name` и `modtype`.
+
+Официальный перечень инструментов предлагает внешние редакторы: Blender с S3O Kit, Upspring, PyMapConv и SpringBoard. Не следует рассчитывать на встроенный универсальный визуальный редактор уровня Godot или Unity.
+
+### Версия Lua
+
+Recoil использует модифицированный Lua 5.1.5, а не Lua 5.4. Перед подключением сторонней библиотеки проверьте совместимость с этой версией и ограничения конкретного Lua-окружения.
+
+### Платформы
+
+Матрица сборки закреплённого коммита содержит Linux amd64, Linux arm64 и Windows amd64. macOS и 32-битные платформы в этой матрице отсутствуют; это не доказывает невозможность сторонней сборки.
+
+Подробнее: [поддерживаемые платформы](platforms.md).
+
+### Лицензия
+
+Движок распространяется по GPL версии 2 или более поздней. Официальное руководство отдельно отмечает возможность закрытого распространения контента, например моделей и карт. Применимость требований GPL к конкретному игровому коду зависит от способа его использования и распространения; сверяйтесь с лицензией.
 
 ## Роль сообщества и экосистемы
 
-Движок развивается сообществом beyond-all-reason; вокруг него существует
-экосистема лобби, карт и игр. Документация подчёркивает, что Recoil — это
-платформа с активными мейнтейнерами и что большинство крупных игр Spring
-перешли на него; при этом сохраняется высокая обратная совместимость с
-Spring 105. См. также [history-and-spring.md](history-and-spring.md) и
-[comparison.md](comparison.md).
+Recoil развивается в экосистеме Spring и Beyond All Reason. Многие материалы Spring 105 применимы и к Recoil, но совместимость конкретных функций необходимо проверять по текущей версии движка.
 
-> Источники: `doc/site/content/articles/choose-recoil.md` L11-L44;
-> `doc/site/content/changelogs/changelog-2025-01-6.markdown` L6-L10;
-> `README.markdown` L1-L17. `DOCUMENTED`.
+См. [историю Recoil и Spring](history-and-spring.md) и [сравнение движков](comparison.md).
 
 ## См. также
 
+Если вы только начинаете, переходите к [первому запуску](../getting-started/first-steps.md) и затем к [минимальному проекту](../getting-started/hello-world.md).
+
+Для более глубокого изучения:
+
 - [Архитектурный обзор](architecture-overview.md)
 - [Возможности и ограничения](capabilities-and-limitations.md)
-- [Первый запуск](../getting-started/first-steps.md)
 - [Структура проекта](../project-structure/directory-layout.md)
+- [Дорожная карта обучения](learning-roadmap.md)
 
 ## Ссылки на источники (pinned commit)
 
+Коммит: `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`.
 
-Все ссылки ниже указывают на коммит `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`:
+| Что проверено | Первичный источник |
+|---|---|
+| Происхождение движка | [README](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/README.markdown#L1-L9), [официальный сайт](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/doc/site/content/_index.md#L25-L33) |
+| C++23 | [CMakeLists.txt](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/CMakeLists.txt#L1-L5) |
+| Lua 5.1.5 | [lua.h](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/lib/lua/include/lua.h#L19-L23) |
+| Синхронизация и арифметика | [SYNCCHECK](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/CMakeLists.txt#L250-L254), [streflop](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/CMakeLists.txt#L440-L446) |
+| Lua-окружения и доступ наблюдателей | [LuaREADME.txt](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaREADME.txt#L14-L35), [Widgets and Gadgets](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/doc/site/content/docs/guides/getting-started/widgets-and-gadgets.md) |
+| Готовые RTS-подсистемы и basecontent | [Choose Recoil](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/doc/site/content/articles/choose-recoil.md), [Basecontent](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/doc/site/content/docs/guides/getting-started/basecontent.md), [ArchiveScanner.cpp](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/FileSystem/ArchiveScanner.cpp#L795-L805) |
+| Headless и dedicated | [Headless and Dedicated](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/doc/site/content/docs/guides/getting-started/headless-and-dedicated.md) |
+| Метаданные архивов | [ArchiveScanner.cpp](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/FileSystem/ArchiveScanner.cpp#L74-L87), [валидация](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/FileSystem/ArchiveScanner.cpp#L221-L247) |
+| Внешние редакторы | [Tools](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/doc/site/content/docs/guides/tools.md) |
+| Платформы сборки | [engine-build.yml](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/.github/workflows/engine-build.yml) |
+| Лицензия | [LICENSE](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/LICENSE) |
 
-- [`README.markdown L1`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/README.markdown#L1)
-- [`CMakeLists.txt L1`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/CMakeLists.txt#L1)
-- [`rts/lib/lua/include/lua.h L19`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/lib/lua/include/lua.h#L19)
-- [`doc/site/content/_index.md L29`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/doc/site/content/_index.md#L29)
-- [`rts/Lua/LuaREADME.txt L14`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaREADME.txt#L14)
-- [`rts/System/FileSystem/ArchiveScanner.cpp L795`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/FileSystem/ArchiveScanner.cpp#L795)
-- [`doc/site/content/articles/choose-recoil.md L11`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/doc/site/content/articles/choose-recoil.md#L11)
-- [`rts/Game/Game.cpp L356`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/Game.cpp#L356)
-- [`rts/System/SpringApp.cpp L704`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/SpringApp.cpp#L704)
-- [`cont/base/CMakeLists.txt L1`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/cont/base/CMakeLists.txt#L1)
-- [`rts/Sim/Weapons/WeaponDef.cpp L29`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L29)
-- [`.github/workflows/engine-build.yml`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/.github/workflows/engine-build.yml)
-- [`doc/site/content/changelogs/changelog-2025-06.markdown L10`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/doc/site/content/changelogs/changelog-2025-06.markdown#L10)
-- [`doc/site/content/changelogs/changelog-2025-01-6.markdown L6`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/doc/site/content/changelogs/changelog-2025-01-6.markdown#L6)
+Дополнительные источники для углублённого изучения реализации:
+
+- [Загрузка игры (Game.cpp)](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/Game.cpp#L356-L480)
+- [Запуск приложения (SpringApp.cpp)](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/SpringApp.cpp#L704-L750)
+- [Сборка basecontent](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/cont/base/CMakeLists.txt#L1-L50)
+- [Типы оружия (WeaponDef.cpp)](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L29-L40)
+- [Changelog, июнь 2025](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/doc/site/content/changelogs/changelog-2025-06.markdown#L10-L12)
+- [Changelog, январь 2025](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/doc/site/content/changelogs/changelog-2025-01-6.markdown#L6-L10)
+
+**Статус проверки:** `VERIFIED_SOURCE` для проверенных объявлений и настроек; `DOCUMENTED` для поведения, описанного в официальных руководствах. Исполняемые файлы в рамках этой редакторской проверки не запускались.
