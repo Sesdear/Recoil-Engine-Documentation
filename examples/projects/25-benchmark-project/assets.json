@@ -1,0 +1,8 @@
+{
+  "texture": "bench_unit.tga",
+  "color": [220, 90, 90],
+  "texture_size": [16, 16],
+  "models": {
+    "bench_unit.s3o": [26, 18, 32]
+  }
+}

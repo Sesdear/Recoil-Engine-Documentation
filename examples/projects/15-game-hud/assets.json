@@ -1,0 +1,10 @@
+{
+  "texture": "hud_unit.tga",
+  "color": [70, 160, 150],
+  "texture_size": [16, 16],
+  "models": {
+    "hud_commander.s3o": [26, 24, 32],
+    "hud_generator.s3o": [44, 34, 44],
+    "hud_tank.s3o": [32, 18, 40]
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "texture": "ai_unit.tga",
+  "color": [210, 180, 80],
+  "texture_size": [16, 16],
+  "models": {
+    "ai_builder.s3o": [26, 24, 32],
+    "ai_solar.s3o": [44, 34, 44],
+    "ai_factory.s3o": [96, 48, 120],
+    "ai_tank.s3o": [32, 18, 40]
+  }
+}

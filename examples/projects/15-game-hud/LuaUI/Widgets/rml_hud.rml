@@ -1,0 +1,48 @@
+<rml>
+<head>
+	<title>Recoil Rml HUD</title>
+	<link type="text/rcss" href="rml_hud.rcss"/>
+</head>
+<body>
+<div id="hud-root" data-model="hud_model">
+	<div id="topbar">
+		<div id="resource-panel" class="panel">
+			<div class="panel-title">Ресурсы команды</div>
+			<div class="row">
+				<span class="label">Metal</span>
+				<span class="value">{{metal}}</span>
+				<span class="flow">{{metal_flow}}</span>
+			</div>
+			<div class="row">
+				<span class="label">Energy</span>
+				<span class="value">{{energy}}</span>
+				<span class="flow">{{energy_flow}}</span>
+			</div>
+		</div>
+
+		<div id="selected-panel" class="panel">
+			<div class="panel-title">Выбранные юниты: {{selected_count}}</div>
+			<div class="name">{{selected_name}}</div>
+			<div class="small">{{selected_health}}</div>
+			<div class="small">{{selected_status}}</div>
+		</div>
+
+		<div id="command-panel" class="panel">
+			<div class="panel-title">Команды и подсказка</div>
+			<div class="text">{{command_text}}</div>
+			<button class="toggle-button" onclick="widget:ToggleHelp()">Показать/скрыть справку</button>
+		</div>
+	</div>
+
+	<div id="help-panel" class="panel" data-if="help_visible">
+		<div class="panel-title">Справка</div>
+		<div class="text">{{help_text}}</div>
+	</div>
+
+	<div id="time-panel" class="panel">
+		<span class="label">Время:</span>
+		<span class="value">{{game_time}}</span>
+	</div>
+</div>
+</body>
+</rml>

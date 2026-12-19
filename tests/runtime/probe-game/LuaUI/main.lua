@@ -1,0 +1,1 @@
+Spring.Echo("[PROBE-UI] UI START", "CallAsTeam", tostring(CallAsTeam ~= nil), "require", tostring(require ~= nil), "dofile", tostring(dofile ~= nil), "loadfile", tostring(loadfile ~= nil), "debug.traceback", tostring(debug and debug.traceback ~= nil), "debug.emulateKeyPress", tostring(debug and debug.emulateKeyPress ~= nil))

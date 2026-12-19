@@ -1,0 +1,10 @@
+{
+  "texture": "fac_unit.tga",
+  "color": [165, 110, 210],
+  "texture_size": [16, 16],
+  "models": {
+    "fac_commander.s3o": [26, 24, 32],
+    "fac_generator.s3o": [44, 34, 44],
+    "fac_tank.s3o": [32, 18, 40]
+  }
+}

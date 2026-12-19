@@ -1,0 +1,10 @@
+// Клиент bob (для dedicated-server.txt или host-player.txt; HostIP=127.0.0.1 для локального теста).
+[GAME]
+{
+	IsHost=0;
+	HostIP=127.0.0.1;
+	HostPort=8452;
+	SourcePort=0;
+	MyPlayerName=bob;
+	MyPasswd=secret2;
+}

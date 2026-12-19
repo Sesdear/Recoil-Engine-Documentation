@@ -1,0 +1,8 @@
+{
+  "texture": "mp_probe.tga",
+  "color": [80, 200, 200],
+  "texture_size": [16, 16],
+  "models": {
+    "mp_probe.s3o": [26, 18, 32]
+  }
+}

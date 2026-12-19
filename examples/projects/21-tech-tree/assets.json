@@ -1,0 +1,12 @@
+{
+  "texture": "tech_unit.tga",
+  "color": [70, 150, 220],
+  "texture_size": [16, 16],
+  "models": {
+    "tech_commander.s3o": [26, 24, 32],
+    "tech_generator.s3o": [44, 34, 44],
+    "tech_lab.s3o": [52, 42, 52],
+    "tech_tank.s3o": [32, 18, 40],
+    "tech_heavy.s3o": [40, 24, 50]
+  }
+}

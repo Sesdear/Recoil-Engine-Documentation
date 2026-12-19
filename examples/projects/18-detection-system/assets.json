@@ -1,0 +1,11 @@
+{
+  "texture": "det_unit.tga",
+  "color": [90, 190, 160],
+  "texture_size": [16, 16],
+  "models": {
+    "det_builder.s3o": [26, 24, 32],
+    "det_sensor.s3o": [44, 40, 44],
+    "det_ghost.s3o": [24, 16, 30],
+    "det_tank.s3o": [32, 18, 40]
+  }
+}

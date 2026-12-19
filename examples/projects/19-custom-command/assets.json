@@ -1,0 +1,11 @@
+{
+  "texture": "cmd_unit.tga",
+  "color": [200, 130, 60],
+  "texture_size": [16, 16],
+  "models": {
+    "cmd_commander.s3o": [26, 24, 32],
+    "cmd_pylon.s3o": [44, 34, 44],
+    "cmd_beacon.s3o": [28, 40, 28],
+    "cmd_warden.s3o": [34, 22, 42]
+  }
+}

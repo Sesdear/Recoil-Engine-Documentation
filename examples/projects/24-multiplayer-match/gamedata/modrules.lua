@@ -1,0 +1,5 @@
+return {
+	construction = {
+		constructionDecay = false,
+	},
+}

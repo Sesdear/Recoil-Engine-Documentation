@@ -1,0 +1,64 @@
+// Start script для хоста-игрока (spring или spring-headless с IsHost=1).
+// Хост играет за alice (team 0), bob подключается client-bob.txt.
+// Вместо этого файла можно запустить spring-headless с тем же скриптом
+// (headless-хост также создаёт локального клиента).
+// Замените <MAP_NAME> на карту из data-dir.
+[GAME]
+{
+	MapName=<MAP_NAME>;
+	GameType=MP Determinism Test 0.1.0;
+	IsHost=1;
+	HostIP=0.0.0.0;
+	HostPort=8452;
+	MyPlayerName=alice;
+	MyPasswd=secret1;
+	GameStartDelay=2;
+	StartPosType=1;
+	RecordDemo=1;
+	FixedRNGSeed=12345;
+	NumPlayers=2;
+	NumTeams=2;
+	NumAllyTeams=2;
+
+	[PLAYER0]
+	{
+		Name=alice;
+		Password=secret1;
+		Spectator=0;
+		Team=0;
+	}
+
+	[PLAYER1]
+	{
+		Name=bob;
+		Password=secret2;
+		Spectator=0;
+		Team=1;
+	}
+
+	[TEAM0]
+	{
+		TeamLeader=0;
+		AllyTeam=0;
+		Side=Test;
+		RgbColor=0.25 0.6 1.0;
+	}
+
+	[TEAM1]
+	{
+		TeamLeader=0;
+		AllyTeam=1;
+		Side=Test;
+		RgbColor=1.0 0.45 0.25;
+	}
+
+	[ALLYTEAM0]
+	{
+		NumAllies=0;
+	}
+
+	[ALLYTEAM1]
+	{
+		NumAllies=0;
+	}
+}

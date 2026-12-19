@@ -1,0 +1,10 @@
+// Клиент alice (используется с dedicated-server.txt; HostIP смените для LAN).
+[GAME]
+{
+	IsHost=0;
+	HostIP=127.0.0.1;
+	HostPort=8452;
+	SourcePort=0;
+	MyPlayerName=alice;
+	MyPasswd=secret1;
+}

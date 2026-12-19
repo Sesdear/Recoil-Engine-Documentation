@@ -1,0 +1,13 @@
+{
+  "texture": "pc_unit.tga",
+  "color": [90, 145, 205],
+  "texture_size": [16, 16],
+  "models": {
+    "pc_commander.s3o": [26, 24, 32],
+    "pc_miner.s3o": [44, 28, 44],
+    "pc_refinery.s3o": [72, 40, 72],
+    "pc_factory.s3o": [96, 50, 120],
+    "pc_tank.s3o": [32, 18, 40],
+    "pc_heavy.s3o": [40, 24, 50]
+  }
+}

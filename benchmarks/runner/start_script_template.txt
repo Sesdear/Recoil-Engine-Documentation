@@ -1,0 +1,59 @@
+// Шаблон start script для бенчмарка Recoil Engine 2026.11.11.
+// Плейсхолдеры @...@ заменяются benchmarks/runner/run_benchmark.sh.
+// Ключи TDF регистронезависимы; значения [MODOPTIONS] приходят в Lua строками.
+[GAME]
+{
+    MapName=@MAP@;
+    GameType=@GAME@;
+    IsHost=1;
+    MyPlayerName=Benchmark;
+    OnlyLocal=1;
+    StartPosType=0;
+    GameStartDelay=1;
+    RecordDemo=0;
+    FixedRNGSeed=12345;
+    GameID=00000000000000000000000000000000;
+
+    [PLAYER0]
+    {
+        Name=Benchmark;
+        Team=0;
+        Spectator=0;
+    }
+
+    [TEAM0]
+    {
+        TeamLeader=0;
+        AllyTeam=0;
+        Side=@SIDE@;
+    }
+
+    [ALLYTEAM0]
+    {
+        NumAllies=0;
+    }
+
+    [MODOPTIONS]
+    {
+        // Движковые опции (читаются CGameSetup):
+        LuaGaia=@LUA_GAIA@;
+        NoHelperAIs=1;
+        DisableMapDamage=1;
+        GhostedBuildings=0;
+        MaxUnits=32000;
+        FixedAllies=1;
+        MaxSpeed=1;
+        MinSpeed=1;
+
+        // Опции тестового гаджета:
+        bench_unit=@UNIT@;
+        bench_count=@COUNT@;
+        bench_warmup=@WARMUP@;
+        bench_frames=@FRAMES@;
+        bench_order=@ORDER@;
+        bench_spacing=@SPACING@;
+        bench_retarget=@RETARGET@;
+        bench_team=0;
+        bench_quit=@QUIT@;
+    }
+}

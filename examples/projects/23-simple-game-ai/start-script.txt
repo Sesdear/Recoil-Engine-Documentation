@@ -1,0 +1,66 @@
+// Пример start script для проверки Lua AI SimpleBot.
+// Замените <MAP> на имя карты из вашего data-dir (например, "Some Map 1.0").
+// Запуск (хост-игрок + бот):
+//   ./spring --isolation --isolation-dir "$DATA_DIR" --write-dir /tmp/recoil-wd \
+//            start-script.txt
+// Для headless-прогона:
+//   ./spring-headless --isolation --isolation-dir "$DATA_DIR" --write-dir /tmp/recoil-wd \
+//            "$PWD/start-script.txt"
+[GAME]
+{
+	MapName=<MAP>;
+	GameType=Simple Lua AI Demo 0.1.0;
+	IsHost=1;
+	MyPlayerName=Player;
+	HostPort=8452;
+	GameStartDelay=2;
+	StartPosType=1;
+	RecordDemo=0;
+	FixedRNGSeed=12345;
+	NumPlayers=1;
+	NumTeams=2;
+	NumAllyTeams=2;
+
+	[PLAYER0]
+	{
+		Name=Player;
+		Password=playerpass;
+		Spectator=0;
+		Team=0;
+	}
+
+	[AI0]
+	{
+		Name=SimpleBot;
+		ShortName=SimpleBot;
+		Version=0.1.0;
+		Host=0;
+		Team=1;
+	}
+
+	[TEAM0]
+	{
+		TeamLeader=0;
+		AllyTeam=0;
+		Side=BotDemo;
+		RgbColor=0.3 0.6 1.0;
+	}
+
+	[TEAM1]
+	{
+		TeamLeader=0;
+		AllyTeam=1;
+		Side=BotDemo;
+		RgbColor=1.0 0.4 0.2;
+	}
+
+	[ALLYTEAM0]
+	{
+		NumAllies=0;
+	}
+
+	[ALLYTEAM1]
+	{
+		NumAllies=0;
+	}
+}

@@ -1,0 +1,11 @@
+local function t(name, v) Spring.Echo("[PROBE-U]", name, type(v), tostring(v ~= nil)) end
+Spring.Echo("[PROBE-U] UNSYNCED START")
+t("CallAsTeam", CallAsTeam)
+t("SendToUnsynced", SendToUnsynced)
+t("require", require)
+t("dofile", dofile)
+t("loadfile", loadfile)
+t("debug.traceback", debug and debug.traceback)
+t("io", io)
+t("os", os)
+t("SYNCED", SYNCED)

@@ -1,0 +1,127 @@
+/*
+ * Стили RmlUi HUD проекта 15.
+ * Напоминание: в Recoil RmlUi цвет задаётся в RGBA с альфой 0..255,
+ * border — без обязательного стиля (только толщина и цвет), единицы dp.
+ */
+
+body {
+	width: 100%;
+	height: 100%;
+}
+
+#hud-root {
+	pointer-events: auto;
+	position: absolute;
+	left: 0dp;
+	top: 0dp;
+	width: 100%;
+	height: 100%;
+}
+
+#topbar {
+	position: absolute;
+	left: 12dp;
+	top: 12dp;
+	width: 1040dp;
+}
+
+.panel {
+	background-color: rgba(8, 16, 26, 200);
+	border: 1dp #4e8fb0;
+	border-radius: 6dp;
+	padding: 8dp 10dp;
+	color: #edf6ff;
+}
+
+.panel-title {
+	font-size: 15dp;
+	color: #8fd7ff;
+	margin-bottom: 4dp;
+}
+
+#resource-panel {
+	position: absolute;
+	left: 0dp;
+	top: 0dp;
+	width: 280dp;
+}
+
+#selected-panel {
+	position: absolute;
+	left: 292dp;
+	top: 0dp;
+	width: 340dp;
+	min-height: 86dp;
+}
+
+#command-panel {
+	position: absolute;
+	left: 644dp;
+	top: 0dp;
+	width: 380dp;
+	min-height: 86dp;
+}
+
+.row {
+	margin-bottom: 3dp;
+}
+
+.label {
+	color: #a9c3d6;
+	margin-right: 8dp;
+}
+
+.value {
+	font-size: 17dp;
+	color: #ffffff;
+}
+
+.flow {
+	color: #7dffae;
+	margin-left: 8dp;
+	font-size: 13dp;
+}
+
+.name {
+	font-size: 17dp;
+	color: #ffffff;
+	margin-bottom: 3dp;
+}
+
+.small {
+	font-size: 13dp;
+	color: #c6d9e8;
+}
+
+.text {
+	font-size: 14dp;
+	color: #e4f1fb;
+}
+
+.toggle-button {
+	margin-top: 6dp;
+	font-size: 13dp;
+	color: #08121c;
+	background-color: #8fd7ff;
+	border-radius: 4dp;
+	padding: 4dp 8dp;
+}
+
+.toggle-button:hover {
+	background-color: #c1ebff;
+}
+
+#help-panel {
+	position: absolute;
+	left: 12dp;
+	top: 132dp;
+	width: 520dp;
+}
+
+#time-panel {
+	position: absolute;
+	right: 12dp;
+	bottom: 12dp;
+	width: 150dp;
+	text-align: center;
+}

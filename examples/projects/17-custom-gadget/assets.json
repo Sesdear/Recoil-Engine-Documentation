@@ -1,0 +1,8 @@
+{
+  "texture": "g17_unit.tga",
+  "color": [100, 180, 110],
+  "texture_size": [16, 16],
+  "models": {
+    "g17_scout.s3o": [26, 18, 32]
+  }
+}

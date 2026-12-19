@@ -1,0 +1,73 @@
+// Start script для воспроизводимого нагрузочного теста.
+// Замените <MAP_NAME> на карту из data-dir (желательно большую, ровную).
+// Запуск на spring-headless:
+//   ./spring-headless --isolation --isolation-dir "$DATA_DIR" --write-dir /tmp/recoil-bench \
+//       "$PWD/start-script.txt"
+// Параметры меняются в [MODOPTIONS]: bench_units, bench_duration, bench_unit, bench_action.
+// Нужны две команды: team 0 — хост-игрок, team 1 — NullAI (или любой AI/игрок).
+[GAME]
+{
+	MapName=<MAP_NAME>;
+	GameType=Benchmark Suite 0.1.0;
+	IsHost=1;
+	MyPlayerName=BenchHost;
+	HostPort=8452;
+	GameStartDelay=1;
+	StartPosType=1;
+	RecordDemo=0;
+	FixedRNGSeed=12345;
+	NumPlayers=1;
+	NumTeams=2;
+	NumAllyTeams=2;
+
+	[PLAYER0]
+	{
+		Name=BenchHost;
+		Password=benchpass;
+		Spectator=0;
+		Team=0;
+	}
+
+	[AI0]
+	{
+		Name=NullBot;
+		ShortName=NullAI;
+		Version=0.1;
+		Host=0;
+		Team=1;
+	}
+
+	[TEAM0]
+	{
+		TeamLeader=0;
+		AllyTeam=0;
+		Side=Bench;
+		RgbColor=0.9 0.3 0.3;
+	}
+
+	[TEAM1]
+	{
+		TeamLeader=0;
+		AllyTeam=1;
+		Side=Bench;
+		RgbColor=0.3 0.5 0.9;
+	}
+
+	[ALLYTEAM0]
+	{
+		NumAllies=0;
+	}
+
+	[ALLYTEAM1]
+	{
+		NumAllies=0;
+	}
+
+	[MODOPTIONS]
+	{
+		bench_units=200;
+		bench_duration=30;
+		bench_unit=bench_unit;
+		bench_action=attack;
+	}
+}

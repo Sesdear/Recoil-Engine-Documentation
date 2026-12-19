@@ -1,0 +1,14 @@
+{
+  "texture": "rts_unit.tga",
+  "color": [110, 160, 220],
+  "texture_size": [16, 16],
+  "models": {
+    "rts_commander.s3o": [28, 26, 34],
+    "rts_engineer.s3o": [24, 20, 28],
+    "rts_infantry.s3o": [18, 22, 20],
+    "rts_tank.s3o": [34, 18, 42],
+    "rts_air.s3o": [30, 10, 36],
+    "rts_generator.s3o": [44, 34, 44],
+    "rts_factory.s3o": [96, 48, 120]
+  }
+}
