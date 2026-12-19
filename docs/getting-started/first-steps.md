@@ -1,7 +1,13 @@
 # Первые шаги: установка, каталоги данных, первый запуск
 
-Цель страницы — объяснить, где движок ищет файлы, куда пишет логи и как
-запустить первый матч, не меняя системные каталоги.
+После этого руководства вы сможете определить, куда установить игру и карту, запустить матч и найти журнал ошибок.
+
+**Перед началом:** скачайте [готовую сборку](../installation/prebuilt.md), подготовьте совместимую игру и карту.
+
+!!! tip "Быстрый маршрут"
+    Для обычного первого запуска достаточно распаковать движок, поместить игру в `games/`, карту в `maps/` и перейти к разделу «Первый запуск». Для диагностики используйте `infolog.txt`.
+
+Технические ссылки и прежние отметки проверки собраны в конце страницы.
 
 ## 1. Что лежит в установке
 
@@ -13,7 +19,7 @@
 recoil-install/
 ├── spring                     # основной бинарник (окно, OpenGL, звук, UI)
 ├── spring-headless            # симуляция без рендера/звука
-├── spring-dedicated           # сетевой релей без симуляции
+├── spring-dedicated           # ретрансляция сетевого трафика без симуляции
 ├── pr-downloader              # загрузчик контента Rapid
 ├── libunitsync.so             # библиотека для лобби/сканеров (на Windows — .dll)
 ├── springsettings.cfg         # конфиг в portable-режиме (создаётся CMake)
@@ -31,12 +37,6 @@ recoil-install/
 2026.11.11`, а `spring-headless --version` —
 `spring-headless version 2026.11.11 (Headless)`. Список флагов обоих
 бинарников совпадает в основной части (`inventory/runtime/help.txt`).
-
-> Источники: `CMakeLists.txt` L127-L145, L711-L716 (portable install dirs);
-> `rts/builds/legacy/CMakeLists.txt`, `rts/builds/headless/CMakeLists.txt`,
-> `rts/builds/dedicated/CMakeLists.txt`; `docker-build-v2/scripts/package.sh`
-> L8-L26; runtime-каталог `/tmp/opencode/engine-bin`; `inventory/runtime/help.txt`,
-> `version.txt`, `headless-version.txt`. `VERIFIED_SOURCE` / `VERIFIED_RUNTIME`.
 
 ## 2. Где движок ищет данные (DataDirLocater)
 
@@ -69,13 +69,6 @@ recoil-install/
   (в проверочном runtime-каталоге `libunitsync.so` и `springsettings.cfg`
   лежат рядом, поэтому он квалифицируется как portable data dir).
 
-> Источники: `rts/System/FileSystem/DataDirLocater.cpp` L107-L127 (env
-> `SPRING_ISOLATED`/`isolated.txt`), L290-L356 (HomeDirs/ShareDirs),
-> L391-L444 (приоритет уровней), L491-L545 (`ChangeCwdToWriteDir`,
-> `IsPortableMode`), L581-L590 (`GetDataDirRoots`);
-> `doc/site/content/docs/guides/getting-started/first-steps-with-the-engine.md`
-> L22-L124. `VERIFIED_SOURCE` / `DOCUMENTED`.
-
 ## 3. Изоляция, запись и конфигурация
 
 ```bash
@@ -85,7 +78,7 @@ recoil-install/
 
 - `--isolation` / `--isolation-dir` ограничивают **поиск** игр и карт.
 - `--write-dir` задаёт **куда писать** (логи, кеш, скриншоты, сохранения).
-- Они ортогональны и могут комбинироваться.
+- Эти параметры решают разные задачи, поэтому их можно использовать вместе.
 - Без `--write-dir` в обычном режиме используется первый доступный для
   записи домашний/системный каталог; если такого нет, движок выбрасывает
   `content_error` с подсказкой (`DataDirLocater::Check`).
@@ -104,17 +97,10 @@ recoil-install/
 `--help` и `SpringApp.cpp` L149). `--safemode` включает источник
 `SafemodeConfigSource` с «безопасными» значениями ряда настроек.
 
-`infolog.txt` создаётся/пишется в текущем рабочем каталоге после
+`infolog.txt` создаётся в текущем рабочем каталоге после
 `ChangeCwdToWriteDir` (`CLogOutput` устанавливает имя `infolog.txt`); ищите
 его в **write dir**. В проверочном runtime-каталоге уже присутствует
 `infolog.txt`, что подтверждает расположение.
-
-> Источники: `rts/System/Config/ConfigLocater.cpp` L34-L92;
-> `rts/System/Config/ConfigHandler.cpp` L90-L150;
-> `rts/System/LogOutput.cpp` L122-L127;
-> `rts/System/SpringApp.cpp` L488-L500, L591-L594; runtime
-> `inventory/runtime/`; `help.txt` (`-config`). `VERIFIED_SOURCE` /
-> `VERIFIED_RUNTIME`.
 
 ## 4. Первый запуск
 
@@ -131,11 +117,6 @@ start-script через `StartScriptGen::CreateMinimalSetup` и запускае
 `"Minimal Recoil Game 0.1.0"`), имя карты — отображаемое имя карты из
 `mapinfo.lua`.
 
-> Источники: `rts/System/SpringApp.cpp` L719-L735;
-> `rts/System/StartScriptGen.cpp` L23-L60;
-> `rts/System/FileSystem/ArchiveScanner.cpp` L129-L200 (формирование
-> `name + " " + version`). `VERIFIED_SOURCE`.
-
 ### Вариант Б: запуск без аргументов
 
 `./spring` без `--game`/`--map` открывает меню (`LuaMenu`, если доступно
@@ -143,19 +124,11 @@ start-script через `StartScriptGen::CreateMinimalSetup` и запускае
 headless-бинарнике интерактивное меню недоступно — нужен start-script,
 save/demo или `--game` + `--map` (иначе будет ошибка).
 
-> Источники: `rts/System/SpringApp.cpp` L667-L700 (`LoadSpringMenu`),
-> L704-L750; `doc/site/content/docs/guides/getting-started/first-steps-with-the-engine.md`
-> L272-L290. `VERIFIED_SOURCE` / `DOCUMENTED`.
-
 ### Вариант В: start-script или реплей
 
 Позиционный аргумент `./spring <script.txt|demo.sdfz>` интерпретируется
 как start-script, демо/реплей (`.sdfz`/демо-расширение), save-файл
 (`.ssf`/`.slsf`) или `spring://` URL. Подробнее см. [cli.md](cli.md).
-
-> Источники: `rts/System/SpringApp.cpp` L704-L787;
-> `rts/System/LoadSave/DemoFileExtension.cpp`; `doc/site/content/articles/start-script-format.md`.
-> `VERIFIED_SOURCE` / `DOCUMENTED`.
 
 ## 5. Карты и контент
 
@@ -166,10 +139,6 @@ save/demo или `--game` + `--map` (иначе будет ошибка).
   структура: `games/MyGame.sdd/{modinfo.lua, LuaRules/, LuaUI/, gamedata/, ...}`.
 - Если нет карты, движок не сможет запустить матч; примеры в этом
   репозитории не включают карты.
-
-> Источники: `doc/site/content/docs/guides/getting-started/first-steps-with-the-engine.md`
-> L133-L218, L272-L290; `rts/System/FileSystem/Archives/DirArchive.cpp`
-> L15-L50 (`.sdd` — каталог). `DOCUMENTED` / `VERIFIED_SOURCE`.
 
 ## 6. Проверка окружения без матча
 
@@ -190,11 +159,6 @@ save/demo или `--game` + `--map` (иначе будет ошибка).
 `--list-ceg-classes` в этом бинарнике, согласно `ENGINE_VERSION.md`,
 завершается segfault — учитывайте это при автоматизации.
 
-> Источники: `rts/System/SpringApp.cpp` L138-L164, L474-L575;
-> runtime `inventory/runtime/help.txt`, `version.txt`, `configs.json`,
-> `source-files.json`; `ENGINE_VERSION.md` (раздел «Известные ограничения»).
-> `VERIFIED_RUNTIME`.
-
 ## 7. Типичные проблемы первого запуска
 
 | Симптом | Причина | Решение |
@@ -205,17 +169,33 @@ save/demo или `--game` + `--map` (иначе будет ошибка).
 | Нет `infolog.txt` рядом с бинарником | Текущий каталог изменён на write dir | Ищите `infolog.txt` в write dir (`--write-dir` / portable / `~/.spring` и т. п.) |
 | Headless не открывает меню | Интерактивный режим недоступен | Укажите `--game` + `--map`, start-script, demo или save |
 
-> Источники: `rts/System/FileSystem/DataDirLocater.cpp` L449-L490;
-> `rts/System/FileSystem/ArchiveScanner.cpp` L74-L87, L221-L247;
-> `rts/System/SpringApp.cpp` L667-L700; `doc/site/content/docs/guides/getting-started/first-steps-with-the-engine.md`
-> L319-L340. `VERIFIED_SOURCE` / `DOCUMENTED`.
-
 См. также: [cli.md](cli.md), [hello-world.md](hello-world.md),
 [../installation/prebuilt.md](../installation/prebuilt.md),
 [../project-structure/directory-layout.md](../project-structure/directory-layout.md).
 
 ## Ссылки на источники (pinned commit)
 
+### Привязка источников к разделам
+
+- **1. Что лежит в установке** — Источники: `CMakeLists.txt` L127-L145, L711-L716 (portable install dirs); `rts/builds/legacy/CMakeLists.txt`, `rts/builds/headless/CMakeLists.txt`, `rts/builds/dedicated/CMakeLists.txt`; `docker-build-v2/scripts/package.sh` L8-L26; runtime-каталог `/tmp/opencode/engine-bin`; `inventory/runtime/help.txt`, `version.txt`, `headless-version.txt`. `VERIFIED_SOURCE` / `VERIFIED_RUNTIME`.
+
+- **Домашние каталоги (без изоляции)** — Источники: `rts/System/FileSystem/DataDirLocater.cpp` L107-L127 (env `SPRING_ISOLATED`/`isolated.txt`), L290-L356 (HomeDirs/ShareDirs), L391-L444 (приоритет уровней), L491-L545 (`ChangeCwdToWriteDir`, `IsPortableMode`), L581-L590 (`GetDataDirRoots`); `doc/site/content/docs/guides/getting-started/first-steps-with-the-engine.md` L22-L124. `VERIFIED_SOURCE` / `DOCUMENTED`.
+
+- **Файлы конфигурации** — Источники: `rts/System/Config/ConfigLocater.cpp` L34-L92; `rts/System/Config/ConfigHandler.cpp` L90-L150; `rts/System/LogOutput.cpp` L122-L127; `rts/System/SpringApp.cpp` L488-L500, L591-L594; runtime `inventory/runtime/`; `help.txt` (`-config`). `VERIFIED_SOURCE` / `VERIFIED_RUNTIME`.
+
+- **Вариант А: игра и карта указаны явно** — Источники: `rts/System/SpringApp.cpp` L719-L735; `rts/System/StartScriptGen.cpp` L23-L60; `rts/System/FileSystem/ArchiveScanner.cpp` L129-L200 (формирование `name + " " + version`). `VERIFIED_SOURCE`.
+
+- **Вариант Б: запуск без аргументов** — Источники: `rts/System/SpringApp.cpp` L667-L700 (`LoadSpringMenu`), L704-L750; `doc/site/content/docs/guides/getting-started/first-steps-with-the-engine.md` L272-L290. `VERIFIED_SOURCE` / `DOCUMENTED`.
+
+- **Вариант В: start-script или реплей** — Источники: `rts/System/SpringApp.cpp` L704-L787; `rts/System/LoadSave/DemoFileExtension.cpp`; `doc/site/content/articles/start-script-format.md`. `VERIFIED_SOURCE` / `DOCUMENTED`.
+
+- **5. Карты и контент** — Источники: `doc/site/content/docs/guides/getting-started/first-steps-with-the-engine.md` L133-L218, L272-L290; `rts/System/FileSystem/Archives/DirArchive.cpp` L15-L50 (`.sdd` — каталог). `DOCUMENTED` / `VERIFIED_SOURCE`.
+
+- **6. Проверка окружения без матча** — Источники: `rts/System/SpringApp.cpp` L138-L164, L474-L575; runtime `inventory/runtime/help.txt`, `version.txt`, `configs.json`, `source-files.json`; `ENGINE_VERSION.md` (раздел «Известные ограничения»). `VERIFIED_RUNTIME`.
+
+- **7. Типичные проблемы первого запуска** — Источники: `rts/System/FileSystem/DataDirLocater.cpp` L449-L490; `rts/System/FileSystem/ArchiveScanner.cpp` L74-L87, L221-L247; `rts/System/SpringApp.cpp` L667-L700; `doc/site/content/docs/guides/getting-started/first-steps-with-the-engine.md` L319-L340. `VERIFIED_SOURCE` / `DOCUMENTED`.
+
+### Прямые ссылки
 
 Все ссылки ниже указывают на коммит `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`:
 
