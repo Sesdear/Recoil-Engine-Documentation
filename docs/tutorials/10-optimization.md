@@ -1,3 +1,8 @@
+---
+hide:
+  - footer
+---
+
 # Урок 10. Оптимизация
 
 **Цели:** научиться измерять и снижать нагрузку Lua-кода в Recoil: synced-логика, HUD, RmlUi, частая отрисовка, кэширование и профилирование.  
@@ -116,3 +121,11 @@ end
 
 - [../performance/index.md](../performance/index.md) · [../widgets/performance.md](../widgets/performance.md) · [../gadgets/performance.md](../gadgets/performance.md) · [../cookbook/optimize-lua-queries.md](../cookbook/optimize-lua-queries.md)
 - [../debugging/index.md](../debugging/index.md) · [../networking/desync.md](../networking/desync.md)
+
+<div class="lesson-nav" markdown>
+
+[← Мультиплеер](09-multiplayer-test.md){ .md-button }
+
+[К списку уроков →](../getting-started/index.md){ .md-button .md-button--primary .lesson-next }
+
+</div>

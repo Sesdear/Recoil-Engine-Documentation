@@ -16,3 +16,20 @@
 .md-typeset .md-typeset__table table {
   width: 100%;
 }
+
+/* Explicit lesson order, independent of the reference navigation. */
+.md-typeset .lesson-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .75rem;
+  margin-top: 2rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--md-default-fg-color--lightest);
+}
+.md-typeset .lesson-nav p { margin: 0; }
+.md-typeset .lesson-nav p:last-child { margin-left: auto; }
+@media (max-width: 35em) {
+  .md-typeset .lesson-nav p { width: 100%; }
+  .md-typeset .lesson-nav .md-button { box-sizing: border-box; width: 100%; text-align: center; }
+}

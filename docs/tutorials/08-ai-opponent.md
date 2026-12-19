@@ -1,3 +1,8 @@
+---
+hide:
+  - footer
+---
+
 # Урок 08. Простой AI-противник
 
 **Цели:** добавить в игру управляемого гаджетом «бота», который создаёт юниты и отдаёт им приказы; понять, чем это отличается от Skirmish AI движка.  
@@ -156,4 +161,11 @@ end
 ## Ссылки
 
 - [../cookbook/add-custom-command.md](../cookbook/add-custom-command.md) · [../cookbook/diagnose-desync.md](../cookbook/diagnose-desync.md)
-- [09-multiplayer-test.md](09-multiplayer-test.md) — следующий урок.
+
+<div class="lesson-nav" markdown>
+
+[← Своя экономика](07-custom-economy.md){ .md-button }
+
+[Далее: Мультиплеер →](09-multiplayer-test.md){ .md-button .md-button--primary .lesson-next }
+
+</div>

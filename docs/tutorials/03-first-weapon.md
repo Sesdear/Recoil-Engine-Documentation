@@ -1,3 +1,8 @@
+---
+hide:
+  - footer
+---
+
 # Урок 03. Первое оружие
 
 **Цели:** добавить `WeaponDef`, привязать его к юниту и оживить оружие через Lua unit script (`AimWeapon`).  
@@ -169,4 +174,11 @@ luac -p units/pulse_tank.lua weapons/pulse_cannon.lua scripts/pulse_tank.lua \
 
 - [../animations/lua-unit-scripts.md](../animations/lua-unit-scripts.md) · [../weapons/index.md](../weapons/index.md) · [../definitions/weapondefs/index.md](../definitions/weapondefs/index.md)
 - [../cookbook/rotate-turret.md](../cookbook/rotate-turret.md) · [../cookbook/shot-event.md](../cookbook/shot-event.md)
-- [04-first-gadget.md](04-first-gadget.md) — следующий урок.
+
+<div class="lesson-nav" markdown>
+
+[← Первый юнит](02-first-unit.md){ .md-button }
+
+[Далее: Первый гаджет →](04-first-gadget.md){ .md-button .md-button--primary .lesson-next }
+
+</div>

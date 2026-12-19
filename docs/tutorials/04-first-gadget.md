@@ -1,3 +1,8 @@
+---
+hide:
+  - footer
+---
+
 # Урок 04. Первый гаджет
 
 **Цели:** понять, как `LuaRules` загружает гаджеты, написать synced-гаджет с `GetInfo`, `Initialize`, `GameFrame`, `Shutdown`, добавить чат-команду `/luarules` и перезагрузить его.  
@@ -112,4 +117,11 @@ luac -p LuaRules/Gadgets/tutorial_gadget.lua
 
 - [../gadgets/index.md](../gadgets/index.md) · [../gadgets/lifecycle.md](../gadgets/lifecycle.md) · [../gadgets/gadget-api.md](../gadgets/gadget-api.md) · [../gadgets/synced-vs-unsynced.md](../gadgets/synced-vs-unsynced.md)
 - [../cookbook/read-rules-params.md](../cookbook/read-rules-params.md) · [../cookbook/detect-unit-created.md](../cookbook/detect-unit-created.md)
-- [05-first-widget.md](05-first-widget.md) — следующий урок.
+
+<div class="lesson-nav" markdown>
+
+[← Первое оружие](03-first-weapon.md){ .md-button }
+
+[Далее: Первый виджет →](05-first-widget.md){ .md-button .md-button--primary .lesson-next }
+
+</div>

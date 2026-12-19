@@ -1,146 +1,170 @@
+---
+hide:
+  - footer
+---
+
 # Урок 02. Первый юнит
 
-**Цели:** добавить собственный `UnitDef` в игру, подключить модель, заспавнить юнита и увидеть его в игре.  
-**Статус:** пример статически сверен с `UnitDef.cpp`/`inventory/unitdefs.json`; **в движке не запускался** (`PARTIAL`).
+**Результат:** создадим свой неподвижный юнит с моделью, здоровьем и стоимостью. Научимся менять его характеристики и добавлять на карту во время теста.
 
-## Предварительные знания
+Продолжайте работать с папкой `Recoil/games/minimal-game.sdd` из [предыдущего урока](01-first-game.md).
 
-- Пройден [01-first-game.md](01-first-game.md); вы умеете запускать `minimal-game` и читать `infolog.txt`.
-- Знакомство с форматом `UnitDef`: [../units/what-is-unit.md](../units/what-is-unit.md), [../definitions/unitdefs/index.md](../definitions/unitdefs/index.md).
+## Что такое юнит?
 
-## Как движок находит определения
+Юнит — игровой объект: танк, самолёт, пехотинец или здание. У него есть внешний вид и характеристики. Движок сам создаёт экземпляры юнитов, а мы описываем их свойства.
 
-Basecontent `gamedata/unitdefs.lua` сканирует `units/*.fbi`, затем `units/*.lua` (Lua-файлы перекрывают FBI), после чего выполняет `gamedata/unitdefs_post.lua` ([`unitdefs.lua#L51`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/cont/base/springcontent/gamedata/unitdefs.lua#L51), [`unitdefs.lua#L75`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/cont/base/springcontent/gamedata/unitdefs.lua#L75)). Каждый Lua-файл возвращает таблицу вида `{ [unitName] = { ... } }`; ключи внутри def читаются без учёта регистра.
+Свойства записываются в Lua-файле. Такой набор свойств называется **UnitDef** (определение юнита). Сегодня мы сделаем учебный объект, который не двигается и не атакует. Затем добавим эти возможности.
 
-Движок проверяет, что `objectname` задан и файл `objects3d/<objectname>` (или `.3do`/`.s3o`) существует; иначе unit def удаляется при загрузке ([`unitdefs.lua#L127`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/cont/base/springcontent/gamedata/unitdefs.lua#L127)).
+## 1. Добавьте модель и текстуру
 
-## Шаги
+Откройте скачанные ранее файлы документации, папку `examples/templates/rts-starter/`. В ней уже имеются учебные ассеты, поэтому Blender и генерация моделей пока не нужны.
 
-### 1. Добавьте модель
+Создайте в своей игре папки `objects3d`, `unittextures`, `units` и `weapons`, если их ещё нет. Скопируйте два файла:
 
-Скопируйте учебную модель и текстуру из шаблона `rts-starter` в свой `minimal-game.sdd`:
+| Из шаблона rts-starter | В ваш minimal-game.sdd |
+|---|---|
+| [objects3d/starter_tank.s3o](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/templates/rts-starter/objects3d/starter_tank.s3o) | `objects3d/starter_tank.s3o` |
+| [unittextures/starter_unit.tga](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/templates/rts-starter/unittextures/starter_unit.tga) | `unittextures/starter_unit.tga` |
 
-```bash
-cp examples/templates/rts-starter/objects3d/starter_tank.s3o  /path/to/minimal-game.sdd/objects3d/
-cp examples/templates/rts-starter/unittextures/starter_unit.tga /path/to/minimal-game.sdd/unittextures/
-```
+Модель задаёт форму юнита, а текстура — изображение на его поверхности. Файл S3O содержит ссылку на текстуру. Не переименовывайте её отдельно от модели.
 
-Можно также сгенерировать их скриптом `examples/templates/rts-starter/tools/generate_assets.py`.
+## 2. Опишите юнит
 
-### 2. Создайте `units/light_turret.lua`
+В папке `units` создайте файл `light_turret.lua` и вставьте код целиком:
 
 ```lua
--- units/light_turret.lua
 return {
     light_turret = {
-        name        = "Light Turret",
-        description = "Учебная статичная турель (первый юнит).",
-        objectname  = "starter_tank.s3o",
-        script      = "none.lua", -- NullUnitScript: движок не ищет .cob
+        name = "Light Turret",
+        description = "My first unit",
+        objectname = "starter_tank.s3o",
+        script = "none.lua",
 
-        health      = 450,
-        metalcost   = 90,
-        energycost  = 60,
-        buildtime   = 120,
+        health = 450,
+        metalcost = 90,
+        energycost = 60,
+        buildtime = 120,
 
-        canmove     = false,
-        canattack   = false,
-        canguard    = false,
-        canpatrol   = false,
-
-        footprintx  = 2,
-        footprintz  = 2,
-        yardmap     = "oooo oooo",
-
+        canmove = false,
+        canattack = false,
+        footprintx = 2,
+        footprintz = 2,
         sightdistance = 380,
 
-        explodeas     = "noweapon",
+        explodeas = "noweapon",
         selfdestructas = "noweapon",
-
-        customparams = {
-            role = "tutorial_turret",
-        },
     },
 }
 ```
 
-Пояснения:
-- `script = "none.lua"` — движок обрабатывает только `.cob`-скрипты напрямую; для не-`.cob` возвращается `CNullUnitScript`, предупреждений о скрипте нет ([`UnitScriptFactory.cpp#L31`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/Scripts/UnitScriptFactory.cpp#L31)). В уроке 03 мы заменим это на Lua unit script.
-- `canmove = false` и `speed = 0` по умолчанию → `RequireMoveDef()` ложно, `MoveDef` не нужен ([`UnitDef.h#L82`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/UnitDef.h#L82)).
-- `yardmap` + неподвижность делают юнит зданием (`IsBuildingUnit()`), но фабрикой он не станет без `isFactory`/`builder` ([`UnitDef.h#L68`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/UnitDef.h#L68)).
-- `explodeas`/`selfdestructas = "noweapon"` — нужна заготовка weapon def, иначе движок пишет ошибку о missing `NOWEAPON` ([`UnitDef.cpp#L655`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/UnitDef.cpp#L655)). Добавьте `weapons/noweapon.lua`.
+Смысл основных полей:
 
-### 3. Добавьте `weapons/noweapon.lua`
+| Свойство | Что означает |
+|---|---|
+| `light_turret` | Внутреннее имя для команд и скриптов |
+| `name` | Имя, которое увидит игрок |
+| `objectname` | Имя файла модели в `objects3d/` |
+| `health` | Максимальное здоровье |
+| `metalcost`, `energycost` | Стоимость создания в металле и энергии |
+| `buildtime` | Объём работы для строительства, не время в секундах |
+| `canmove`, `canattack` | Может ли юнит двигаться и атаковать |
+| `footprintx`, `footprintz` | Размер занимаемой площади на карте |
+| `sightdistance` | Дальность обзора |
+
+Для этого простого объекта скрипт анимаций пока не нужен. Если убрать модель или ошибиться в её имени, стандартный загрузчик может удалить определение юнита.
+
+## 3. Добавьте заглушку для уничтожения юнита
+
+Два последних поля указывают эффект уничтожения. Пока нам не нужен настоящий эффект, поэтому создадим файл `weapons/noweapon.lua`:
 
 ```lua
--- weapons/noweapon.lua
 return {
     noweapon = {
-        name           = "No Weapon",
-        weapontype     = "Cannon",
-        range          = 1,
-        reloadtime     = 1.0,
+        name = "No Weapon",
+        weapontype = "Cannon",
+        range = 1,
+        reloadtime = 1.0,
         weaponvelocity = 100,
-        damage         = { default = 0 },
-        size           = 1,
-        rgbcolor       = [[0.2 0.2 0.2]],
+        damage = { default = 0 },
+        size = 1,
+        rgbcolor = [[0.2 0.2 0.2]],
     },
 }
 ```
 
-`gamedata/weapondefs.lua` сканирует `weapons/*.lua` и загружает таблицы «имя → def» ([`weapondefs.lua#L70`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/cont/base/springcontent/gamedata/weapondefs.lua#L70)).
+Это не пушка юнита: мы не добавили ему оружие, а заглушка нужна для ссылок `explodeas` и `selfdestructas`.
 
-### 4. Добавьте логирование создания юнита
+Теперь основные новые файлы находятся здесь:
 
-В `LuaRules/Gadgets/hello_world.lua` добавьте:
-
-```lua
-function gadget:UnitCreated(unitID, unitDefID, unitTeam, builderID)
-    local ud = UnitDefs[unitDefID]
-    Spring.Echo("[minimal-game] UnitCreated", unitID, ud and ud.name or "?", "team", unitTeam)
-end
+```text
+minimal-game.sdd/
+├── modinfo.lua
+├── LuaRules/                  (из прошлого урока)
+├── LuaUI/                     (из прошлого урока)
+├── gamedata/                  (из прошлого урока)
+├── units/light_turret.lua
+├── weapons/noweapon.lua
+├── objects3d/starter_tank.s3o
+└── unittextures/starter_unit.tga
 ```
 
-### 5. Запустите и заспавните юнита
+## 4. Создайте юнит на карте
 
-1. Запустите игру как в уроке 01 с `--game "Minimal Recoil Game 0.1.0"`.
-2. В чате включите читы (нужны для `/give`) и выдайте юнита:
+Запустите игру той же командой, что в [уроке 01](01-first-game.md). Начните локальный матч. Откройте игровой чат, обычно клавишей Enter, и введите по очереди:
 
 ```text
 /cheat
 /give light_turret
 ```
 
-Команда `/give` — synced-команда, требующая cheat ([`inventory/commands.json`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/UnitLoader.cpp#L183)); она создаёт юнит на позиции курсора (или `@x,y,z`, если указать).
+Вторая команда создаёт юнит по его внутреннему имени около позиции курсора на карте. Направьте курсор на свободный участок земли. Если локальный тест не начался или нет прав на команды, проверьте журнал и режим запуска.
 
-## Ожидаемый результат
+Ожидаемый результат — на карте появится учебная модель. Вы сможете выделить её; она не будет ездить или стрелять. Команды для тестирования не являются обычным способом производства юнитов в RTS.
 
-- В `infolog.txt` нет ошибок `removed light_turret unit def` / `missing model file` / `Couldn't find WeaponDef NOWEAPON`.
-- В логе появляется строка `[minimal-game] UnitCreated <id> light_turret team 0`.
-- На карте появляется статичная модель танка без анимации (NullUnitScript).
+## 5. Проверьте здоровье и измените его
 
-## Как проверить статически
+Закройте матч. В `units/light_turret.lua` найдите `health = 450` и замените на `health = 1000`. Сохраните файл, снова запустите игру и создайте юнит командой `/give light_turret` после включения cheat.
 
-```bash
-luac -p /path/to/minimal-game.sdd/units/light_turret.lua
-luac -p /path/to/minimal-game.sdd/weapons/noweapon.lua
-luac -p /path/to/minimal-game.sdd/LuaRules/Gadgets/hello_world.lua
+Если интерфейс показывает характеристики выделенного юнита, проверьте его здоровье. Для более надёжной проверки добавьте в конец `LuaRules/Gadgets/hello_world.lua`:
+
+```lua
+function gadget:UnitCreated(unitID, unitDefID, unitTeam, builderID)
+    local hp, maxHp = Spring.GetUnitHealth(unitID)
+    Spring.Echo("Created", UnitDefs[unitDefID].name, "max HP:", maxHp)
+end
 ```
 
-## Типичные ошибки
+Перезапустите и создайте объект ещё раз. В `infolog.txt` найдите сообщение `Created light_turret max HP:` со значением 1000. Это событие вызывается для вновь созданных юнитов.
 
-| Проблема | Причина | Решение |
-|---|---|---|
-| `removed light_turret unit def, missing model file` | нет `objects3d/starter_tank.s3o` | скопируйте модель или измените `objectname` |
-| `Couldn't find WeaponDef NOWEAPON` | нет `weapons/noweapon.lua` | добавьте weapon def `noweapon` |
-| юнит не появляется | `/give` без `/cheat` или имя def с ошибкой | включите cheat; проверьте точное имя в логе |
-| `WARNING: Couldn't find a MoveClass...` | `canmove = true` без `movementClass`/movedef | для статичного юнита оставьте `canmove = false`, для мобильного добавьте movedef |
-| `isFactory` не работает | для фабрики нужны `builder`, `yardMap`, `buildOptions` | см. [../units/builders-and-factories.md](../units/builders-and-factories.md) |
+## Если юнит не появился
 
-**Проверьте имена полей:** ключи `UnitDef` в Lua-файле и в `UnitDefs[id]` различаются регистром/именами (`metalcost` → `metalCost`, `buildtime` → `buildTime`, `sightdistance` → `sightDistance`, `workertime` → `buildSpeed`); подробнее [../units/what-is-unit.md](../units/what-is-unit.md) и [../definitions/unitdefs/index.md](../definitions/unitdefs/index.md).
+| Симптом | Что проверить |
+|---|---|
+| `missing model file` | Имя модели и папку `objects3d` |
+| `missing NOWEAPON` | Файл `weapons/noweapon.lua` |
+| Ошибка Lua | Запятые, кавычки и фигурные скобки в файлах |
+| Команда не работает | Матч начался, cheat включён, имя `light_turret` написано правильно |
 
-## Ссылки
+## Проверьте себя
 
-- [../units/what-is-unit.md](../units/what-is-unit.md) · [../units/lifecycle.md](../units/lifecycle.md) · [../definitions/unitdefs/index.md](../definitions/unitdefs/index.md)
-- [`UnitDef.cpp`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/UnitDef.cpp#L274), [`gamedata/unitdefs.lua`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/cont/base/springcontent/gamedata/unitdefs.lua#L51)
-- [03-first-weapon.md](03-first-weapon.md) — следующий урок.
+- [ ] Я понимаю разницу между моделью и UnitDef.
+- [ ] Я создал свой юнит на карте.
+- [ ] Я изменил его здоровье и проверил результат.
+
+В следующем уроке сделаем юнит, который может двигаться и атаковать, и познакомимся с определениями оружия и скриптами юнитов.
+
+??? note "Источники и проверка"
+    - [UnitDef: чтение name, health, metalCost](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/UnitDef.cpp).
+    - [Загрузчик определений и проверка модели](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/cont/base/springcontent/gamedata/unitdefs.lua).
+    - [Загрузчик оружия](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/cont/base/springcontent/gamedata/weapondefs.lua).
+    - [Отдельный проект первого юнита](../projects/03-first-unit.md) и [его сохранённый headless-лог](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/reports/runtime/examples/03-first-unit.log) — лог подтверждает загрузку, не визуальное отображение юнита.
+    - [Справочник свойств UnitDef](../definitions/unitdefs/index.md), [модели](../models/index.md).
+    - Файлы модели и текстуры подтверждены в репозитории. Сам пошаговый пример и его отображение в игре отдельно не проверены (PARTIAL).
+
+<div class="lesson-nav" markdown>
+
+[← Первая игра](01-first-game.md){ .md-button }
+
+[Далее: первое оружие →](03-first-weapon.md){ .md-button .md-button--primary .lesson-next }
+
+</div>

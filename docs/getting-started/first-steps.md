@@ -1,216 +1,100 @@
-# Первые шаги: установка, каталоги данных, первый запуск
+---
+hide:
+  - footer
+---
 
-После этого руководства вы сможете определить, куда установить игру и карту, запустить матч и найти журнал ошибок.
+# Первые шаги: установка движка
 
-**Перед началом:** скачайте [готовую сборку](../installation/prebuilt.md), подготовьте совместимую игру и карту.
+В этом курсе мы сделаем маленькую RTS-игру с нуля на основе учебного шаблона. Начнём с установки, запустим пустую карту, затем добавим свой юнит, модель и игровые механики.
 
-!!! tip "Быстрый маршрут"
-    Для обычного первого запуска достаточно распаковать движок, поместить игру в `games/`, карту в `maps/` и перейти к разделу «Первый запуск». Для диагностики используйте `infolog.txt`.
+**Знать C++ не нужно.** Мы будем редактировать обычные файлы и постепенно изучать Lua. Сложные термины объясняются по мере необходимости.
 
-Технические ссылки и прежние отметки проверки собраны в конце страницы.
+## Что понадобится
 
-## 1. Что лежит в установке
+- Компьютер с Windows или Linux и рабочими драйверами видеокарты.
+- Редактор кода, например VS Code. Скачайте его с [официального сайта](https://code.visualstudio.com/).
+- Готовый движок Recoil версии **2026.11.11**.
+- Одна карта для тестирования.
 
-Официальный релиз `2026.11.11` для Linux (и аналогично Windows) после
-распаковки `.7z` содержит переносимую установку (`INSTALL_PORTABLE=ON` по
-умолчанию в CMake). В корне установки находятся:
+## 1. Скачайте движок
+
+Откройте [страницу релиза Recoil 2026.11.11](https://github.com/beyond-all-reason/RecoilEngine/releases/tag/2026.11.11). В списке Assets выберите архив для своей системы:
+
+| Система | Архив |
+|---|---|
+| Windows (обычный 64-битный ПК) | `recoil_2026.11.11_amd64-windows.7z` |
+| Linux (обычный 64-битный ПК) | `recoil_2026.11.11_amd64-linux.7z` |
+| Linux ARM64 | `recoil_2026.11.11_arm64-linux.7z` |
+
+Распакуйте архив целиком в папку, например `Recoil`, в которой у вас есть права на запись. Не переносите только исполняемый файл: остальные файлы тоже нужны для запуска.
+
+Если не получается распаковать архив или движок не запускается, смотрите [готовые сборки](../installation/prebuilt.md).
+
+## 2. Разберитесь с папками
+
+Откройте распакованную папку. Для начала нас интересуют только эти элементы (на Windows программа называется `spring.exe`):
 
 ```text
-recoil-install/
-├── spring                     # основной бинарник (окно, OpenGL, звук, UI)
-├── spring-headless            # симуляция без рендера/звука
-├── spring-dedicated           # ретрансляция сетевого трафика без симуляции
-├── pr-downloader              # загрузчик контента Rapid
-├── libunitsync.so             # библиотека для лобби/сканеров (на Windows — .dll)
-├── springsettings.cfg         # конфиг в portable-режиме (создаётся CMake)
-├── base/                      # basecontent: springcontent.sdz, maphelper.sdz, ...
-├── games/                     # игры: .sd7/.sdz/.sdd
-├── maps/                      # карты: .sd7/.sdz/.sdd
-├── AI/                        # интерфейсы и Skirmish AI
-├── LuaUI/                     # базовые LuaUI-файлы/шрифты/иконки
-├── examples/Widgets/          # примеры виджетов
-├── doc/                       # документация/лицензии
-└── files.md5.gz               # контрольные суммы файлов (если есть в архиве)
+Recoil/
+├── spring          ← сам движок (Linux)
+├── base/           ← файлы, которые предоставляет движок
+├── games/          ← наши игры
+└── maps/           ← карты, на которых мы играем
 ```
 
-`spring --version` в проверочном бинарнике вернул `spring version
-2026.11.11`, а `spring-headless --version` —
-`spring-headless version 2026.11.11 (Headless)`. Список флагов обоих
-бинарников совпадает в основной части (`inventory/runtime/help.txt`).
+Если `games` или `maps` отсутствуют, создайте их самостоятельно. Папку `base` пока не изменяйте.
 
-## 2. Где движок ищет данные (DataDirLocater)
+## 3. Проверьте запуск
 
-Порядок построения списка каталогов данных (`DataDirLocater::LocateDataDirs`):
+В терминале откройте папку Recoil. В Windows можно открыть папку в Проводнике и ввести `powershell` в адресную строку. В Linux откройте терминал в этой папке.
 
-1. **Уровень 1 — явно заданный записываемый каталог**:
-   `--write-dir <path>` (`FLAGS_write_dir`), затем переменная окружения
-   `SPRING_WRITEDIR`.
-2. **Уровень 2**:
-   - в **режиме изоляции** (`--isolation`, `--isolation-dir`,
-     `SPRING_ISOLATED`, либо файл `isolated.txt` рядом с бинарником) —
-     только указанный каталог (или каталог бинарника);
-   - иначе: portable-режим (если бинарник и `libunitsync` лежат рядом,
-     рядом есть `springsettings.cfg`, и каталог доступен на запись), затем
-     домашние каталоги и системные `datadir`.
-3. **Уровень 3 — дополнительные источники**: `SPRING_DATADIR`,
-   переменная `SpringData` из конфига.
+=== "Windows (PowerShell)"
 
-Первый доступный для записи каталог становится **write dir**; движок
-делает `chdir` в него (`ChangeCwdToWriteDir`), поэтому `infolog.txt` и
-относительные пути создаются там.
+    ```powershell
+    .\spring.exe --version
+    ```
 
-### Домашние каталоги (без изоляции)
+=== "Linux"
 
-- **Linux**: `${XDG_CONFIG_HOME:-~/.config}/spring` и `~/.spring`;
-  также читается `/etc/spring/datadir` и `SPRING_DATADIR`/`SpringData`.
-- **Windows**: `%USERPROFILE%\Documents\My Games\Spring`,
-  `%USERPROFILE%\Documents\Spring`, `%ProgramData%\Spring`.
-- **Portable**: каталог рядом с бинарником, если выполнены условия выше
-  (в проверочном runtime-каталоге `libunitsync.so` и `springsettings.cfg`
-  лежат рядом, поэтому он квалифицируется как portable data dir).
+    ```bash
+    ./spring --version
+    ```
 
-## 3. Изоляция, запись и конфигурация
+Ожидаемый результат: строка с версией `2026.11.11`. Если Linux сообщает, что нет разрешения на исполнение, выполните `chmod +x spring` и повторите команду.
 
-```bash
-# Изолированный запуск: читать контент только из /media/game, писать в /tmp/wd
-./spring --isolation --isolation-dir /media/game --write-dir /tmp/wd
-```
+Движок и игра — разные вещи. Движок умеет показывать карту и управлять игровыми объектами, но собственные правила, юниты и другие данные мы добавим на следующем уроке.
 
-- `--isolation` / `--isolation-dir` ограничивают **поиск** игр и карт.
-- `--write-dir` задаёт **куда писать** (логи, кеш, скриншоты, сохранения).
-- Эти параметры решают разные задачи, поэтому их можно использовать вместе.
-- Без `--write-dir` в обычном режиме используется первый доступный для
-  записи домашний/системный каталог; если такого нет, движок выбрасывает
-  `content_error` с подсказкой (`DataDirLocater::Check`).
+## 4. Скачайте карту
 
-### Файлы конфигурации
+Официальное руководство Recoil рекомендует [каталог карт Beyond All Reason](https://www.beyondallreason.info/maps). Выберите небольшую совместимую карту, скачайте её архив `.sd7` или `.sdz` и положите в папку `maps/` без распаковки. Запишите отображаемое название карты и её версию — они понадобятся на следующем уроке.
 
-`ConfigLocater` ищет в write dir и дополнительных data dir:
+Карты не входят в учебный шаблон. Совместимость конкретной карты с минимальным проектом нужно проверить при запуске.
 
-- `springsettings.cfg` (основной файл; в portable-установке — рядом с
-  бинарником);
-- `springsettings-<version>.cfg` (версионный override);
-- на Unix дополнительно `springrc` / `.springrc` (более низкий приоритет,
-  чем `springsettings.cfg`).
+## 5. Подготовьте учебные файлы
 
-Флаг `--config <file>` задаёт **exclusive configuration file** (см.
-`--help` и `SpringApp.cpp` L149). `--safemode` включает источник
-`SafemodeConfigSource` с «безопасными» значениями ряда настроек.
+Откройте [репозиторий документации](https://github.com/Sesdear/Recoil-Engine-Documentation), нажмите **Code → Download ZIP** и распакуйте архив в отдельную папку. Если пользуетесь Git, можете клонировать репозиторий вместо скачивания ZIP.
 
-`infolog.txt` создаётся в текущем рабочем каталоге после
-`ChangeCwdToWriteDir` (`CLogOutput` устанавливает имя `infolog.txt`); ищите
-его в **write dir**. В проверочном runtime-каталоге уже присутствует
-`infolog.txt`, что подтверждает расположение.
+Внутри находятся папки `examples/templates/minimal-game` (каркас игры) и `examples/templates/rts-starter` (готовые учебные модели и другие файлы). Оставьте их под рукой.
 
-## 4. Первый запуск
+## Проверьте себя
 
-### Вариант А: игра и карта указаны явно
+- [ ] Движок распакован и команда `--version` работает.
+- [ ] Папки `games` и `maps` существуют.
+- [ ] Карта скачана и лежит в `maps`.
+- [ ] Учебные файлы распакованы.
 
-```bash
-./spring --game "Minimal Recoil Game 0.1.0" --map "<имя карты>"
-```
+На следующем уроке мы создадим папку своей игры и запустим её на карте.
 
-`--game` и `--map` используются вместе: `SpringApp::Startup` при пустом
-позиционном аргументе и наличии обоих флагов создаёт минимальный
-start-script через `StartScriptGen::CreateMinimalSetup` и запускает матч без
-меню. Имя игры — это `<name> <version>` из `modinfo.lua` (например,
-`"Minimal Recoil Game 0.1.0"`), имя карты — отображаемое имя карты из
-`mapinfo.lua`.
+??? note "Технические подробности и источники"
+    - [Официальное руководство по первому запуску](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/doc/site/content/docs/guides/getting-started/first-steps-with-the-engine.md).
+    - [Справочник запуска, каталогов и журналов](launch-reference.md).
+    - [Все параметры командной строки](cli.md).
+    - Версия закреплена на коммите `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`. Новый пошаговый маршрут отдельно на Windows и Linux пока не прогонялся.
 
-### Вариант Б: запуск без аргументов
+<div class="lesson-nav" markdown>
 
-`./spring` без `--game`/`--map` открывает меню (`LuaMenu`, если доступно
-меню, иначе старый `SelectMenu` или `defaultstartscript.txt`). В
-headless-бинарнике интерактивное меню недоступно — нужен start-script,
-save/demo или `--game` + `--map` (иначе будет ошибка).
+[← К началу курса](index.md){ .md-button }
 
-### Вариант В: start-script или реплей
+[Далее: первая игра →](../tutorials/01-first-game.md){ .md-button .md-button--primary .lesson-next }
 
-Позиционный аргумент `./spring <script.txt|demo.sdfz>` интерпретируется
-как start-script, демо/реплей (`.sdfz`/демо-расширение), save-файл
-(`.ssf`/`.slsf`) или `spring://` URL. Подробнее см. [cli.md](cli.md).
-
-## 5. Карты и контент
-
-- Карта обязательна для матча. Карты кладутся в `maps/` (или указываются
-  лобби/start-script); игры — в `games/`.
-- Для разработки используйте каталог-архив `.sdd` (обычная папка с
-  суффиксом `.sdd`) — изменения подхватываются без упаковки. Базовая
-  структура: `games/MyGame.sdd/{modinfo.lua, LuaRules/, LuaUI/, gamedata/, ...}`.
-- Если нет карты, движок не сможет запустить матч; примеры в этом
-  репозитории не включают карты.
-
-## 6. Проверка окружения без матча
-
-Полезные команды, не требующие карты/окна:
-
-```bash
-./spring --version
-./spring --help
-./spring --list-config-vars | head
-./spring --list-def-tags | head
-./spring --list-synced-commands | head
-./spring --list-unsynced-commands | head
-./spring --sync-version
-```
-
-В проверочном бинарнике `--version` выводит `spring version 2026.11.11`;
-в `inventory/runtime/` сохранены снимки вывода `--list-*`. Команда
-`--list-ceg-classes` в этом бинарнике, согласно `ENGINE_VERSION.md`,
-завершается segfault — учитывайте это при автоматизации.
-
-## 7. Типичные проблемы первого запуска
-
-| Симптом | Причина | Решение |
-|---|---|---|
-| «Not a single writable data directory found!» | Нет доступного для записи каталога данных | Запустите из записываемого каталога, укажите `--write-dir`, `SPRING_WRITEDIR`, `SpringData=` в конфиге или `isolated.txt` |
-| Игра не находится | Неверный каталог/имя архива или нет `modinfo.lua` с `name`/`modtype` | Проверьте `games/`, `modinfo.lua`, режим `--isolation`; см. `ArchiveScanner.cpp` L74-L87, L221-L247 |
-| Карта не находится | Нет карты в `maps/` или неверное имя | Добавьте карту, проверьте `--map`; см. `first-steps-with-the-engine.md` L272-L286 |
-| Нет `infolog.txt` рядом с бинарником | Текущий каталог изменён на write dir | Ищите `infolog.txt` в write dir (`--write-dir` / portable / `~/.spring` и т. п.) |
-| Headless не открывает меню | Интерактивный режим недоступен | Укажите `--game` + `--map`, start-script, demo или save |
-
-См. также: [cli.md](cli.md), [hello-world.md](hello-world.md),
-[../installation/prebuilt.md](../installation/prebuilt.md),
-[../project-structure/directory-layout.md](../project-structure/directory-layout.md).
-
-## Ссылки на источники (pinned commit)
-
-### Привязка источников к разделам
-
-- **1. Что лежит в установке** — Источники: `CMakeLists.txt` L127-L145, L711-L716 (portable install dirs); `rts/builds/legacy/CMakeLists.txt`, `rts/builds/headless/CMakeLists.txt`, `rts/builds/dedicated/CMakeLists.txt`; `docker-build-v2/scripts/package.sh` L8-L26; runtime-каталог `/tmp/opencode/engine-bin`; `inventory/runtime/help.txt`, `version.txt`, `headless-version.txt`. `VERIFIED_SOURCE` / `VERIFIED_RUNTIME`.
-
-- **Домашние каталоги (без изоляции)** — Источники: `rts/System/FileSystem/DataDirLocater.cpp` L107-L127 (env `SPRING_ISOLATED`/`isolated.txt`), L290-L356 (HomeDirs/ShareDirs), L391-L444 (приоритет уровней), L491-L545 (`ChangeCwdToWriteDir`, `IsPortableMode`), L581-L590 (`GetDataDirRoots`); `doc/site/content/docs/guides/getting-started/first-steps-with-the-engine.md` L22-L124. `VERIFIED_SOURCE` / `DOCUMENTED`.
-
-- **Файлы конфигурации** — Источники: `rts/System/Config/ConfigLocater.cpp` L34-L92; `rts/System/Config/ConfigHandler.cpp` L90-L150; `rts/System/LogOutput.cpp` L122-L127; `rts/System/SpringApp.cpp` L488-L500, L591-L594; runtime `inventory/runtime/`; `help.txt` (`-config`). `VERIFIED_SOURCE` / `VERIFIED_RUNTIME`.
-
-- **Вариант А: игра и карта указаны явно** — Источники: `rts/System/SpringApp.cpp` L719-L735; `rts/System/StartScriptGen.cpp` L23-L60; `rts/System/FileSystem/ArchiveScanner.cpp` L129-L200 (формирование `name + " " + version`). `VERIFIED_SOURCE`.
-
-- **Вариант Б: запуск без аргументов** — Источники: `rts/System/SpringApp.cpp` L667-L700 (`LoadSpringMenu`), L704-L750; `doc/site/content/docs/guides/getting-started/first-steps-with-the-engine.md` L272-L290. `VERIFIED_SOURCE` / `DOCUMENTED`.
-
-- **Вариант В: start-script или реплей** — Источники: `rts/System/SpringApp.cpp` L704-L787; `rts/System/LoadSave/DemoFileExtension.cpp`; `doc/site/content/articles/start-script-format.md`. `VERIFIED_SOURCE` / `DOCUMENTED`.
-
-- **5. Карты и контент** — Источники: `doc/site/content/docs/guides/getting-started/first-steps-with-the-engine.md` L133-L218, L272-L290; `rts/System/FileSystem/Archives/DirArchive.cpp` L15-L50 (`.sdd` — каталог). `DOCUMENTED` / `VERIFIED_SOURCE`.
-
-- **6. Проверка окружения без матча** — Источники: `rts/System/SpringApp.cpp` L138-L164, L474-L575; runtime `inventory/runtime/help.txt`, `version.txt`, `configs.json`, `source-files.json`; `ENGINE_VERSION.md` (раздел «Известные ограничения»). `VERIFIED_RUNTIME`.
-
-- **7. Типичные проблемы первого запуска** — Источники: `rts/System/FileSystem/DataDirLocater.cpp` L449-L490; `rts/System/FileSystem/ArchiveScanner.cpp` L74-L87, L221-L247; `rts/System/SpringApp.cpp` L667-L700; `doc/site/content/docs/guides/getting-started/first-steps-with-the-engine.md` L319-L340. `VERIFIED_SOURCE` / `DOCUMENTED`.
-
-### Прямые ссылки
-
-Все ссылки ниже указывают на коммит `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`:
-
-- [`CMakeLists.txt L127`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/CMakeLists.txt#L127)
-- [`rts/builds/legacy/CMakeLists.txt`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/builds/legacy/CMakeLists.txt)
-- [`rts/builds/headless/CMakeLists.txt`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/builds/headless/CMakeLists.txt)
-- [`rts/builds/dedicated/CMakeLists.txt`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/builds/dedicated/CMakeLists.txt)
-- [`rts/System/FileSystem/DataDirLocater.cpp L107`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/FileSystem/DataDirLocater.cpp#L107)
-- [`rts/System/Config/ConfigLocater.cpp L34`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/Config/ConfigLocater.cpp#L34)
-- [`rts/System/Config/ConfigHandler.cpp L90`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/Config/ConfigHandler.cpp#L90)
-- [`rts/System/LogOutput.cpp L122`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/LogOutput.cpp#L122)
-- [`rts/System/SpringApp.cpp L488`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/SpringApp.cpp#L488)
-- [`rts/System/StartScriptGen.cpp L23`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/StartScriptGen.cpp#L23)
-- [`rts/System/FileSystem/ArchiveScanner.cpp L129`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/FileSystem/ArchiveScanner.cpp#L129)
-- [`rts/System/LoadSave/DemoFileExtension.cpp`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/LoadSave/DemoFileExtension.cpp)
-- [`doc/site/content/articles/start-script-format.md`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/doc/site/content/articles/start-script-format.md)
-- [`rts/System/FileSystem/Archives/DirArchive.cpp L15`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/FileSystem/Archives/DirArchive.cpp#L15)
-- [`rts/System/FileSystem/ArchiveScanner.cpp L74`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/FileSystem/ArchiveScanner.cpp#L74)
+</div>

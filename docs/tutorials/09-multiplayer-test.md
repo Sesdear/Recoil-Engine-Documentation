@@ -1,3 +1,8 @@
+---
+hide:
+  - footer
+---
+
 # Урок 09. Проверка мультиплеера и синхронизации
 
 **Цели:** научиться запускать матч с несколькими клиентами/сервером, проверять синхронность Lua-логики, находить desync и тестировать UI-сообщения.  
@@ -171,4 +176,11 @@ end
 ## Ссылки
 
 - [../multiplayer/index.md](../multiplayer/index.md) · [../multiplayer/architecture.md](../multiplayer/architecture.md) · [../multiplayer/dedicated-server.md](../multiplayer/dedicated-server.md) · [../multiplayer/guide-infrastructure.md](../multiplayer/guide-infrastructure.md) · [../networking/desync.md](../networking/desync.md)
-- [10-optimization.md](10-optimization.md) — следующий урок.
+
+<div class="lesson-nav" markdown>
+
+[← AI-противник](08-ai-opponent.md){ .md-button }
+
+[Далее: Оптимизация →](10-optimization.md){ .md-button .md-button--primary .lesson-next }
+
+</div>

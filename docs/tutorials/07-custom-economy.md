@@ -1,3 +1,8 @@
+---
+hide:
+  - footer
+---
+
 # Урок 07. Своя экономика
 
 **Цели:** сделать «исследовательские очки» (произвольный ресурс) в synced-гаджете, начислять их за уничтожение врагов, публиковать через `RulesParam` и показывать в HUD; добавить трату очков на бонус металла.  
@@ -171,4 +176,11 @@ luac -p LuaRules/Gadgets/research_economy.lua
 ## Ссылки
 
 - [../cookbook/custom-resource.md](../cookbook/custom-resource.md) · [../cookbook/read-rules-params.md](../cookbook/read-rules-params.md) · [../gadgets/communication.md](../gadgets/communication.md)
-- [08-ai-opponent.md](08-ai-opponent.md) — следующий урок.
+
+<div class="lesson-nav" markdown>
+
+[← HUD и команды](06-hud-and-commands.md){ .md-button }
+
+[Далее: AI-противник →](08-ai-opponent.md){ .md-button .md-button--primary .lesson-next }
+
+</div>
