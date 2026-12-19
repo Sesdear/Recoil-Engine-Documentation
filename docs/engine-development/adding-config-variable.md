@@ -1,9 +1,8 @@
 # Добавление конфигурационной переменной (`CONFIG`)
 
-> Источники: `rts/System/Config/ConfigVariable.{h,cpp}`, `ConfigHandler.{h,cpp}`, `ConfigLocater.cpp`,
-> `ConfigSource.cpp`, `rts/System/GlobalConfig.{h,cpp}`, `rts/System/SpringApp.cpp`,
-> `rts/System/Threading/ThreadPool.cpp`, `rts/System/Config/ConfigHandler.cpp`. Pinned commit
-> `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`.
+Страница описывает, как объявить новую настройку в `springsettings.cfg`, прочитать её в C++ и при необходимости поддержать изменение без перезапуска. Она нужна разработчику движка, который добавляет настройку подсистеме или моду и хочет, чтобы она была видна в `--list-config-vars` и документации.
+
+Версия движка: `2026.11.11`, pinned commit `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`.
 
 ## 1. Как устроены config vars
 
@@ -44,8 +43,7 @@ CONFIG(bool, EnableExampleFeature)
 ```
 
 Правила:
-- `type` — один из `bool`, `int`, `unsigned`, `float`, `double`, `std::string` (тип должен поддерживаться
-  `TypedStringConvertibleOptionalValue`/потоковым вводом-выводом);
+- `type` — тип значения: в коде движка используются `bool`, `int`, `unsigned`, `float`, `std::string`; `TypedStringConvertibleOptionalValue<T>` преобразует значение через поток (`operator<<`/`operator>>`), а `ConfigHandler` предоставляет геттеры `GetBool/GetInt/GetUnsigned/GetFloat/GetString` (отдельного `GetDouble` нет);
 - указывайте `minimumValue`/`maximumValue` для числовых значений и `description` (обязательно для UX/документации);
 - если переменная должна иметь другое значение в `safemode`/`headless`/`dedicated`, задайте
   `.safemodeValue(...)`/`.headlessValue(...)`/`.dedicatedValue(...)` (пример: `HostIPDefault` — `dedicatedValue("")`,
@@ -116,3 +114,25 @@ config (с файловой блокировкой read-modify-write), `notify=f
 - Изменение значения во время матча может повлиять на детерминизм, если переменная используется в симуляции;
   synced-настройки должны меняться только синхронно (команда/сеть) или не влиять на разные клиенты по-разному.
 - Сборка/проверка патча не выполнялась (`EXPERIMENTAL`).
+
+## Связанные материалы
+
+- [../configuration/engine-config.md](../configuration/engine-config.md) — справочник существующих config variables.
+- [../engine-internals/entry-point-and-init.md](../engine-internals/entry-point-and-init.md) — порядок инициализации и загрузки конфигурации.
+- [../engine-internals/extension-points.md](../engine-internals/extension-points.md) — место `CONFIG` среди точек расширения.
+- [adding-game-command.md](adding-game-command.md) — как добавить команду `/...`, меняющую настройку.
+- [build-and-test.md](build-and-test.md) — сборка и проверка изменений.
+- [patches/example-add-config-variable.patch](patches/example-add-config-variable.patch) — демонстрационный патч (`EXPERIMENTAL`).
+
+## Следующий шаг
+
+[Добавить поле в определения (`DEFTAG`/`WEAPONTAG`) →](adding-definition-tag.md)
+
+??? info "Источники и проверка достоверности"
+    Pinned commit `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00` (`2026.11.11`).
+
+    Файлы-источники: `rts/System/Config/ConfigVariable.{h,cpp}`, `ConfigHandler.{h,cpp}`, `ConfigLocater.cpp`, `ConfigSource.cpp`, `rts/System/GlobalConfig.{h,cpp}`, `rts/System/SpringApp.cpp`, `rts/System/Threading/ThreadPool.cpp`, `rts/System/StringConvertibleOptionalValue.h`.
+
+    Ключевые ссылки: [ConfigVariable.h:218](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/Config/ConfigVariable.h#L218), [ConfigVariable.h:114](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/Config/ConfigVariable.h#L114), [ConfigVariable.h:42](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/Config/ConfigVariable.h#L42), [ConfigHandler.cpp:78](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/Config/ConfigHandler.cpp#L78), [ConfigVariable.cpp:137](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/Config/ConfigVariable.cpp#L137), [SpringApp.cpp:523](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/SpringApp.cpp#L523), [ConfigLocater.cpp:35](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/Config/ConfigLocater.cpp#L35), [ConfigHandler.cpp:15](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/Config/ConfigHandler.cpp#L15), [ConfigHandler.h:44](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/Config/ConfigHandler.h#L44), [ConfigHandler.cpp:298](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/Config/ConfigHandler.cpp#L298), [GlobalConfig.cpp:125](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/GlobalConfig.cpp#L125).
+
+    Статус: макрос `CONFIG`, загрузка/чтение, наблюдатели и варианты значений — `VERIFIED_SOURCE`; пример патча — `EXPERIMENTAL`. Уточнено по `ConfigVariable.h` и `StringConvertibleOptionalValue.h`: `ConfigVariableBuilder` поддерживает `.deprecated(bool)`, а набор типов в движке ограничен `bool/int/unsigned/float/std::string`.

@@ -1,9 +1,6 @@
 # Сетевой протокол и сообщения
 
-> Все факты ниже проверены по pinned-коммиту `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`.
-> Основные источники: `rts/Net/Protocol/NetMessageTypes.h`, `BaseNetProtocol.{h,cpp}`,
-> `rts/System/Net/{PackPacket,UnpackPacket,RawPacket,ProtocolDef,UDPConnection,UDPListener}`, `rts/Net/GameServer.cpp`,
-> `rts/Net/NetCommands.cpp`, `rts/Game/GameData.cpp`, `rts/Game/ChatMessage.*`.
+Страница описывает сетевой протокол Recoil Engine `2026.11.11`: два уровня пакетов (прикладное сообщение → chunk → UDP Packet), формат каждого уровня, таблицу `NETMSG_*` и ограничения на размеры/длины. Она нужна разработчику движка или инструментов, который разбирает трафик, добавляет сообщение или диагностирует ошибки разбора. Все факты ниже проверены по pinned-коммиту `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`.
 
 ## 1. Два уровня пакетов
 
@@ -139,7 +136,7 @@
 | Chunk data | `maxChunkSize = 254`, `chunkSize` — uint8, `Chunk::maxSize = 254` | [UDPConnection.cpp:26](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/Net/UDPConnection.cpp#L26), [UDPConnection.h:30](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/Net/UDPConnection.h#L30) | `VERIFIED_SOURCE` |
 | UDP packet buffer | `udpMaxPacketSize = 4096`; `mtu` из `MaximumTransmissionUnit` (default 1400, min 400) | [UDPConnection.cpp:25](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/Net/UDPConnection.cpp#L25), [GlobalConfig.cpp:34](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/GlobalConfig.cpp#L34) | `VERIFIED_SOURCE` |
 | Игроки | `MAX_PLAYERS = 251`, `playerNum` — `uint8` в пакетах, `SERVER_PLAYER = 255` | [GlobalConstants.h:87](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Misc/GlobalConstants.h#L87), [GameServer.h:32](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Net/GameServer.h#L32) | `VERIFIED_SOURCE` |
-| Команды/команды AI | `MAX_TEAMS = 255`, `MAX_AIS = 255`, `MAX_WEAPONS_PER_UNIT = 32` | [GlobalConstants.h:77](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Misc/GlobalConstants.h#L77), [GlobalConstants.h:96](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Misc/GlobalConstants.h#L96) | `VERIFIED_SOURCE` |
+| Команды/AI | `MAX_TEAMS = 255`, `MAX_AIS = 255`, `MAX_WEAPONS_PER_UNIT = 32` | [GlobalConstants.h:77](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Misc/GlobalConstants.h#L77), [GlobalConstants.h:96](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Misc/GlobalConstants.h#L96) | `VERIFIED_SOURCE` |
 | Юниты/фичи в ID-пространстве | `MAX_UNITS = 32000`, `MAX_FEATURES = 32000`; `static_assert(MAX_UNITS + MAX_FEATURES < uint16_t max)` — протокол пакует их вместе в 16 бит | [GlobalConstants.h:114](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Misc/GlobalConstants.h#L114) | `VERIFIED_SOURCE` |
 | Проекты/снаряды | `MAX_PROJECTILES = 128000` | [GlobalConstants.h:116](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Misc/GlobalConstants.h#L116) | `VERIFIED_SOURCE` |
 | Параметры команды | `MAX_COMMAND_PARAMS = 8`; в сети число параметров `uint32` (теоретически больше, но движок ограничивает структуру `Command`) | [Command.h:146](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/CommandAI/Command.h#L146) | `VERIFIED_SOURCE` |
@@ -174,3 +171,36 @@
 - Синхропроверки и диагностика desync — [../networking/desync.md](../networking/desync.md).
 - Обработка команд на клиенте/сервере — [../engine-internals/commands.md](../engine-internals/commands.md).
 - Сериализация/сохранения (`creg`) — [replays.md](replays.md) и [../engine-development/adding-definition-tag.md](../engine-development/adding-definition-tag.md).
+
+## 7. Типичные ошибки
+
+| Ошибка | Что не так | Как правильно |
+|---|---|---|
+| Ориентироваться только на комментарии в `NetMessageTypes.h` | Комментарии местами устарели (например, формат `GAMEDATA`/`CREATE_NEWPLAYER`) | Сверяйте `BaseNetProtocol.cpp`, `ProtocolDef.cpp`, `GameData.cpp` |
+| Менять формат сообщения, не обновив `ProtocolDef` | Клиент неверно определит длину и потеряет поток | Обновляйте регистрацию длины (`>0`, `-1`, `-2`) и проверяйте `UnpackPacket` |
+| Полагаться на 16-битный размер строки без лимита | `uint16 size` ограничивает сообщение 65535 байтами; `Pack` может бросить `PackPacketException` | Проверяйте лимиты и обрабатывайте ошибку |
+| Ждать сетевой порядок байт (big-endian) | `memcpy` без преобразования; `swab` только в демо/статистике | Учитывайте endianness платформы |
+| Ожидать шифрование/сжатие всех сообщений | `zlib` только у `NETMSG_GAMEDATA`; шифрования нет | См. [../networking/index.md](../networking/index.md), [security.md](security.md) |
+| Считать, что `NETMSG_LUAMSG` валидируется движком | Сервер пересылает содержимое без проверки; `playerID` передаётся в `HandleLuaMsg` | Валидируйте отправителя и данные в моде |
+
+## Связанные материалы
+
+- [Multiplayer: обзор и проверка матча](index.md)
+- [Архитектура multiplayer-матча](architecture.md)
+- [Сеть и синхронизация](../networking/index.md)
+- [Детерминизм и отладка desync](../networking/desync.md)
+- [Реплеи и сохранения](replays.md)
+- [Команды движка](../engine-internals/commands.md)
+
+## Следующий шаг
+
+Разберитесь, как поток пакетов превращается в реплей: [Реплеи и сохранения](replays.md).
+
+??? info "Источники и проверка достоверности"
+
+    Все факты проверены по pinned-коммиту `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`
+    (`VERIFIED_SOURCE`, если рядом не указан `DOCUMENTED`).
+
+    Основные источники: `rts/Net/Protocol/NetMessageTypes.h`, `BaseNetProtocol.{h,cpp}`,
+    `rts/System/Net/{PackPacket,UnpackPacket,RawPacket,ProtocolDef,UDPConnection,UDPListener}`, `rts/Net/GameServer.cpp`,
+    `rts/Net/NetCommands.cpp`, `rts/Game/GameData.cpp`, `rts/Game/ChatMessage.*`.

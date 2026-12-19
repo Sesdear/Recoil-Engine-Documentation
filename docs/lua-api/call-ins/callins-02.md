@@ -11,25 +11,54 @@
 
 **call-in** · **VERIFIED_SOURCE**
 
+**Назначение.**
+
+Called once to deliver the gameID
+
+#### Сигнатура
+
 ```lua
 Callins:GameID(gameID: string) -> nil
 ```
 
-Called once to deliver the gameID
+#### Аргументы
 
-**Параметры**
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `gameID` | `string` | да | — | encoded in hex. |
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `gameID` | `string` | да | — | encoded in hex. |
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+#### Возвращаемые значения
 
-**Контексты:** LuaGaia (synced), LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (synced), LuaRules (unsynced), LuaUI
+Не возвращает значений (`nil`).
 
-**Источник:** [rts/Lua/LuaHandle.cpp:927](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandle.cpp#L927)
+#### Контекст выполнения
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- **Доступно в контекстах:** LuaGaia (synced), LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (synced), LuaRules (unsynced), LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
+
+#### Ограничения и примечания
+
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Каркас обработчика события. В гаджете используйте `gadget`, в виджете — `widget`
+function handler:GameID(gameID)
+    -- ...
+end
+```
+
+См. практические руководства: [Gadgets → жизненный цикл](../../gadgets/lifecycle.md), [Widgets → жизненный цикл](../../widgets/lifecycle.md), [События и call-in'ы](../../lua/contexts-overview.md).
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaHandle.cpp:927](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandle.cpp#L927)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -37,19 +66,52 @@ Called once to deliver the gameID
 
 **call-in** · **VERIFIED_SOURCE**
 
-```lua
-Callins:GameLoaded() -> nil
-```
+**Назначение.**
 
 Called once when a game finishes loading from a native save (`.ssf`), paused at the saved frame.
 
 Takes the place of `GameStart`. Not called for old style Lua saves, which use `GameStart` plus `Load`.
 
-**Контексты:** LuaGaia (synced), LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (synced), LuaRules (unsynced), LuaUI
+#### Сигнатура
 
-**Источник:** [rts/Lua/LuaHandle.cpp:770](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandle.cpp#L770)
+```lua
+Callins:GameLoaded() -> nil
+```
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+#### Аргументы
+
+Функция не принимает аргументов (кроме неявного `self` для методов).
+
+#### Возвращаемые значения
+
+Не возвращает значений (`nil`).
+
+#### Контекст выполнения
+
+- **Доступно в контекстах:** LuaGaia (synced), LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (synced), LuaRules (unsynced), LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
+
+#### Ограничения и примечания
+
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Каркас обработчика события. В гаджете используйте `gadget`, в виджете — `widget`
+function handler:GameLoaded()
+    -- ...
+end
+```
+
+См. практические руководства: [Gadgets → жизненный цикл](../../gadgets/lifecycle.md), [Widgets → жизненный цикл](../../widgets/lifecycle.md), [События и call-in'ы](../../lua/contexts-overview.md).
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaHandle.cpp:770](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandle.cpp#L770)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -57,25 +119,54 @@ Takes the place of `GameStart`. Not called for old style Lua saves, which use `G
 
 **call-in** · **VERIFIED_SOURCE**
 
+**Назначение.**
+
+Called when the game ends
+
+#### Сигнатура
+
 ```lua
 Callins:GameOver(winningAllyTeams: AllyTeamID[]) -> nil
 ```
 
-Called when the game ends
+#### Аргументы
 
-**Параметры**
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `winningAllyTeams` | `AllyTeamID[]` | да | — | list of winning allyTeams, if empty the game result was undecided (like when dropping from an host). |
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `winningAllyTeams` | `AllyTeamID[]` | да | — | list of winning allyTeams, if empty the game result was undecided (like when dropping from an host). |
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+#### Возвращаемые значения
 
-**Контексты:** LuaGaia (synced), LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (synced), LuaRules (unsynced), LuaUI
+Не возвращает значений (`nil`).
 
-**Источник:** [rts/Lua/LuaHandle.cpp:792](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandle.cpp#L792)
+#### Контекст выполнения
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- **Доступно в контекстах:** LuaGaia (synced), LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (synced), LuaRules (unsynced), LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
+
+#### Ограничения и примечания
+
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Каркас обработчика события. В гаджете используйте `gadget`, в виджете — `widget`
+function handler:GameOver(winningAllyTeams)
+    -- ...
+end
+```
+
+См. практические руководства: [Gadgets → жизненный цикл](../../gadgets/lifecycle.md), [Widgets → жизненный цикл](../../widgets/lifecycle.md), [События и call-in'ы](../../lua/contexts-overview.md).
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaHandle.cpp:792](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandle.cpp#L792)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -83,26 +174,55 @@ Called when the game ends
 
 **call-in** · **VERIFIED_SOURCE**
 
+**Назначение.**
+
+Called when the game is paused.
+
+#### Сигнатура
+
 ```lua
 Callins:GamePaused(playerID: PlayerID, paused: boolean) -> nil
 ```
 
-Called when the game is paused.
+#### Аргументы
 
-**Параметры**
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `playerID` | `PlayerID` | да | — |  |
+| `paused` | `boolean` | да | — |  |
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `playerID` | `PlayerID` | да | — |  |
-| 2 | `paused` | `boolean` | да | — |  |
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+#### Возвращаемые значения
 
-**Контексты:** LuaGaia (synced), LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (synced), LuaRules (unsynced), LuaUI
+Не возвращает значений (`nil`).
 
-**Источник:** [rts/Lua/LuaHandle.cpp:819](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandle.cpp#L819)
+#### Контекст выполнения
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- **Доступно в контекстах:** LuaGaia (synced), LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (synced), LuaRules (unsynced), LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
+
+#### Ограничения и примечания
+
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Каркас обработчика события. В гаджете используйте `gadget`, в виджете — `widget`
+function handler:GamePaused(playerID, paused)
+    -- ...
+end
+```
+
+См. практические руководства: [Gadgets → жизненный цикл](../../gadgets/lifecycle.md), [Widgets → жизненный цикл](../../widgets/lifecycle.md), [События и call-in'ы](../../lua/contexts-overview.md).
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaHandle.cpp:819](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandle.cpp#L819)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -110,19 +230,52 @@ Called when the game is paused.
 
 **call-in** · **VERIFIED_SOURCE**
 
-```lua
-Callins:GamePreload() -> nil
-```
+**Назначение.**
 
 Called before the 0 gameframe.
 
 Is not called when a saved game is loaded.
 
-**Контексты:** LuaGaia (synced), LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (synced), LuaRules (unsynced), LuaUI
+#### Сигнатура
 
-**Источник:** [rts/Lua/LuaHandle.cpp:724](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandle.cpp#L724)
+```lua
+Callins:GamePreload() -> nil
+```
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+#### Аргументы
+
+Функция не принимает аргументов (кроме неявного `self` для методов).
+
+#### Возвращаемые значения
+
+Не возвращает значений (`nil`).
+
+#### Контекст выполнения
+
+- **Доступно в контекстах:** LuaGaia (synced), LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (synced), LuaRules (unsynced), LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
+
+#### Ограничения и примечания
+
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Каркас обработчика события. В гаджете используйте `gadget`, в виджете — `widget`
+function handler:GamePreload()
+    -- ...
+end
+```
+
+См. практические руководства: [Gadgets → жизненный цикл](../../gadgets/lifecycle.md), [Widgets → жизненный цикл](../../widgets/lifecycle.md), [События и call-in'ы](../../lua/contexts-overview.md).
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaHandle.cpp:724](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandle.cpp#L724)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -130,27 +283,56 @@ Is not called when a saved game is loaded.
 
 **call-in** · **VERIFIED_SOURCE**
 
-```lua
-Callins:GameProgress(serverFrameNum: integer) -> nil
-```
+**Назначение.**
 
 Called every 60 frames, calculating delta between `GameFrame` and `GameProgress`.
 
 Can give an ETA about catching up with simulation for mid-game join players.
 
-**Параметры**
+#### Сигнатура
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `serverFrameNum` | `integer` | да | — |  |
+```lua
+Callins:GameProgress(serverFrameNum: integer) -> nil
+```
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+#### Аргументы
 
-**Контексты:** LuaGaia (synced), LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (synced), LuaRules (unsynced), LuaUI
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `serverFrameNum` | `integer` | да | — |  |
 
-**Источник:** [rts/Lua/LuaHandle.cpp:3300](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandle.cpp#L3300)
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+#### Возвращаемые значения
+
+Не возвращает значений (`nil`).
+
+#### Контекст выполнения
+
+- **Доступно в контекстах:** LuaGaia (synced), LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (synced), LuaRules (unsynced), LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
+
+#### Ограничения и примечания
+
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Каркас обработчика события. В гаджете используйте `gadget`, в виджете — `widget`
+function handler:GameProgress(serverFrameNum)
+    -- ...
+end
+```
+
+См. практические руководства: [Gadgets → жизненный цикл](../../gadgets/lifecycle.md), [Widgets → жизненный цикл](../../widgets/lifecycle.md), [События и call-in'ы](../../lua/contexts-overview.md).
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaHandle.cpp:3300](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandle.cpp#L3300)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -158,37 +340,62 @@ Can give an ETA about catching up with simulation for mid-game join players.
 
 **call-in** · **VERIFIED_SOURCE**
 
-```lua
-Callins:GameSetup(state: READY_MESSAGE, ready: boolean, playerStates: table<PlayerID,READY_STATE>) -> boolean? gameHandled, boolean? newReady
-```
+**Назначение.**
 
 Fired when the pregame stage is reached
 
 Pregame is the stage where player readiness is managed before a game starts.
 Game only starts once all players are ready.
 
-**Параметры**
+#### Сигнатура
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `state` | `READY_MESSAGE` | да | — | the current message the engine would display to the player |
-| 2 | `ready` | `boolean` | да | — | whether the player is currently ready or not |
-| 3 | `playerStates` | `table<PlayerID,READY_STATE>` | да | — | indexed by playerID |
+```lua
+Callins:GameSetup(state: READY_MESSAGE, ready: boolean, playerStates: table<PlayerID,READY_STATE>) -> boolean? gameHandled, boolean? newReady
+```
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+#### Аргументы
 
-**Возвращаемые значения**
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `state` | `READY_MESSAGE` | да | — | the current message the engine would display to the player |
+| `ready` | `boolean` | да | — | whether the player is currently ready or not |
+| `playerStates` | `table<PlayerID,READY_STATE>` | да | — | indexed by playerID |
+
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
+
+#### Возвращаемые значения
 
 | Тип | Имя | Описание |
 |---|---|---|
 | `boolean?` | `gameHandled` | disables the engine ui when true |
 | `boolean?` | `newReady` | whether the player is ready (ignored unless `gameHandled = true`) |
 
-**Контексты:** LuaGaia (synced), LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (synced), LuaRules (unsynced), LuaUI
+#### Контекст выполнения
 
-**Источник:** [rts/Lua/LuaHandle.cpp:4214](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandle.cpp#L4214)
+- **Доступно в контекстах:** LuaGaia (synced), LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (synced), LuaRules (unsynced), LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+#### Ограничения и примечания
+
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Каркас обработчика события. В гаджете используйте `gadget`, в виджете — `widget`
+function handler:GameSetup(state, ready, playerStates)
+    -- ...
+end
+```
+
+См. практические руководства: [Gadgets → жизненный цикл](../../gadgets/lifecycle.md), [Widgets → жизненный цикл](../../widgets/lifecycle.md), [События и call-in'ы](../../lua/contexts-overview.md).
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaHandle.cpp:4214](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandle.cpp#L4214)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -196,17 +403,50 @@ Game only starts once all players are ready.
 
 **call-in** · **VERIFIED_SOURCE**
 
+**Назначение.**
+
+Called upon the start of the game.
+
+#### Сигнатура
+
 ```lua
 Callins:GameStart() -> nil
 ```
 
-Called upon the start of the game.
+#### Аргументы
 
-**Контексты:** LuaGaia (synced), LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (synced), LuaRules (unsynced), LuaUI
+Функция не принимает аргументов (кроме неявного `self` для методов).
 
-**Источник:** [rts/Lua/LuaHandle.cpp:747](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandle.cpp#L747)
+#### Возвращаемые значения
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+Не возвращает значений (`nil`).
+
+#### Контекст выполнения
+
+- **Доступно в контекстах:** LuaGaia (synced), LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (synced), LuaRules (unsynced), LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
+
+#### Ограничения и примечания
+
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Каркас обработчика события. В гаджете используйте `gadget`, в виджете — `widget`
+function handler:GameStart()
+    -- ...
+end
+```
+
+См. практические руководства: [Gadgets → жизненный цикл](../../gadgets/lifecycle.md), [Widgets → жизненный цикл](../../widgets/lifecycle.md), [События и call-in'ы](../../lua/contexts-overview.md).
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaHandle.cpp:747](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandle.cpp#L747)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -214,32 +454,57 @@ Called upon the start of the game.
 
 **call-in** · **VERIFIED_SOURCE**
 
+**Назначение.**
+
+Called when `Spring.IsAbove` returns true.
+
+#### Сигнатура
+
 ```lua
 Callins:GetTooltip(x: integer, y: integer) -> string tooltip
 ```
 
-Called when `Spring.IsAbove` returns true.
+#### Аргументы
 
-**Параметры**
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `x` | `integer` | да | — |  |
+| `y` | `integer` | да | — |  |
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `x` | `integer` | да | — |  |
-| 2 | `y` | `integer` | да | — |  |
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
-
-**Возвращаемые значения**
+#### Возвращаемые значения
 
 | Тип | Имя | Описание |
 |---|---|---|
 | `string` | `tooltip` |  |
 
-**Контексты:** LuaGaia (synced), LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (synced), LuaRules (unsynced), LuaUI
+#### Контекст выполнения
 
-**Источник:** [rts/Lua/LuaHandle.cpp:3753](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandle.cpp#L3753)
+- **Доступно в контекстах:** LuaGaia (synced), LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (synced), LuaRules (unsynced), LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+#### Ограничения и примечания
+
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Каркас обработчика события. В гаджете используйте `gadget`, в виджете — `widget`
+function handler:GetTooltip(x, y)
+    -- ...
+end
+```
+
+См. практические руководства: [Gadgets → жизненный цикл](../../gadgets/lifecycle.md), [Widgets → жизненный цикл](../../widgets/lifecycle.md), [События и call-in'ы](../../lua/contexts-overview.md).
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaHandle.cpp:3753](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandle.cpp#L3753)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -247,26 +512,55 @@ Called when `Spring.IsAbove` returns true.
 
 **call-in** · **VERIFIED_SOURCE**
 
+**Назначение.**
+
+Called when a player issues a UI command e.g. types /foo or /luarules foo.
+
+#### Сигнатура
+
 ```lua
 Callins:GotChatMsg(msg: string, playerID: PlayerID) -> nil
 ```
 
-Called when a player issues a UI command e.g. types /foo or /luarules foo.
+#### Аргументы
 
-**Параметры**
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `msg` | `string` | да | — |  |
+| `playerID` | `PlayerID` | да | — |  |
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `msg` | `string` | да | — |  |
-| 2 | `playerID` | `PlayerID` | да | — |  |
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+#### Возвращаемые значения
 
-**Контексты:** LuaGaia (synced), LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (synced), LuaRules (unsynced), LuaUI
+Не возвращает значений (`nil`).
 
-**Источник:** [rts/Lua/LuaHandle.cpp:630](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandle.cpp#L630)
+#### Контекст выполнения
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- **Доступно в контекстах:** LuaGaia (synced), LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (synced), LuaRules (unsynced), LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
+
+#### Ограничения и примечания
+
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Каркас обработчика события. В гаджете используйте `gadget`, в виджете — `widget`
+function handler:GotChatMsg(msg, playerID)
+    -- ...
+end
+```
+
+См. практические руководства: [Gadgets → жизненный цикл](../../gadgets/lifecycle.md), [Widgets → жизненный цикл](../../widgets/lifecycle.md), [События и call-in'ы](../../lua/contexts-overview.md).
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaHandle.cpp:630](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandle.cpp#L630)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -274,25 +568,54 @@ Called when a player issues a UI command e.g. types /foo or /luarules foo.
 
 **call-in** · **VERIFIED_SOURCE**
 
+**Назначение.**
+
+Called when a unit is added to or removed from a control group.
+
+#### Сигнатура
+
 ```lua
 Callins:GroupChanged(groupID: GroupID) -> nil
 ```
 
-Called when a unit is added to or removed from a control group.
+#### Аргументы
 
-**Параметры**
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `groupID` | `GroupID` | да | — |  |
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `groupID` | `GroupID` | да | — |  |
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+#### Возвращаемые значения
 
-**Контексты:** LuaGaia (synced), LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (synced), LuaRules (unsynced), LuaUI
+Не возвращает значений (`nil`).
 
-**Источник:** [rts/Lua/LuaHandle.cpp:4023](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandle.cpp#L4023)
+#### Контекст выполнения
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- **Доступно в контекстах:** LuaGaia (synced), LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (synced), LuaRules (unsynced), LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
+
+#### Ограничения и примечания
+
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Каркас обработчика события. В гаджете используйте `gadget`, в виджете — `widget`
+function handler:GroupChanged(groupID)
+    -- ...
+end
+```
+
+См. практические руководства: [Gadgets → жизненный цикл](../../gadgets/lifecycle.md), [Widgets → жизненный цикл](../../widgets/lifecycle.md), [События и call-in'ы](../../lua/contexts-overview.md).
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaHandle.cpp:4023](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandle.cpp#L4023)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -300,17 +623,50 @@ Called when a unit is added to or removed from a control group.
 
 **call-in** · **VERIFIED_SOURCE**
 
+**Назначение.**
+
+Called when the addon is (re)loaded.
+
+#### Сигнатура
+
 ```lua
 Callins:Initialize() -> nil
 ```
 
-Called when the addon is (re)loaded.
+#### Аргументы
 
-**Контексты:** LuaGaia (synced), LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (synced), LuaRules (unsynced), LuaUI
+Функция не принимает аргументов (кроме неявного `self` для методов).
 
-**Источник:** [rts/Lua/LuaHandle.cpp:526](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandle.cpp#L526)
+#### Возвращаемые значения
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+Не возвращает значений (`nil`).
+
+#### Контекст выполнения
+
+- **Доступно в контекстах:** LuaGaia (synced), LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (synced), LuaRules (unsynced), LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
+
+#### Ограничения и примечания
+
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Каркас обработчика события. В гаджете используйте `gadget`, в виджете — `widget`
+function handler:Initialize()
+    -- ...
+end
+```
+
+См. практические руководства: [Gadgets → жизненный цикл](../../gadgets/lifecycle.md), [Widgets → жизненный цикл](../../widgets/lifecycle.md), [События и call-in'ы](../../lua/contexts-overview.md).
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaHandle.cpp:526](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandle.cpp#L526)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -318,32 +674,57 @@ Called when the addon is (re)loaded.
 
 **call-in** · **VERIFIED_SOURCE**
 
+**Назначение.**
+
+Called every `Update`.
+
+#### Сигнатура
+
 ```lua
 Callins:IsAbove(x: integer, y: integer) -> boolean isAbove
 ```
 
-Called every `Update`.
+#### Аргументы
 
-**Параметры**
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `x` | `integer` | да | — |  |
+| `y` | `integer` | да | — |  |
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `x` | `integer` | да | — |  |
-| 2 | `y` | `integer` | да | — |  |
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
-
-**Возвращаемые значения**
+#### Возвращаемые значения
 
 | Тип | Имя | Описание |
 |---|---|---|
 | `boolean` | `isAbove` |  |
 
-**Контексты:** LuaGaia (synced), LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (synced), LuaRules (unsynced), LuaUI
+#### Контекст выполнения
 
-**Источник:** [rts/Lua/LuaHandle.cpp:3722](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandle.cpp#L3722)
+- **Доступно в контекстах:** LuaGaia (synced), LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (synced), LuaRules (unsynced), LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+#### Ограничения и примечания
+
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Каркас обработчика события. В гаджете используйте `gadget`, в виджете — `widget`
+function handler:IsAbove(x, y)
+    -- ...
+end
+```
+
+См. практические руководства: [Gadgets → жизненный цикл](../../gadgets/lifecycle.md), [Widgets → жизненный цикл](../../widgets/lifecycle.md), [События и call-in'ы](../../lua/contexts-overview.md).
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaHandle.cpp:3722](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandle.cpp#L3722)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -351,9 +732,7 @@ Called every `Update`.
 
 **call-in** · **VERIFIED_SOURCE**
 
-```lua
-Callins:KeyBindingsChanged() -> nil
-```
+**Назначение.**
 
 Called after a keybinding command runs.
 
@@ -364,11 +743,46 @@ Called when:
 
 Nothing is passed; call `Spring.GetKeyBindings` to read the current state.
 
-**Контексты:** LuaGaia (synced), LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (synced), LuaRules (unsynced), LuaUI
+#### Сигнатура
 
-**Источник:** [rts/Lua/LuaHandle.cpp:3343](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandle.cpp#L3343)
+```lua
+Callins:KeyBindingsChanged() -> nil
+```
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+#### Аргументы
+
+Функция не принимает аргументов (кроме неявного `self` для методов).
+
+#### Возвращаемые значения
+
+Не возвращает значений (`nil`).
+
+#### Контекст выполнения
+
+- **Доступно в контекстах:** LuaGaia (synced), LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (synced), LuaRules (unsynced), LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
+
+#### Ограничения и примечания
+
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Каркас обработчика события. В гаджете используйте `gadget`, в виджете — `widget`
+function handler:KeyBindingsChanged()
+    -- ...
+end
+```
+
+См. практические руководства: [Gadgets → жизненный цикл](../../gadgets/lifecycle.md), [Widgets → жизненный цикл](../../widgets/lifecycle.md), [События и call-in'ы](../../lua/contexts-overview.md).
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaHandle.cpp:3343](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandle.cpp#L3343)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -376,17 +790,50 @@ Nothing is passed; call `Spring.GetKeyBindings` to read the current state.
 
 **call-in** · **VERIFIED_SOURCE**
 
+**Назначение.**
+
+Called when the keymap changes
+
+#### Сигнатура
+
 ```lua
 Callins:KeyMapChanged() -> nil
 ```
 
-Called when the keymap changes
+#### Аргументы
 
-**Контексты:** LuaGaia (synced), LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (synced), LuaRules (unsynced), LuaUI
+Функция не принимает аргументов (кроме неявного `self` для методов).
 
-**Источник:** [rts/Lua/LuaHandle.cpp:3369](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandle.cpp#L3369)
+#### Возвращаемые значения
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+Не возвращает значений (`nil`).
+
+#### Контекст выполнения
+
+- **Доступно в контекстах:** LuaGaia (synced), LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (synced), LuaRules (unsynced), LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
+
+#### Ограничения и примечания
+
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Каркас обработчика события. В гаджете используйте `gadget`, в виджете — `widget`
+function handler:KeyMapChanged()
+    -- ...
+end
+```
+
+См. практические руководства: [Gadgets → жизненный цикл](../../gadgets/lifecycle.md), [Widgets → жизненный цикл](../../widgets/lifecycle.md), [События и call-in'ы](../../lua/contexts-overview.md).
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaHandle.cpp:3369](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandle.cpp#L3369)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -394,37 +841,62 @@ Called when the keymap changes
 
 **call-in** · **VERIFIED_SOURCE**
 
+**Назначение.**
+
+Called repeatedly when a key is pressed down.
+
+#### Сигнатура
+
 ```lua
 Callins:KeyPress(keyCode: integer, mods: KeyModifiers, isRepeat: boolean, label: string, utf32char: integer, scanCode: integer, actionList: table?) -> boolean halt
 ```
 
-Called repeatedly when a key is pressed down.
+#### Аргументы
 
-**Параметры**
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `keyCode` | `integer` | да | — |  |
+| `mods` | `KeyModifiers` | да | — |  |
+| `isRepeat` | `boolean` | да | — | If you want an action to occur only once check for isRepeat == false. |
+| `label` | `string` | да | — | the name of the key |
+| `utf32char` | `integer` | да | — | (deprecated) always 0 |
+| `scanCode` | `integer` | да | — |  |
+| `actionList` | `table?` | нет | — | the list of actions for this keypress, when available |
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `keyCode` | `integer` | да | — |  |
-| 2 | `mods` | `KeyModifiers` | да | — |  |
-| 3 | `isRepeat` | `boolean` | да | — | If you want an action to occur only once check for isRepeat == false. |
-| 4 | `label` | `string` | да | — | the name of the key |
-| 5 | `utf32char` | `integer` | да | — | (deprecated) always 0 |
-| 6 | `scanCode` | `integer` | да | — |  |
-| 7 | `actionList` | `table?` | нет | — | the list of actions for this keypress, when available |
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
-
-**Возвращаемые значения**
+#### Возвращаемые значения
 
 | Тип | Имя | Описание |
 |---|---|---|
 | `boolean` | `halt` | whether to halt the chain for consumers of the keypress |
 
-**Контексты:** LuaGaia (synced), LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (synced), LuaRules (unsynced), LuaUI
+#### Контекст выполнения
 
-**Источник:** [rts/Lua/LuaHandle.cpp:3411](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandle.cpp#L3411)
+- **Доступно в контекстах:** LuaGaia (synced), LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (synced), LuaRules (unsynced), LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+#### Ограничения и примечания
+
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Каркас обработчика события. В гаджете используйте `gadget`, в виджете — `widget`
+function handler:KeyPress(keyCode, mods, isRepeat, label, utf32char, scanCode, actionList)
+    -- ...
+end
+```
+
+См. практические руководства: [Gadgets → жизненный цикл](../../gadgets/lifecycle.md), [Widgets → жизненный цикл](../../widgets/lifecycle.md), [События и call-in'ы](../../lua/contexts-overview.md).
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaHandle.cpp:3411](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandle.cpp#L3411)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -432,36 +904,61 @@ Called repeatedly when a key is pressed down.
 
 **call-in** · **VERIFIED_SOURCE**
 
+**Назначение.**
+
+Called when the key is released.
+
+#### Сигнатура
+
 ```lua
 Callins:KeyRelease(keyCode: integer, mods: KeyModifiers, label: string, utf32char: integer, scanCode: integer, actionList: table?) -> boolean
 ```
 
-Called when the key is released.
+#### Аргументы
 
-**Параметры**
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `keyCode` | `integer` | да | — |  |
+| `mods` | `KeyModifiers` | да | — |  |
+| `label` | `string` | да | — | the name of the key |
+| `utf32char` | `integer` | да | — | (deprecated) always 0 |
+| `scanCode` | `integer` | да | — |  |
+| `actionList` | `table?` | нет | — | the list of actions for this keyrelease, when available |
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `keyCode` | `integer` | да | — |  |
-| 2 | `mods` | `KeyModifiers` | да | — |  |
-| 3 | `label` | `string` | да | — | the name of the key |
-| 4 | `utf32char` | `integer` | да | — | (deprecated) always 0 |
-| 5 | `scanCode` | `integer` | да | — |  |
-| 6 | `actionList` | `table?` | нет | — | the list of actions for this keyrelease, when available |
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
-
-**Возвращаемые значения**
+#### Возвращаемые значения
 
 | Тип | Имя | Описание |
 |---|---|---|
 | `boolean` | — |  |
 
-**Контексты:** LuaGaia (synced), LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (synced), LuaRules (unsynced), LuaUI
+#### Контекст выполнения
 
-**Источник:** [rts/Lua/LuaHandle.cpp:3479](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandle.cpp#L3479)
+- **Доступно в контекстах:** LuaGaia (synced), LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (synced), LuaRules (unsynced), LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+#### Ограничения и примечания
+
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Каркас обработчика события. В гаджете используйте `gadget`, в виджете — `widget`
+function handler:KeyRelease(keyCode, mods, label, utf32char, scanCode, actionList)
+    -- ...
+end
+```
+
+См. практические руководства: [Gadgets → жизненный цикл](../../gadgets/lifecycle.md), [Widgets → жизненный цикл](../../widgets/lifecycle.md), [События и call-in'ы](../../lua/contexts-overview.md).
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaHandle.cpp:3479](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandle.cpp#L3479)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -469,25 +966,54 @@ Called when the key is released.
 
 **call-in** · **VERIFIED_SOURCE**
 
+**Назначение.**
+
+Called after `GamePreload` and before `GameStart`. See Lua_SaveLoad.
+
+#### Сигнатура
+
 ```lua
 Callins:Load(zipReader: table) -> nil
 ```
 
-Called after `GamePreload` and before `GameStart`. See Lua_SaveLoad.
+#### Аргументы
 
-**Параметры**
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `zipReader` | `table` | да | — |  |
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `zipReader` | `table` | да | — |  |
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+#### Возвращаемые значения
 
-**Контексты:** LuaGaia (synced), LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (synced), LuaRules (unsynced), LuaUI
+Не возвращает значений (`nil`).
 
-**Источник:** [rts/Lua/LuaHandle.cpp:662](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandle.cpp#L662)
+#### Контекст выполнения
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- **Доступно в контекстах:** LuaGaia (synced), LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (synced), LuaRules (unsynced), LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
+
+#### Ограничения и примечания
+
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Каркас обработчика события. В гаджете используйте `gadget`, в виджете — `widget`
+function handler:Load(zipReader)
+    -- ...
+end
+```
+
+См. практические руководства: [Gadgets → жизненный цикл](../../gadgets/lifecycle.md), [Widgets → жизненный цикл](../../widgets/lifecycle.md), [События и call-in'ы](../../lua/contexts-overview.md).
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaHandle.cpp:662](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandle.cpp#L662)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -495,17 +1021,50 @@ Called after `GamePreload` and before `GameStart`. See Lua_SaveLoad.
 
 **call-in** · **VERIFIED_SOURCE**
 
+**Назначение.**
+
+Called when the game is (re)loaded.
+
+#### Сигнатура
+
 ```lua
 Callins:LoadCode() -> nil
 ```
 
-Called when the game is (re)loaded.
+#### Аргументы
 
-**Контексты:** LuaGaia (synced), LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (synced), LuaRules (unsynced), LuaUI
+Функция не принимает аргументов (кроме неявного `self` для методов).
 
-**Источник:** [rts/Lua/LuaHandle.cpp:531](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandle.cpp#L531)
+#### Возвращаемые значения
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+Не возвращает значений (`nil`).
+
+#### Контекст выполнения
+
+- **Доступно в контекстах:** LuaGaia (synced), LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (synced), LuaRules (unsynced), LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
+
+#### Ограничения и примечания
+
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Каркас обработчика события. В гаджете используйте `gadget`, в виджете — `widget`
+function handler:LoadCode()
+    -- ...
+end
+```
+
+См. практические руководства: [Gadgets → жизненный цикл](../../gadgets/lifecycle.md), [Widgets → жизненный цикл](../../widgets/lifecycle.md), [События и call-in'ы](../../lua/contexts-overview.md).
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaHandle.cpp:531](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandle.cpp#L531)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -513,28 +1072,55 @@ Called when the game is (re)loaded.
 
 **call-in** · **VERIFIED_SOURCE**
 
+#### Сигнатура
+
 ```lua
 Callins:MapDrawCmd(playerID: PlayerID, type: "point", posX: number, posY: number, posZ: number, label: string) -> nil
 ```
 
-**Параметры**
+#### Аргументы
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `playerID` | `PlayerID` | да | — |  |
-| 2 | `type` | `"point"` | да | — |  |
-| 3 | `posX` | `number` | да | — |  |
-| 4 | `posY` | `number` | да | — |  |
-| 5 | `posZ` | `number` | да | — |  |
-| 6 | `label` | `string` | да | — |  |
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `playerID` | `PlayerID` | да | — |  |
+| `type` | `"point"` | да | — |  |
+| `posX` | `number` | да | — |  |
+| `posY` | `number` | да | — |  |
+| `posZ` | `number` | да | — |  |
+| `label` | `string` | да | — |  |
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-**Контексты:** LuaGaia (synced), LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (synced), LuaRules (unsynced), LuaUI
+#### Возвращаемые значения
 
-**Источник:** [rts/Lua/LuaHandle.cpp:4111](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandle.cpp#L4111)
+Не возвращает значений (`nil`).
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+#### Контекст выполнения
+
+- **Доступно в контекстах:** LuaGaia (synced), LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (synced), LuaRules (unsynced), LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
+
+#### Ограничения и примечания
+
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Каркас обработчика события. В гаджете используйте `gadget`, в виджете — `widget`
+function handler:MapDrawCmd(playerID, type, posX, posY, posZ, label)
+    -- ...
+end
+```
+
+См. практические руководства: [Gadgets → жизненный цикл](../../gadgets/lifecycle.md), [Widgets → жизненный цикл](../../widgets/lifecycle.md), [События и call-in'ы](../../lua/contexts-overview.md).
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaHandle.cpp:4111](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandle.cpp#L4111)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -542,30 +1128,57 @@ Callins:MapDrawCmd(playerID: PlayerID, type: "point", posX: number, posY: number
 
 **call-in** · **VERIFIED_SOURCE** · **перегрузка 2**
 
+#### Сигнатура
+
 ```lua
 Callins:MapDrawCmd(playerID: PlayerID, type: "line", pos1X: number, pos1Y: number, pos1Z: number, pos2X: number, pos2Y: number, pos2Z: number) -> nil
 ```
 
-**Параметры**
+#### Аргументы
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `playerID` | `PlayerID` | да | — |  |
-| 2 | `type` | `"line"` | да | — |  |
-| 3 | `pos1X` | `number` | да | — |  |
-| 4 | `pos1Y` | `number` | да | — |  |
-| 5 | `pos1Z` | `number` | да | — |  |
-| 6 | `pos2X` | `number` | да | — |  |
-| 7 | `pos2Y` | `number` | да | — |  |
-| 8 | `pos2Z` | `number` | да | — |  |
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `playerID` | `PlayerID` | да | — |  |
+| `type` | `"line"` | да | — |  |
+| `pos1X` | `number` | да | — |  |
+| `pos1Y` | `number` | да | — |  |
+| `pos1Z` | `number` | да | — |  |
+| `pos2X` | `number` | да | — |  |
+| `pos2Y` | `number` | да | — |  |
+| `pos2Z` | `number` | да | — |  |
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-**Контексты:** LuaGaia (synced), LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (synced), LuaRules (unsynced), LuaUI
+#### Возвращаемые значения
 
-**Источник:** [rts/Lua/LuaHandle.cpp:4120](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandle.cpp#L4120)
+Не возвращает значений (`nil`).
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+#### Контекст выполнения
+
+- **Доступно в контекстах:** LuaGaia (synced), LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (synced), LuaRules (unsynced), LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
+
+#### Ограничения и примечания
+
+- **Перегрузка 2:** проверяйте число и типы аргументов по сигнатуре выше.
+
+#### Практический пример
+
+```lua
+-- Каркас обработчика события. В гаджете используйте `gadget`, в виджете — `widget`
+function handler:MapDrawCmd(playerID, type, pos1X, pos1Y, pos1Z, pos2X, pos2Y, pos2Z)
+    -- ...
+end
+```
+
+См. практические руководства: [Gadgets → жизненный цикл](../../gadgets/lifecycle.md), [Widgets → жизненный цикл](../../widgets/lifecycle.md), [События и call-in'ы](../../lua/contexts-overview.md).
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaHandle.cpp:4120](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandle.cpp#L4120)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -573,28 +1186,55 @@ Callins:MapDrawCmd(playerID: PlayerID, type: "line", pos1X: number, pos1Y: numbe
 
 **call-in** · **VERIFIED_SOURCE** · **перегрузка 3**
 
+#### Сигнатура
+
 ```lua
 Callins:MapDrawCmd(playerID: PlayerID, type: "erase", posX: number, posY: number, posZ: number, radius: number) -> nil
 ```
 
-**Параметры**
+#### Аргументы
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `playerID` | `PlayerID` | да | — |  |
-| 2 | `type` | `"erase"` | да | — |  |
-| 3 | `posX` | `number` | да | — |  |
-| 4 | `posY` | `number` | да | — |  |
-| 5 | `posZ` | `number` | да | — |  |
-| 6 | `radius` | `number` | да | — |  |
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `playerID` | `PlayerID` | да | — |  |
+| `type` | `"erase"` | да | — |  |
+| `posX` | `number` | да | — |  |
+| `posY` | `number` | да | — |  |
+| `posZ` | `number` | да | — |  |
+| `radius` | `number` | да | — |  |
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-**Контексты:** LuaGaia (synced), LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (synced), LuaRules (unsynced), LuaUI
+#### Возвращаемые значения
 
-**Источник:** [rts/Lua/LuaHandle.cpp:4131](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandle.cpp#L4131)
+Не возвращает значений (`nil`).
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+#### Контекст выполнения
+
+- **Доступно в контекстах:** LuaGaia (synced), LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (synced), LuaRules (unsynced), LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
+
+#### Ограничения и примечания
+
+- **Перегрузка 3:** проверяйте число и типы аргументов по сигнатуре выше.
+
+#### Практический пример
+
+```lua
+-- Каркас обработчика события. В гаджете используйте `gadget`, в виджете — `widget`
+function handler:MapDrawCmd(playerID, type, posX, posY, posZ, radius)
+    -- ...
+end
+```
+
+См. практические руководства: [Gadgets → жизненный цикл](../../gadgets/lifecycle.md), [Widgets → жизненный цикл](../../widgets/lifecycle.md), [События и call-in'ы](../../lua/contexts-overview.md).
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaHandle.cpp:4131](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandle.cpp#L4131)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -602,32 +1242,61 @@ Callins:MapDrawCmd(playerID: PlayerID, type: "erase", posX: number, posY: number
 
 **call-in** · **VERIFIED_SOURCE**
 
+**Назначение.**
+
+Called when the MiniMap Geometry changes
+
+#### Сигнатура
+
 ```lua
 Callins:MiniMapGeometryChanged(newPosX: integer, newPosY: integer, newDimX: integer, newDimY: integer, oldPosX: integer, oldPosY: integer, oldDimX: integer, oldDimY: integer) -> nil
 ```
 
-Called when the MiniMap Geometry changes
+#### Аргументы
 
-**Параметры**
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `newPosX` | `integer` | да | — | New x position in pixels. |
+| `newPosY` | `integer` | да | — | New y position in pixels. |
+| `newDimX` | `integer` | да | — | New width in pixels. |
+| `newDimY` | `integer` | да | — | New height in pixels. |
+| `oldPosX` | `integer` | да | — | Old x position in pixels. |
+| `oldPosY` | `integer` | да | — | Old y position in pixels. |
+| `oldDimX` | `integer` | да | — | Old width in pixels. |
+| `oldDimY` | `integer` | да | — | Old height in pixels. |
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `newPosX` | `integer` | да | — | New x position in pixels. |
-| 2 | `newPosY` | `integer` | да | — | New y position in pixels. |
-| 3 | `newDimX` | `integer` | да | — | New width in pixels. |
-| 4 | `newDimY` | `integer` | да | — | New height in pixels. |
-| 5 | `oldPosX` | `integer` | да | — | Old x position in pixels. |
-| 6 | `oldPosY` | `integer` | да | — | Old y position in pixels. |
-| 7 | `oldDimX` | `integer` | да | — | Old width in pixels. |
-| 8 | `oldDimY` | `integer` | да | — | Old height in pixels. |
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+#### Возвращаемые значения
 
-**Контексты:** LuaGaia (synced), LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (synced), LuaRules (unsynced), LuaUI
+Не возвращает значений (`nil`).
 
-**Источник:** [rts/Lua/LuaHandle.cpp:3903](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandle.cpp#L3903)
+#### Контекст выполнения
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- **Доступно в контекстах:** LuaGaia (synced), LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (synced), LuaRules (unsynced), LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
+
+#### Ограничения и примечания
+
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Каркас обработчика события. В гаджете используйте `gadget`, в виджете — `widget`
+function handler:MiniMapGeometryChanged(newPosX, newPosY, newDimX, newDimY, oldPosX, oldPosY, oldDimX, oldDimY)
+    -- ...
+end
+```
+
+См. практические руководства: [Gadgets → жизненный цикл](../../gadgets/lifecycle.md), [Widgets → жизненный цикл](../../widgets/lifecycle.md), [События и call-in'ы](../../lua/contexts-overview.md).
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaHandle.cpp:3903](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandle.cpp#L3903)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -635,26 +1304,55 @@ Called when the MiniMap Geometry changes
 
 **call-in** · **VERIFIED_SOURCE**
 
+**Назначение.**
+
+Called when the MiniMap rotation changes
+
+#### Сигнатура
+
 ```lua
 Callins:MiniMapRotationChanged(newRot: number, oldRot: number) -> nil
 ```
 
-Called when the MiniMap rotation changes
+#### Аргументы
 
-**Параметры**
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `newRot` | `number` | да | — | MiniMap rotation in radians |
+| `oldRot` | `number` | да | — | MiniMap old rotation in radians |
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `newRot` | `number` | да | — | MiniMap rotation in radians |
-| 2 | `oldRot` | `number` | да | — | MiniMap old rotation in radians |
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+#### Возвращаемые значения
 
-**Контексты:** LuaGaia (synced), LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (synced), LuaRules (unsynced), LuaUI
+Не возвращает значений (`nil`).
 
-**Источник:** [rts/Lua/LuaHandle.cpp:3854](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandle.cpp#L3854)
+#### Контекст выполнения
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- **Доступно в контекстах:** LuaGaia (synced), LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (synced), LuaRules (unsynced), LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
+
+#### Ограничения и примечания
+
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Каркас обработчика события. В гаджете используйте `gadget`, в виджете — `widget`
+function handler:MiniMapRotationChanged(newRot, oldRot)
+    -- ...
+end
+```
+
+См. практические руководства: [Gadgets → жизненный цикл](../../gadgets/lifecycle.md), [Widgets → жизненный цикл](../../widgets/lifecycle.md), [События и call-in'ы](../../lua/contexts-overview.md).
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaHandle.cpp:3854](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandle.cpp#L3854)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -662,27 +1360,56 @@ Called when the MiniMap rotation changes
 
 **call-in** · **VERIFIED_SOURCE**
 
+**Назначение.**
+
+Called when the MiniMap minimizes or maximizes changes
+
+#### Сигнатура
+
 ```lua
 Callins:MiniMapStateChanged(isMinimized: boolean, isMaximized: boolean, isSlaved: boolean) -> nil
 ```
 
-Called when the MiniMap minimizes or maximizes changes
+#### Аргументы
 
-**Параметры**
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `isMinimized` | `boolean` | да | — |  |
+| `isMaximized` | `boolean` | да | — |  |
+| `isSlaved` | `boolean` | да | — |  |
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `isMinimized` | `boolean` | да | — |  |
-| 2 | `isMaximized` | `boolean` | да | — |  |
-| 3 | `isSlaved` | `boolean` | да | — |  |
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+#### Возвращаемые значения
 
-**Контексты:** LuaGaia (synced), LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (synced), LuaRules (unsynced), LuaUI
+Не возвращает значений (`nil`).
 
-**Источник:** [rts/Lua/LuaHandle.cpp:3876](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandle.cpp#L3876)
+#### Контекст выполнения
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- **Доступно в контекстах:** LuaGaia (synced), LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (synced), LuaRules (unsynced), LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
+
+#### Ограничения и примечания
+
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Каркас обработчика события. В гаджете используйте `gadget`, в виджете — `widget`
+function handler:MiniMapStateChanged(isMinimized, isMaximized, isSlaved)
+    -- ...
+end
+```
+
+См. практические руководства: [Gadgets → жизненный цикл](../../gadgets/lifecycle.md), [Widgets → жизненный цикл](../../widgets/lifecycle.md), [События и call-in'ы](../../lua/contexts-overview.md).
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaHandle.cpp:3876](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandle.cpp#L3876)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -690,29 +1417,58 @@ Called when the MiniMap minimizes or maximizes changes
 
 **call-in** · **VERIFIED_SOURCE**
 
+**Назначение.**
+
+Called when the mouse is moved.
+
+#### Сигнатура
+
 ```lua
 Callins:MouseMove(x: integer, y: integer, dx: integer, dy: integer, button: integer) -> nil
 ```
 
-Called when the mouse is moved.
+#### Аргументы
 
-**Параметры**
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `x` | `integer` | да | — | final x position |
+| `y` | `integer` | да | — | final y position |
+| `dx` | `integer` | да | — | distance travelled in x |
+| `dy` | `integer` | да | — | distance travelled in y |
+| `button` | `integer` | да | — |  |
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `x` | `integer` | да | — | final x position |
-| 2 | `y` | `integer` | да | — | final y position |
-| 3 | `dx` | `integer` | да | — | distance travelled in x |
-| 4 | `dy` | `integer` | да | — | distance travelled in y |
-| 5 | `button` | `integer` | да | — |  |
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+#### Возвращаемые значения
 
-**Контексты:** LuaGaia (synced), LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (synced), LuaRules (unsynced), LuaUI
+Не возвращает значений (`nil`).
 
-**Источник:** [rts/Lua/LuaHandle.cpp:3660](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandle.cpp#L3660)
+#### Контекст выполнения
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- **Доступно в контекстах:** LuaGaia (synced), LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (synced), LuaRules (unsynced), LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
+
+#### Ограничения и примечания
+
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Каркас обработчика события. В гаджете используйте `gadget`, в виджете — `widget`
+function handler:MouseMove(x, y, dx, dy, button)
+    -- ...
+end
+```
+
+См. практические руководства: [Gadgets → жизненный цикл](../../gadgets/lifecycle.md), [Widgets → жизненный цикл](../../widgets/lifecycle.md), [События и call-in'ы](../../lua/contexts-overview.md).
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaHandle.cpp:3660](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandle.cpp#L3660)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -720,35 +1476,60 @@ Called when the mouse is moved.
 
 **call-in** · **VERIFIED_SOURCE**
 
-```lua
-Callins:MousePress(x: integer, y: integer, button: integer) -> boolean becomeMouseOwner
-```
+**Назначение.**
 
 Called when a mouse button is pressed.
 
 The button parameter supports up to 7 buttons. Must return true for `MouseRelease` and other functions to be called.
 
-**Параметры**
+#### Сигнатура
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `x` | `integer` | да | — |  |
-| 2 | `y` | `integer` | да | — |  |
-| 3 | `button` | `integer` | да | — |  |
+```lua
+Callins:MousePress(x: integer, y: integer, button: integer) -> boolean becomeMouseOwner
+```
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+#### Аргументы
 
-**Возвращаемые значения**
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `x` | `integer` | да | — |  |
+| `y` | `integer` | да | — |  |
+| `button` | `integer` | да | — |  |
+
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
+
+#### Возвращаемые значения
 
 | Тип | Имя | Описание |
 |---|---|---|
 | `boolean` | `becomeMouseOwner` |  |
 
-**Контексты:** LuaGaia (synced), LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (synced), LuaRules (unsynced), LuaUI
+#### Контекст выполнения
 
-**Источник:** [rts/Lua/LuaHandle.cpp:3598](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandle.cpp#L3598)
+- **Доступно в контекстах:** LuaGaia (synced), LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (synced), LuaRules (unsynced), LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+#### Ограничения и примечания
+
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Каркас обработчика события. В гаджете используйте `gadget`, в виджете — `widget`
+function handler:MousePress(x, y, button)
+    -- ...
+end
+```
+
+См. практические руководства: [Gadgets → жизненный цикл](../../gadgets/lifecycle.md), [Widgets → жизненный цикл](../../widgets/lifecycle.md), [События и call-in'ы](../../lua/contexts-overview.md).
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaHandle.cpp:3598](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandle.cpp#L3598)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -756,33 +1537,58 @@ The button parameter supports up to 7 buttons. Must return true for `MouseReleas
 
 **call-in** · **VERIFIED_SOURCE**
 
+**Назначение.**
+
+Called when a mouse button is released.
+
+#### Сигнатура
+
 ```lua
 Callins:MouseRelease(x: integer, y: integer, button: integer) -> boolean becomeMouseOwner
 ```
 
-Called when a mouse button is released.
+#### Аргументы
 
-**Параметры**
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `x` | `integer` | да | — |  |
+| `y` | `integer` | да | — |  |
+| `button` | `integer` | да | — |  |
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `x` | `integer` | да | — |  |
-| 2 | `y` | `integer` | да | — |  |
-| 3 | `button` | `integer` | да | — |  |
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
-
-**Возвращаемые значения**
+#### Возвращаемые значения
 
 | Тип | Имя | Описание |
 |---|---|---|
 | `boolean` | `becomeMouseOwner` |  |
 
-**Контексты:** LuaGaia (synced), LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (synced), LuaRules (unsynced), LuaUI
+#### Контекст выполнения
 
-**Источник:** [rts/Lua/LuaHandle.cpp:3631](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandle.cpp#L3631)
+- **Доступно в контекстах:** LuaGaia (synced), LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (synced), LuaRules (unsynced), LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+#### Ограничения и примечания
+
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Каркас обработчика события. В гаджете используйте `gadget`, в виджете — `widget`
+function handler:MouseRelease(x, y, button)
+    -- ...
+end
+```
+
+См. практические руководства: [Gadgets → жизненный цикл](../../gadgets/lifecycle.md), [Widgets → жизненный цикл](../../widgets/lifecycle.md), [События и call-in'ы](../../lua/contexts-overview.md).
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaHandle.cpp:3631](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandle.cpp#L3631)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -790,26 +1596,55 @@ Called when a mouse button is released.
 
 **call-in** · **VERIFIED_SOURCE**
 
+**Назначение.**
+
+Called when the mouse wheel is moved.
+
+#### Сигнатура
+
 ```lua
 Callins:MouseWheel(up: boolean, value: number) -> nil
 ```
 
-Called when the mouse wheel is moved.
+#### Аргументы
 
-**Параметры**
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `up` | `boolean` | да | — | the direction |
+| `value` | `number` | да | — | the amount travelled |
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `up` | `boolean` | да | — | the direction |
-| 2 | `value` | `number` | да | — | the amount travelled |
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+#### Возвращаемые значения
 
-**Контексты:** LuaGaia (synced), LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (synced), LuaRules (unsynced), LuaUI
+Не возвращает значений (`nil`).
 
-**Источник:** [rts/Lua/LuaHandle.cpp:3695](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandle.cpp#L3695)
+#### Контекст выполнения
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- **Доступно в контекстах:** LuaGaia (synced), LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (synced), LuaRules (unsynced), LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
+
+#### Ограничения и примечания
+
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Каркас обработчика события. В гаджете используйте `gadget`, в виджете — `widget`
+function handler:MouseWheel(up, value)
+    -- ...
+end
+```
+
+См. практические руководства: [Gadgets → жизненный цикл](../../gadgets/lifecycle.md), [Widgets → жизненный цикл](../../widgets/lifecycle.md), [События и call-in'ы](../../lua/contexts-overview.md).
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaHandle.cpp:3695](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandle.cpp#L3695)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -817,9 +1652,7 @@ Called when the mouse wheel is moved.
 
 **call-in** · **VERIFIED_SOURCE**
 
-```lua
-Callins:NanoParticleUpdate(events: number[], eventCount: integer, gameFrame: integer) -> nil
-```
+**Назначение.**
 
 Batched nano particle lifecycle changes.
 
@@ -843,21 +1676,52 @@ the first event of its batch.
 Particles are not projectiles and have no projectile ID; `lightID` is unique,
 negative, and only valid until the particle expires or a reset arrives.
 
-**Параметры**
+#### Сигнатура
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `events` | `number[]` | да | — | Flat event records. |
-| 2 | `eventCount` | `integer` | да | — | Number of records in `events`. |
-| 3 | `gameFrame` | `integer` | да | — | Current simulation frame. |
+```lua
+Callins:NanoParticleUpdate(events: number[], eventCount: integer, gameFrame: integer) -> nil
+```
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+#### Аргументы
 
-**Контексты:** LuaGaia (synced), LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (synced), LuaRules (unsynced), LuaUI
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `events` | `number[]` | да | — | Flat event records. |
+| `eventCount` | `integer` | да | — | Number of records in `events`. |
+| `gameFrame` | `integer` | да | — | Current simulation frame. |
 
-**Источник:** [rts/Lua/LuaHandle.cpp:2761](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandle.cpp#L2761)
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+#### Возвращаемые значения
+
+Не возвращает значений (`nil`).
+
+#### Контекст выполнения
+
+- **Доступно в контекстах:** LuaGaia (synced), LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (synced), LuaRules (unsynced), LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
+
+#### Ограничения и примечания
+
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Каркас обработчика события. В гаджете используйте `gadget`, в виджете — `widget`
+function handler:NanoParticleUpdate(events, eventCount, gameFrame)
+    -- ...
+end
+```
+
+См. практические руководства: [Gadgets → жизненный цикл](../../gadgets/lifecycle.md), [Widgets → жизненный цикл](../../widgets/lifecycle.md), [События и call-in'ы](../../lua/contexts-overview.md).
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaHandle.cpp:2761](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandle.cpp#L2761)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -865,25 +1729,54 @@ negative, and only valid until the particle expires or a reset arrives.
 
 **call-in** · **VERIFIED_SOURCE**
 
+**Назначение.**
+
+Called whenever a new player joins the game.
+
+#### Сигнатура
+
 ```lua
 Callins:PlayerAdded(playerID: PlayerID) -> nil
 ```
 
-Called whenever a new player joins the game.
+#### Аргументы
 
-**Параметры**
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `playerID` | `PlayerID` | да | — |  |
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `playerID` | `PlayerID` | да | — |  |
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+#### Возвращаемые значения
 
-**Контексты:** LuaGaia (synced), LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (synced), LuaRules (unsynced), LuaUI
+Не возвращает значений (`nil`).
 
-**Источник:** [rts/Lua/LuaHandle.cpp:1029](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandle.cpp#L1029)
+#### Контекст выполнения
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- **Доступно в контекстах:** LuaGaia (synced), LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (synced), LuaRules (unsynced), LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
+
+#### Ограничения и примечания
+
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Каркас обработчика события. В гаджете используйте `gadget`, в виджете — `widget`
+function handler:PlayerAdded(playerID)
+    -- ...
+end
+```
+
+См. практические руководства: [Gadgets → жизненный цикл](../../gadgets/lifecycle.md), [Widgets → жизненный цикл](../../widgets/lifecycle.md), [События и call-in'ы](../../lua/contexts-overview.md).
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaHandle.cpp:1029](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandle.cpp#L1029)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -891,25 +1784,54 @@ Called whenever a new player joins the game.
 
 **call-in** · **VERIFIED_SOURCE**
 
+**Назначение.**
+
+Called whenever a player's status changes e.g. becoming a spectator.
+
+#### Сигнатура
+
 ```lua
 Callins:PlayerChanged(playerID: PlayerID) -> nil
 ```
 
-Called whenever a player's status changes e.g. becoming a spectator.
+#### Аргументы
 
-**Параметры**
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `playerID` | `PlayerID` | да | — |  |
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `playerID` | `PlayerID` | да | — |  |
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+#### Возвращаемые значения
 
-**Контексты:** LuaGaia (synced), LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (synced), LuaRules (unsynced), LuaUI
+Не возвращает значений (`nil`).
 
-**Источник:** [rts/Lua/LuaHandle.cpp:1005](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandle.cpp#L1005)
+#### Контекст выполнения
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- **Доступно в контекстах:** LuaGaia (synced), LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (synced), LuaRules (unsynced), LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
+
+#### Ограничения и примечания
+
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Каркас обработчика события. В гаджете используйте `gadget`, в виджете — `widget`
+function handler:PlayerChanged(playerID)
+    -- ...
+end
+```
+
+См. практические руководства: [Gadgets → жизненный цикл](../../gadgets/lifecycle.md), [Widgets → жизненный цикл](../../widgets/lifecycle.md), [События и call-in'ы](../../lua/contexts-overview.md).
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaHandle.cpp:1005](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandle.cpp#L1005)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -917,26 +1839,55 @@ Called whenever a player's status changes e.g. becoming a spectator.
 
 **call-in** · **VERIFIED_SOURCE**
 
+**Назначение.**
+
+Called whenever a player is removed from the game.
+
+#### Сигнатура
+
 ```lua
 Callins:PlayerRemoved(playerID: PlayerID, reason: integer) -> nil
 ```
 
-Called whenever a player is removed from the game.
+#### Аргументы
 
-**Параметры**
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `playerID` | `PlayerID` | да | — |  |
+| `reason` | `integer` | да | — |  |
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `playerID` | `PlayerID` | да | — |  |
-| 2 | `reason` | `integer` | да | — |  |
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+#### Возвращаемые значения
 
-**Контексты:** LuaGaia (synced), LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (synced), LuaRules (unsynced), LuaUI
+Не возвращает значений (`nil`).
 
-**Источник:** [rts/Lua/LuaHandle.cpp:1053](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandle.cpp#L1053)
+#### Контекст выполнения
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- **Доступно в контекстах:** LuaGaia (synced), LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (synced), LuaRules (unsynced), LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
+
+#### Ограничения и примечания
+
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Каркас обработчика события. В гаджете используйте `gadget`, в виджете — `widget`
+function handler:PlayerRemoved(playerID, reason)
+    -- ...
+end
+```
+
+См. практические руководства: [Gadgets → жизненный цикл](../../gadgets/lifecycle.md), [Widgets → жизненный цикл](../../widgets/lifecycle.md), [События и call-in'ы](../../lua/contexts-overview.md).
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaHandle.cpp:1053](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandle.cpp#L1053)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -944,29 +1895,60 @@ Called whenever a player is removed from the game.
 
 **call-in** · **VERIFIED_SOURCE**
 
+**Назначение.**
+
+Called when the projectile is created.
+
+#### Сигнатура
+
 ```lua
 Callins:ProjectileCreated(proID: ProjectileID, proOwnerID: UnitID, weaponDefID: WeaponDefID) -> nil
 ```
 
-Called when the projectile is created.
+#### Аргументы
 
-**Параметры**
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `proID` | `ProjectileID` | да | — |  |
+| `proOwnerID` | `UnitID` | да | — |  |
+| `weaponDefID` | `WeaponDefID` | да | — |  |
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `proID` | `ProjectileID` | да | — |  |
-| 2 | `proOwnerID` | `UnitID` | да | — |  |
-| 3 | `weaponDefID` | `WeaponDefID` | да | — |  |
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+#### Возвращаемые значения
 
-**Контексты:** LuaGaia (synced), LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (synced), LuaRules (unsynced), LuaUI
+Не возвращает значений (`nil`).
 
-**Источник:** [rts/Lua/LuaHandle.cpp:2212](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandle.cpp#L2212)
+#### Контекст выполнения
 
-**См. также:** `Script.SetWatchProjectile`, `Script.SetWatchWeapon`
+- **Доступно в контекстах:** LuaGaia (synced), LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (synced), LuaRules (unsynced), LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+#### Ограничения и примечания
+
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Каркас обработчика события. В гаджете используйте `gadget`, в виджете — `widget`
+function handler:ProjectileCreated(proID, proOwnerID, weaponDefID)
+    -- ...
+end
+```
+
+См. практические руководства: [Gadgets → жизненный цикл](../../gadgets/lifecycle.md), [Widgets → жизненный цикл](../../widgets/lifecycle.md), [События и call-in'ы](../../lua/contexts-overview.md).
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+#### Связанные функции
+
+`Script.SetWatchProjectile`, `Script.SetWatchWeapon`
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaHandle.cpp:2212](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandle.cpp#L2212)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -974,29 +1956,60 @@ Called when the projectile is created.
 
 **call-in** · **VERIFIED_SOURCE**
 
+**Назначение.**
+
+Called when the projectile is destroyed.
+
+#### Сигнатура
+
 ```lua
 Callins:ProjectileDestroyed(proID: ProjectileID, ownerID: UnitID, proWeaponDefID: WeaponDefID) -> nil
 ```
 
-Called when the projectile is destroyed.
+#### Аргументы
 
-**Параметры**
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `proID` | `ProjectileID` | да | — |  |
+| `ownerID` | `UnitID` | да | — |  |
+| `proWeaponDefID` | `WeaponDefID` | да | — |  |
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `proID` | `ProjectileID` | да | — |  |
-| 2 | `ownerID` | `UnitID` | да | — |  |
-| 3 | `proWeaponDefID` | `WeaponDefID` | да | — |  |
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+#### Возвращаемые значения
 
-**Контексты:** LuaGaia (synced), LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (synced), LuaRules (unsynced), LuaUI
+Не возвращает значений (`nil`).
 
-**Источник:** [rts/Lua/LuaHandle.cpp:2264](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandle.cpp#L2264)
+#### Контекст выполнения
 
-**См. также:** `Script.SetWatchProjectile`, `Script.SetWatchWeapon`
+- **Доступно в контекстах:** LuaGaia (synced), LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (synced), LuaRules (unsynced), LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+#### Ограничения и примечания
+
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Каркас обработчика события. В гаджете используйте `gadget`, в виджете — `widget`
+function handler:ProjectileDestroyed(proID, ownerID, proWeaponDefID)
+    -- ...
+end
+```
+
+См. практические руководства: [Gadgets → жизненный цикл](../../gadgets/lifecycle.md), [Widgets → жизненный цикл](../../widgets/lifecycle.md), [События и call-in'ы](../../lua/contexts-overview.md).
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+#### Связанные функции
+
+`Script.SetWatchProjectile`, `Script.SetWatchWeapon`
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaHandle.cpp:2264](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandle.cpp#L2264)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -1004,26 +2017,55 @@ Called when the projectile is destroyed.
 
 **call-in** · **VERIFIED_SOURCE**
 
+**Назначение.**
+
+Receives messages from unsynced sent via `Spring.SendLuaRulesMsg` or `Spring.SendLuaUIMsg`.
+
+#### Сигнатура
+
 ```lua
 Callins:RecvLuaMsg(msg: string, playerID: PlayerID) -> nil
 ```
 
-Receives messages from unsynced sent via `Spring.SendLuaRulesMsg` or `Spring.SendLuaUIMsg`.
+#### Аргументы
 
-**Параметры**
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `msg` | `string` | да | — |  |
+| `playerID` | `PlayerID` | да | — |  |
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `msg` | `string` | да | — |  |
-| 2 | `playerID` | `PlayerID` | да | — |  |
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+#### Возвращаемые значения
 
-**Контексты:** LuaGaia (synced), LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (synced), LuaRules (unsynced), LuaUI
+Не возвращает значений (`nil`).
 
-**Источник:** [rts/Lua/LuaHandle.cpp:2431](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandle.cpp#L2431)
+#### Контекст выполнения
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- **Доступно в контекстах:** LuaGaia (synced), LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (synced), LuaRules (unsynced), LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
+
+#### Ограничения и примечания
+
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Каркас обработчика события. В гаджете используйте `gadget`, в виджете — `widget`
+function handler:RecvLuaMsg(msg, playerID)
+    -- ...
+end
+```
+
+См. практические руководства: [Gadgets → жизненный цикл](../../gadgets/lifecycle.md), [Widgets → жизненный цикл](../../widgets/lifecycle.md), [События и call-in'ы](../../lua/contexts-overview.md).
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaHandle.cpp:2431](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandle.cpp#L2431)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -1031,24 +2073,51 @@ Receives messages from unsynced sent via `Spring.SendLuaRulesMsg` or `Spring.Sen
 
 **call-in** · **VERIFIED_SOURCE**
 
+#### Сигнатура
+
 ```lua
 Callins:RecvSkirmishAIMessage(aiTeam: TeamID, dataStr: string) -> nil
 ```
 
-**Параметры**
+#### Аргументы
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `aiTeam` | `TeamID` | да | — |  |
-| 2 | `dataStr` | `string` | да | — |  |
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `aiTeam` | `TeamID` | да | — |  |
+| `dataStr` | `string` | да | — |  |
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-**Контексты:** LuaGaia (synced), LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (synced), LuaRules (unsynced), LuaUI
+#### Возвращаемые значения
 
-**Источник:** [rts/Lua/LuaHandle.cpp:4268](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandle.cpp#L4268)
+Не возвращает значений (`nil`).
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+#### Контекст выполнения
+
+- **Доступно в контекстах:** LuaGaia (synced), LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (synced), LuaRules (unsynced), LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
+
+#### Ограничения и примечания
+
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Каркас обработчика события. В гаджете используйте `gadget`, в виджете — `widget`
+function handler:RecvSkirmishAIMessage(aiTeam, dataStr)
+    -- ...
+end
+```
+
+См. практические руководства: [Gadgets → жизненный цикл](../../gadgets/lifecycle.md), [Widgets → жизненный цикл](../../widgets/lifecycle.md), [События и call-in'ы](../../lua/contexts-overview.md).
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaHandle.cpp:4268](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandle.cpp#L4268)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -1056,27 +2125,56 @@ Callins:RecvSkirmishAIMessage(aiTeam: TeamID, dataStr: string) -> nil
 
 **call-in** · **VERIFIED_SOURCE**
 
+**Назначение.**
+
+Called just before a unit is invalid, after it finishes its death animation.
+
+#### Сигнатура
+
 ```lua
 Callins:RenderUnitDestroyed(unitID: UnitID, unitDefID: UnitDefID, unitTeam: TeamID) -> nil
 ```
 
-Called just before a unit is invalid, after it finishes its death animation.
+#### Аргументы
 
-**Параметры**
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `unitID` | `UnitID` | да | — |  |
+| `unitDefID` | `UnitDefID` | да | — |  |
+| `unitTeam` | `TeamID` | да | — |  |
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `unitID` | `UnitID` | да | — |  |
-| 2 | `unitDefID` | `UnitDefID` | да | — |  |
-| 3 | `unitTeam` | `TeamID` | да | — |  |
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+#### Возвращаемые значения
 
-**Контексты:** LuaGaia (synced), LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (synced), LuaRules (unsynced), LuaUI
+Не возвращает значений (`nil`).
 
-**Источник:** [rts/Lua/LuaHandle.cpp:2065](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandle.cpp#L2065)
+#### Контекст выполнения
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- **Доступно в контекстах:** LuaGaia (synced), LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (synced), LuaRules (unsynced), LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
+
+#### Ограничения и примечания
+
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Каркас обработчика события. В гаджете используйте `gadget`, в виджете — `widget`
+function handler:RenderUnitDestroyed(unitID, unitDefID, unitTeam)
+    -- ...
+end
+```
+
+См. практические руководства: [Gadgets → жизненный цикл](../../gadgets/lifecycle.md), [Widgets → жизненный цикл](../../widgets/lifecycle.md), [События и call-in'ы](../../lua/contexts-overview.md).
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaHandle.cpp:2065](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandle.cpp#L2065)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -1084,25 +2182,54 @@ Called just before a unit is invalid, after it finishes its death animation.
 
 **call-in** · **VERIFIED_SOURCE**
 
+**Назначение.**
+
+Called when a chat command '/save' or '/savegame' is received.
+
+#### Сигнатура
+
 ```lua
 Callins:Save(zip: table) -> nil
 ```
 
-Called when a chat command '/save' or '/savegame' is received.
+#### Аргументы
 
-**Параметры**
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `zip` | `table` | да | — | a userdatum representing the savegame zip file. See Lua_SaveLoad. |
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `zip` | `table` | да | — | a userdatum representing the savegame zip file. See Lua_SaveLoad. |
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+#### Возвращаемые значения
 
-**Контексты:** LuaGaia (synced), LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (synced), LuaRules (unsynced), LuaUI
+Не возвращает значений (`nil`).
 
-**Источник:** [rts/Lua/LuaHandle.cpp:2567](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandle.cpp#L2567)
+#### Контекст выполнения
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- **Доступно в контекстах:** LuaGaia (synced), LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (synced), LuaRules (unsynced), LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
+
+#### Ограничения и примечания
+
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Каркас обработчика события. В гаджете используйте `gadget`, в виджете — `widget`
+function handler:Save(zip)
+    -- ...
+end
+```
+
+См. практические руководства: [Gadgets → жизненный цикл](../../gadgets/lifecycle.md), [Widgets → жизненный цикл](../../widgets/lifecycle.md), [События и call-in'ы](../../lua/contexts-overview.md).
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaHandle.cpp:2567](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandle.cpp#L2567)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -1110,23 +2237,50 @@ Called when a chat command '/save' or '/savegame' is received.
 
 **call-in** · **VERIFIED_SOURCE**
 
+**Назначение.**
+
+Called when the addon or the game is shutdown.
+
+#### Сигнатура
+
 ```lua
 Callins:Shutdown() -> nil
 ```
 
-Called when the addon or the game is shutdown.
+#### Аргументы
 
-**Возвращаемые значения**
+Функция не принимает аргументов (кроме неявного `self` для методов).
 
-| Тип | Имя | Описание |
-|---|---|---|
-| `nil` | — |  |
+#### Возвращаемые значения
 
-**Контексты:** LuaGaia (synced), LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (synced), LuaRules (unsynced), LuaUI
+Не возвращает значений (`nil`).
 
-**Источник:** [rts/Lua/LuaHandle.cpp:608](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandle.cpp#L608)
+#### Контекст выполнения
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- **Доступно в контекстах:** LuaGaia (synced), LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (synced), LuaRules (unsynced), LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
+
+#### Ограничения и примечания
+
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Каркас обработчика события. В гаджете используйте `gadget`, в виджете — `widget`
+function handler:Shutdown()
+    -- ...
+end
+```
+
+См. практические руководства: [Gadgets → жизненный цикл](../../gadgets/lifecycle.md), [Widgets → жизненный цикл](../../widgets/lifecycle.md), [События и call-in'ы](../../lua/contexts-overview.md).
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaHandle.cpp:608](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandle.cpp#L608)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -1134,30 +2288,59 @@ Called when the addon or the game is shutdown.
 
 **call-in** · **VERIFIED_SOURCE**
 
+**Назначение.**
+
+Called when a units stockpile of weapons increases or decreases.
+
+#### Сигнатура
+
 ```lua
 Callins:StockpileChanged(unitID: UnitID, unitDefID: UnitDefID, unitTeam: TeamID, weaponNum: integer, oldCount: integer, newCount: integer) -> nil
 ```
 
-Called when a units stockpile of weapons increases or decreases.
+#### Аргументы
 
-**Параметры**
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `unitID` | `UnitID` | да | — |  |
+| `unitDefID` | `UnitDefID` | да | — |  |
+| `unitTeam` | `TeamID` | да | — |  |
+| `weaponNum` | `integer` | да | — |  |
+| `oldCount` | `integer` | да | — |  |
+| `newCount` | `integer` | да | — |  |
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `unitID` | `UnitID` | да | — |  |
-| 2 | `unitDefID` | `UnitDefID` | да | — |  |
-| 3 | `unitTeam` | `TeamID` | да | — |  |
-| 4 | `weaponNum` | `integer` | да | — |  |
-| 5 | `oldCount` | `integer` | да | — |  |
-| 6 | `newCount` | `integer` | да | — |  |
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+#### Возвращаемые значения
 
-**Контексты:** LuaGaia (synced), LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (synced), LuaRules (unsynced), LuaUI
+Не возвращает значений (`nil`).
 
-**Источник:** [rts/Lua/LuaHandle.cpp:2396](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandle.cpp#L2396)
+#### Контекст выполнения
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- **Доступно в контекстах:** LuaGaia (synced), LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (synced), LuaRules (unsynced), LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
+
+#### Ограничения и примечания
+
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Каркас обработчика события. В гаджете используйте `gadget`, в виджете — `widget`
+function handler:StockpileChanged(unitID, unitDefID, unitTeam, weaponNum, oldCount, newCount)
+    -- ...
+end
+```
+
+См. практические руководства: [Gadgets → жизненный цикл](../../gadgets/lifecycle.md), [Widgets → жизненный цикл](../../widgets/lifecycle.md), [События и call-in'ы](../../lua/contexts-overview.md).
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaHandle.cpp:2396](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandle.cpp#L2396)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -1165,15 +2348,46 @@ Called when a units stockpile of weapons increases or decreases.
 
 **call-in** · **VERIFIED_SOURCE**
 
+#### Сигнатура
+
 ```lua
 Callins:SunChanged() -> nil
 ```
 
-**Контексты:** LuaGaia (synced), LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (synced), LuaRules (unsynced), LuaUI
+#### Аргументы
 
-**Источник:** [rts/Lua/LuaHandle.cpp:2745](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandle.cpp#L2745)
+Функция не принимает аргументов (кроме неявного `self` для методов).
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+#### Возвращаемые значения
+
+Не возвращает значений (`nil`).
+
+#### Контекст выполнения
+
+- **Доступно в контекстах:** LuaGaia (synced), LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (synced), LuaRules (unsynced), LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
+
+#### Ограничения и примечания
+
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Каркас обработчика события. В гаджете используйте `gadget`, в виджете — `widget`
+function handler:SunChanged()
+    -- ...
+end
+```
+
+См. практические руководства: [Gadgets → жизненный цикл](../../gadgets/lifecycle.md), [Widgets → жизненный цикл](../../widgets/lifecycle.md), [События и call-in'ы](../../lua/contexts-overview.md).
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaHandle.cpp:2745](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandle.cpp#L2745)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -1181,23 +2395,50 @@ Callins:SunChanged() -> nil
 
 **call-in** · **VERIFIED_SOURCE**
 
+#### Сигнатура
+
 ```lua
 Callins:TeamChanged(teamID: TeamID) -> nil
 ```
 
-**Параметры**
+#### Аргументы
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `teamID` | `TeamID` | да | — |  |
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `teamID` | `TeamID` | да | — |  |
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-**Контексты:** LuaGaia (synced), LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (synced), LuaRules (unsynced), LuaUI
+#### Возвращаемые значения
 
-**Источник:** [rts/Lua/LuaHandle.cpp:982](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandle.cpp#L982)
+Не возвращает значений (`nil`).
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+#### Контекст выполнения
+
+- **Доступно в контекстах:** LuaGaia (synced), LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (synced), LuaRules (unsynced), LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
+
+#### Ограничения и примечания
+
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Каркас обработчика события. В гаджете используйте `gadget`, в виджете — `widget`
+function handler:TeamChanged(teamID)
+    -- ...
+end
+```
+
+См. практические руководства: [Gadgets → жизненный цикл](../../gadgets/lifecycle.md), [Widgets → жизненный цикл](../../widgets/lifecycle.md), [События и call-in'ы](../../lua/contexts-overview.md).
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaHandle.cpp:982](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandle.cpp#L982)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -1205,25 +2446,54 @@ Callins:TeamChanged(teamID: TeamID) -> nil
 
 **call-in** · **VERIFIED_SOURCE**
 
+**Назначение.**
+
+Called when a team dies (see `Spring.KillTeam`).
+
+#### Сигнатура
+
 ```lua
 Callins:TeamDied(teamID: TeamID) -> nil
 ```
 
-Called when a team dies (see `Spring.KillTeam`).
+#### Аргументы
 
-**Параметры**
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `teamID` | `TeamID` | да | — |  |
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `teamID` | `TeamID` | да | — |  |
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+#### Возвращаемые значения
 
-**Контексты:** LuaGaia (synced), LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (synced), LuaRules (unsynced), LuaUI
+Не возвращает значений (`nil`).
 
-**Источник:** [rts/Lua/LuaHandle.cpp:958](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandle.cpp#L958)
+#### Контекст выполнения
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- **Доступно в контекстах:** LuaGaia (synced), LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (synced), LuaRules (unsynced), LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
+
+#### Ограничения и примечания
+
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Каркас обработчика события. В гаджете используйте `gadget`, в виджете — `widget`
+function handler:TeamDied(teamID)
+    -- ...
+end
+```
+
+См. практические руководства: [Gadgets → жизненный цикл](../../gadgets/lifecycle.md), [Widgets → жизненный цикл](../../widgets/lifecycle.md), [События и call-in'ы](../../lua/contexts-overview.md).
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaHandle.cpp:958](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandle.cpp#L958)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -1231,24 +2501,51 @@ Called when a team dies (see `Spring.KillTeam`).
 
 **call-in** · **VERIFIED_SOURCE**
 
+#### Сигнатура
+
 ```lua
 Callins:TextEditing(utf8: string, start: integer, length: integer) -> nil
 ```
 
-**Параметры**
+#### Аргументы
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `utf8` | `string` | да | — |  |
-| 2 | `start` | `integer` | да | — |  |
-| 3 | `length` | `integer` | да | — |  |
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `utf8` | `string` | да | — |  |
+| `start` | `integer` | да | — |  |
+| `length` | `integer` | да | — |  |
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-**Контексты:** LuaGaia (synced), LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (synced), LuaRules (unsynced), LuaUI
+#### Возвращаемые значения
 
-**Источник:** [rts/Lua/LuaHandle.cpp:3568](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandle.cpp#L3568)
+Не возвращает значений (`nil`).
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+#### Контекст выполнения
+
+- **Доступно в контекстах:** LuaGaia (synced), LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (synced), LuaRules (unsynced), LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
+
+#### Ограничения и примечания
+
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Каркас обработчика события. В гаджете используйте `gadget`, в виджете — `widget`
+function handler:TextEditing(utf8, start, length)
+    -- ...
+end
+```
+
+См. практические руководства: [Gadgets → жизненный цикл](../../gadgets/lifecycle.md), [Widgets → жизненный цикл](../../widgets/lifecycle.md), [События и call-in'ы](../../lua/contexts-overview.md).
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaHandle.cpp:3568](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandle.cpp#L3568)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---

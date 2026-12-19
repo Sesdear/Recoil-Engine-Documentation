@@ -202,6 +202,17 @@ flowchart TD
     G --> H[Проверка sync, реплеев, стабильности]
 ```
 
+## Типичные ошибки
+
+| Ошибка | Почему мешает | Как правильно |
+|---|---|---|
+| Подключать Tracy после интересного интервала при `TRACY_ON_DEMAND=ON` | События до подключения не попадают в трассу | Подключайтесь заранее или соберите с `TRACY_ON_DEMAND=OFF` |
+| Ждать CPU-зоны/Draw в сборке без `TRACY_ENABLE` | Макросы Tracy — no-op, Lua-регистрация отсутствует | Соберите с `TRACY_ENABLE=ON` и проверьте версию клиента Tracy |
+| Читать обычные таймеры без `/debug` | При `enabled == false` пишутся только special timers | Включите `/debug` (или используйте special timers/Tracy) |
+| Ждать абсолютных чисел от профайлера без фиксации железа/сборки | Значения зависят от железа, драйвера, сборки | Сравнивайте одинаковые сценарии на одной конфигурации |
+| Включать `TRACY_PROFILE_MEMORY` с mimalloc и ждать `TraceMemory.cpp` | При `USE_MIMALLOC=ON` учёт идёт через `MemoryOverride.cpp`; `TraceMemory.cpp` подключается только при `TRACY_PROFILE_MEMORY` и отключённом mimalloc | Учитывайте это; memory profiling замедляет выполнение |
+| Запускать `--list-ceg-classes` как инструмент профилирования | В бинарнике 2026.11.11 он падает с segfault (найденный дефект) | Не используйте; см. ограничения ниже |
+
 ## Ограничения
 
 - Встроенный профайлер и Tracy дают относительную картину; абсолютные значения
@@ -213,16 +224,23 @@ flowchart TD
   (найденный дефект); это не инструмент профилирования и его вывод
   отсутствует.
 
-## Связанные разделы
+## Связанные материалы
 
 - [index.md](index.md), [bottlenecks.md](bottlenecks.md)
 - [../debugging/profilers.md](../debugging/profilers.md)
 - [../debugging/cpp-crash.md](../debugging/cpp-crash.md)
 
-## Источники
+## Следующий шаг
 
-`rts/System/TimeProfiler.*`, `rts/Game/Game.cpp`, `rts/Game/UnsyncedGameCommands.cpp`,
-`rts/Lua/LuaUnsyncedRead.cpp`, `rts/Lua/LuaTracyExtra.cpp`,
-`rts/System/Misc/TracyDefs.h`, `rts/System/Misc/TracyGpu.h`,
-`rts/lib/CMakeLists.txt`, `doc/site/content/development/profiling-with-tracy.md`,
-`doc/pr-changelogs/3576.md`.
+Перейдите к уровням оптимизации, начиная с контента и Lua: [Уровень 1: контент](level1-content.md) и [Уровень 2: Lua](level2-lua.md).
+
+??? info "Источники и проверка достоверности"
+
+    `rts/System/TimeProfiler.*`, `rts/Game/Game.cpp`, `rts/Game/UnsyncedGameCommands.cpp`,
+    `rts/Lua/LuaUnsyncedRead.cpp`, `rts/Lua/LuaTracyExtra.cpp`,
+    `rts/System/Misc/TracyDefs.h`, `rts/System/Misc/TracyGpu.h`,
+    `rts/lib/CMakeLists.txt`, `doc/site/content/development/profiling-with-tracy.md`,
+    `doc/pr-changelogs/3576.md`.
+
+    Команды внешних инструментов (GDB/perf/CMake-сборка Tracy) в этом окружении не
+    запускались (`PARTIAL`); соответствие флагам/коду проверено по исходникам (`VERIFIED_SOURCE`).

@@ -1,10 +1,8 @@
 # Виртуальная файловая система (VFS)
 
-> Источники: `rts/System/FileSystem/VFSHandler.{h,cpp}`, `VFSModes.h`, `FileHandler.{h,cpp}`,
-> `ArchiveScanner.{h,cpp}`, `ArchiveLoader.{h,cpp}`, `Archives/*`, `FileSystemInitializer.{h,cpp}`,
-> `DataDirLocater.cpp`, `DataDirsAccess.*`, `rts/System/FileSystem/GZFileHandler.*`. Pinned commit
-> `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`. Форматы архивов — в разделе документации `docs/file-formats`
-> (если он доступен) и в `rts/System/FileSystem/Archives/*`.
+Страница описывает виртуальную файловую систему Recoil Engine: секции и режимы поиска `CFileHandler`, архивы и `CArchiveLoader`, добавление/поиск в `CVFSHandler`, сканер `CArchiveScanner` с кэшем/хэшами и Lua-доступ `VFS.*`. Она нужна C++-разработчику, который меняет загрузку контента/архивов/кэша или разбирается, почему файл не находится/не переопределяется.
+
+Версия движка: `2026.11.11`, pinned commit `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`. Форматы архивов — в разделе [../file-formats/index.md](../file-formats/index.md) и `rts/System/FileSystem/Archives/*`.
 
 ## 1. Назначение
 
@@ -46,7 +44,7 @@ flowchart LR
 | `SPRING_VFS_MOD_BASE` | `"Mb"` | mod + base |
 | `SPRING_VFS_MAP_BASE` | `"mb"` | map + base |
 | `SPRING_VFS_MENU_BASE` | `"eb"` | menu + base |
-| `SPRING_VFS_ZIP` | `"Mmb e"` (`"Mmbe"`) | все VFS-секции: mod, map, base, menu |
+| `SPRING_VFS_ZIP` | `"Mmeb"` | все VFS-секции в порядке `MOD` + `MAP` + `MENU` + `BASE` |
 | `SPRING_VFS_RAW_FIRST` | `"r" + ZIP` | сначала raw FS, затем VFS |
 | `SPRING_VFS_ZIP_FIRST` | ZIP + `"r"` | сначала VFS, затем raw FS |
 | `SPRING_VFS_PWD_ALL` | `"p" + RAW_FIRST` | PWD, raw, VFS |
@@ -90,10 +88,7 @@ flowchart LR
   ([VFSHandler.cpp:132](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/FileSystem/VFSHandler.cpp#L132) — `VERIFIED_SOURCE`).
 - `AddArchiveWithDeps(name, overwrite)`: получает `archiveScanner->GetAllArchivesUsedBy(name)`, добавляет
   зависимости по порядку, затем сам архив; при ошибке бросает `content_error`.
-- `GetFileData(normalizedPath, section)` ищет файл с конца вектора `files[section]` (последний добавленный
-  переопределяет предыдущий), возвращает `{ar*, size}` или `{nullptr, -1}`; `LoadFile` читает из архива,
-  `FileExists` возвращает `1` (есть), `0` (пустой путь) или `-1` (нет); `GetFileAbsolutePath`/`GetFileArchiveName`
-  работают только для `CDirArchive`/имени архива.
+- `GetFileData(normalizedPath, section)` ищет файл через `std::lower_bound` в `files[section]` (вектор стабильно отсортирован по имени) и возвращает первую совпавшую запись `{ar*, size}` или `{nullptr, 0}`. При `overwrite=false` `AddArchive` пропускает уже существующее имя, при `overwrite=true` — добавляет новую запись в конец, но после `std::stable_sort` равные имена сохраняют порядок добавления, поэтому `lower_bound` вернёт более раннюю запись; фактический приоритет внутри секции — у ранее добавленного архива (см. также §8). `LoadFile` читает из архива, `FileExists` возвращает `1` (есть), `0` (пустой путь) или `-1` (нет); `GetFileAbsolutePath`/`GetFileArchiveName` работают только для `CDirArchive`/имени архива.
   ([VFSHandler.cpp:406](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/FileSystem/VFSHandler.cpp#L406) — `VERIFIED_SOURCE`).
 - `HasArchive`, `RemoveArchive`, `DeleteArchives`, `UnMapArchives`/`ReMapArchives`, `SwapArchiveSections`
   используются при загрузке/релоаде (см. `FileSystemInitializer::Reload`).
@@ -137,7 +132,7 @@ flowchart LR
 
 ## 7. Lua и VFS
 
-- `LuaVFS` (`rts/Lua/LuaVFS.cpp`) предоставляет `VFS.*` (`VFS.Open`, `VFS.FileExists`, `VFS.DirList`, ...) с
+- `LuaVFS` (`rts/Lua/LuaVFS.cpp`) предоставляет `VFS.*` (`VFS.Include`, `VFS.LoadFile`, `VFS.FileExists`, `VFS.DirList`, `VFS.SubDirs`) с
   режимами `VFS.RAW`, `VFS.MOD`/`VFS.GAME`, `VFS.MAP`, `VFS.BASE`, `VFS.MENU`, `VFS.ZIP`, `VFS.RAW_FIRST`,
   `VFS.ZIP_FIRST`; `PushSynced` и `PushUnsynced` различаются набором функций/запретами (например, запись/RAW в
   synced-контексте ограничена) ([LuaVFS.cpp:212](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaVFS.cpp#L212) — `VERIFIED_SOURCE`).
@@ -151,8 +146,30 @@ flowchart LR
 
 | Проблема | Причина | Источник |
 |---|---|---|
-| Файл не находится | Неверный режим (`SPRING_VFS_RAW_FIRST` vs `SPRING_VFS_ZIP_FIRST`); архив не добавлен/не в сканере; имя с обратными слэшами/чувствительно к регистру? (VFS нормализует к lower-case, но raw FS — нет) | `VFSHandler.cpp:406`, `FileHandler.cpp` |
-| Мод не переопределяет файл | `overwrite=false` или порядок добавления: `files` просматривается с конца, поэтому более поздний архив должен иметь приоритет; мутаторы добавляются до мода (`AddModArchivesToVFS` вызывает `AddArchiveWithDeps(mut, true)` затем mod `false`) | `PreGame.cpp:259`, `VFSHandler.cpp:132` |
+| Файл не находится | Неверный режим (`SPRING_VFS_RAW_FIRST` vs `SPRING_VFS_ZIP_FIRST`); архив не добавлен/не в сканере; опечатка в регистре/слэшах в raw/PWD-пути | VFS нормализует путь: `GetNormalizedPath` делает `StringToLower` и заменяет `\` на `/` (`FileSystem::GetNormalizedPath` → `ForwardSlashes`/`lexically_normal`), поэтому имена в VFS регистронезависимы и принимают обратные слэши. Raw FS (`TryReadFromRawFS`) и PWD (`TryReadFromPWD`) передают путь ОС как есть: на Linux регистр и разделитель важны, на Windows зависят от ФС. Проверяйте режим и реальное имя на диске | `VFSHandler.cpp:406`, `FileHandler.cpp:72-108`, `FileSystem.cpp:798-809,916` |
+| Мод не переопределяет файл | В `CVFSHandler::AddArchive` при `overwrite=false` уже существующее в секции имя пропускается (`skipping ... exists`); при `overwrite=true` новая запись добавляется в конец, но `files[section]` затем стабильно сортируется по имени, а `GetFileData` ищет `std::lower_bound` и возвращает **первую** запись с таким именем — то есть приоритет фактически у ранее добавленной записи в этой секции. Мутаторы добавляются до мода (`AddModArchivesToVFS`: mutator `overwrite=true`, затем mod `false`), поэтому их файлы оказываются первыми и перекрывают мод; разные секции выбираются порядком символов в режиме (`Mod`→`Map`→`Menu`→`Base` в `SPRING_VFS_ZIP`) | `PreGame.cpp:248-272`, `VFSHandler.cpp:132-206,406-440` |
 | `AddArchiveWithDeps` throws `content_error` | Зависимость отсутствует/не найдена в `archiveScanner` | `VFSHandler.cpp:210` |
 | Утечка/падение при reload | `UnMapArchives`/`ReMapArchives` должны вызываться до/после очистки; `CFileHandler` нельзя использовать после удаления VFS-архива, на который он ссылается | `VFSHandler.cpp:335` |
 | Луа-скрипт читает файл, которого нет у другого клиента | Разные data-dir/архивы → desync | [../networking/desync.md](../networking/desync.md) |
+
+## 9. Связанные материалы
+
+- [../file-formats/index.md](../file-formats/index.md) — форматы архивов и файлов контента.
+- [application-lifecycle.md](application-lifecycle.md) — добавление архивов карты/мода при загрузке.
+- [subsystem-interactions.md](subsystem-interactions.md) — место VFS в загрузке контента.
+- [../multiplayer/architecture.md](../multiplayer/architecture.md), [../networking/desync.md](../networking/desync.md) — почему важно совпадение архивов у клиентов.
+- [../engine-development/build-and-test.md](../engine-development/build-and-test.md) — `--calc-checksum` и тесты файловой системы.
+- [../lua/index.md](../lua/index.md) и [../lua-api/index.md](../lua-api/index.md) — Lua-руководство и справочник `VFS.*` / Lua API.
+
+## Следующий шаг
+
+[Изучить сеть и сетевой подсистемный слой →](network-subsystem.md)
+
+??? info "Источники и проверка достоверности"
+    Pinned commit `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00` (`2026.11.11`).
+
+    Файлы-источники: `rts/System/FileSystem/VFSHandler.{h,cpp}`, `VFSModes.h`, `FileHandler.{h,cpp}`, `ArchiveScanner.{h,cpp}`, `ArchiveLoader.{h,cpp}`, `Archives/*`, `FileSystemInitializer.{h,cpp}`, `DataDirLocater.cpp`, `DataDirsAccess.*`, `rts/System/FileSystem/GZFileHandler.*`, `rts/System/FileSystem/FileSystem.cpp`, `rts/Lua/LuaVFS.cpp`, `rts/Lua/LuaArchive.cpp`.
+
+    Ключевые ссылки: [VFSHandler.h:30](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/FileSystem/VFSHandler.h#L30), [VFSHandler.h:147](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/FileSystem/VFSHandler.h#L147), [VFSModes.h:6](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/FileSystem/VFSModes.h#L6), [FileHandler.h:22](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/FileSystem/FileHandler.h#L22), [FileHandler.cpp:72](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/FileSystem/FileHandler.cpp#L72), [ArchiveLoader.cpp:12](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/FileSystem/ArchiveLoader.cpp#L12), [ArchiveTypes.h:6](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/FileSystem/Archives/ArchiveTypes.h#L6), [IArchive.h:28](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/FileSystem/Archives/IArchive.h#L28), [VFSHandler.cpp:132](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/FileSystem/VFSHandler.cpp#L132), [VFSHandler.cpp:406](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/FileSystem/VFSHandler.cpp#L406), [VFSHandler.cpp:34](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/FileSystem/VFSHandler.cpp#L34), [VFSHandler.cpp:314](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/FileSystem/VFSHandler.cpp#L314), [ArchiveScanner.h:35](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/FileSystem/ArchiveScanner.h#L35), [ArchiveScanner.h:130](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/FileSystem/ArchiveScanner.h#L130), [FileSystemInitializer.cpp:40](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/FileSystem/FileSystemInitializer.cpp#L40), [FileSystemInitializer.cpp:81](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/FileSystem/FileSystemInitializer.cpp#L81), [LuaVFS.cpp:212](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaVFS.cpp#L212), [PreGame.cpp:248](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/PreGame.cpp#L248), [PreGame.cpp:259](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/PreGame.cpp#L259), [GameData.cpp:37](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/GameData.cpp#L37), [FileSystem.cpp:798](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/FileSystem/FileSystem.cpp#L798), [FileSystem.cpp:916](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/FileSystem/FileSystem.cpp#L916).
+
+    Статус: секции/режимы/классы/нормализация/сканер — `VERIFIED_SOURCE` по pinned commit. Исправлено: `SPRING_VFS_ZIP` = `"Mmeb"` (MOD+MAP+MENU+BASE), а не `"Mmbe"`; уточнена нормализация VFS (lower-case + `\`→`/`) против raw/PWD; исправлено описание приоритета при `overwrite` (из-за `lower_bound` по стабильно отсортированному вектору первая/ранее добавленная запись имеет приоритет в секции; мутаторы добавляются до мода). Сборка/запуск не выполнялись.

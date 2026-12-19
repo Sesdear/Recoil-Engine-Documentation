@@ -1,9 +1,12 @@
 # Переход со Spring 105 на Recoil Engine 2026.11.11
 
-Основано на [`migrating-from-spring.md`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/doc/site/content/docs/guides/migrating-from-spring.md)
-(`DOCUMENTED`) и последующих changelog-файлах (`VERIFIED_SOURCE` для
-описанных изменений). Каждый пункт указывает статус: `REMOVED`,
-`DEPRECATED`, `PARTIAL` (нужна проверка в вашей игре) или `DOCUMENTED`.
+Страница собирает изменения, которые нужно учесть при переходе со Spring 105
+на Recoil Engine **2026.11.11** (commit
+`bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`). Основа — официальное руководство
+[`migrating-from-spring.md`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/doc/site/content/docs/guides/migrating-from-spring.md)
+(`DOCUMENTED`) и последующие changelog-файлы (`VERIFIED_SOURCE` для описанных
+изменений). Каждый пункт помечен статусом: `REMOVED`, `DEPRECATED`, `PARTIAL`
+(нужна проверка в вашей игре) или `DOCUMENTED`.
 
 ## Изменения из официального руководства по миграции
 
@@ -94,9 +97,10 @@ end
 
 ### VFS (`REMOVED`)
 
-`Spring.MapArchive`/`Spring.UnmapArchive` временно удалены из-за sync-небезопасности
-(в исходнике `LuaVFS` они закомментированы в `PushUnsynced`); используйте
-`VFS.UseArchive` (unsynced, временно). См. [../file-formats/vfs.md](../file-formats/vfs.md).
+`Spring.MapArchive`/`Spring.UnmapArchive` временно удалены из-за
+sync-небезопасности (в исходнике `LuaVFS` они закомментированы в
+`PushUnsynced`); используйте `VFS.UseArchive` (unsynced, временно). См.
+[../file-formats/vfs.md](../file-formats/vfs.md).
 
 ### Synced proxy tables (`REMOVED`)
 
@@ -105,8 +109,8 @@ end
 
 ### Общие изменения (`REMOVED`/`DOCUMENTED`)
 
-- Палитровые изображения больше не принимаются (см. примечание о
-  расхождении с `Bitmap.cpp` в [../file-formats/textures.md](../file-formats/textures.md)).
+- Палитровые изображения больше не принимаются (см. примечание о расхождении
+  с `Bitmap.cpp` в [../file-formats/textures.md](../file-formats/textures.md)).
 - Возврат `UnitUnitCollision` игнорируется; событие одно на коллизию.
 - Удалены константы `Platform.glSupport16bitDepthBuffer`,
   `glSupport24bitDepthBuffer`, `glSupport32bitDepthBuffer` — используйте
@@ -125,21 +129,22 @@ end
 - `REMOVED`: `tdfID` из weapon defs (включая `WeaponDefs`); интерфейсы
   получают `weaponDefID`.
 - `PARTIAL`: `GroundDecals` springsetting стал boolean; длительность декалей
-  управляется `scarTTL` weapon def (явно заданный `scarTTL` теперь
-  реальный TTL, без умножения на старый уровень декалей).
+  управляется `scarTTL` weapon def (явно заданный `scarTTL` теперь реальный
+  TTL, без умножения на старый уровень декалей).
 - `PARTIAL`: live mobile units получили footprint своего movedef.
 - `PARTIAL`: `UnitDestroyed` получает 7-й аргумент `weaponDefID`; добавлены
   типы урона `Game.envDamageTypes`; `UnitConstructionDecayed` callin.
 - `PARTIAL`: файлы в корне архива, начинающиеся с точки, игнорируются при
   checksum (как `^\\..*$` в `springignore.txt`, нельзя переопределить).
-- `PARTIAL`: `Spring.SendToUnsynced`/`RecvFromSynced` поддерживают таблицы
+- `PARTIAL`: глобальная `SendToUnsynced` и `RecvFromSynced` поддерживают таблицы
   (unsynced получает копию).
 - `DEPRECATED`: `Spring.UnitIconSetDraw` → `Spring.SetUnitIconDraw`;
   `Spring.GetUnitCommands(unitID, 0)` → `Spring.GetUnitCommandCount(unitID)`
   (и `GetFactoryCommands(0)` → `GetFactoryCommandCount`).
 - `PARTIAL`: `pairs()` учитывает метаметод `__pairs` (как Lua 5.2).
 - `PARTIAL`: `loadstring`/`load` — см. 2025.04 (байткод).
-- `PARTIAL`: новые `math.normalize`, `table.new`, variadic `MultiTurn/Move/Spin/...`.
+- `PARTIAL`: новые `math.normalize`, `table.new`, variadic
+  `MultiTurn/Move/Spin/...`.
 
 ### 2025.04 (`changelog-2025-04.markdown`)
 
@@ -151,16 +156,17 @@ end
 - `REMOVED`: `loadstring` больше не принимает байткод по умолчанию (работает
   в devmode).
 - `PARTIAL`: `math.clamp` теперь ошибка, если нижняя граница больше верхней.
-- `PARTIAL`: `gl.GetAtmosphere("skyDir")` возвращает `nil`; `atmosphere.skyDir`
-  удалён из `mapinfo`.
+- `PARTIAL`: `gl.GetAtmosphere("skyDir")` возвращает `nil`;
+  `atmosphere.skyDir` удалён из `mapinfo`.
 - `PARTIAL`: `UnitGhostIconsDimming` default 0.8; `server` больше не делает
   автофорсстарт через 30 с; юниты не сбрасывают Guard при выходе цели за
   карту > 5 с (смотреть `control_guard.lua` в basecontent).
 - `PARTIAL`: `SendToUnsynced` может передавать таблицы (см. выше).
 - `PARTIAL`: часть NaN/Infinity из Lua теперь отклоняется.
-- `PARTIAL`: `allowHoverUnitStrafing` default `false` (раньше зависело от PFS).
-- `PARTIAL`: добавлены `allowDeferred*`/`gl` изменения, `AllowCombinedMapRendering`
-  — скорее новое, не breaking.
+- `PARTIAL`: `allowHoverUnitStrafing` default `false` (раньше зависело от
+  PFS).
+- `PARTIAL`: добавлены `allowDeferred*`/`gl` изменения,
+  `AllowCombinedMapRendering` — скорее новое, не breaking.
 - `PARTIAL`: добавлены больше pieces (65534) — старые модели совместимы.
 
 ### 2025.06 (`changelog-2025-06.markdown`)
@@ -187,8 +193,7 @@ end
 - `PARTIAL`: имена реплеев содержат полное имя карты (не обрезаются по
   точке); inline color codes `0x11`/`0x12`; `LogRepeatLimit` default
   10 → 0; GroundDecals-шейдеры загружаются через
-  `shaders/GLSL/groundDecals.lua` (старые прямые пути больше не грузятся);
-  `script:AimWeapon` world-space? — см. также 2026.06.
+  `shaders/GLSL/groundDecals.lua` (старые прямые пути больше не грузятся).
 - `PARTIAL`: glTF/GLB support с `s3ocompat` (экспериментально); ограничения
   материалов/текстур.
 - `PARTIAL`: `AllowColorFonts`, новые CEG-теги, base64 `Encoding` и др.
@@ -211,9 +216,6 @@ end
 - `PARTIAL`: Lua environment sandboxing: LuaSocket больше не инициализируется
   до sandboxing; unsynced LuaRules/LuaGaia получили `io`/`os` и `debug` по
   умолчанию (без devmode).
-- `REMOVED`: `LimitDgun` удалён из `EngineOptions.lua` (переносите в
-  modoptions); удалены некоторые basecontent-гаджеты, использовавшие
-  старые engineoptions.
 - `PARTIAL`: ошибки загрузки `modrules.lua` теперь показывают ошибку/попап;
   builders делают дополнительную проверку блокировки при достижении очереди;
   sonar jamming больше не блокирует обычный radar для надводных кораблей;
@@ -255,6 +257,20 @@ end
 6. Проверить `Engine.FeatureSupport` (см. `LuaConstEngine.cpp`) для
    совместимости между версиями.
 
+## Типичные ошибки
+
+| Симптом | Причина | Решение |
+|---|---|---|
+| `attempt to call a nil value` в старом коде | API/константа удалены (`MapArchive`, `snext`, `gl.*GL4`, `Platform.glSupport*DepthBuffer*`) | Замените по списку выше; проверьте `LOG.DEPRECATED` |
+| Текст/иконки стали другого цвета | Шрифты зависят от GL color state | Добавьте `gl.Color(...)` перед `gl.Text(...)` или inline-коды |
+| `GetConfigInt` вернул не то при `nil` | `nil` теперь означает default, а не `0`/`""` | Передавайте явное значение или используйте обёртку из руководства |
+| `GetSelectedUnitsCounts` сломал подсчёт | Ключ `n` удалён из таблицы | Берите второе возвращаемое значение |
+| GL4-шейдер ломает модель | TRS-трансформы, uniform location 5, stride 80 байт | Обновите шейдер под 2025.06+ и 2026.09 |
+| Модель glTF/GLB повёрнута не так | `s3ocompat=true` меняет оси анимаций в 2026.09 | Проверьте `s3ocompat=false` или адаптируйте анимации |
+| Иконки `^123` пропали | Удалены в 2025.06 | Перейдите на `icontypes.lua` (UV/атласы) |
+| `SendToUnsynced` с таблицей падает/не передаётся | Функция поддерживает таблицы с 2025.01, но нужно обновление на обеих сторонах | Проверьте версию и типы; см. [../debugging/lua-errors.md](../debugging/lua-errors.md) |
+| `LuaGaia` конфликтует с картой после 2026.09 | Файлы `LuaGaia` из архива игры тоже загружаются | Уберите дубли или перенесите логику; см. [../troubleshooting/gadget-not-loaded.md](../troubleshooting/gadget-not-loaded.md) |
+
 ## Связанные разделы
 
 - [changes-2025-2026.md](changes-2025-2026.md), [checklist.md](checklist.md)
@@ -262,12 +278,22 @@ end
   [../configuration/modrules.md](../configuration/modrules.md)
 - [../file-formats/vfs.md](../file-formats/vfs.md)
 - [../file-formats/models.md](../file-formats/models.md)
-- [../migration/index.md](index.md)
+- [index.md](index.md)
 
-## Источники
+??? info "Источники и проверка достоверности"
+    - [`doc/site/content/docs/guides/migrating-from-spring.md`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/doc/site/content/docs/guides/migrating-from-spring.md).
+    - [`doc/site/content/changelogs/changelog-2025-01-6.markdown`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/doc/site/content/changelogs/changelog-2025-01-6.markdown),
+      [`changelog-2025-04.markdown`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/doc/site/content/changelogs/changelog-2025-04.markdown),
+      [`changelog-2025-06.markdown`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/doc/site/content/changelogs/changelog-2025-06.markdown),
+      [`changelog-2026-06.markdown`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/doc/site/content/changelogs/changelog-2026-06.markdown),
+      [`changelog-2026-07.markdown`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/doc/site/content/changelogs/changelog-2026-07.markdown),
+      [`changelog-2026-09.markdown`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/doc/site/content/changelogs/changelog-2026-09.markdown).
+    - Фактическое изменение `AimWeapon` (unit-relative heading/pitch) указано в
+      `changelog-2026-06.markdown`; в changelog 2025.06 его нет
+      (`VERIFIED_SOURCE`).
+    - Руководство по миграции — `DOCUMENTED`; пункты changelog — `VERIFIED_SOURCE`;
+      применимость к конкретной игре проверяйте вручную (`PARTIAL`).
 
-`doc/site/content/docs/guides/migrating-from-spring.md`,
-`doc/site/content/changelogs/changelog-2025-01-6.markdown`,
-`changelog-2025-04.markdown`, `changelog-2025-06.markdown`,
-`changelog-2026-06.markdown`, `changelog-2026-07.markdown`,
-`changelog-2026-09.markdown`.
+## Следующий шаг
+
+Сверьте свою игру с полным списком шагов: [checklist.md](checklist.md).

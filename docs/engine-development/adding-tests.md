@@ -1,8 +1,8 @@
 # Добавление тестов (Catch2 и CI)
 
-> Источники: `test/AGENTS.md`, `test/README.md`, `test/CMakeLists.txt`, `test/engine/**`, `test/other/**`,
-> `test/headercheck/*`, `test/tools/CompileFailTest/*`, `.github/workflows/*`, `AGENTS.md` (корень движка).
-> Pinned commit `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`. **Сборка/тесты при подготовке не запускались.**
+Страница объясняет, где в репозитории движка лежат тесты, как добавить Catch2-тест в `test/CMakeLists.txt` и какие проверки запускать для разных типов изменений. Она нужна разработчику движка, который меняет C++-код, Lua API, симуляцию, сеть или рендер и хочет подтвердить результат.
+
+**Сборка/тесты при подготовке этой страницы не запускались**: структура и команды сверены с `test/CMakeLists.txt`, `test/AGENTS.md` и workflow-файлами (pinned commit `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`, версия `2026.11.11`).
 
 ## 1. Где лежат тесты
 
@@ -97,9 +97,7 @@ test/
   `test/AGENTS.md`).
 - **Header isolation**: `-DHEADERCHECK=ON` включает `test/headercheck` (проверка, что каждый заголовок
   компилируется самостоятельно/без неявных include).
-- **Google Benchmark**: `test_Mimalloc`/`test_benchmarkMemPoolTypes` используют Catch2's BENCHMARK/Google Benchmark
-  (см. `test/other/benchmark*.cpp`); они не входят в быстрый `ctest` по умолчанию? — проверьте `test/CMakeLists.txt`
-  и теги (`[benchmark]`); не используйте их результаты без реального запуска.
+- **Google Benchmark**: `benchmarkMemPoolTypes` (см. `test/other/benchmark*.cpp`) в pinned commit **закомментирован** в `test/CMakeLists.txt` (`# add_spring_test(...)`), поэтому цель/CTest-тест по умолчанию не создаётся. `Mimalloc` (`benchmarkMimalloc.cpp`) регистрируется через `add_spring_test` как `test_Mimalloc`/`testMimalloc` и участвует в обычном `ctest`; при `USE_MIMALLOC` линкует `mimalloc-static`. Не используйте результаты бенчмарков без реального запуска.
 - **Не ослабляйте проверки**: не отключайте/не переписывайте существующие тесты под свой код без обоснования
   намеренного изменения поведения; существующие тесты — поведенческий контракт (см. `AGENTS.md`).
 
@@ -127,3 +125,36 @@ test/
 
 > **Статус:** структура/флаги/команды — `VERIFIED_SOURCE`/`DOCUMENTED`; результаты тестов и CI в этом окружении
 > не получены (сборка не запускалась).
+
+## 6. Типичные ошибки
+
+| Ошибка | Последствие | Как исправить |
+|---|---|---|
+| Забыли `add_spring_test` в `test/CMakeLists.txt` | Файл не компилируется как тест, `ctest` его не знает | Добавьте блок с `set(test_name ...)`, `set(test_src ...)`, `set(test_libs ...)`, `set(test_flags ...)`, `add_spring_test(...)` |
+| Перепутаны `test_<Name>` и CTest-имя `test<Name>` | Запуск не находит тест или запускает не тот | Цель — `test_${test_name}`, CTest-имя — `test${test_name}` (`add_spring_test`, `test/CMakeLists.txt:86`) |
+| `test_*` не находит символы `ThreadPool`/зависимости | Тесты по умолчанию собираются с `remove_definitions(-DTHREADPOOL)` | Добавьте `-DTHREADPOOL` (и нужные флаги вроде `-DUNITSYNC`) в `test_flags`/`add_spring_test` |
+| Тест зависит от `spring_time`, но падает/ведёт себя странно | Не вызван `InitSpringTime` (RAII) перед API времени | Инициализируйте время, как в `test_SpringTime`/`test/AGENTS.md` |
+| Флаки при многопоточном тесте | Catch2 не потокобезопасен; несколько потоков пишут в один репортёр | Сериализуйте проверки мьютексом/`SAFE_CHECK`, как описано в `test/AGENTS.md` |
+| Тест падает только в CI | Например, `UDPListener` отключается при `CI`; или окружение не имеет контента/сети для `synctest` | Учитывайте условия `test/CMakeLists.txt` и README; не считайте CI-конфигурацию идентичной локальной |
+| Пытаются ослабить/отключить существующий тест под свой код | Нарушение поведенческого контракта | Меняйте тест только при намеренном изменении поведения с обоснованием; см. `AGENTS.md` |
+
+## 7. Связанные материалы
+
+- [build-and-test.md](build-and-test.md) — сборка движка, опции CMake, команды `ctest` и CI-проверки.
+- [coding-standards.md](coding-standards.md) — правила оформления кода и тестов.
+- [modifying-simulation.md](modifying-simulation.md) — что проверять при изменениях симуляции (`synctest`, `streflop`).
+- [preparing-upstream.md](preparing-upstream.md) — какие проверки описать в PR.
+- [../engine-internals/entry-point-and-init.md](../engine-internals/entry-point-and-init.md) — `--test-creg` и инициализация.
+
+## Следующий шаг
+
+[Подготовить изменение к отправке в upstream →](preparing-upstream.md)
+
+??? info "Источники и проверка достоверности"
+    Pinned commit `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00` (`2026.11.11`).
+
+    Файлы-источники: `test/AGENTS.md`, `test/README.md`, `test/CMakeLists.txt`, `test/engine/**`, `test/other/**`, `test/headercheck/*`, `test/tools/CompileFailTest/*`, `.github/workflows/*`, `AGENTS.md` (корень движка).
+
+    Ключевые ссылки: [test/CMakeLists.txt:86](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/test/CMakeLists.txt#L86), [test/CMakeLists.txt:35](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/test/CMakeLists.txt#L35), [test/CMakeLists.txt:99](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/test/CMakeLists.txt#L99), workflow-файлы [engine-build.yml](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/.github/workflows/engine-build.yml), [synctest.yml](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/.github/workflows/synctest.yml), [streflop-float-test.yml](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/.github/workflows/streflop-float-test.yml), [check-lua.yml](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/.github/workflows/check-lua.yml), [test/synctest/README.md](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/test/synctest/README.md).
+
+    Статус: структура тестов, макрос `add_spring_test`, флаги и регистрация `Mimalloc`/`benchmarkMemPoolTypes` — `VERIFIED_SOURCE`; команды/CI — `DOCUMENTED`; запуск тестов — не выполнялся (`UNVERIFIED` для фактического прохождения).

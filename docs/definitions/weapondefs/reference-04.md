@@ -5,6 +5,8 @@
 
 [← К справочнику](reference.md)
 
+Сгенерированная справочная таблица; практическое руководство — [к разделу](index.md).
+
 | Тег |internalName| Тип | По умолчанию | Fallback | Мин / Макс / Scale | Описание | Источник |
 |---|---|---|---|---|---|---|---|
 | `scarGlowColorMap` | `scarGlowColorMap` | `std::string` | `` | — | — | A colormap (set of RGBA tuples) for the scar decal. Will smoothly fade between these colours over its lifetime. | [rts/Sim/Weapons/WeaponDef.cpp:225](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L225) |
@@ -44,3 +46,5 @@
 | `smokeTrailCastShadow` | `smokeTrailCastShadow` | `bool` | `1` | — | — | Does the smoke trail cast shadow? | [rts/Sim/Weapons/WeaponDef.cpp:245](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L245) |
 | `soundHitDry` | `soundHitDry` | `std::string` | `` | `soundHit` | — | The sound emitted when hitting outside water. Note that a #BeamLaser will play this once per sim frame. | [rts/Sim/Weapons/WeaponDef.cpp:None](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L1) |
 | `soundHitDryVolume` | `soundHitDryVolume` | `float` | `-1` | `soundHitVolume` | — | Sound volume of the impact, outside water. -1 means autogenerate from damage. | [rts/Sim/Weapons/WeaponDef.cpp:None](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L1) |
+
+*Для строк с доступом `getter` тип `function` в таблице означает регистрацию через C++ функцию: при обращении к полю в Lua возвращается значение (boolean, string, number или таблица), а не функция.*

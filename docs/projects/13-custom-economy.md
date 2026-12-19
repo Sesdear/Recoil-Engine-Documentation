@@ -3,9 +3,9 @@
 
 # 13-custom-economy — пользовательская экономика (Research Points)
 
-**Каталог проекта:** [`examples/projects/13-custom-economy/`](https://github.com/Sesdear/Recoil-Engine-Documentation-/tree/main/examples/projects/13-custom-economy/) · **Статус:** headless runtime smoke пройден (2026.11.11); рендер и полный матч не проверялись
+**Каталог проекта:** [`examples/projects/13-custom-economy/`](https://github.com/Sesdear/Recoil-Engine-Documentation/tree/main/examples/projects/13-custom-economy/) · **Статус:** headless runtime smoke пройден (2026.11.11); рендер и полный матч не проверялись
 
-**Файлы проекта:** [`custom_economy.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation-/blob/main/examples/projects/13-custom-economy/LuaRules/Gadgets/custom_economy.lua), [`draw.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation-/blob/main/examples/projects/13-custom-economy/LuaRules/draw.lua), [`main.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation-/blob/main/examples/projects/13-custom-economy/LuaRules/main.lua), [`custom_economy_hud.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation-/blob/main/examples/projects/13-custom-economy/LuaUI/Widgets/custom_economy_hud.lua), [`main.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation-/blob/main/examples/projects/13-custom-economy/LuaUI/main.lua), [`README.md`](https://github.com/Sesdear/Recoil-Engine-Documentation-/blob/main/examples/projects/13-custom-economy/README.md), [`modrules.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation-/blob/main/examples/projects/13-custom-economy/gamedata/modrules.lua), [`modinfo.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation-/blob/main/examples/projects/13-custom-economy/modinfo.lua), [`pack.sh`](https://github.com/Sesdear/Recoil-Engine-Documentation-/blob/main/examples/projects/13-custom-economy/pack.sh)
+**Файлы проекта:** [`custom_economy.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/13-custom-economy/LuaRules/Gadgets/custom_economy.lua), [`draw.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/13-custom-economy/LuaRules/draw.lua), [`main.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/13-custom-economy/LuaRules/main.lua), [`custom_economy_hud.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/13-custom-economy/LuaUI/Widgets/custom_economy_hud.lua), [`main.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/13-custom-economy/LuaUI/main.lua), [`README.md`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/13-custom-economy/README.md), [`modrules.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/13-custom-economy/gamedata/modrules.lua), [`modinfo.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/13-custom-economy/modinfo.lua), [`pack.sh`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/13-custom-economy/pack.sh)
 
 ## Назначение
 
@@ -146,3 +146,11 @@ find . -name '*.lua' -print0 | xargs -0 -n1 luac -p
 - [LuaRules и Gadgets](../lua/luarules.md), [LuaUI и виджеты](../lua/luaui.md)
 - [Synced vs unsynced](../lua/synced-vs-unsynced.md), [LuaRules: действия и чат](../lua/luarules.md)
 - [`rts/Lua/LuaRulesParams.h`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaRulesParams.h), [`rts/Sim/Misc/Resource.h`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Misc/Resource.h)
+
+<div class="lesson-nav" markdown>
+
+[← 12-resource-extractor — ресурсодобывающие объекты и генераторы](12-resource-extractor.md){ .md-button }
+
+[Далее: 14-production-chain — производственная цепочка →](14-production-chain.md){ .md-button .md-button--primary .lesson-next }
+
+</div>

@@ -2,8 +2,10 @@
 
 Экспериментальными считаются возможности, которые сам движок/документация
 помечает как experimental/unsafe/нестабильные, а также известные дефекты
-pinned-версии 2026.11.11. Статус `EXPERIMENTAL` означает, что поведение/API
-может измениться без обратной совместимости; проверяйте на своей игре.
+pinned-версии **2026.11.11** (commit
+`bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`). Статус `EXPERIMENTAL` означает,
+что поведение/API может измениться без обратной совместимости; проверяйте на
+своей игре и делайте резервные копии.
 
 ## Настройки с явной пометкой experimental
 
@@ -66,6 +68,20 @@ pinned-версии 2026.11.11. Статус `EXPERIMENTAL` означает, ч
 5. Для функций из `doc/pr-changelogs/` учитывайте, что они не имеют
    отдельного релизного статуса и могут быть изменены в следующем коммите.
 
+## Типичные ошибки
+
+| Симптом | Причина | Решение |
+|---|---|---|
+| Случайные зависания/падения/порча памяти при загрузке | Включён `LoadingMT=1` | Установите `LoadingMT=0` |
+| Модель glTF/GLB с `s3ocompat=true` анимируется не по осям | В 2026.09 изменена ориентация анимаций (Y/Z swapped) | Проверьте `s3ocompat=false` или поправьте анимации |
+| Цветные шрифты/эмодзи не работают | `AllowColorFonts` по умолчанию `false` и помечен experimental | Включайте осознанно; проверяйте рендер |
+| После включения `AllowCombinedMapRendering` странные пиксели/без MSAA | Экспериментальный deferred-путь с trade-offs | Сравните с отключённой настройкой; не используйте в ответственных матчах без проверки |
+| `--list-ceg-classes` падает (exit 139) | Известный дефект бинарника 2026.11.11 | Не используйте команду |
+| `spring-headless` без аргументов завершается с сообщением | Ожидаемое поведение: нет интерактивного меню | Передайте start script/save/demo |
+| Логи `LogSections=LuaRules` не фильтруют | Секция `LuaRules` не зарегистрирована | Используйте реальные имена секций из `<Log Sections>` |
+| `tools/benchmark/*` не запускаются | Флаги `--benchmark`/`--benchmarkstart` отсутствуют | Не используйте как есть; применяйте `/debug`/Tracy |
+| Desync/разные результаты у игроков с разными сборками | Несовместимые версии/флаги/шейдеры | Держите одинаковую версию и настройки у всех |
+
 ## Связанные разделы
 
 - [index.md](index.md), [engine-limitations.md](engine-limitations.md),
@@ -74,11 +90,21 @@ pinned-версии 2026.11.11. Статус `EXPERIMENTAL` означает, ч
 - [../debugging/cpp-crash.md](../debugging/cpp-crash.md)
 - [../migration/from-spring.md](../migration/from-spring.md)
 
-## Источники
+??? info "Источники и проверка достоверности"
+    - `rts/Rendering/Fonts/glFont.cpp`, `rts/Game/LoadScreen.cpp`,
+      `rts/Rendering/Models/GLTFParser.cpp`, `AssParser.cpp`,
+      `doc/site/content/changelogs/changelog-2025-06.markdown`,
+      `changelog-2026-09.markdown`,
+      `doc/site/content/changelogs/archive.md`,
+      `doc/pr-changelogs/*.md`, `inventory/runtime/help.txt`,
+      `inventory/runtime/ceg-classes.json` (0 байт),
+      `tools/DemoTool/DemoTool.cpp`.
+    - Экспериментальный статус и дефекты подтверждены по исходникам/
+      документации pinned commit (`VERIFIED_SOURCE`), дефект
+      `--list-ceg-classes` — запуском (`VERIFIED_RUNTIME`); реальные запуски
+      экспериментальных настроек в этом окружении не выполнялись (`PARTIAL`).
 
-`rts/Rendering/Fonts/glFont.cpp`, `rts/Game/LoadScreen.cpp`,
-`rts/Rendering/Models/GLTFParser.cpp`, `AssParser.cpp`,
-`doc/site/content/changelogs/changelog-2025-06.markdown`,
-`changelog-2026-09.markdown`, `doc/site/content/changelogs/archive.md`,
-`doc/pr-changelogs/*.md`, `inventory/runtime/help.txt`,
-`inventory/runtime/ceg-classes.json` (0 байт), `tools/DemoTool/DemoTool.cpp`.
+## Следующий шаг
+
+Если нужен справочник терминов и идентификаторов, откройте
+[../glossary/index.md](../glossary/index.md).

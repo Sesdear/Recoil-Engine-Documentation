@@ -12,7 +12,7 @@
 - LuaUI-код выполняется каждый draw-frame (часто чаще 30 раз/с), поэтому `DrawScreen`/`Update` должны быть максимально дешёвыми.
 - Основные инструменты: пространственные выборки (`Spring.GetUnitsInCylinder`/`Rectangle`), кэширование таблиц/полей, троттлинг по `GameFrame`, фильтры `Script.SetWatch*`, локальные ссылки на функции, замеры через `Spring.GetTimer`/`GetFPS`.
 
-## Минимальный пример: было / стало
+## Минимальный пример
 
 ### Было (дорого каждый кадр)
 
@@ -31,6 +31,8 @@ function gadget:GameFrame(frame)
     end
 end
 ```
+
+Каждый кадр создаётся новая таблица всех юнитов, выполняются чтения прокси-`UnitDefs` и проверки позиции для каждого юнита — даже если рядом с базой никого нет.
 
 ### Стало (пространственная выборка + троттлинг)
 
@@ -75,9 +77,16 @@ function gadget:GameFrame(frame)
 end
 ```
 
-> `BASE_TEAM` — команда, чью базу мы защищаем (в примере это команда 0). В synced-контексте нет «команды локального игрока» (`Spring.GetMyTeamID` — unsynced API), поэтому сравнивайте с конкретным TeamID/AllyTeamID из логики игры. Пример показывает структуру запроса, а не готовую игровую логику.
+Теперь тяжёлая логика выполняется раз в 15 кадров, а вместо перебора всех юнитов используется пространственный запрос по области вокруг базы. `BASE_TEAM` — команда, чью базу мы защищаем (в примере команда 0). В synced-контексте нет «команды локального игрока» (`Spring.GetMyTeamID` — unsynced API), поэтому сравнивайте с конкретным `TeamID`/`AllyTeamID` из логики игры. Пример показывает структуру запроса, а не готовую игровую логику.
 
-## Приёмы
+## Проверка результата
+
+1. Добавьте оба варианта (по очереди) в synced-гаджет и запустите матч с достаточным числом юнитов/боем.
+2. Логика должна выполняться без ошибок Lua; `attackers` считается по тем же правилам (не союзные команды в радиусе), а период опроса — раз в 15 кадров.
+3. Для замеров добавьте временный таймер вокруг обработки (`Spring.GetTimer`/`Spring.DiffTimers`) и сравните среднее время/нагрузку на своей сцене; готовых численных гарантий выигрыша рецепт не даёт.
+4. Проверьте, что оптимизированный synced-код не меняет порядок/результат симуляции: все клиенты выполняют одинаковые операции.
+
+## Пояснение
 
 ### 1. Пространственные выборки вместо `GetAllUnits`
 
@@ -118,7 +127,7 @@ end
 
 ### 4. Фильтры `Script.SetWatch*` для дорогих call-in'ов
 
-Движок не рассылает некоторые дорогие call-in'ы для всех юнитов/оружий, пока вы не зарегистрируете defID:
+Движок не рассылает некоторые дорогие call-in'ы для всех юнитов/оружий, пока вы не зарегистрируете `defID`:
 
 - `Script.SetWatchUnit(unitDefID, true)` — включает `UnitUnitCollision`, `UnitFeatureCollision`, `UnitMoveFailed` для данного `UnitDefID` ([`LuaHandleSynced.cpp#L2279`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandleSynced.cpp#L2279));
 - `Script.SetWatchFeature(featureDefID, true)` — для feature-коллизий;
@@ -127,7 +136,7 @@ end
 - `Script.SetWatchWeapon(weaponDefID, true)` — эквивалент трёх предыдущих (projectile + explosion + allow-target); лучше регистрировать только нужное ([`LuaHandleSynced.cpp#L2307`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandleSynced.cpp#L2307));
 - `Script.SetWatchAllowTarget(weaponDefID, true)` — `AllowWeaponTarget`/`AllowWeaponTargetCheck`.
 
-Регистрируйте только те defID, которые реально отслеживаете, и снимайте watch в `Shutdown` (если гаджет может перезагружаться).
+Регистрируйте только те `defID`, которые реально отслеживаете, и снимайте watch в `Shutdown` (если гаджет может перезагружаться).
 
 ### 5. Локальные ссылки на API и переиспользование таблиц
 
@@ -169,6 +178,26 @@ end
 - Tracy-профилирование и встроенные таймеры — [../performance/index.md](../performance/index.md), [../performance/profiling.md](../performance/profiling.md).
 - Сравнивайте «до/после» на одинаковой сцене/карте и количестве юнитов; не оптимизируйте без профиля.
 
+??? note "Внутреннее устройство движка (C++): стоимость Lua-вызовов"
+    - Пространственные запросы `GetUnitsInCylinder`/`GetUnitsInRectangle`/`GetUnitsInSphere` используют `QuadField` (`LuaSyncedRead.cpp` L2996–L3130), в отличие от `GetAllUnits` (`L2431+`), который обходит всех юнитов и создаёт таблицу; фильтр `allegiance`/`teamID` применяется при обходе.
+    - `UnitDefs` — прокси-таблица (`LuaUnitDefs.cpp` L95+): метатаблица `__index` для строковых ключей обращается к `ParamMap`, поэтому кэш полей в обычной Lua-таблице убирает повторные поиски.
+    - `LuaHandleSynced.cpp` L2279–L2375: `Script.SetWatchUnit/Feature/Projectile/Explosion/AllowTarget/Weapon` управляют векторами `watch*Defs`, которые проверяются в `CLuaHandle` перед вызовом дорогих call-in'ов; без watch события не приходят.
+    - `LuaSyncedTable` (`rts/Lua/LuaSyncedTable.cpp`) при доступе из unsynced копирует данные synced-таблицы; `SendToUnsynced` (`LuaHandleSynced.cpp` L2022+) рекурсивно копирует аргументы в парный handle (`LuaUtils::CopyData`).
+    - `Spring.GetTimer`/`DiffTimers` — unsynced API (`LuaUnsyncedRead.cpp`); `GetFPS`/`GetDrawSeconds`/`GetDisplayTiming` возвращают показатели рендера; для synced используйте `Spring.GetGameFrame()`/`GetGameSeconds()`.
+    - Статус: `VERIFIED_SOURCE`; численные выигрыши не измерялись (`PARTIAL`/`UNVERIFIED`).
+
+## Типичные ошибки
+
+| Симптом | Причина | Как проверить и исправить |
+|---|---|---|
+| Симуляция тормозит при большом числе юнитов | `GetAllUnits`/`GetUnitPosition` в каждом `GameFrame` или тяжёлые операции в `UnitCreated` | Используйте пространственные выборки и троттлинг по `frame % N`; замеряйте время |
+| Пропущены события `ProjectileCreated`/коллизий | Не вызван `Script.SetWatchProjectile`/`SetWatchUnit` (или watch не synced) | Зарегистрируйте нужный defID и вызывайте `Script.SetWatch*` в synced-гаджете |
+| Watch не снимается при перезагрузке | Забыт `Shutdown` | Вызывайте `Script.SetWatch...(defID, false)` в `Shutdown` |
+| Ошибка `attempt to call field 'GetTimer'` в synced-гаджете | `Spring.GetTimer` — unsynced API | Для synced используйте `Spring.GetGameFrame()`; замеры делайте в LuaUI/unsynced |
+| Кэш `UnitID` содержит устаревшие ID | ID переиспользуются после уничтожения юнита | Проверяйте `Spring.ValidUnitID` или обновляйте кэш в `UnitCreated`/`UnitDestroyed` |
+| `SYNCED`/`SendToUnsynced` создают нагрузку | Копирование больших таблиц каждый кадр | Используйте `RulesParam`/дельты/события; не копируйте неизменные данные |
+| Разный результат симуляции после оптимизации | Изменён порядок обхода/троттлинг у клиентов | Оптимизации должны быть детерминированными и одинаковыми на всех клиентах; проверяйте `order`/`pairs` |
+
 ## Ограничения
 
 - Кэш `UnitID` устаревает после уничтожения юнита (ID переиспользуются): проверяйте `Spring.ValidUnitID` или обновляйте кэш в `UnitCreated`/`UnitDestroyed`.
@@ -180,3 +209,7 @@ end
 
 - [../widgets/performance.md](../widgets/performance.md) · [../gadgets/performance.md](../gadgets/performance.md) · [../performance/index.md](../performance/index.md) · [../performance/level2-lua.md](../performance/level2-lua.md)
 - [shot-event.md](shot-event.md) · [diagnose-desync.md](diagnose-desync.md) · [../lua-api/namespaces/script.md](../lua-api/namespaces/script.md)
+
+??? info "Источники и проверка достоверности"
+    - `rts/Lua/LuaSyncedRead.cpp` L2431, L2996–L3130, L6146+; `rts/Lua/LuaUnitDefs.cpp` L95; `rts/Lua/LuaHandleSynced.cpp` L2022+, L2279–L2375; `rts/Lua/LuaSyncedTable.cpp`; `rts/Lua/LuaUnsyncedRead.cpp`.
+    - Статус: `VERIFIED_SOURCE` для API; рекомендации по производительности основаны на исходниках, замеры в движке не проводились (`PARTIAL`/`UNVERIFIED`).

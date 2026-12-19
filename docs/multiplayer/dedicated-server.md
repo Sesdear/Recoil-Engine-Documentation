@@ -1,9 +1,6 @@
 # Dedicated server, headless и хостинг
 
-> Источники: `rts/builds/dedicated/main.cpp`, `rts/builds/headless/README.markdown`,
-> `rts/builds/{legacy,dedicated,headless}/CMakeLists.txt`, `rts/Net/GameServer.{h,cpp}`,
-> `rts/Net/AutohostInterface.{h,cpp}`, `rts/Game/ClientSetup.cpp`, `rts/Game/PreGame.cpp`,
-> `rts/builds/dedicated/main.cpp`, `rts/System/SpringApp.cpp`. Pinned commit `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`.
+Эта страница объясняет, чем отличаются три исполняемых варианта Recoil Engine `2026.11.11` — `spring`, `spring-headless` и `spring-dedicated`, и как поднять хост или выделенный сервер. Вы получите готовые шаблоны start script, описание конфигурации сервера, autohost-интерфейса и типичных проблем хостинга. Факты сверены с pinned-коммитом `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`.
 
 ## 1. Три исполняемых варианта
 
@@ -196,10 +193,7 @@ autohost читается `GetChatMessage()` и в `Update()` трактуетс
 - **Порты**: наружу должен быть доступен UDP `HostPort` (по умолчанию 8452). Клиенты могут использовать
   `SourcePort=0` (ОС выбирает порт). Проброс порта/файрвол — на стороне хостинга; NAT traversal в движке нет
   (см. [../networking/index.md](../networking/index.md)).
-- **Надёжность**: `spring-dedicated` крутит поток сервера с `ServerSleepTime=5` мс; при высокой нагрузке или
-  потерях стоит увеличить `ServerSleepTime`? Нет — это добавит латентность; правильнее настроить
-  `NetworkLossFactor`, `LinkIncoming*` и bandwidth. `LagProtection` динамически снижает скорость симуляции клиентов,
-  если их CPU не справляется; сервер не знает о реальном игровом состоянии, кроме CPU/ping/sync.
+- **Надёжность**: `spring-dedicated` крутит поток сервера с `ServerSleepTime=5` мс. Увеличивать `ServerSleepTime` для компенсации потерь не стоит — это добавит латентность; правильнее настроить `NetworkLossFactor`, `LinkIncoming*` и bandwidth. `LagProtection` динамически снижает скорость симуляции клиентов, если их CPU не справляется; сервер не знает о реальном игровом состоянии, кроме CPU/ping/sync.
 - **Spectators/Reconnect**: `AllowSpectatorJoin` и `ReconnectTimeout > 0` включают хранение `packetCache` и приём
   новых/переподключающихся клиентов; иначе на старте игры кэш очищается, а новые соединения запрещаются
   ([GameServer.cpp:2264](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Net/GameServer.cpp#L2264) — `VERIFIED_SOURCE`).
@@ -223,3 +217,39 @@ autohost читается `GetChatMessage()` и в `Update()` трактуетс
   большинству, а не по хосту ([GameServer.cpp:617](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Net/GameServer.cpp#L617) — `VERIFIED_SOURCE`).
 - `ServerRecordDemos=true` по умолчанию для dedicated; серверное демо пишется в `demos-server/` и завершается в
   деструкторе `CGameServer` через `WriteDemoData()` ([GameServer.cpp:336](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Net/GameServer.cpp#L336) — `VERIFIED_SOURCE`).
+
+## 8. Типичные ошибки
+
+| Симптом | Причина | Как исправить |
+|---|---|---|
+| `spring-dedicated` падает при старте | В start script нет `IsHost=1` (в `DEDICATED` это фатально) | Добавьте `IsHost=1` и `[PLAYERn]` |
+| Dedicated запустился, но никто не может подключиться | `OnlyLocal=1`, неверный `HostIP`/`HostPort`, порт занят или закрыт файрволом | Проверьте `OnlyLocal=0`, UDP-порт, логи `UDPListener` |
+| Клиент не подключается к dedicated | Неизвестное имя отклоняется (`AllowSpectatorJoin` по умолчанию `false` у dedicated) или `ReconnectTimeout=0` | Добавьте игрока в `[PLAYERn]` или включите `AllowSpectatorJoin`; проверьте `ReconnectTimeout` |
+| В логах dedicated нет Lua-ошибок/симуляции | Dedicated не содержит `CGame` и Lua-хендлов | Смотрите `infolog.txt` клиентов |
+| Нет серверного демо | `ServerRecordDemos=false` | Включите `ServerRecordDemos=true` |
+| После `--config` настройки не применились | Указан другой файл/каталог; config overlay имеет приоритет | Сверьте путь и `--list-config-vars` |
+| `--write-dir` не работает у dedicated | Такого флага у `spring-dedicated` нет | Запускайте из нужного каталога или перенаправляйте stdout |
+
+## Связанные материалы
+
+- [Multiplayer: обзор и проверка матча](index.md)
+- [Руководство по инфраструктуре](guide-infrastructure.md)
+- [Подключение и переподключение](joining-reconnecting.md)
+- [Сеть и синхронизация](../networking/index.md)
+- [Урок 09. Проверка мультиплеера](../tutorials/09-multiplayer-test.md)
+- [Проект 24. Multiplayer Determinism Test](../projects/24-multiplayer-match.md)
+
+## Следующий шаг
+
+Узнайте, как собрать вокруг движка лобби, autohost и контент-пайплайн: [Руководство по инфраструктуре](guide-infrastructure.md).
+
+??? info "Источники и проверка достоверности"
+
+    Утверждения проверены по pinned-коммиту `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00` (`VERIFIED_SOURCE`),
+    если рядом не указан `DOCUMENTED`.
+
+    Исходники: `rts/builds/dedicated/main.cpp`, `rts/builds/headless/README.markdown`,
+    `rts/builds/{legacy,dedicated,headless}/CMakeLists.txt`, `rts/Net/GameServer.{h,cpp}`,
+    `rts/Net/AutohostInterface.{h,cpp}`, `rts/Game/ClientSetup.cpp`, `rts/Game/PreGame.cpp`,
+    `rts/System/SpringApp.cpp`. Запуск серверов в рамках подготовки раздела не выполнялся (`PARTIAL` для прикладных
+    сценариев).

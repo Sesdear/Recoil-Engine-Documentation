@@ -15,28 +15,53 @@
 
 **call-out** · **VERIFIED_SOURCE**
 
+**Назначение.**
+
+Set the fire timer for a feature.
+
+#### Сигнатура
+
 ```lua
 Spring.SetFeatureFireTime(featureID: FeatureID, fireTime: number) -> nil
 ```
 
-Set the fire timer for a feature.
+#### Аргументы
 
-**Параметры**
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `featureID` | `FeatureID` | да | — |  |
+| `fireTime` | `number` | да | — | Fire timer duration in seconds. |
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `featureID` | `FeatureID` | да | — |  |
-| 2 | `fireTime` | `number` | да | — | Fire timer duration in seconds. |
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+#### Возвращаемые значения
 
-**Контексты:** LuaGaia (synced), LuaRules (synced)
+Не возвращает значений (`nil`).
 
-**Источник:** [rts/Lua/LuaSyncedCtrl.cpp:5460](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L5460)
+#### Контекст выполнения
 
-**Регистрация в C++:** `SetFeatureFireTime` — [rts/Lua/LuaSyncedCtrl.cpp:296](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L296)
+- **Доступно в контекстах:** LuaGaia (synced), LuaRules (synced).
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+#### Ограничения и примечания
+
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+Spring.SetFeatureFireTime(featureID, fireTime)
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaSyncedCtrl.cpp:5460](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L5460)
+    - **Регистрация в C++:** `SetFeatureFireTime` — [rts/Lua/LuaSyncedCtrl.cpp:296](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L296)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -44,35 +69,52 @@ Set the fire timer for a feature.
 
 **call-out** · **VERIFIED_SOURCE**
 
+#### Сигнатура
+
 ```lua
 Spring.SetFeatureHeadingAndUpDir(featureID: FeatureID, heading: Heading, upx: number, upy: number, upz: number) -> nil
 ```
 
-**Параметры**
+#### Аргументы
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `featureID` | `FeatureID` | да | — |  |
-| 2 | `heading` | `Heading` | да | — |  |
-| 3 | `upx` | `number` | да | — |  |
-| 4 | `upy` | `number` | да | — |  |
-| 5 | `upz` | `number` | да | — |  |
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `featureID` | `FeatureID` | да | — |  |
+| `heading` | `Heading` | да | — |  |
+| `upx` | `number` | да | — |  |
+| `upy` | `number` | да | — |  |
+| `upz` | `number` | да | — |  |
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-**Возвращаемые значения**
+#### Возвращаемые значения
 
-| Тип | Имя | Описание |
-|---|---|---|
-| `nil` | — |  |
+Не возвращает значений (`nil`).
 
-**Контексты:** LuaGaia (synced), LuaRules (synced)
+#### Контекст выполнения
 
-**Источник:** [rts/Lua/LuaSyncedCtrl.cpp:5232](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L5232)
+- **Доступно в контекстах:** LuaGaia (synced), LuaRules (synced).
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-**Регистрация в C++:** `SetFeatureHeadingAndUpDir` — [rts/Lua/LuaSyncedCtrl.cpp:285](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L285)
+#### Ограничения и примечания
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+Spring.SetFeatureHeadingAndUpDir(featureID, heading, upx, upy, upz)
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaSyncedCtrl.cpp:5232](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L5232)
+    - **Регистрация в C++:** `SetFeatureHeadingAndUpDir` — [rts/Lua/LuaSyncedCtrl.cpp:285](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L285)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -80,33 +122,50 @@ Spring.SetFeatureHeadingAndUpDir(featureID: FeatureID, heading: Heading, upx: nu
 
 **call-out** · **VERIFIED_SOURCE**
 
+#### Сигнатура
+
 ```lua
 Spring.SetFeatureHealth(featureID: FeatureID, health: number, checkDestruction: boolean?) -> nil
 ```
 
-**Параметры**
+#### Аргументы
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `featureID` | `FeatureID` | да | — |  |
-| 2 | `health` | `number` | да | — |  |
-| 3 | `checkDestruction` | `boolean?` | нет | `false` | (Default: `false`) Whether to destroy feature if feature goes below 0 health. |
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `featureID` | `FeatureID` | да | — |  |
+| `health` | `number` | да | — |  |
+| `checkDestruction` | `boolean?` | нет | `false` | (Default: `false`) Whether to destroy feature if feature goes below 0 health. |
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-**Возвращаемые значения**
+#### Возвращаемые значения
 
-| Тип | Имя | Описание |
-|---|---|---|
-| `nil` | — |  |
+Не возвращает значений (`nil`).
 
-**Контексты:** LuaGaia (synced), LuaRules (synced)
+#### Контекст выполнения
 
-**Источник:** [rts/Lua/LuaSyncedCtrl.cpp:4904](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L4904)
+- **Доступно в контекстах:** LuaGaia (synced), LuaRules (synced).
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-**Регистрация в C++:** `SetFeatureHealth` — [rts/Lua/LuaSyncedCtrl.cpp:271](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L271)
+#### Ограничения и примечания
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+Spring.SetFeatureHealth(featureID, health, checkDestruction)
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaSyncedCtrl.cpp:4904](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L4904)
+    - **Регистрация в C++:** `SetFeatureHealth` — [rts/Lua/LuaSyncedCtrl.cpp:271](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L271)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -114,32 +173,49 @@ Spring.SetFeatureHealth(featureID: FeatureID, health: number, checkDestruction: 
 
 **call-out** · **VERIFIED_SOURCE**
 
+#### Сигнатура
+
 ```lua
 Spring.SetFeatureMass(featureID: FeatureID, mass: number) -> nil
 ```
 
-**Параметры**
+#### Аргументы
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `featureID` | `FeatureID` | да | — |  |
-| 2 | `mass` | `number` | да | — |  |
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `featureID` | `FeatureID` | да | — |  |
+| `mass` | `number` | да | — |  |
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-**Возвращаемые значения**
+#### Возвращаемые значения
 
-| Тип | Имя | Описание |
-|---|---|---|
-| `nil` | — |  |
+Не возвращает значений (`nil`).
 
-**Контексты:** LuaGaia (synced), LuaRules (synced)
+#### Контекст выполнения
 
-**Источник:** [rts/Lua/LuaSyncedCtrl.cpp:5144](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L5144)
+- **Доступно в контекстах:** LuaGaia (synced), LuaRules (synced).
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-**Регистрация в C++:** `SetFeatureMass` — [rts/Lua/LuaSyncedCtrl.cpp:280](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L280)
+#### Ограничения и примечания
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+Spring.SetFeatureMass(featureID, mass)
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaSyncedCtrl.cpp:5144](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L5144)
+    - **Регистрация в C++:** `SetFeatureMass` — [rts/Lua/LuaSyncedCtrl.cpp:280](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L280)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -147,32 +223,49 @@ Spring.SetFeatureMass(featureID: FeatureID, mass: number) -> nil
 
 **call-out** · **VERIFIED_SOURCE**
 
+#### Сигнатура
+
 ```lua
 Spring.SetFeatureMaxHealth(featureID: FeatureID, maxHealth: number) -> nil
 ```
 
-**Параметры**
+#### Аргументы
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `featureID` | `FeatureID` | да | — |  |
-| 2 | `maxHealth` | `number` | да | — | minimum 0.1 |
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `featureID` | `FeatureID` | да | — |  |
+| `maxHealth` | `number` | да | — | minimum 0.1 |
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-**Возвращаемые значения**
+#### Возвращаемые значения
 
-| Тип | Имя | Описание |
-|---|---|---|
-| `nil` | — |  |
+Не возвращает значений (`nil`).
 
-**Контексты:** LuaGaia (synced), LuaRules (synced)
+#### Контекст выполнения
 
-**Источник:** [rts/Lua/LuaSyncedCtrl.cpp:4927](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L4927)
+- **Доступно в контекстах:** LuaGaia (synced), LuaRules (synced).
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-**Регистрация в C++:** `SetFeatureMaxHealth` — [rts/Lua/LuaSyncedCtrl.cpp:272](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L272)
+#### Ограничения и примечания
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+Spring.SetFeatureMaxHealth(featureID, maxHealth)
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaSyncedCtrl.cpp:4927](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L4927)
+    - **Регистрация в C++:** `SetFeatureMaxHealth` — [rts/Lua/LuaSyncedCtrl.cpp:272](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L272)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -180,38 +273,57 @@ Spring.SetFeatureMaxHealth(featureID: FeatureID, maxHealth: number) -> nil
 
 **call-out** · **VERIFIED_SOURCE**
 
+#### Сигнатура
+
 ```lua
 Spring.SetFeatureMidAndAimPos(featureID: FeatureID, mpX: number, mpY: number, mpZ: number, apX: number, apY: number, apZ: number, relative: boolean?) -> boolean success
 ```
 
-**Параметры**
+#### Аргументы
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `featureID` | `FeatureID` | да | — |  |
-| 2 | `mpX` | `number` | да | — |  |
-| 3 | `mpY` | `number` | да | — |  |
-| 4 | `mpZ` | `number` | да | — |  |
-| 5 | `apX` | `number` | да | — |  |
-| 6 | `apY` | `number` | да | — |  |
-| 7 | `apZ` | `number` | да | — |  |
-| 8 | `relative` | `boolean?` | нет | `false` |  |
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `featureID` | `FeatureID` | да | — |  |
+| `mpX` | `number` | да | — |  |
+| `mpY` | `number` | да | — |  |
+| `mpZ` | `number` | да | — |  |
+| `apX` | `number` | да | — |  |
+| `apY` | `number` | да | — |  |
+| `apZ` | `number` | да | — |  |
+| `relative` | `boolean?` | нет | `false` |  |
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-**Возвращаемые значения**
+#### Возвращаемые значения
 
 | Тип | Имя | Описание |
 |---|---|---|
 | `boolean` | `success` |  |
 
-**Контексты:** LuaGaia (synced), LuaRules (synced)
+#### Контекст выполнения
 
-**Источник:** [rts/Lua/LuaSyncedCtrl.cpp:5301](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L5301)
+- **Доступно в контекстах:** LuaGaia (synced), LuaRules (synced).
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-**Регистрация в C++:** `SetFeatureMidAndAimPos` — [rts/Lua/LuaSyncedCtrl.cpp:289](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L289)
+#### Ограничения и примечания
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+local success = Spring.SetFeatureMidAndAimPos(featureID, mpX, mpY, mpZ, apX, apY, apZ, relative)
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaSyncedCtrl.cpp:5301](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L5301)
+    - **Регистрация в C++:** `SetFeatureMidAndAimPos` — [rts/Lua/LuaSyncedCtrl.cpp:289](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L289)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -219,34 +331,59 @@ Spring.SetFeatureMidAndAimPos(featureID: FeatureID, mpX: number, mpY: number, mp
 
 **call-out** · **VERIFIED_SOURCE**
 
+**Назначение.**
+
+Enable feature movement control.
+
+#### Сигнатура
+
 ```lua
 Spring.SetFeatureMoveCtrl(featureID: FeatureID, enabled?: true, initialVelocityX: number?, initialVelocityY: number?, initialVelocityZ: number?, accelerationX: number?, accelerationY: number?, accelerationZ: number?) -> nil
 ```
 
-Enable feature movement control.
+#### Аргументы
 
-**Параметры**
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `featureID` | `FeatureID` | да | — |  |
+| `enabled` | `true` | нет | `moveCtrl.enabled` | Enable feature movement. |
+| `initialVelocityX` | `number?` | нет | — | Initial velocity on X axis, or `nil` for no change. |
+| `initialVelocityY` | `number?` | нет | — | Initial velocity on Y axis, or `nil` for no change. |
+| `initialVelocityZ` | `number?` | нет | — | Initial velocity on Z axis, or `nil` for no change. |
+| `accelerationX` | `number?` | нет | — | Acceleration per frame on X axis, or `nil` for no change. |
+| `accelerationY` | `number?` | нет | — | Acceleration per frame on Y axis, or `nil` for no change. |
+| `accelerationZ` | `number?` | нет | — | Acceleration per frame on Z axis, or `nil` for no change. |
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `featureID` | `FeatureID` | да | — |  |
-| 2 | `enabled` | `true` | нет | `moveCtrl.enabled` | Enable feature movement. |
-| 3 | `initialVelocityX` | `number?` | нет | — | Initial velocity on X axis, or `nil` for no change. |
-| 4 | `initialVelocityY` | `number?` | нет | — | Initial velocity on Y axis, or `nil` for no change. |
-| 5 | `initialVelocityZ` | `number?` | нет | — | Initial velocity on Z axis, or `nil` for no change. |
-| 6 | `accelerationX` | `number?` | нет | — | Acceleration per frame on X axis, or `nil` for no change. |
-| 7 | `accelerationY` | `number?` | нет | — | Acceleration per frame on Y axis, or `nil` for no change. |
-| 8 | `accelerationZ` | `number?` | нет | — | Acceleration per frame on Z axis, or `nil` for no change. |
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+#### Возвращаемые значения
 
-**Контексты:** LuaGaia (synced), LuaRules (synced)
+Не возвращает значений (`nil`).
 
-**Источник:** [rts/Lua/LuaSyncedCtrl.cpp:5046](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L5046)
+#### Контекст выполнения
 
-**Регистрация в C++:** `SetFeatureMoveCtrl` — [rts/Lua/LuaSyncedCtrl.cpp:278](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L278)
+- **Доступно в контекстах:** LuaGaia (synced), LuaRules (synced).
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+#### Ограничения и примечания
+
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+Spring.SetFeatureMoveCtrl(featureID, enabled, initialVelocityX, initialVelocityY, initialVelocityZ, accelerationX, accelerationY, accelerationZ)
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaSyncedCtrl.cpp:5046](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L5046)
+    - **Регистрация в C++:** `SetFeatureMoveCtrl` — [rts/Lua/LuaSyncedCtrl.cpp:278](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L278)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -254,9 +391,7 @@ Enable feature movement control.
 
 **call-out** · **VERIFIED_SOURCE** · **перегрузка 2**
 
-```lua
-Spring.SetFeatureMoveCtrl(featureID: FeatureID, enabled?: false, velocityMaskX: number?, velocityMaskY: number?, velocityMaskZ: number?, impulseMaskX: number?, impulseMaskY: number?, impulseMaskZ: number?, movementMaskX: number?, movementMaskY: number?, movementMaskZ: number?) -> nil
-```
+**Назначение.**
 
 Disable feature movement control.
 
@@ -275,31 +410,58 @@ Spring.SetFeatureMoveCtrl(featureID,false,1,1,1,1,1,1,1,1,1)
 Spring.SetFeatureVelocity(featureID,10,0,10)
 ```
 
-**Параметры**
+#### Сигнатура
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `featureID` | `FeatureID` | да | — |  |
-| 2 | `enabled` | `false` | нет | `moveCtrl.enabled` | Disable feature movement. |
-| 3 | `velocityMaskX` | `number?` | нет | — | Lock velocity change in X dimension when not using `MoveCtrl`. `0` to lock, non-zero to allow, or `nil` to for no change. |
-| 4 | `velocityMaskY` | `number?` | нет | — | Lock velocity change in Y dimension when not using `MoveCtrl`. `0` to lock, non-zero to allow, or `nil` to for no change. |
-| 5 | `velocityMaskZ` | `number?` | нет | — | Lock velocity change in Z dimension when not using `MoveCtrl`. `0` to lock, non-zero to allow, or `nil` to for no change. |
-| 6 | `impulseMaskX` | `number?` | нет | — | Lock impulse in X dimension when not using `MoveCtrl`. `0` to lock, non-zero to allow, or `nil` to for no change. |
-| 7 | `impulseMaskY` | `number?` | нет | — | Lock impulse in Y dimension when not using `MoveCtrl`. `0` to lock, non-zero to allow, or `nil` to for no change. |
-| 8 | `impulseMaskZ` | `number?` | нет | — | Lock impulse in Z dimension when not using `MoveCtrl`. `0` to lock, non-zero to allow, or `nil` to for no change. |
-| 9 | `movementMaskX` | `number?` | нет | — | Lock move in X dimension when not using `MoveCtrl`. `0` to lock the axis, non-zero to allow, or `nil` for no change. |
-| 10 | `movementMaskY` | `number?` | нет | — | Lock move in Y dimension when not using `MoveCtrl`. `0` to lock the axis, non-zero to allow, or `nil` for no change. |
-| 11 | `movementMaskZ` | `number?` | нет | — | Lock move in Z dimension when not using `MoveCtrl`. `0` to lock the axis, non-zero to allow, or `nil` for no change. |
+```lua
+Spring.SetFeatureMoveCtrl(featureID: FeatureID, enabled?: false, velocityMaskX: number?, velocityMaskY: number?, velocityMaskZ: number?, impulseMaskX: number?, impulseMaskY: number?, impulseMaskZ: number?, movementMaskX: number?, movementMaskY: number?, movementMaskZ: number?) -> nil
+```
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+#### Аргументы
 
-**Контексты:** LuaGaia (synced), LuaRules (synced)
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `featureID` | `FeatureID` | да | — |  |
+| `enabled` | `false` | нет | `moveCtrl.enabled` | Disable feature movement. |
+| `velocityMaskX` | `number?` | нет | — | Lock velocity change in X dimension when not using `MoveCtrl`. `0` to lock, non-zero to allow, or `nil` to for no change. |
+| `velocityMaskY` | `number?` | нет | — | Lock velocity change in Y dimension when not using `MoveCtrl`. `0` to lock, non-zero to allow, or `nil` to for no change. |
+| `velocityMaskZ` | `number?` | нет | — | Lock velocity change in Z dimension when not using `MoveCtrl`. `0` to lock, non-zero to allow, or `nil` to for no change. |
+| `impulseMaskX` | `number?` | нет | — | Lock impulse in X dimension when not using `MoveCtrl`. `0` to lock, non-zero to allow, or `nil` to for no change. |
+| `impulseMaskY` | `number?` | нет | — | Lock impulse in Y dimension when not using `MoveCtrl`. `0` to lock, non-zero to allow, or `nil` to for no change. |
+| `impulseMaskZ` | `number?` | нет | — | Lock impulse in Z dimension when not using `MoveCtrl`. `0` to lock, non-zero to allow, or `nil` to for no change. |
+| `movementMaskX` | `number?` | нет | — | Lock move in X dimension when not using `MoveCtrl`. `0` to lock the axis, non-zero to allow, or `nil` for no change. |
+| `movementMaskY` | `number?` | нет | — | Lock move in Y dimension when not using `MoveCtrl`. `0` to lock the axis, non-zero to allow, or `nil` for no change. |
+| `movementMaskZ` | `number?` | нет | — | Lock move in Z dimension when not using `MoveCtrl`. `0` to lock the axis, non-zero to allow, or `nil` for no change. |
 
-**Источник:** [rts/Lua/LuaSyncedCtrl.cpp:5060](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L5060)
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-**Регистрация в C++:** `SetFeatureMoveCtrl` — [rts/Lua/LuaSyncedCtrl.cpp:278](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L278)
+#### Возвращаемые значения
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+Не возвращает значений (`nil`).
+
+#### Контекст выполнения
+
+- **Доступно в контекстах:** LuaGaia (synced), LuaRules (synced).
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
+
+#### Ограничения и примечания
+
+- **Перегрузка 2:** проверяйте число и типы аргументов по сигнатуре выше.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+Spring.SetFeatureMoveCtrl(featureID, enabled, velocityMaskX, velocityMaskY, velocityMaskZ, impulseMaskX, impulseMaskY, impulseMaskZ, movementMaskX, movementMaskY, movementMaskZ)
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaSyncedCtrl.cpp:5060](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L5060)
+    - **Регистрация в C++:** `SetFeatureMoveCtrl` — [rts/Lua/LuaSyncedCtrl.cpp:278](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L278)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -307,32 +469,49 @@ Spring.SetFeatureVelocity(featureID,10,0,10)
 
 **call-out** · **VERIFIED_SOURCE**
 
+#### Сигнатура
+
 ```lua
 Spring.SetFeatureNoSelect(featureID: FeatureID, noSelect: boolean) -> nil
 ```
 
-**Параметры**
+#### Аргументы
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `featureID` | `FeatureID` | да | — |  |
-| 2 | `noSelect` | `boolean` | да | — |  |
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `featureID` | `FeatureID` | да | — |  |
+| `noSelect` | `boolean` | да | — |  |
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-**Возвращаемые значения**
+#### Возвращаемые значения
 
-| Тип | Имя | Описание |
-|---|---|---|
-| `nil` | — |  |
+Не возвращает значений (`nil`).
 
-**Контексты:** LuaGaia (synced), LuaRules (synced)
+#### Контекст выполнения
 
-**Источник:** [rts/Lua/LuaSyncedCtrl.cpp:5283](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L5283)
+- **Доступно в контекстах:** LuaGaia (synced), LuaRules (synced).
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-**Регистрация в C++:** `SetFeatureNoSelect` — [rts/Lua/LuaSyncedCtrl.cpp:288](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L288)
+#### Ограничения и примечания
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+Spring.SetFeatureNoSelect(featureID, noSelect)
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaSyncedCtrl.cpp:5283](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L5283)
+    - **Регистрация в C++:** `SetFeatureNoSelect` — [rts/Lua/LuaSyncedCtrl.cpp:288](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L288)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -340,43 +519,60 @@ Spring.SetFeatureNoSelect(featureID: FeatureID, noSelect: boolean) -> nil
 
 **call-out** · **VERIFIED_SOURCE**
 
+#### Сигнатура
+
 ```lua
 Spring.SetFeaturePhysics(featureID: FeatureID, posX: number, posY: number, posZ: number, velX: number, velY: number, velZ: number, rotX: number, rotY: number, rotZ: number, dragX: number, dragY: number, dragZ: number) -> nil
 ```
 
-**Параметры**
+#### Аргументы
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `featureID` | `FeatureID` | да | — |  |
-| 2 | `posX` | `number` | да | — |  |
-| 3 | `posY` | `number` | да | — |  |
-| 4 | `posZ` | `number` | да | — |  |
-| 5 | `velX` | `number` | да | — |  |
-| 6 | `velY` | `number` | да | — |  |
-| 7 | `velZ` | `number` | да | — |  |
-| 8 | `rotX` | `number` | да | — |  |
-| 9 | `rotY` | `number` | да | — |  |
-| 10 | `rotZ` | `number` | да | — |  |
-| 11 | `dragX` | `number` | да | — |  |
-| 12 | `dragY` | `number` | да | — |  |
-| 13 | `dragZ` | `number` | да | — |  |
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `featureID` | `FeatureID` | да | — |  |
+| `posX` | `number` | да | — |  |
+| `posY` | `number` | да | — |  |
+| `posZ` | `number` | да | — |  |
+| `velX` | `number` | да | — |  |
+| `velY` | `number` | да | — |  |
+| `velZ` | `number` | да | — |  |
+| `rotX` | `number` | да | — |  |
+| `rotY` | `number` | да | — |  |
+| `rotZ` | `number` | да | — |  |
+| `dragX` | `number` | да | — |  |
+| `dragY` | `number` | да | — |  |
+| `dragZ` | `number` | да | — |  |
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-**Возвращаемые значения**
+#### Возвращаемые значения
 
-| Тип | Имя | Описание |
-|---|---|---|
-| `nil` | — |  |
+Не возвращает значений (`nil`).
 
-**Контексты:** LuaGaia (synced), LuaRules (synced)
+#### Контекст выполнения
 
-**Источник:** [rts/Lua/LuaSyncedCtrl.cpp:5121](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L5121)
+- **Доступно в контекстах:** LuaGaia (synced), LuaRules (synced).
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-**Регистрация в C++:** `SetFeaturePhysics` — [rts/Lua/LuaSyncedCtrl.cpp:279](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L279)
+#### Ограничения и примечания
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+Spring.SetFeaturePhysics(featureID, posX, posY, posZ, velX, velY, velZ, rotX, rotY, rotZ, dragX, dragY, dragZ)
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaSyncedCtrl.cpp:5121](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L5121)
+    - **Регистрация в C++:** `SetFeaturePhysics` — [rts/Lua/LuaSyncedCtrl.cpp:279](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L279)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -384,42 +580,59 @@ Spring.SetFeaturePhysics(featureID: FeatureID, posX: number, posY: number, posZ:
 
 **call-out** · **VERIFIED_SOURCE**
 
+#### Сигнатура
+
 ```lua
 Spring.SetFeaturePieceCollisionVolumeData(featureID: FeatureID, pieceIndex: integer, enable: boolean, scaleX: number, scaleY: number, scaleZ: number, offsetX: number, offsetY: number, offsetZ: number, Axis: number, volumeType: number, primaryAxis: number?) -> nil
 ```
 
-**Параметры**
+#### Аргументы
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `featureID` | `FeatureID` | да | — |  |
-| 2 | `pieceIndex` | `integer` | да | — |  |
-| 3 | `enable` | `boolean` | да | — |  |
-| 4 | `scaleX` | `number` | да | — |  |
-| 5 | `scaleY` | `number` | да | — |  |
-| 6 | `scaleZ` | `number` | да | — |  |
-| 7 | `offsetX` | `number` | да | — |  |
-| 8 | `offsetY` | `number` | да | — |  |
-| 9 | `offsetZ` | `number` | да | — |  |
-| 10 | `Axis` | `number` | да | — |  |
-| 11 | `volumeType` | `number` | да | — |  |
-| 12 | `primaryAxis` | `number?` | нет | — |  |
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `featureID` | `FeatureID` | да | — |  |
+| `pieceIndex` | `integer` | да | — |  |
+| `enable` | `boolean` | да | — |  |
+| `scaleX` | `number` | да | — |  |
+| `scaleY` | `number` | да | — |  |
+| `scaleZ` | `number` | да | — |  |
+| `offsetX` | `number` | да | — |  |
+| `offsetY` | `number` | да | — |  |
+| `offsetZ` | `number` | да | — |  |
+| `Axis` | `number` | да | — |  |
+| `volumeType` | `number` | да | — |  |
+| `primaryAxis` | `number?` | нет | — |  |
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-**Возвращаемые значения**
+#### Возвращаемые значения
 
-| Тип | Имя | Описание |
-|---|---|---|
-| `nil` | — |  |
+Не возвращает значений (`nil`).
 
-**Контексты:** LuaGaia (synced), LuaRules (synced)
+#### Контекст выполнения
 
-**Источник:** [rts/Lua/LuaSyncedCtrl.cpp:5410](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L5410)
+- **Доступно в контекстах:** LuaGaia (synced), LuaRules (synced).
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-**Регистрация в C++:** `SetFeaturePieceCollisionVolumeData` — [rts/Lua/LuaSyncedCtrl.cpp:292](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L292)
+#### Ограничения и примечания
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+Spring.SetFeaturePieceCollisionVolumeData(featureID, pieceIndex, enable, scaleX, scaleY, scaleZ, offsetX, offsetY, offsetZ, Axis, volumeType, primaryAxis)
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaSyncedCtrl.cpp:5410](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L5410)
+    - **Регистрация в C++:** `SetFeaturePieceCollisionVolumeData` — [rts/Lua/LuaSyncedCtrl.cpp:292](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L292)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -427,35 +640,56 @@ Spring.SetFeaturePieceCollisionVolumeData(featureID: FeatureID, pieceIndex: inte
 
 **call-out** · **VERIFIED_SOURCE**
 
+**Назначение.**
+
+Sets the local (i.e. parent-relative) matrix of the given piece, for a feature.
+
+#### Сигнатура
+
 ```lua
 Spring.SetFeaturePieceMatrix(featureID: FeatureID, pieceIndex: integer, matrix: number[]) -> boolean? valid
 ```
 
-Sets the local (i.e. parent-relative) matrix of the given piece, for a feature.
+#### Аргументы
 
-**Параметры**
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `featureID` | `FeatureID` | да | — |  |
+| `pieceIndex` | `integer` | да | — |  |
+| `matrix` | `number[]` | да | — | an array of 16 floats |
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `featureID` | `FeatureID` | да | — |  |
-| 2 | `pieceIndex` | `integer` | да | — |  |
-| 3 | `matrix` | `number[]` | да | — | an array of 16 floats |
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
-
-**Возвращаемые значения**
+#### Возвращаемые значения
 
 | Тип | Имя | Описание |
 |---|---|---|
 | `boolean?` | `valid` | whether the matrix can be used for the purpose of defining the piece spatial transformation |
 
-**Контексты:** LuaGaia (synced), LuaRules (synced)
+#### Контекст выполнения
 
-**Источник:** [rts/Lua/LuaSyncedCtrl.cpp:5444](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L5444)
+- **Доступно в контекстах:** LuaGaia (synced), LuaRules (synced).
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-**Регистрация в C++:** `SetFeaturePieceMatrix` — [rts/Lua/LuaSyncedCtrl.cpp:294](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L294)
+#### Ограничения и примечания
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+local valid = Spring.SetFeaturePieceMatrix(featureID, pieceIndex, matrix)
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaSyncedCtrl.cpp:5444](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L5444)
+    - **Регистрация в C++:** `SetFeaturePieceMatrix` — [rts/Lua/LuaSyncedCtrl.cpp:294](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L294)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -463,33 +697,50 @@ Sets the local (i.e. parent-relative) matrix of the given piece, for a feature.
 
 **call-out** · **VERIFIED_SOURCE**
 
+#### Сигнатура
+
 ```lua
 Spring.SetFeaturePieceVisible(featureID: FeatureID, pieceIndex: integer, visible: boolean) -> nil
 ```
 
-**Параметры**
+#### Аргументы
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `featureID` | `FeatureID` | да | — |  |
-| 2 | `pieceIndex` | `integer` | да | — |  |
-| 3 | `visible` | `boolean` | да | — |  |
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `featureID` | `FeatureID` | да | — |  |
+| `pieceIndex` | `integer` | да | — |  |
+| `visible` | `boolean` | да | — |  |
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-**Возвращаемые значения**
+#### Возвращаемые значения
 
-| Тип | Имя | Описание |
-|---|---|---|
-| `nil` | — |  |
+Не возвращает значений (`nil`).
 
-**Контексты:** LuaGaia (synced), LuaRules (synced)
+#### Контекст выполнения
 
-**Источник:** [rts/Lua/LuaSyncedCtrl.cpp:5431](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L5431)
+- **Доступно в контекстах:** LuaGaia (synced), LuaRules (synced).
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-**Регистрация в C++:** `SetFeaturePieceVisible` — [rts/Lua/LuaSyncedCtrl.cpp:293](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L293)
+#### Ограничения и примечания
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+Spring.SetFeaturePieceVisible(featureID, pieceIndex, visible)
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaSyncedCtrl.cpp:5431](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L5431)
+    - **Регистрация в C++:** `SetFeaturePieceVisible` — [rts/Lua/LuaSyncedCtrl.cpp:293](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L293)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -497,35 +748,52 @@ Spring.SetFeaturePieceVisible(featureID: FeatureID, pieceIndex: integer, visible
 
 **call-out** · **VERIFIED_SOURCE**
 
+#### Сигнатура
+
 ```lua
 Spring.SetFeaturePosition(featureID: FeatureID, x: number, y: number, z: number, snapToGround: boolean?) -> nil
 ```
 
-**Параметры**
+#### Аргументы
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `featureID` | `FeatureID` | да | — |  |
-| 2 | `x` | `number` | да | — |  |
-| 3 | `y` | `number` | да | — |  |
-| 4 | `z` | `number` | да | — |  |
-| 5 | `snapToGround` | `boolean?` | нет | — |  |
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `featureID` | `FeatureID` | да | — |  |
+| `x` | `number` | да | — |  |
+| `y` | `number` | да | — |  |
+| `z` | `number` | да | — |  |
+| `snapToGround` | `boolean?` | нет | — |  |
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-**Возвращаемые значения**
+#### Возвращаемые значения
 
-| Тип | Имя | Описание |
-|---|---|---|
-| `nil` | — |  |
+Не возвращает значений (`nil`).
 
-**Контексты:** LuaGaia (synced), LuaRules (synced)
+#### Контекст выполнения
 
-**Источник:** [rts/Lua/LuaSyncedCtrl.cpp:5156](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L5156)
+- **Доступно в контекстах:** LuaGaia (synced), LuaRules (synced).
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-**Регистрация в C++:** `SetFeaturePosition` — [rts/Lua/LuaSyncedCtrl.cpp:281](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L281)
+#### Ограничения и примечания
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+Spring.SetFeaturePosition(featureID, x, y, z, snapToGround)
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaSyncedCtrl.cpp:5156](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L5156)
+    - **Регистрация в C++:** `SetFeaturePosition` — [rts/Lua/LuaSyncedCtrl.cpp:281](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L281)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -533,33 +801,52 @@ Spring.SetFeaturePosition(featureID: FeatureID, x: number, y: number, z: number,
 
 **call-out** · **VERIFIED_SOURCE**
 
+#### Сигнатура
+
 ```lua
 Spring.SetFeatureRadiusAndHeight(featureID: FeatureID, radius: number?, height: number?) -> boolean success
 ```
 
-**Параметры**
+#### Аргументы
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `featureID` | `FeatureID` | да | — |  |
-| 2 | `radius` | `number?` | нет | `feature->radius` |  |
-| 3 | `height` | `number?` | нет | `feature->height` |  |
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `featureID` | `FeatureID` | да | — |  |
+| `radius` | `number?` | нет | `feature->radius` |  |
+| `height` | `number?` | нет | `feature->height` |  |
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-**Возвращаемые значения**
+#### Возвращаемые значения
 
 | Тип | Имя | Описание |
 |---|---|---|
 | `boolean` | `success` |  |
 
-**Контексты:** LuaGaia (synced), LuaRules (synced)
+#### Контекст выполнения
 
-**Источник:** [rts/Lua/LuaSyncedCtrl.cpp:5352](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L5352)
+- **Доступно в контекстах:** LuaGaia (synced), LuaRules (synced).
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-**Регистрация в C++:** `SetFeatureRadiusAndHeight` — [rts/Lua/LuaSyncedCtrl.cpp:290](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L290)
+#### Ограничения и примечания
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+local success = Spring.SetFeatureRadiusAndHeight(featureID, radius, height)
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaSyncedCtrl.cpp:5352](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L5352)
+    - **Регистрация в C++:** `SetFeatureRadiusAndHeight` — [rts/Lua/LuaSyncedCtrl.cpp:290](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L290)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -567,32 +854,49 @@ Spring.SetFeatureRadiusAndHeight(featureID: FeatureID, radius: number?, height: 
 
 **call-out** · **VERIFIED_SOURCE**
 
+#### Сигнатура
+
 ```lua
 Spring.SetFeatureReclaim(featureID: FeatureID, reclaimLeft: number) -> nil
 ```
 
-**Параметры**
+#### Аргументы
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `featureID` | `FeatureID` | да | — |  |
-| 2 | `reclaimLeft` | `number` | да | — |  |
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `featureID` | `FeatureID` | да | — |  |
+| `reclaimLeft` | `number` | да | — |  |
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-**Возвращаемые значения**
+#### Возвращаемые значения
 
-| Тип | Имя | Описание |
-|---|---|---|
-| `nil` | — |  |
+Не возвращает значений (`nil`).
 
-**Контексты:** LuaGaia (synced), LuaRules (synced)
+#### Контекст выполнения
 
-**Источник:** [rts/Lua/LuaSyncedCtrl.cpp:4947](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L4947)
+- **Доступно в контекстах:** LuaGaia (synced), LuaRules (synced).
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-**Регистрация в C++:** `SetFeatureReclaim` — [rts/Lua/LuaSyncedCtrl.cpp:273](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L273)
+#### Ограничения и примечания
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+Spring.SetFeatureReclaim(featureID, reclaimLeft)
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaSyncedCtrl.cpp:4947](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L4947)
+    - **Регистрация в C++:** `SetFeatureReclaim` — [rts/Lua/LuaSyncedCtrl.cpp:273](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L273)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -600,32 +904,49 @@ Spring.SetFeatureReclaim(featureID: FeatureID, reclaimLeft: number) -> nil
 
 **call-out** · **VERIFIED_SOURCE**
 
+#### Сигнатура
+
 ```lua
 Spring.SetFeatureReclaimable(featureID: FeatureID, reclaimable: boolean) -> nil
 ```
 
-**Параметры**
+#### Аргументы
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `featureID` | `FeatureID` | да | — |  |
-| 2 | `reclaimable` | `boolean` | да | — |  |
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `featureID` | `FeatureID` | да | — |  |
+| `reclaimable` | `boolean` | да | — |  |
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-**Возвращаемые значения**
+#### Возвращаемые значения
 
-| Тип | Имя | Описание |
-|---|---|---|
-| `nil` | — |  |
+Не возвращает значений (`nil`).
 
-**Контексты:** LuaGaia (synced), LuaRules (synced)
+#### Контекст выполнения
 
-**Источник:** [rts/Lua/LuaSyncedCtrl.cpp:4964](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L4964)
+- **Доступно в контекстах:** LuaGaia (synced), LuaRules (synced).
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-**Регистрация в C++:** `SetFeatureReclaimable` — [rts/Lua/LuaSyncedCtrl.cpp:274](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L274)
+#### Ограничения и примечания
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+Spring.SetFeatureReclaimable(featureID, reclaimable)
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaSyncedCtrl.cpp:4964](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L4964)
+    - **Регистрация в C++:** `SetFeatureReclaimable` — [rts/Lua/LuaSyncedCtrl.cpp:274](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L274)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -633,37 +954,54 @@ Spring.SetFeatureReclaimable(featureID: FeatureID, reclaimable: boolean) -> nil
 
 **call-out** · **VERIFIED_SOURCE**
 
+#### Сигнатура
+
 ```lua
 Spring.SetFeatureResources(featureID: FeatureID, metal: number, energy: number, reclaimTime: number?, reclaimLeft: number?, featureDefMetal: number?, featureDefEnergy: number?) -> nil
 ```
 
-**Параметры**
+#### Аргументы
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `featureID` | `FeatureID` | да | — |  |
-| 2 | `metal` | `number` | да | — |  |
-| 3 | `energy` | `number` | да | — |  |
-| 4 | `reclaimTime` | `number?` | нет | `feature->reclaimTime` |  |
-| 5 | `reclaimLeft` | `number?` | нет | `feature->reclaimLeft` |  |
-| 6 | `featureDefMetal` | `number?` | нет | `feature->defResources.metal` |  |
-| 7 | `featureDefEnergy` | `number?` | нет | `feature->defResources.energy` |  |
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `featureID` | `FeatureID` | да | — |  |
+| `metal` | `number` | да | — |  |
+| `energy` | `number` | да | — |  |
+| `reclaimTime` | `number?` | нет | `feature->reclaimTime` |  |
+| `reclaimLeft` | `number?` | нет | `feature->reclaimLeft` |  |
+| `featureDefMetal` | `number?` | нет | `feature->defResources.metal` |  |
+| `featureDefEnergy` | `number?` | нет | `feature->defResources.energy` |  |
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-**Возвращаемые значения**
+#### Возвращаемые значения
 
-| Тип | Имя | Описание |
-|---|---|---|
-| `nil` | — |  |
+Не возвращает значений (`nil`).
 
-**Контексты:** LuaGaia (synced), LuaRules (synced)
+#### Контекст выполнения
 
-**Источник:** [rts/Lua/LuaSyncedCtrl.cpp:4981](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L4981)
+- **Доступно в контекстах:** LuaGaia (synced), LuaRules (synced).
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-**Регистрация в C++:** `SetFeatureResources` — [rts/Lua/LuaSyncedCtrl.cpp:275](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L275)
+#### Ограничения и примечания
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+Spring.SetFeatureResources(featureID, metal, energy, reclaimTime, reclaimLeft, featureDefMetal, featureDefEnergy)
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaSyncedCtrl.cpp:4981](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L4981)
+    - **Регистрация в C++:** `SetFeatureResources` — [rts/Lua/LuaSyncedCtrl.cpp:275](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L275)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -671,34 +1009,51 @@ Spring.SetFeatureResources(featureID: FeatureID, metal: number, energy: number, 
 
 **call-out** · **VERIFIED_SOURCE**
 
+#### Сигнатура
+
 ```lua
 Spring.SetFeatureResurrect(featureID: FeatureID, unitDef: (string|integer)?, facing: Facing?, progress: number?) -> nil
 ```
 
-**Параметры**
+#### Аргументы
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `featureID` | `FeatureID` | да | — |  |
-| 2 | `unitDef` | `(string\|integer)?` | нет | — | Can be a number id or a string name, this allows cancelling resurrection by passing `-1`. |
-| 3 | `facing` | `Facing?` | нет | — | (Default: `"south"`) |
-| 4 | `progress` | `number?` | нет | `feature->resurrectProgress` | Set the level of progress. |
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `featureID` | `FeatureID` | да | — |  |
+| `unitDef` | `(string\|integer)?` | нет | — | Can be a number id or a string name, this allows cancelling resurrection by passing `-1`. |
+| `facing` | `Facing?` | нет | — | (Default: `"south"`) |
+| `progress` | `number?` | нет | `feature->resurrectProgress` | Set the level of progress. |
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-**Возвращаемые значения**
+#### Возвращаемые значения
 
-| Тип | Имя | Описание |
-|---|---|---|
-| `nil` | — |  |
+Не возвращает значений (`nil`).
 
-**Контексты:** LuaGaia (synced), LuaRules (synced)
+#### Контекст выполнения
 
-**Источник:** [rts/Lua/LuaSyncedCtrl.cpp:5010](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L5010)
+- **Доступно в контекстах:** LuaGaia (synced), LuaRules (synced).
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-**Регистрация в C++:** `SetFeatureResurrect` — [rts/Lua/LuaSyncedCtrl.cpp:276](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L276)
+#### Ограничения и примечания
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+Spring.SetFeatureResurrect(featureID, unitDef, facing, progress)
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaSyncedCtrl.cpp:5010](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L5010)
+    - **Регистрация в C++:** `SetFeatureResurrect` — [rts/Lua/LuaSyncedCtrl.cpp:276](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L276)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -706,34 +1061,51 @@ Spring.SetFeatureResurrect(featureID: FeatureID, unitDef: (string|integer)?, fac
 
 **call-out** · **VERIFIED_SOURCE**
 
+#### Сигнатура
+
 ```lua
 Spring.SetFeatureRotation(featureID: FeatureID, pitch: number, yaw: number, roll: number) -> nil
 ```
 
-**Параметры**
+#### Аргументы
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `featureID` | `FeatureID` | да | — |  |
-| 2 | `pitch` | `number` | да | — | Rotation in X axis |
-| 3 | `yaw` | `number` | да | — | Rotation in Y axis |
-| 4 | `roll` | `number` | да | — | Rotation in Z axis |
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `featureID` | `FeatureID` | да | — |  |
+| `pitch` | `number` | да | — | Rotation in X axis |
+| `yaw` | `number` | да | — | Rotation in Y axis |
+| `roll` | `number` | да | — | Rotation in Z axis |
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-**Возвращаемые значения**
+#### Возвращаемые значения
 
-| Тип | Имя | Описание |
-|---|---|---|
-| `nil` | — |  |
+Не возвращает значений (`nil`).
 
-**Контексты:** LuaGaia (synced), LuaRules (synced)
+#### Контекст выполнения
 
-**Источник:** [rts/Lua/LuaSyncedCtrl.cpp:5182](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L5182)
+- **Доступно в контекстах:** LuaGaia (synced), LuaRules (synced).
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-**Регистрация в C++:** `SetFeatureRotation` — [rts/Lua/LuaSyncedCtrl.cpp:283](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L283)
+#### Ограничения и примечания
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+Spring.SetFeatureRotation(featureID, pitch, yaw, roll)
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaSyncedCtrl.cpp:5182](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L5182)
+    - **Регистрация в C++:** `SetFeatureRotation` — [rts/Lua/LuaSyncedCtrl.cpp:283](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L283)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -741,34 +1113,51 @@ Spring.SetFeatureRotation(featureID: FeatureID, pitch: number, yaw: number, roll
 
 **call-out** · **VERIFIED_SOURCE**
 
+#### Сигнатура
+
 ```lua
 Spring.SetFeatureRulesParam(featureID: FeatureID, paramName: string, paramValue: (number|string|boolean)?, losAccess: losAccess?) -> nil
 ```
 
-**Параметры**
+#### Аргументы
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `featureID` | `FeatureID` | да | — |  |
-| 2 | `paramName` | `string` | да | — |  |
-| 3 | `paramValue` | `(number\|string\|boolean)?` | нет | — | numeric paramValues in quotes will be converted to number. |
-| 4 | `losAccess` | `losAccess?` | нет | — |  |
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `featureID` | `FeatureID` | да | — |  |
+| `paramName` | `string` | да | — |  |
+| `paramValue` | `(number\|string\|boolean)?` | нет | — | numeric paramValues in quotes will be converted to number. |
+| `losAccess` | `losAccess?` | нет | — |  |
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-**Возвращаемые значения**
+#### Возвращаемые значения
 
-| Тип | Имя | Описание |
-|---|---|---|
-| `nil` | — |  |
+Не возвращает значений (`nil`).
 
-**Контексты:** LuaGaia (synced), LuaRules (synced)
+#### Контекст выполнения
 
-**Источник:** [rts/Lua/LuaSyncedCtrl.cpp:1690](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L1690)
+- **Доступно в контекстах:** LuaGaia (synced), LuaRules (synced).
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-**Регистрация в C++:** `SetFeatureRulesParam` — [rts/Lua/LuaSyncedCtrl.cpp:175](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L175)
+#### Ограничения и примечания
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+Spring.SetFeatureRulesParam(featureID, paramName, paramValue, losAccess)
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaSyncedCtrl.cpp:1690](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L1690)
+    - **Регистрация в C++:** `SetFeatureRulesParam` — [rts/Lua/LuaSyncedCtrl.cpp:175](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L175)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -776,28 +1165,53 @@ Spring.SetFeatureRulesParam(featureID: FeatureID, paramName: string, paramValue:
 
 **call-out** · **VERIFIED_SOURCE**
 
+**Назначение.**
+
+Set the smoke timer for a feature.
+
+#### Сигнатура
+
 ```lua
 Spring.SetFeatureSmokeTime(featureID: FeatureID, smokeTime: number) -> nil
 ```
 
-Set the smoke timer for a feature.
+#### Аргументы
 
-**Параметры**
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `featureID` | `FeatureID` | да | — |  |
+| `smokeTime` | `number` | да | — | Smoke timer duration in seconds. |
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `featureID` | `FeatureID` | да | — |  |
-| 2 | `smokeTime` | `number` | да | — | Smoke timer duration in seconds. |
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+#### Возвращаемые значения
 
-**Контексты:** LuaGaia (synced), LuaRules (synced)
+Не возвращает значений (`nil`).
 
-**Источник:** [rts/Lua/LuaSyncedCtrl.cpp:5492](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L5492)
+#### Контекст выполнения
 
-**Регистрация в C++:** `SetFeatureSmokeTime` — [rts/Lua/LuaSyncedCtrl.cpp:297](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L297)
+- **Доступно в контекстах:** LuaGaia (synced), LuaRules (synced).
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+#### Ограничения и примечания
+
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+Spring.SetFeatureSmokeTime(featureID, smokeTime)
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaSyncedCtrl.cpp:5492](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L5492)
+    - **Регистрация в C++:** `SetFeatureSmokeTime` — [rts/Lua/LuaSyncedCtrl.cpp:297](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L297)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -805,32 +1219,49 @@ Set the smoke timer for a feature.
 
 **call-out** · **VERIFIED_SOURCE**
 
+#### Сигнатура
+
 ```lua
 Spring.SetFeatureUseAirLos(featureID: FeatureID, useAirLos: boolean) -> nil
 ```
 
-**Параметры**
+#### Аргументы
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `featureID` | `FeatureID` | да | — |  |
-| 2 | `useAirLos` | `boolean` | да | — |  |
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `featureID` | `FeatureID` | да | — |  |
+| `useAirLos` | `boolean` | да | — |  |
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-**Возвращаемые значения**
+#### Возвращаемые значения
 
-| Тип | Имя | Описание |
-|---|---|---|
-| `nil` | — |  |
+Не возвращает значений (`nil`).
 
-**Контексты:** LuaGaia (synced), LuaRules (synced)
+#### Контекст выполнения
 
-**Источник:** [rts/Lua/LuaSyncedCtrl.cpp:4891](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L4891)
+- **Доступно в контекстах:** LuaGaia (synced), LuaRules (synced).
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-**Регистрация в C++:** `SetFeatureUseAirLos` — [rts/Lua/LuaSyncedCtrl.cpp:270](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L270)
+#### Ограничения и примечания
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+Spring.SetFeatureUseAirLos(featureID, useAirLos)
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaSyncedCtrl.cpp:4891](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L4891)
+    - **Регистрация в C++:** `SetFeatureUseAirLos` — [rts/Lua/LuaSyncedCtrl.cpp:270](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L270)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -838,32 +1269,59 @@ Spring.SetFeatureUseAirLos(featureID: FeatureID, useAirLos: boolean) -> nil
 
 **call-out** · **VERIFIED_SOURCE**
 
+**Назначение.**
+
+Set the velocity of a Feature
+
+#### Сигнатура
+
 ```lua
 Spring.SetFeatureVelocity(featureID: FeatureID, velX: number, velY: number, velZ: number) -> nil
 ```
 
-Set the velocity of a Feature
+#### Аргументы
 
-**Параметры**
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `featureID` | `FeatureID` | да | — |  |
+| `velX` | `number` | да | — | Velocity x component in elmos/frame. |
+| `velY` | `number` | да | — | Velocity y component in elmos/frame. |
+| `velZ` | `number` | да | — | Velocity z component in elmos/frame. |
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `featureID` | `FeatureID` | да | — |  |
-| 2 | `velX` | `number` | да | — | Velocity x component in elmos/frame. |
-| 3 | `velY` | `number` | да | — | Velocity y component in elmos/frame. |
-| 4 | `velZ` | `number` | да | — | Velocity z component in elmos/frame. |
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+#### Возвращаемые значения
 
-**Контексты:** LuaGaia (synced), LuaRules (synced)
+Не возвращает значений (`nil`).
 
-**Источник:** [rts/Lua/LuaSyncedCtrl.cpp:5250](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L5250)
+#### Контекст выполнения
 
-**Регистрация в C++:** `SetFeatureVelocity` — [rts/Lua/LuaSyncedCtrl.cpp:282](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L282)
+- **Доступно в контекстах:** LuaGaia (synced), LuaRules (synced).
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-**См. также:** `Spring.SetFeatureMoveCtrl for disabling/enabling this control`
+#### Ограничения и примечания
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+Spring.SetFeatureVelocity(featureID, velX, velY, velZ)
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+#### Связанные функции
+
+`Spring.SetFeatureMoveCtrl for disabling/enabling this control`
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaSyncedCtrl.cpp:5250](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L5250)
+    - **Регистрация в C++:** `SetFeatureVelocity` — [rts/Lua/LuaSyncedCtrl.cpp:282](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L282)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -871,33 +1329,50 @@ Set the velocity of a Feature
 
 **call-out** · **VERIFIED_SOURCE**
 
+#### Сигнатура
+
 ```lua
 Spring.SetGameRulesParam(paramName: string, paramValue: (number|string|boolean)?, losAccess: losAccess?) -> nil
 ```
 
-**Параметры**
+#### Аргументы
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `paramName` | `string` | да | — |  |
-| 2 | `paramValue` | `(number\|string\|boolean)?` | нет | — | numeric paramValues in quotes will be converted to number. |
-| 3 | `losAccess` | `losAccess?` | нет | — |  |
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `paramName` | `string` | да | — |  |
+| `paramValue` | `(number\|string\|boolean)?` | нет | — | numeric paramValues in quotes will be converted to number. |
+| `losAccess` | `losAccess?` | нет | — |  |
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-**Возвращаемые значения**
+#### Возвращаемые значения
 
-| Тип | Имя | Описание |
-|---|---|---|
-| `nil` | — |  |
+Не возвращает значений (`nil`).
 
-**Контексты:** LuaGaia (synced), LuaRules (synced)
+#### Контекст выполнения
 
-**Источник:** [rts/Lua/LuaSyncedCtrl.cpp:1614](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L1614)
+- **Доступно в контекстах:** LuaGaia (synced), LuaRules (synced).
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-**Регистрация в C++:** `SetGameRulesParam` — [rts/Lua/LuaSyncedCtrl.cpp:171](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L171)
+#### Ограничения и примечания
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+Spring.SetGameRulesParam(paramName, paramValue, losAccess)
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaSyncedCtrl.cpp:1614](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L1614)
+    - **Регистрация в C++:** `SetGameRulesParam` — [rts/Lua/LuaSyncedCtrl.cpp:171](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L171)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -905,34 +1380,53 @@ Spring.SetGameRulesParam(paramName: string, paramValue: (number|string|boolean)?
 
 **call-out** · **VERIFIED_SOURCE**
 
+**Назначение.**
+
+Changes access to global line of sight for a team and its allies.
+
+#### Сигнатура
+
 ```lua
 Spring.SetGlobalLos(allyTeamID: AllyTeamID, globallos: boolean) -> nil
 ```
 
-Changes access to global line of sight for a team and its allies.
+#### Аргументы
 
-**Параметры**
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `allyTeamID` | `AllyTeamID` | да | — |  |
+| `globallos` | `boolean` | да | — |  |
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `allyTeamID` | `AllyTeamID` | да | — |  |
-| 2 | `globallos` | `boolean` | да | — |  |
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+#### Возвращаемые значения
 
-**Возвращаемые значения**
+Не возвращает значений (`nil`).
 
-| Тип | Имя | Описание |
-|---|---|---|
-| `nil` | — |  |
+#### Контекст выполнения
 
-**Контексты:** LuaGaia (synced), LuaRules (synced)
+- **Доступно в контекстах:** LuaGaia (synced), LuaRules (synced).
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-**Источник:** [rts/Lua/LuaSyncedCtrl.cpp:1030](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L1030)
+#### Ограничения и примечания
 
-**Регистрация в C++:** `SetGlobalLos` — [rts/Lua/LuaSyncedCtrl.cpp:157](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L157)
+- В doc-комментарии дополнительные ограничения не указаны.
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+Spring.SetGlobalLos(allyTeamID, globallos)
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaSyncedCtrl.cpp:1030](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L1030)
+    - **Регистрация в C++:** `SetGlobalLos` — [rts/Lua/LuaSyncedCtrl.cpp:157](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L157)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -940,35 +1434,54 @@ Changes access to global line of sight for a team and its allies.
 
 **call-out** · **VERIFIED_SOURCE**
 
-```lua
-Spring.SetGodMode(controlAllies: boolean?, controlEnemies: boolean?) -> nil
-```
+**Назначение.**
 
 Toggles 'god mode', i.e. whether control of teams other than one's own is allowed.
 Affects all teams.
 
-**Параметры**
+#### Сигнатура
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `controlAllies` | `boolean?` | нет | `(gs->godMode & GODMODE_ATC_BIT) != 0` |  |
-| 2 | `controlEnemies` | `boolean?` | нет | `(gs->godMode & GODMODE_ETC_BIT) != 0` |  |
+```lua
+Spring.SetGodMode(controlAllies: boolean?, controlEnemies: boolean?) -> nil
+```
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+#### Аргументы
 
-**Возвращаемые значения**
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `controlAllies` | `boolean?` | нет | `(gs->godMode & GODMODE_ATC_BIT) != 0` |  |
+| `controlEnemies` | `boolean?` | нет | `(gs->godMode & GODMODE_ETC_BIT) != 0` |  |
 
-| Тип | Имя | Описание |
-|---|---|---|
-| `nil` | — |  |
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-**Контексты:** LuaGaia (synced), LuaRules (synced)
+#### Возвращаемые значения
 
-**Источник:** [rts/Lua/LuaSyncedCtrl.cpp:1061](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L1061)
+Не возвращает значений (`nil`).
 
-**Регистрация в C++:** `SetGodMode` — [rts/Lua/LuaSyncedCtrl.cpp:159](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L159)
+#### Контекст выполнения
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- **Доступно в контекстах:** LuaGaia (synced), LuaRules (synced).
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
+
+#### Ограничения и примечания
+
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+Spring.SetGodMode(controlAllies, controlEnemies)
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaSyncedCtrl.cpp:1061](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L1061)
+    - **Регистрация в C++:** `SetGodMode` — [rts/Lua/LuaSyncedCtrl.cpp:159](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L159)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -976,34 +1489,53 @@ Affects all teams.
 
 **call-out** · **VERIFIED_SOURCE**
 
+#### Сигнатура
+
 ```lua
 Spring.SetHeightMap(x: number, z: number, height: number, terraform: number?) -> integer? absHeightDiff
 ```
 
-**Параметры**
+#### Аргументы
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `x` | `number` | да | — |  |
-| 2 | `z` | `number` | да | — |  |
-| 3 | `height` | `number` | да | — |  |
-| 4 | `terraform` | `number?` | нет | — | (Default: `1`) Scaling factor. |
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `x` | `number` | да | — |  |
+| `z` | `number` | да | — |  |
+| `height` | `number` | да | — |  |
+| `terraform` | `number?` | нет | — | (Default: `1`) Scaling factor. |
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-**Возвращаемые значения**
+#### Возвращаемые значения
 
 | Тип | Имя | Описание |
 |---|---|---|
 | `integer?` | `absHeightDiff` | If `0`, nothing will be changed (the terraform starts), if `1` the terraform will be finished. |
 
-**Контексты:** LuaGaia (synced), LuaRules (synced)
+#### Контекст выполнения
 
-**Источник:** [rts/Lua/LuaSyncedCtrl.cpp:6538](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L6538)
+- **Доступно в контекстах:** LuaGaia (synced), LuaRules (synced).
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-**Регистрация в C++:** `SetHeightMap` — [rts/Lua/LuaSyncedCtrl.cpp:338](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L338)
+#### Ограничения и примечания
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+local absHeightDiff = Spring.SetHeightMap(x, z, height, terraform)
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaSyncedCtrl.cpp:6538](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L6538)
+    - **Регистрация в C++:** `SetHeightMap` — [rts/Lua/LuaSyncedCtrl.cpp:338](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L338)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -1011,32 +1543,51 @@ Spring.SetHeightMap(x: number, z: number, height: number, terraform: number?) ->
 
 **call-out** · **VERIFIED_SOURCE**
 
+#### Сигнатура
+
 ```lua
 Spring.SetHeightMapFunc(luaFunction: function, ...: number) -> integer? absTotalHeightMapAmountChanged
 ```
 
-**Параметры**
+#### Аргументы
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `luaFunction` | `function` | да | — |  |
-| 2 | `...` | `number` | нет | — |  |
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `luaFunction` | `function` | да | — |  |
+| `...` | `number` | нет | — |  |
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-**Возвращаемые значения**
+#### Возвращаемые значения
 
 | Тип | Имя | Описание |
 |---|---|---|
 | `integer?` | `absTotalHeightMapAmountChanged` |  |
 
-**Контексты:** LuaGaia (synced), LuaRules (synced)
+#### Контекст выполнения
 
-**Источник:** [rts/Lua/LuaSyncedCtrl.cpp:6597](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L6597)
+- **Доступно в контекстах:** LuaGaia (synced), LuaRules (synced).
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-**Регистрация в C++:** `SetHeightMapFunc` — [rts/Lua/LuaSyncedCtrl.cpp:339](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L339)
+#### Ограничения и примечания
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+local absTotalHeightMapAmountChanged = Spring.SetHeightMapFunc(luaFunction, arg1)
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaSyncedCtrl.cpp:6597](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L6597)
+    - **Регистрация в C++:** `SetHeightMapFunc` — [rts/Lua/LuaSyncedCtrl.cpp:339](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L339)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -1044,33 +1595,52 @@ Spring.SetHeightMapFunc(luaFunction: function, ...: number) -> integer? absTotal
 
 **call-out** · **VERIFIED_SOURCE**
 
+#### Сигнатура
+
 ```lua
 Spring.SetMapSquareTerrainType(x: number, z: number, newType: integer) -> integer? oldType
 ```
 
-**Параметры**
+#### Аргументы
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `x` | `number` | да | — |  |
-| 2 | `z` | `number` | да | — |  |
-| 3 | `newType` | `integer` | да | — |  |
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `x` | `number` | да | — |  |
+| `z` | `number` | да | — |  |
+| `newType` | `integer` | да | — |  |
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-**Возвращаемые значения**
+#### Возвращаемые значения
 
 | Тип | Имя | Описание |
 |---|---|---|
 | `integer?` | `oldType` |  |
 
-**Контексты:** LuaGaia (synced), LuaRules (synced)
+#### Контекст выполнения
 
-**Источник:** [rts/Lua/LuaSyncedCtrl.cpp:7189](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L7189)
+- **Доступно в контекстах:** LuaGaia (synced), LuaRules (synced).
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-**Регистрация в C++:** `SetMapSquareTerrainType` — [rts/Lua/LuaSyncedCtrl.cpp:359](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L359)
+#### Ограничения и примечания
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+local oldType = Spring.SetMapSquareTerrainType(x, z, newType)
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaSyncedCtrl.cpp:7189](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L7189)
+    - **Регистрация в C++:** `SetMapSquareTerrainType` — [rts/Lua/LuaSyncedCtrl.cpp:359](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L359)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -1078,35 +1648,54 @@ Spring.SetMapSquareTerrainType(x: number, z: number, newType: integer) -> intege
 
 **call-out** · **VERIFIED_SOURCE**
 
+**Назначение.**
+
+Sets the amount of metal on a single square.
+
+#### Сигнатура
+
 ```lua
 Spring.SetMetalAmount(x: integer, z: integer, metalAmount: number) -> nil
 ```
 
-Sets the amount of metal on a single square.
+#### Аргументы
 
-**Параметры**
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `x` | `integer` | да | — | X coordinate in worldspace / `Game.metalMapSquareSize`. |
+| `z` | `integer` | да | — | Z coordinate in worldspace / `Game.metalMapSquareSize`. |
+| `metalAmount` | `number` | да | — | must be between 0 and 255*maxMetal (with maxMetal from the .smd or mapinfo.lua). |
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `x` | `integer` | да | — | X coordinate in worldspace / `Game.metalMapSquareSize`. |
-| 2 | `z` | `integer` | да | — | Z coordinate in worldspace / `Game.metalMapSquareSize`. |
-| 3 | `metalAmount` | `number` | да | — | must be between 0 and 255*maxMetal (with maxMetal from the .smd or mapinfo.lua). |
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+#### Возвращаемые значения
 
-**Возвращаемые значения**
+Не возвращает значений (`nil`).
 
-| Тип | Имя | Описание |
-|---|---|---|
-| `nil` | — |  |
+#### Контекст выполнения
 
-**Контексты:** LuaGaia (synced), LuaRules (synced)
+- **Доступно в контекстах:** LuaGaia (synced), LuaRules (synced).
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-**Источник:** [rts/Lua/LuaMetalMap.cpp:64](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaMetalMap.cpp#L64)
+#### Ограничения и примечания
 
-**Регистрация в C++:** `SetMetalAmount` — [rts/Lua/LuaMetalMap.cpp:30](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaMetalMap.cpp#L30)
+- В doc-комментарии дополнительные ограничения не указаны.
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+Spring.SetMetalAmount(x, z, metalAmount)
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaMetalMap.cpp:64](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaMetalMap.cpp#L64)
+    - **Регистрация в C++:** `SetMetalAmount` — [rts/Lua/LuaMetalMap.cpp:30](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaMetalMap.cpp#L30)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -1114,31 +1703,48 @@ Sets the amount of metal on a single square.
 
 **call-out** · **VERIFIED_SOURCE**
 
+#### Сигнатура
+
 ```lua
 Spring.SetNoPause(noPause: boolean) -> nil
 ```
 
-**Параметры**
+#### Аргументы
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `noPause` | `boolean` | да | — |  |
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `noPause` | `boolean` | да | — |  |
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-**Возвращаемые значения**
+#### Возвращаемые значения
 
-| Тип | Имя | Описание |
-|---|---|---|
-| `nil` | — |  |
+Не возвращает значений (`nil`).
 
-**Контексты:** LuaGaia (synced), LuaRules (synced)
+#### Контекст выполнения
 
-**Источник:** [rts/Lua/LuaSyncedCtrl.cpp:7840](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L7840)
+- **Доступно в контекстах:** LuaGaia (synced), LuaRules (synced).
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-**Регистрация в C++:** `SetNoPause` — [rts/Lua/LuaSyncedCtrl.cpp:387](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L387)
+#### Ограничения и примечания
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+Spring.SetNoPause(noPause)
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaSyncedCtrl.cpp:7840](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L7840)
+    - **Регистрация в C++:** `SetNoPause` — [rts/Lua/LuaSyncedCtrl.cpp:387](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L387)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -1146,34 +1752,51 @@ Spring.SetNoPause(noPause: boolean) -> nil
 
 **call-out** · **VERIFIED_SOURCE**
 
+#### Сигнатура
+
 ```lua
 Spring.SetOriginalHeightMap(x: number, y: number, height: number, factor: number?) -> nil
 ```
 
-**Параметры**
+#### Аргументы
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `x` | `number` | да | — |  |
-| 2 | `y` | `number` | да | — |  |
-| 3 | `height` | `number` | да | — |  |
-| 4 | `factor` | `number?` | нет | — |  |
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `x` | `number` | да | — |  |
+| `y` | `number` | да | — |  |
+| `height` | `number` | да | — |  |
+| `factor` | `number?` | нет | — |  |
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-**Возвращаемые значения**
+#### Возвращаемые значения
 
-| Тип | Имя | Описание |
-|---|---|---|
-| `nil` | — |  |
+Не возвращает значений (`nil`).
 
-**Контексты:** LuaGaia (synced), LuaRules (synced)
+#### Контекст выполнения
 
-**Источник:** [rts/Lua/LuaSyncedCtrl.cpp:6834](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L6834)
+- **Доступно в контекстах:** LuaGaia (synced), LuaRules (synced).
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-**Регистрация в C++:** `SetOriginalHeightMap` — [rts/Lua/LuaSyncedCtrl.cpp:346](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L346)
+#### Ограничения и примечания
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+Spring.SetOriginalHeightMap(x, y, height, factor)
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaSyncedCtrl.cpp:6834](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L6834)
+    - **Регистрация в C++:** `SetOriginalHeightMap` — [rts/Lua/LuaSyncedCtrl.cpp:346](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L346)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -1181,31 +1804,48 @@ Spring.SetOriginalHeightMap(x: number, y: number, height: number, factor: number
 
 **call-out** · **VERIFIED_SOURCE**
 
+#### Сигнатура
+
 ```lua
 Spring.SetOriginalHeightMapFunc(heightMapFunc: function) -> nil
 ```
 
-**Параметры**
+#### Аргументы
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `heightMapFunc` | `function` | да | — |  |
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `heightMapFunc` | `function` | да | — |  |
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-**Возвращаемые значения**
+#### Возвращаемые значения
 
-| Тип | Имя | Описание |
-|---|---|---|
-| `nil` | — |  |
+Не возвращает значений (`nil`).
 
-**Контексты:** LuaGaia (synced), LuaRules (synced)
+#### Контекст выполнения
 
-**Источник:** [rts/Lua/LuaSyncedCtrl.cpp:6886](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L6886)
+- **Доступно в контекстах:** LuaGaia (synced), LuaRules (synced).
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-**Регистрация в C++:** `SetOriginalHeightMapFunc` — [rts/Lua/LuaSyncedCtrl.cpp:347](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L347)
+#### Ограничения и примечания
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+Spring.SetOriginalHeightMapFunc(heightMapFunc)
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaSyncedCtrl.cpp:6886](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L6886)
+    - **Регистрация в C++:** `SetOriginalHeightMapFunc` — [rts/Lua/LuaSyncedCtrl.cpp:347](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L347)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -1213,35 +1853,60 @@ Spring.SetOriginalHeightMapFunc(heightMapFunc: function) -> nil
 
 **call-out** · **VERIFIED_SOURCE**
 
-```lua
-Spring.SetPieceProjectileParams(projectileID: ProjectileID, explosionFlags: integer?, spinAngle: number?, spinSpeed: number?, spinVectorX: number?, spinVectorY: number?, spinVectorZ: number?) -> nil
-```
+**Назначение.**
 
 Set piece projectile params
 
 Non passed or nil args don't set params.
 
-**Параметры**
+#### Сигнатура
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `projectileID` | `ProjectileID` | да | — |  |
-| 2 | `explosionFlags` | `integer?` | нет | `pproj->explFlags` |  |
-| 3 | `spinAngle` | `number?` | нет | `pproj->spinAngle` |  |
-| 4 | `spinSpeed` | `number?` | нет | `pproj->spinSpeed` |  |
-| 5 | `spinVectorX` | `number?` | нет | `pproj->spinVec.x` |  |
-| 6 | `spinVectorY` | `number?` | нет | `pproj->spinVec.y` |  |
-| 7 | `spinVectorZ` | `number?` | нет | `pproj->spinVec.z` |  |
+```lua
+Spring.SetPieceProjectileParams(projectileID: ProjectileID, explosionFlags: integer?, spinAngle: number?, spinSpeed: number?, spinVectorX: number?, spinVectorY: number?, spinVectorZ: number?) -> nil
+```
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+#### Аргументы
 
-**Контексты:** LuaGaia (synced), LuaRules (synced)
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `projectileID` | `ProjectileID` | да | — |  |
+| `explosionFlags` | `integer?` | нет | `pproj->explFlags` |  |
+| `spinAngle` | `number?` | нет | `pproj->spinAngle` |  |
+| `spinSpeed` | `number?` | нет | `pproj->spinSpeed` |  |
+| `spinVectorX` | `number?` | нет | `pproj->spinVec.x` |  |
+| `spinVectorY` | `number?` | нет | `pproj->spinVec.y` |  |
+| `spinVectorZ` | `number?` | нет | `pproj->spinVec.z` |  |
 
-**Источник:** [rts/Lua/LuaSyncedCtrl.cpp:5934](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L5934)
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-**Регистрация в C++:** `SetPieceProjectileParams` — [rts/Lua/LuaSyncedCtrl.cpp:315](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L315)
+#### Возвращаемые значения
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+Не возвращает значений (`nil`).
+
+#### Контекст выполнения
+
+- **Доступно в контекстах:** LuaGaia (synced), LuaRules (synced).
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
+
+#### Ограничения и примечания
+
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+Spring.SetPieceProjectileParams(projectileID, explosionFlags, spinAngle, spinSpeed, spinVectorX, spinVectorY, spinVectorZ)
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaSyncedCtrl.cpp:5934](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L5934)
+    - **Регистрация в C++:** `SetPieceProjectileParams` — [rts/Lua/LuaSyncedCtrl.cpp:315](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L315)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -1249,36 +1914,57 @@ Non passed or nil args don't set params.
 
 **call-out** · **VERIFIED_SOURCE**
 
-```lua
-Spring.SetPlayerReadyState(playerID: PlayerID, ready: boolean) -> boolean success
-```
+**Назначение.**
 
 Set the ready state of a player.
 
 Use to mark a player (un)ready in the pregame phase.
 
-**Параметры**
+#### Сигнатура
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `playerID` | `PlayerID` | да | — |  |
-| 2 | `ready` | `boolean` | да | — |  |
+```lua
+Spring.SetPlayerReadyState(playerID: PlayerID, ready: boolean) -> boolean success
+```
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+#### Аргументы
 
-**Возвращаемые значения**
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `playerID` | `PlayerID` | да | — |  |
+| `ready` | `boolean` | да | — |  |
+
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
+
+#### Возвращаемые значения
 
 | Тип | Имя | Описание |
 |---|---|---|
 | `boolean` | `success` | true if the state was set, false if the playerID was invalid |
 
-**Контексты:** LuaGaia (synced), LuaRules (synced)
+#### Контекст выполнения
 
-**Источник:** [rts/Lua/LuaSyncedCtrl.cpp:1005](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L1005)
+- **Доступно в контекстах:** LuaGaia (synced), LuaRules (synced).
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-**Регистрация в C++:** `SetPlayerReadyState` — [rts/Lua/LuaSyncedCtrl.cpp:161](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L161)
+#### Ограничения и примечания
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+local success = Spring.SetPlayerReadyState(playerID, ready)
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaSyncedCtrl.cpp:1005](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L1005)
+    - **Регистрация в C++:** `SetPlayerReadyState` — [rts/Lua/LuaSyncedCtrl.cpp:161](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L161)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -1286,34 +1972,51 @@ Use to mark a player (un)ready in the pregame phase.
 
 **call-out** · **VERIFIED_SOURCE**
 
+#### Сигнатура
+
 ```lua
 Spring.SetPlayerRulesParam(playerID: PlayerID, paramName: string, paramValue: (number|string|boolean)?, losAccess: losAccess?) -> nil
 ```
 
-**Параметры**
+#### Аргументы
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `playerID` | `PlayerID` | да | — |  |
-| 2 | `paramName` | `string` | да | — |  |
-| 3 | `paramValue` | `(number\|string\|boolean)?` | нет | — | numeric paramValues in quotes will be converted to number. |
-| 4 | `losAccess` | `losAccess?` | нет | — |  |
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `playerID` | `PlayerID` | да | — |  |
+| `paramName` | `string` | да | — |  |
+| `paramValue` | `(number\|string\|boolean)?` | нет | — | numeric paramValues in quotes will be converted to number. |
+| `losAccess` | `losAccess?` | нет | — |  |
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-**Возвращаемые значения**
+#### Возвращаемые значения
 
-| Тип | Имя | Описание |
-|---|---|---|
-| `nil` | — |  |
+Не возвращает значений (`nil`).
 
-**Контексты:** LuaGaia (synced), LuaRules (synced)
+#### Контекст выполнения
 
-**Источник:** [rts/Lua/LuaSyncedCtrl.cpp:1646](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L1646)
+- **Доступно в контекстах:** LuaGaia (synced), LuaRules (synced).
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-**Регистрация в C++:** `SetPlayerRulesParam` — [rts/Lua/LuaSyncedCtrl.cpp:173](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L173)
+#### Ограничения и примечания
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+Spring.SetPlayerRulesParam(playerID, paramName, paramValue, losAccess)
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaSyncedCtrl.cpp:1646](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L1646)
+    - **Регистрация в C++:** `SetPlayerRulesParam` — [rts/Lua/LuaSyncedCtrl.cpp:173](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L173)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -1321,32 +2024,49 @@ Spring.SetPlayerRulesParam(playerID: PlayerID, paramName: string, paramValue: (n
 
 **call-out** · **VERIFIED_SOURCE**
 
+#### Сигнатура
+
 ```lua
 Spring.SetProjectileAlwaysVisible(projectileID: ProjectileID, alwaysVisible: boolean) -> nil
 ```
 
-**Параметры**
+#### Аргументы
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `projectileID` | `ProjectileID` | да | — |  |
-| 2 | `alwaysVisible` | `boolean` | да | — |  |
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `projectileID` | `ProjectileID` | да | — |  |
+| `alwaysVisible` | `boolean` | да | — |  |
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-**Возвращаемые значения**
+#### Возвращаемые значения
 
-| Тип | Имя | Описание |
-|---|---|---|
-| `nil` | — |  |
+Не возвращает значений (`nil`).
 
-**Контексты:** LuaGaia (synced), LuaRules (synced)
+#### Контекст выполнения
 
-**Источник:** [rts/Lua/LuaSyncedCtrl.cpp:5598](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L5598)
+- **Доступно в контекстах:** LuaGaia (synced), LuaRules (synced).
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-**Регистрация в C++:** `SetProjectileAlwaysVisible` — [rts/Lua/LuaSyncedCtrl.cpp:299](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L299)
+#### Ограничения и примечания
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+Spring.SetProjectileAlwaysVisible(projectileID, alwaysVisible)
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaSyncedCtrl.cpp:5598](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L5598)
+    - **Регистрация в C++:** `SetProjectileAlwaysVisible` — [rts/Lua/LuaSyncedCtrl.cpp:299](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L299)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -1354,32 +2074,49 @@ Spring.SetProjectileAlwaysVisible(projectileID: ProjectileID, alwaysVisible: boo
 
 **call-out** · **VERIFIED_SOURCE**
 
+#### Сигнатура
+
 ```lua
 Spring.SetProjectileCEG(projectileID: ProjectileID, ceg_name: string) -> nil
 ```
 
-**Параметры**
+#### Аргументы
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `projectileID` | `ProjectileID` | да | — |  |
-| 2 | `ceg_name` | `string` | да | — |  |
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `projectileID` | `ProjectileID` | да | — |  |
+| `ceg_name` | `string` | да | — |  |
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-**Возвращаемые значения**
+#### Возвращаемые значения
 
-| Тип | Имя | Описание |
-|---|---|---|
-| `nil` | — |  |
+Не возвращает значений (`nil`).
 
-**Контексты:** LuaGaia (synced), LuaRules (synced)
+#### Контекст выполнения
 
-**Источник:** [rts/Lua/LuaSyncedCtrl.cpp:5968](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L5968)
+- **Доступно в контекстах:** LuaGaia (synced), LuaRules (synced).
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-**Регистрация в C++:** `SetProjectileCEG` — [rts/Lua/LuaSyncedCtrl.cpp:317](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L317)
+#### Ограничения и примечания
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+Spring.SetProjectileCEG(projectileID, ceg_name)
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaSyncedCtrl.cpp:5968](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L5968)
+    - **Регистрация в C++:** `SetProjectileCEG` — [rts/Lua/LuaSyncedCtrl.cpp:317](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L317)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -1387,25 +2124,48 @@ Spring.SetProjectileCEG(projectileID: ProjectileID, ceg_name: string) -> nil
 
 **call-out** · **VERIFIED_SOURCE**
 
+#### Сигнатура
+
 ```lua
 Spring.SetProjectileCollision(projectileID: ProjectileID) -> nil
 ```
 
-**Параметры**
+#### Аргументы
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `projectileID` | `ProjectileID` | да | — |  |
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `projectileID` | `ProjectileID` | да | — |  |
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-**Контексты:** LuaGaia (synced), LuaRules (synced)
+#### Возвращаемые значения
 
-**Источник:** [rts/Lua/LuaSyncedCtrl.cpp:5689](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L5689)
+Не возвращает значений (`nil`).
 
-**Регистрация в C++:** `SetProjectileCollision` — [rts/Lua/LuaSyncedCtrl.cpp:304](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L304)
+#### Контекст выполнения
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- **Доступно в контекстах:** LuaGaia (synced), LuaRules (synced).
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
+
+#### Ограничения и примечания
+
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+Spring.SetProjectileCollision(projectileID)
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaSyncedCtrl.cpp:5689](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L5689)
+    - **Регистрация в C++:** `SetProjectileCollision` — [rts/Lua/LuaSyncedCtrl.cpp:304](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L304)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -1413,28 +2173,51 @@ Spring.SetProjectileCollision(projectileID: ProjectileID) -> nil
 
 **call-out** · **VERIFIED_SOURCE**
 
+#### Сигнатура
+
 ```lua
 Spring.SetProjectileDamages(projectileID: ProjectileID, weaponNum: integer, key: string, value: number) -> nil
 ```
 
-**Параметры**
+#### Аргументы
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `projectileID` | `ProjectileID` | да | — |  |
-| 2 | `weaponNum` | `integer` | да | — |  |
-| 3 | `key` | `string` | да | — |  |
-| 4 | `value` | `number` | да | — |  |
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `projectileID` | `ProjectileID` | да | — |  |
+| `weaponNum` | `integer` | да | — |  |
+| `key` | `string` | да | — |  |
+| `value` | `number` | да | — |  |
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-**Контексты:** LuaGaia (synced), LuaRules (synced)
+#### Возвращаемые значения
 
-**Источник:** [rts/Lua/LuaSyncedCtrl.cpp:5846](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L5846)
+Не возвращает значений (`nil`).
 
-**Регистрация в C++:** `SetProjectileDamages` — [rts/Lua/LuaSyncedCtrl.cpp:308](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L308)
+#### Контекст выполнения
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- **Доступно в контекстах:** LuaGaia (synced), LuaRules (synced).
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
+
+#### Ограничения и примечания
+
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+Spring.SetProjectileDamages(projectileID, weaponNum, key, value)
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaSyncedCtrl.cpp:5846](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L5846)
+    - **Регистрация в C++:** `SetProjectileDamages` — [rts/Lua/LuaSyncedCtrl.cpp:308](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L308)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -1442,32 +2225,49 @@ Spring.SetProjectileDamages(projectileID: ProjectileID, weaponNum: integer, key:
 
 **call-out** · **VERIFIED_SOURCE**
 
+#### Сигнатура
+
 ```lua
 Spring.SetProjectileGravity(projectileID: ProjectileID, grav: number?) -> nil
 ```
 
-**Параметры**
+#### Аргументы
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `projectileID` | `ProjectileID` | да | — |  |
-| 2 | `grav` | `number?` | нет | `0.0f` | (Default: `0`) |
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `projectileID` | `ProjectileID` | да | — |  |
+| `grav` | `number?` | нет | `0.0f` | (Default: `0`) |
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-**Возвращаемые значения**
+#### Возвращаемые значения
 
-| Тип | Имя | Описание |
-|---|---|---|
-| `nil` | — |  |
+Не возвращает значений (`nil`).
 
-**Контексты:** LuaGaia (synced), LuaRules (synced)
+#### Контекст выполнения
 
-**Источник:** [rts/Lua/LuaSyncedCtrl.cpp:5911](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L5911)
+- **Доступно в контекстах:** LuaGaia (synced), LuaRules (synced).
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-**Регистрация в C++:** `SetProjectileGravity` — [rts/Lua/LuaSyncedCtrl.cpp:311](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L311)
+#### Ограничения и примечания
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+Spring.SetProjectileGravity(projectileID, grav)
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaSyncedCtrl.cpp:5911](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L5911)
+    - **Регистрация в C++:** `SetProjectileGravity` — [rts/Lua/LuaSyncedCtrl.cpp:311](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L311)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -1475,26 +2275,49 @@ Spring.SetProjectileGravity(projectileID: ProjectileID, grav: number?) -> nil
 
 **call-out** · **VERIFIED_SOURCE**
 
+#### Сигнатура
+
 ```lua
 Spring.SetProjectileIgnoreTrackingError(projectileID: ProjectileID, ignore: boolean) -> nil
 ```
 
-**Параметры**
+#### Аргументы
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `projectileID` | `ProjectileID` | да | — |  |
-| 2 | `ignore` | `boolean` | да | — |  |
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `projectileID` | `ProjectileID` | да | — |  |
+| `ignore` | `boolean` | да | — |  |
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-**Контексты:** LuaGaia (synced), LuaRules (synced)
+#### Возвращаемые значения
 
-**Источник:** [rts/Lua/LuaSyncedCtrl.cpp:5882](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L5882)
+Не возвращает значений (`nil`).
 
-**Регистрация в C++:** `SetProjectileIgnoreTrackingError` — [rts/Lua/LuaSyncedCtrl.cpp:309](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L309)
+#### Контекст выполнения
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- **Доступно в контекстах:** LuaGaia (synced), LuaRules (synced).
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
+
+#### Ограничения и примечания
+
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+Spring.SetProjectileIgnoreTrackingError(projectileID, ignore)
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaSyncedCtrl.cpp:5882](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L5882)
+    - **Регистрация в C++:** `SetProjectileIgnoreTrackingError` — [rts/Lua/LuaSyncedCtrl.cpp:309](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L309)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -1502,25 +2325,48 @@ Spring.SetProjectileIgnoreTrackingError(projectileID: ProjectileID, ignore: bool
 
 **call-out** · **VERIFIED_SOURCE**
 
+#### Сигнатура
+
 ```lua
 Spring.SetProjectileIsIntercepted(projectileID: ProjectileID) -> nil
 ```
 
-**Параметры**
+#### Аргументы
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `projectileID` | `ProjectileID` | да | — |  |
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `projectileID` | `ProjectileID` | да | — |  |
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-**Контексты:** LuaGaia (synced), LuaRules (synced)
+#### Возвращаемые значения
 
-**Источник:** [rts/Lua/LuaSyncedCtrl.cpp:5827](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L5827)
+Не возвращает значений (`nil`).
 
-**Регистрация в C++:** `SetProjectileIsIntercepted` — [rts/Lua/LuaSyncedCtrl.cpp:307](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L307)
+#### Контекст выполнения
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- **Доступно в контекстах:** LuaGaia (synced), LuaRules (synced).
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
+
+#### Ограничения и примечания
+
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+Spring.SetProjectileIsIntercepted(projectileID)
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaSyncedCtrl.cpp:5827](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L5827)
+    - **Регистрация в C++:** `SetProjectileIsIntercepted` — [rts/Lua/LuaSyncedCtrl.cpp:307](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L307)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -1528,9 +2374,7 @@ Spring.SetProjectileIsIntercepted(projectileID: ProjectileID) -> nil
 
 **call-out** · **VERIFIED_SOURCE**
 
-```lua
-Spring.SetProjectileMoveControl(projectileID: ProjectileID, enable: boolean?) -> nil
-```
+**Назначение.**
 
 Set whether engine should process position and speed for a projectile
 
@@ -1539,22 +2383,49 @@ can be set regardless of whether this method has been called or not.
 
 Passing true merely skips engine updating velocity and position.
 
-**Параметры**
+#### Сигнатура
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `projectileID` | `ProjectileID` | да | — |  |
-| 2 | `enable` | `boolean?` | нет | `false` |  |
+```lua
+Spring.SetProjectileMoveControl(projectileID: ProjectileID, enable: boolean?) -> nil
+```
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+#### Аргументы
 
-**Контексты:** LuaGaia (synced), LuaRules (synced)
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `projectileID` | `ProjectileID` | да | — |  |
+| `enable` | `boolean?` | нет | `false` |  |
 
-**Источник:** [rts/Lua/LuaSyncedCtrl.cpp:5623](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L5623)
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-**Регистрация в C++:** `SetProjectileMoveControl` — [rts/Lua/LuaSyncedCtrl.cpp:301](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L301)
+#### Возвращаемые значения
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+Не возвращает значений (`nil`).
+
+#### Контекст выполнения
+
+- **Доступно в контекстах:** LuaGaia (synced), LuaRules (synced).
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
+
+#### Ограничения и примечания
+
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+Spring.SetProjectileMoveControl(projectileID, enable)
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaSyncedCtrl.cpp:5623](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L5623)
+    - **Регистрация в C++:** `SetProjectileMoveControl` — [rts/Lua/LuaSyncedCtrl.cpp:301](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L301)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -1562,30 +2433,55 @@ Passing true merely skips engine updating velocity and position.
 
 **call-out** · **VERIFIED_SOURCE**
 
+**Назначение.**
+
+Set the position of a projectile
+
+#### Сигнатура
+
 ```lua
 Spring.SetProjectilePosition(projectileID: ProjectileID, posX: number?, posY: number?, posZ: number?) -> nil
 ```
 
-Set the position of a projectile
+#### Аргументы
 
-**Параметры**
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `projectileID` | `ProjectileID` | да | — |  |
+| `posX` | `number?` | нет | `0.0f` | (Default: `0`) |
+| `posY` | `number?` | нет | `0.0f` | (Default: `0`) |
+| `posZ` | `number?` | нет | `0.0f` | (Default: `0`) |
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `projectileID` | `ProjectileID` | да | — |  |
-| 2 | `posX` | `number?` | нет | `0.0f` | (Default: `0`) |
-| 3 | `posY` | `number?` | нет | `0.0f` | (Default: `0`) |
-| 4 | `posZ` | `number?` | нет | `0.0f` | (Default: `0`) |
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+#### Возвращаемые значения
 
-**Контексты:** LuaGaia (synced), LuaRules (synced)
+Не возвращает значений (`nil`).
 
-**Источник:** [rts/Lua/LuaSyncedCtrl.cpp:5648](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L5648)
+#### Контекст выполнения
 
-**Регистрация в C++:** `SetProjectilePosition` — [rts/Lua/LuaSyncedCtrl.cpp:302](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L302)
+- **Доступно в контекстах:** LuaGaia (synced), LuaRules (synced).
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+#### Ограничения и примечания
+
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+Spring.SetProjectilePosition(projectileID, posX, posY, posZ)
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaSyncedCtrl.cpp:5648](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L5648)
+    - **Регистрация в C++:** `SetProjectilePosition` — [rts/Lua/LuaSyncedCtrl.cpp:302](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L302)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -1593,19 +2489,50 @@ Set the position of a projectile
 
 **call-out** · **VERIFIED_SOURCE** · **без doc-комментария**
 
+**Назначение.**
+
+Doc-комментарий в исходном коде отсутствует; функция найдена при анализе регистрационных таблиц.
+
+> **Doc-комментарий отсутствует в исходном коде.** Эта функция найдена при анализе регистрационных таблиц; сигнатура требует дополнительной проверки по C++ реализации. Технические подробности и ссылка на исходник — ниже.
+
+#### Сигнатура
+
 ```lua
 Spring.SetProjectileSpinAngle() -> nil
 ```
 
-> **Doc-комментарий отсутствует в исходном коде.** Эта функция найдена при анализе регистрационных таблиц; сигнатура требует дополнительной проверки по C++ реализации. См. ссылку на исходник ниже.
+#### Аргументы
 
-**Контексты:** LuaGaia (synced), LuaRules (synced)
+Функция не принимает аргументов (кроме неявного `self` для методов).
 
-**Источник:** [rts/Lua/LuaSyncedCtrl.cpp:312](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L312)
+#### Возвращаемые значения
 
-**Регистрация в C++:** `SetProjectileSpinAngle` — [rts/Lua/LuaSyncedCtrl.cpp:312](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L312)
+Не возвращает значений (`nil`).
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+#### Контекст выполнения
+
+- **Доступно в контекстах:** LuaGaia (synced), LuaRules (synced).
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
+
+#### Ограничения и примечания
+
+- **Нет doc-комментария:** сигнатура и назначение требуют проверки по C++ реализации.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+Spring.SetProjectileSpinAngle()
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaSyncedCtrl.cpp:312](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L312)
+    - **Регистрация в C++:** `SetProjectileSpinAngle` — [rts/Lua/LuaSyncedCtrl.cpp:312](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L312)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -1613,19 +2540,50 @@ Spring.SetProjectileSpinAngle() -> nil
 
 **call-out** · **VERIFIED_SOURCE** · **без doc-комментария**
 
+**Назначение.**
+
+Doc-комментарий в исходном коде отсутствует; функция найдена при анализе регистрационных таблиц.
+
+> **Doc-комментарий отсутствует в исходном коде.** Эта функция найдена при анализе регистрационных таблиц; сигнатура требует дополнительной проверки по C++ реализации. Технические подробности и ссылка на исходник — ниже.
+
+#### Сигнатура
+
 ```lua
 Spring.SetProjectileSpinSpeed() -> nil
 ```
 
-> **Doc-комментарий отсутствует в исходном коде.** Эта функция найдена при анализе регистрационных таблиц; сигнатура требует дополнительной проверки по C++ реализации. См. ссылку на исходник ниже.
+#### Аргументы
 
-**Контексты:** LuaGaia (synced), LuaRules (synced)
+Функция не принимает аргументов (кроме неявного `self` для методов).
 
-**Источник:** [rts/Lua/LuaSyncedCtrl.cpp:313](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L313)
+#### Возвращаемые значения
 
-**Регистрация в C++:** `SetProjectileSpinSpeed` — [rts/Lua/LuaSyncedCtrl.cpp:313](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L313)
+Не возвращает значений (`nil`).
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+#### Контекст выполнения
+
+- **Доступно в контекстах:** LuaGaia (synced), LuaRules (synced).
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
+
+#### Ограничения и примечания
+
+- **Нет doc-комментария:** сигнатура и назначение требуют проверки по C++ реализации.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+Spring.SetProjectileSpinSpeed()
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaSyncedCtrl.cpp:313](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L313)
+    - **Регистрация в C++:** `SetProjectileSpinSpeed` — [rts/Lua/LuaSyncedCtrl.cpp:313](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L313)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -1633,19 +2591,50 @@ Spring.SetProjectileSpinSpeed() -> nil
 
 **call-out** · **VERIFIED_SOURCE** · **без doc-комментария**
 
+**Назначение.**
+
+Doc-комментарий в исходном коде отсутствует; функция найдена при анализе регистрационных таблиц.
+
+> **Doc-комментарий отсутствует в исходном коде.** Эта функция найдена при анализе регистрационных таблиц; сигнатура требует дополнительной проверки по C++ реализации. Технические подробности и ссылка на исходник — ниже.
+
+#### Сигнатура
+
 ```lua
 Spring.SetProjectileSpinVec() -> nil
 ```
 
-> **Doc-комментарий отсутствует в исходном коде.** Эта функция найдена при анализе регистрационных таблиц; сигнатура требует дополнительной проверки по C++ реализации. См. ссылку на исходник ниже.
+#### Аргументы
 
-**Контексты:** LuaGaia (synced), LuaRules (synced)
+Функция не принимает аргументов (кроме неявного `self` для методов).
 
-**Источник:** [rts/Lua/LuaSyncedCtrl.cpp:314](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L314)
+#### Возвращаемые значения
 
-**Регистрация в C++:** `SetProjectileSpinVec` — [rts/Lua/LuaSyncedCtrl.cpp:314](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L314)
+Не возвращает значений (`nil`).
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+#### Контекст выполнения
+
+- **Доступно в контекстах:** LuaGaia (synced), LuaRules (synced).
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
+
+#### Ограничения и примечания
+
+- **Нет doc-комментария:** сигнатура и назначение требуют проверки по C++ реализации.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+Spring.SetProjectileSpinVec()
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaSyncedCtrl.cpp:314](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L314)
+    - **Регистрация в C++:** `SetProjectileSpinVec` — [rts/Lua/LuaSyncedCtrl.cpp:314](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L314)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -1653,35 +2642,56 @@ Spring.SetProjectileSpinVec() -> nil
 
 **call-out** · **VERIFIED_SOURCE**
 
+**Назначение.**
+
+Set projectile target (object)
+
+#### Сигнатура
+
 ```lua
 Spring.SetProjectileTarget(projectileID: ProjectileID, targetID: UnitID|FeatureID|ProjectileID, targetType: ProjectileTargetType) -> boolean? validTarget
 ```
 
-Set projectile target (object)
+#### Аргументы
 
-**Параметры**
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `projectileID` | `ProjectileID` | да | — |  |
+| `targetID` | `UnitID\|FeatureID\|ProjectileID` | да | — |  |
+| `targetType` | `ProjectileTargetType` | да | — |  |
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `projectileID` | `ProjectileID` | да | — |  |
-| 2 | `targetID` | `UnitID\|FeatureID\|ProjectileID` | да | — |  |
-| 3 | `targetType` | `ProjectileTargetType` | да | — |  |
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
-
-**Возвращаемые значения**
+#### Возвращаемые значения
 
 | Тип | Имя | Описание |
 |---|---|---|
 | `boolean?` | `validTarget` |  |
 
-**Контексты:** LuaGaia (synced), LuaRules (synced)
+#### Контекст выполнения
 
-**Источник:** [rts/Lua/LuaSyncedCtrl.cpp:5712](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L5712)
+- **Доступно в контекстах:** LuaGaia (synced), LuaRules (synced).
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-**Регистрация в C++:** `SetProjectileTarget` — [rts/Lua/LuaSyncedCtrl.cpp:305](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L305)
+#### Ограничения и примечания
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+local validTarget = Spring.SetProjectileTarget(projectileID, targetID, targetType)
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaSyncedCtrl.cpp:5712](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L5712)
+    - **Регистрация в C++:** `SetProjectileTarget` — [rts/Lua/LuaSyncedCtrl.cpp:305](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L305)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -1689,36 +2699,57 @@ Set projectile target (object)
 
 **call-out** · **VERIFIED_SOURCE** · **перегрузка 2**
 
+**Назначение.**
+
+Set projectile target (position)
+
+#### Сигнатура
+
 ```lua
 Spring.SetProjectileTarget(projectileID: ProjectileID, posX: number, posY: number, posZ: number) -> boolean? validTarget
 ```
 
-Set projectile target (position)
+#### Аргументы
 
-**Параметры**
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `projectileID` | `ProjectileID` | да | — |  |
+| `posX` | `number` | да | — |  |
+| `posY` | `number` | да | — |  |
+| `posZ` | `number` | да | — |  |
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `projectileID` | `ProjectileID` | да | — |  |
-| 2 | `posX` | `number` | да | — |  |
-| 3 | `posY` | `number` | да | — |  |
-| 4 | `posZ` | `number` | да | — |  |
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
-
-**Возвращаемые значения**
+#### Возвращаемые значения
 
 | Тип | Имя | Описание |
 |---|---|---|
 | `boolean?` | `validTarget` |  |
 
-**Контексты:** LuaGaia (synced), LuaRules (synced)
+#### Контекст выполнения
 
-**Источник:** [rts/Lua/LuaSyncedCtrl.cpp:5721](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L5721)
+- **Доступно в контекстах:** LuaGaia (synced), LuaRules (synced).
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-**Регистрация в C++:** `SetProjectileTarget` — [rts/Lua/LuaSyncedCtrl.cpp:305](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L305)
+#### Ограничения и примечания
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- **Перегрузка 2:** проверяйте число и типы аргументов по сигнатуре выше.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+local validTarget = Spring.SetProjectileTarget(projectileID, posX, posY, posZ)
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaSyncedCtrl.cpp:5721](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L5721)
+    - **Регистрация в C++:** `SetProjectileTarget` — [rts/Lua/LuaSyncedCtrl.cpp:305](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L305)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -1726,28 +2757,53 @@ Set projectile target (position)
 
 **call-out** · **VERIFIED_SOURCE**
 
+**Назначение.**
+
+Set Time To Live for a projectile
+
+#### Сигнатура
+
 ```lua
 Spring.SetProjectileTimeToLive(projectileID: ProjectileID, ttl: integer) -> nil
 ```
 
-Set Time To Live for a projectile
+#### Аргументы
 
-**Параметры**
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `projectileID` | `ProjectileID` | да | — |  |
+| `ttl` | `integer` | да | — | Remaining time to live in frames |
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `projectileID` | `ProjectileID` | да | — |  |
-| 2 | `ttl` | `integer` | да | — | Remaining time to live in frames |
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+#### Возвращаемые значения
 
-**Контексты:** LuaGaia (synced), LuaRules (synced)
+Не возвращает значений (`nil`).
 
-**Источник:** [rts/Lua/LuaSyncedCtrl.cpp:5805](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L5805)
+#### Контекст выполнения
 
-**Регистрация в C++:** `SetProjectileTimeToLive` — [rts/Lua/LuaSyncedCtrl.cpp:306](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L306)
+- **Доступно в контекстах:** LuaGaia (synced), LuaRules (synced).
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+#### Ограничения и примечания
+
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+Spring.SetProjectileTimeToLive(projectileID, ttl)
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaSyncedCtrl.cpp:5805](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L5805)
+    - **Регистрация в C++:** `SetProjectileTimeToLive` — [rts/Lua/LuaSyncedCtrl.cpp:306](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L306)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -1755,32 +2811,49 @@ Set Time To Live for a projectile
 
 **call-out** · **VERIFIED_SOURCE**
 
+#### Сигнатура
+
 ```lua
 Spring.SetProjectileUseAirLos(projectileID: ProjectileID, useAirLos: boolean) -> nil
 ```
 
-**Параметры**
+#### Аргументы
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `projectileID` | `ProjectileID` | да | — |  |
-| 2 | `useAirLos` | `boolean` | да | — |  |
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `projectileID` | `ProjectileID` | да | — |  |
+| `useAirLos` | `boolean` | да | — |  |
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-**Возвращаемые значения**
+#### Возвращаемые значения
 
-| Тип | Имя | Описание |
-|---|---|---|
-| `nil` | — |  |
+Не возвращает значений (`nil`).
 
-**Контексты:** LuaGaia (synced), LuaRules (synced)
+#### Контекст выполнения
 
-**Источник:** [rts/Lua/LuaSyncedCtrl.cpp:5610](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L5610)
+- **Доступно в контекстах:** LuaGaia (synced), LuaRules (synced).
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-**Регистрация в C++:** `SetProjectileUseAirLos` — [rts/Lua/LuaSyncedCtrl.cpp:300](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L300)
+#### Ограничения и примечания
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+Spring.SetProjectileUseAirLos(projectileID, useAirLos)
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaSyncedCtrl.cpp:5610](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L5610)
+    - **Регистрация в C++:** `SetProjectileUseAirLos` — [rts/Lua/LuaSyncedCtrl.cpp:300](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L300)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -1788,9 +2861,7 @@ Spring.SetProjectileUseAirLos(projectileID: ProjectileID, useAirLos: boolean) ->
 
 **call-out** · **VERIFIED_SOURCE**
 
-```lua
-Spring.SetProjectileVelocity(projectileID: ProjectileID, velX: number, velY: number, velZ: number) -> nil
-```
+**Назначение.**
 
 Set the velocity of a projectile
 
@@ -1799,26 +2870,55 @@ Set the velocity of a projectile
 > required to have been called to make use of this method, but often used in
 > conjunction.
 
-**Параметры**
+#### Сигнатура
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `projectileID` | `ProjectileID` | да | — |  |
-| 2 | `velX` | `number` | да | — | Velocity x component in elmos/frame. |
-| 3 | `velY` | `number` | да | — | Velocity y component in elmos/frame. |
-| 4 | `velZ` | `number` | да | — | Velocity z component in elmos/frame. |
+```lua
+Spring.SetProjectileVelocity(projectileID: ProjectileID, velX: number, velY: number, velZ: number) -> nil
+```
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+#### Аргументы
 
-**Контексты:** LuaGaia (synced), LuaRules (synced)
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `projectileID` | `ProjectileID` | да | — |  |
+| `velX` | `number` | да | — | Velocity x component in elmos/frame. |
+| `velY` | `number` | да | — | Velocity y component in elmos/frame. |
+| `velZ` | `number` | да | — | Velocity z component in elmos/frame. |
 
-**Источник:** [rts/Lua/LuaSyncedCtrl.cpp:5670](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L5670)
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-**Регистрация в C++:** `SetProjectileVelocity` — [rts/Lua/LuaSyncedCtrl.cpp:303](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L303)
+#### Возвращаемые значения
 
-**См. также:** `Spring.SetProjectileMoveControl`
+Не возвращает значений (`nil`).
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+#### Контекст выполнения
+
+- **Доступно в контекстах:** LuaGaia (synced), LuaRules (synced).
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
+
+#### Ограничения и примечания
+
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+Spring.SetProjectileVelocity(projectileID, velX, velY, velZ)
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+#### Связанные функции
+
+`Spring.SetProjectileMoveControl`
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaSyncedCtrl.cpp:5670](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L5670)
+    - **Регистрация в C++:** `SetProjectileVelocity` — [rts/Lua/LuaSyncedCtrl.cpp:303](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L303)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -1826,34 +2926,51 @@ Set the velocity of a projectile
 
 **call-out** · **VERIFIED_SOURCE**
 
+#### Сигнатура
+
 ```lua
 Spring.SetRadarErrorParams(allyTeamID: AllyTeamID, allyteamErrorSize: number, baseErrorSize: number?, baseErrorMult: number?) -> nil
 ```
 
-**Параметры**
+#### Аргументы
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `allyTeamID` | `AllyTeamID` | да | — |  |
-| 2 | `allyteamErrorSize` | `number` | да | — |  |
-| 3 | `baseErrorSize` | `number?` | нет | `losHandler->GetBaseRadarErrorSize()` |  |
-| 4 | `baseErrorMult` | `number?` | нет | `losHandler->GetBaseRadarErrorMult()` |  |
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `allyTeamID` | `AllyTeamID` | да | — |  |
+| `allyteamErrorSize` | `number` | да | — |  |
+| `baseErrorSize` | `number?` | нет | `losHandler->GetBaseRadarErrorSize()` |  |
+| `baseErrorMult` | `number?` | нет | `losHandler->GetBaseRadarErrorMult()` |  |
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-**Возвращаемые значения**
+#### Возвращаемые значения
 
-| Тип | Имя | Описание |
-|---|---|---|
-| `nil` | — |  |
+Не возвращает значений (`nil`).
 
-**Контексты:** LuaGaia (synced), LuaRules (synced)
+#### Контекст выполнения
 
-**Источник:** [rts/Lua/LuaSyncedCtrl.cpp:7889](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L7889)
+- **Доступно в контекстах:** LuaGaia (synced), LuaRules (synced).
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-**Регистрация в C++:** `SetRadarErrorParams` — [rts/Lua/LuaSyncedCtrl.cpp:390](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L390)
+#### Ограничения и примечания
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+Spring.SetRadarErrorParams(allyTeamID, allyteamErrorSize, baseErrorSize, baseErrorMult)
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaSyncedCtrl.cpp:7889](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L7889)
+    - **Регистрация в C++:** `SetRadarErrorParams` — [rts/Lua/LuaSyncedCtrl.cpp:390](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L390)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -1861,36 +2978,57 @@ Spring.SetRadarErrorParams(allyTeamID: AllyTeamID, allyteamErrorSize: number, ba
 
 **call-out** · **VERIFIED_SOURCE**
 
+**Назначение.**
+
+Can only be called in `Spring.SetSmoothMeshFunc`.
+
+#### Сигнатура
+
 ```lua
 Spring.SetSmoothMesh(x: number, z: number, height: number, terraform: number?) -> number? heightDifference
 ```
 
-Can only be called in `Spring.SetSmoothMeshFunc`.
+#### Аргументы
 
-**Параметры**
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `x` | `number` | да | — |  |
+| `z` | `number` | да | — |  |
+| `height` | `number` | да | — |  |
+| `terraform` | `number?` | нет | — | (Default: `1`) |
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `x` | `number` | да | — |  |
-| 2 | `z` | `number` | да | — |  |
-| 3 | `height` | `number` | да | — |  |
-| 4 | `terraform` | `number?` | нет | — | (Default: `1`) |
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
-
-**Возвращаемые значения**
+#### Возвращаемые значения
 
 | Тип | Имя | Описание |
 |---|---|---|
 | `number?` | `heightDifference` | The absolute height difference, or `nil` if coordinates are invalid. |
 
-**Контексты:** LuaGaia (synced), LuaRules (synced)
+#### Контекст выполнения
 
-**Источник:** [rts/Lua/LuaSyncedCtrl.cpp:7100](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L7100)
+- **Доступно в контекстах:** LuaGaia (synced), LuaRules (synced).
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-**Регистрация в C++:** `SetSmoothMesh` — [rts/Lua/LuaSyncedCtrl.cpp:356](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L356)
+#### Ограничения и примечания
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+local heightDifference = Spring.SetSmoothMesh(x, z, height, terraform)
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaSyncedCtrl.cpp:7100](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L7100)
+    - **Регистрация в C++:** `SetSmoothMesh` — [rts/Lua/LuaSyncedCtrl.cpp:356](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L356)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -1898,33 +3036,52 @@ Can only be called in `Spring.SetSmoothMeshFunc`.
 
 **call-out** · **VERIFIED_SOURCE**
 
+#### Сигнатура
+
 ```lua
 Spring.SetSmoothMeshFunc(luaFunction: function, arg: any?, ...: any?) -> number? absTotalHeightMapAmountChanged
 ```
 
-**Параметры**
+#### Аргументы
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `luaFunction` | `function` | да | — |  |
-| 2 | `arg` | `any?` | нет | — |  |
-| 3 | `...` | `any?` | нет | — |  |
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `luaFunction` | `function` | да | — |  |
+| `arg` | `any?` | нет | — |  |
+| `...` | `any?` | нет | — |  |
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-**Возвращаемые значения**
+#### Возвращаемые значения
 
 | Тип | Имя | Описание |
 |---|---|---|
 | `number?` | `absTotalHeightMapAmountChanged` |  |
 
-**Контексты:** LuaGaia (synced), LuaRules (synced)
+#### Контекст выполнения
 
-**Источник:** [rts/Lua/LuaSyncedCtrl.cpp:7148](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L7148)
+- **Доступно в контекстах:** LuaGaia (synced), LuaRules (synced).
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-**Регистрация в C++:** `SetSmoothMeshFunc` — [rts/Lua/LuaSyncedCtrl.cpp:357](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L357)
+#### Ограничения и примечания
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+local absTotalHeightMapAmountChanged = Spring.SetSmoothMeshFunc(luaFunction, arg, arg1)
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaSyncedCtrl.cpp:7148](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L7148)
+    - **Регистрация в C++:** `SetSmoothMeshFunc` — [rts/Lua/LuaSyncedCtrl.cpp:357](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L357)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -1932,35 +3089,54 @@ Spring.SetSmoothMeshFunc(luaFunction: function, arg: any?, ...: any?) -> number?
 
 **call-out** · **VERIFIED_SOURCE**
 
+**Назначение.**
+
+See also buildingMask unitdef tag.
+
+#### Сигнатура
+
 ```lua
 Spring.SetSquareBuildingMask(x: integer, z: integer, mask: integer) -> nil
 ```
 
-See also buildingMask unitdef tag.
+#### Аргументы
 
-**Параметры**
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `x` | `integer` | да | — |  |
+| `z` | `integer` | да | — |  |
+| `mask` | `integer` | да | — |  |
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `x` | `integer` | да | — |  |
-| 2 | `z` | `integer` | да | — |  |
-| 3 | `mask` | `integer` | да | — |  |
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+#### Возвращаемые значения
 
-**Возвращаемые значения**
+Не возвращает значений (`nil`).
 
-| Тип | Имя | Описание |
-|---|---|---|
-| `nil` | — |  |
+#### Контекст выполнения
 
-**Контексты:** LuaGaia (synced), LuaRules (synced)
+- **Доступно в контекстах:** LuaGaia (synced), LuaRules (synced).
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-**Источник:** [rts/Lua/LuaSyncedCtrl.cpp:7266](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L7266)
+#### Ограничения и примечания
 
-**Регистрация в C++:** `SetSquareBuildingMask` — [rts/Lua/LuaSyncedCtrl.cpp:365](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L365)
+- В doc-комментарии дополнительные ограничения не указаны.
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+Spring.SetSquareBuildingMask(x, z, mask)
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaSyncedCtrl.cpp:7266](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L7266)
+    - **Регистрация в C++:** `SetSquareBuildingMask` — [rts/Lua/LuaSyncedCtrl.cpp:365](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L365)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -1968,33 +3144,50 @@ See also buildingMask unitdef tag.
 
 **call-out** · **VERIFIED_SOURCE**
 
+#### Сигнатура
+
 ```lua
 Spring.SetTeamResource(teamID: TeamID, resource: ResourceName|StorageName, amount: number) -> nil
 ```
 
-**Параметры**
+#### Аргументы
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `teamID` | `TeamID` | да | — |  |
-| 2 | `resource` | `ResourceName\|StorageName` | да | — |  |
-| 3 | `amount` | `number` | да | — |  |
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `teamID` | `TeamID` | да | — |  |
+| `resource` | `ResourceName\|StorageName` | да | — |  |
+| `amount` | `number` | да | — |  |
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-**Возвращаемые значения**
+#### Возвращаемые значения
 
-| Тип | Имя | Описание |
-|---|---|---|
-| `nil` | — |  |
+Не возвращает значений (`nil`).
 
-**Контексты:** LuaGaia (synced), LuaRules (synced)
+#### Контекст выполнения
 
-**Источник:** [rts/Lua/LuaSyncedCtrl.cpp:1322](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L1322)
+- **Доступно в контекстах:** LuaGaia (synced), LuaRules (synced).
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-**Регистрация в C++:** `SetTeamResource` — [rts/Lua/LuaSyncedCtrl.cpp:166](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L166)
+#### Ограничения и примечания
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+Spring.SetTeamResource(teamID, resource, amount)
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaSyncedCtrl.cpp:1322](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L1322)
+    - **Регистрация в C++:** `SetTeamResource` — [rts/Lua/LuaSyncedCtrl.cpp:166](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L166)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -2002,34 +3195,51 @@ Spring.SetTeamResource(teamID: TeamID, resource: ResourceName|StorageName, amoun
 
 **call-out** · **VERIFIED_SOURCE**
 
+#### Сигнатура
+
 ```lua
 Spring.SetTeamRulesParam(teamID: TeamID, paramName: string, paramValue: (number|string|boolean)?, losAccess: losAccess?) -> nil
 ```
 
-**Параметры**
+#### Аргументы
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `teamID` | `TeamID` | да | — |  |
-| 2 | `paramName` | `string` | да | — |  |
-| 3 | `paramValue` | `(number\|string\|boolean)?` | нет | — | numeric paramValues in quotes will be converted to number. |
-| 4 | `losAccess` | `losAccess?` | нет | — |  |
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `teamID` | `TeamID` | да | — |  |
+| `paramName` | `string` | да | — |  |
+| `paramValue` | `(number\|string\|boolean)?` | нет | — | numeric paramValues in quotes will be converted to number. |
+| `losAccess` | `losAccess?` | нет | — |  |
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-**Возвращаемые значения**
+#### Возвращаемые значения
 
-| Тип | Имя | Описание |
-|---|---|---|
-| `nil` | — |  |
+Не возвращает значений (`nil`).
 
-**Контексты:** LuaGaia (synced), LuaRules (synced)
+#### Контекст выполнения
 
-**Источник:** [rts/Lua/LuaSyncedCtrl.cpp:1628](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L1628)
+- **Доступно в контекстах:** LuaGaia (synced), LuaRules (synced).
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-**Регистрация в C++:** `SetTeamRulesParam` — [rts/Lua/LuaSyncedCtrl.cpp:172](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L172)
+#### Ограничения и примечания
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+Spring.SetTeamRulesParam(teamID, paramName, paramValue, losAccess)
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaSyncedCtrl.cpp:1628](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L1628)
+    - **Регистрация в C++:** `SetTeamRulesParam` — [rts/Lua/LuaSyncedCtrl.cpp:172](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L172)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -2037,35 +3247,54 @@ Spring.SetTeamRulesParam(teamID: TeamID, paramName: string, paramValue: (number|
 
 **call-out** · **VERIFIED_SOURCE**
 
+**Назначение.**
+
+Changes the resource amount for a team beyond which resources aren't stored but transferred to other allied teams if possible.
+
+#### Сигнатура
+
 ```lua
 Spring.SetTeamShareLevel(teamID: TeamID, type: ResourceName, amount: number) -> nil
 ```
 
-Changes the resource amount for a team beyond which resources aren't stored but transferred to other allied teams if possible.
+#### Аргументы
 
-**Параметры**
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `teamID` | `TeamID` | да | — |  |
+| `type` | `ResourceName` | да | — |  |
+| `amount` | `number` | да | — |  |
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `teamID` | `TeamID` | да | — |  |
-| 2 | `type` | `ResourceName` | да | — |  |
-| 3 | `amount` | `number` | да | — |  |
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+#### Возвращаемые значения
 
-**Возвращаемые значения**
+Не возвращает значений (`nil`).
 
-| Тип | Имя | Описание |
-|---|---|---|
-| `nil` | — |  |
+#### Контекст выполнения
 
-**Контексты:** LuaGaia (synced), LuaRules (synced)
+- **Доступно в контекстах:** LuaGaia (synced), LuaRules (synced).
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-**Источник:** [rts/Lua/LuaSyncedCtrl.cpp:1372](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L1372)
+#### Ограничения и примечания
 
-**Регистрация в C++:** `SetTeamShareLevel` — [rts/Lua/LuaSyncedCtrl.cpp:168](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L168)
+- В doc-комментарии дополнительные ограничения не указаны.
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+Spring.SetTeamShareLevel(teamID, type, amount)
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaSyncedCtrl.cpp:1372](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L1372)
+    - **Регистрация в C++:** `SetTeamShareLevel` — [rts/Lua/LuaSyncedCtrl.cpp:168](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L168)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -2073,38 +3302,59 @@ Changes the resource amount for a team beyond which resources aren't stored but 
 
 **call-out** · **VERIFIED_SOURCE**
 
-```lua
-Spring.SetTeamStartPosition(teamID: TeamID, x: number, y: number, z: number) -> boolean success
-```
+**Назначение.**
 
 Set the starting position of a team.
 
 If the position argument is outside the team's startbox, the position is clamped.
 
-**Параметры**
+#### Сигнатура
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `teamID` | `TeamID` | да | — |  |
-| 2 | `x` | `number` | да | — | left position (elmos) |
-| 3 | `y` | `number` | да | — | vertical position (elmos) |
-| 4 | `z` | `number` | да | — | top position (elmos) |
+```lua
+Spring.SetTeamStartPosition(teamID: TeamID, x: number, y: number, z: number) -> boolean success
+```
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+#### Аргументы
 
-**Возвращаемые значения**
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `teamID` | `TeamID` | да | — |  |
+| `x` | `number` | да | — | left position (elmos) |
+| `y` | `number` | да | — | vertical position (elmos) |
+| `z` | `number` | да | — | top position (elmos) |
+
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
+
+#### Возвращаемые значения
 
 | Тип | Имя | Описание |
 |---|---|---|
 | `boolean` | `success` | true if the position was set, false if the teamID is invalid |
 
-**Контексты:** LuaGaia (synced), LuaRules (synced)
+#### Контекст выполнения
 
-**Источник:** [rts/Lua/LuaSyncedCtrl.cpp:972](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L972)
+- **Доступно в контекстах:** LuaGaia (synced), LuaRules (synced).
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-**Регистрация в C++:** `SetTeamStartPosition` — [rts/Lua/LuaSyncedCtrl.cpp:162](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L162)
+#### Ограничения и примечания
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+local success = Spring.SetTeamStartPosition(teamID, x, y, z)
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaSyncedCtrl.cpp:972](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L972)
+    - **Регистрация в C++:** `SetTeamStartPosition` — [rts/Lua/LuaSyncedCtrl.cpp:162](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L162)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -2112,35 +3362,54 @@ If the position argument is outside the team's startbox, the position is clamped
 
 **call-out** · **VERIFIED_SOURCE**
 
+#### Сигнатура
+
 ```lua
 Spring.SetTerrainTypeData(typeIndex: integer, speedTanks: number?, speedKBOts: number?, speedHovers: number?, speedShips: number?) -> boolean? true
 ```
 
-**Параметры**
+#### Аргументы
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `typeIndex` | `integer` | да | — |  |
-| 2 | `speedTanks` | `number?` | нет | — | (Default: nil) |
-| 3 | `speedKBOts` | `number?` | нет | — | (Default: nil) |
-| 4 | `speedHovers` | `number?` | нет | — | (Default: nil) |
-| 5 | `speedShips` | `number?` | нет | — | (Default: nil) |
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `typeIndex` | `integer` | да | — |  |
+| `speedTanks` | `number?` | нет | — | (Default: nil) |
+| `speedKBOts` | `number?` | нет | — | (Default: nil) |
+| `speedHovers` | `number?` | нет | — | (Default: nil) |
+| `speedShips` | `number?` | нет | — | (Default: nil) |
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-**Возвращаемые значения**
+#### Возвращаемые значения
 
 | Тип | Имя | Описание |
 |---|---|---|
 | `boolean?` | `true` |  |
 
-**Контексты:** LuaGaia (synced), LuaRules (synced)
+#### Контекст выполнения
 
-**Источник:** [rts/Lua/LuaSyncedCtrl.cpp:7219](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L7219)
+- **Доступно в контекстах:** LuaGaia (synced), LuaRules (synced).
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-**Регистрация в C++:** `SetTerrainTypeData` — [rts/Lua/LuaSyncedCtrl.cpp:360](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L360)
+#### Ограничения и примечания
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+local result1 = Spring.SetTerrainTypeData(typeIndex, speedTanks, speedKBOts, speedHovers, speedShips)
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaSyncedCtrl.cpp:7219](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L7219)
+    - **Регистрация в C++:** `SetTerrainTypeData` — [rts/Lua/LuaSyncedCtrl.cpp:360](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L360)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -2148,33 +3417,52 @@ Spring.SetTerrainTypeData(typeIndex: integer, speedTanks: number?, speedKBOts: n
 
 **call-out** · **VERIFIED_SOURCE**
 
+**Назначение.**
+
+Set tidal strength
+
+#### Сигнатура
+
 ```lua
 Spring.SetTidal(strength: number?) -> nil
 ```
 
-Set tidal strength
+#### Аргументы
 
-**Параметры**
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `strength` | `number?` | нет | `envResHandler.GetCurrentTidalStrength()` |  |
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `strength` | `number?` | нет | `envResHandler.GetCurrentTidalStrength()` |  |
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+#### Возвращаемые значения
 
-**Возвращаемые значения**
+Не возвращает значений (`nil`).
 
-| Тип | Имя | Описание |
-|---|---|---|
-| `nil` | — |  |
+#### Контекст выполнения
 
-**Контексты:** LuaGaia (synced), LuaRules (synced)
+- **Доступно в контекстах:** LuaGaia (synced), LuaRules (synced).
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-**Источник:** [rts/Lua/LuaSyncedCtrl.cpp:1164](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L1164)
+#### Ограничения и примечания
 
-**Регистрация в C++:** `SetTidal` — [rts/Lua/LuaSyncedCtrl.cpp:362](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L362)
+- В doc-комментарии дополнительные ограничения не указаны.
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+Spring.SetTidal(strength)
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaSyncedCtrl.cpp:1164](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L1164)
+    - **Регистрация в C++:** `SetTidal` — [rts/Lua/LuaSyncedCtrl.cpp:362](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L362)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -2182,32 +3470,49 @@ Set tidal strength
 
 **call-out** · **VERIFIED_SOURCE**
 
+#### Сигнатура
+
 ```lua
 Spring.SetUnitAlwaysVisible(unitID: UnitID, alwaysVisible: boolean) -> nil
 ```
 
-**Параметры**
+#### Аргументы
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `unitID` | `UnitID` | да | — |  |
-| 2 | `alwaysVisible` | `boolean` | да | — |  |
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `unitID` | `UnitID` | да | — |  |
+| `alwaysVisible` | `boolean` | да | — |  |
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-**Возвращаемые значения**
+#### Возвращаемые значения
 
-| Тип | Имя | Описание |
-|---|---|---|
-| `nil` | — |  |
+Не возвращает значений (`nil`).
 
-**Контексты:** LuaGaia (synced), LuaRules (synced)
+#### Контекст выполнения
 
-**Источник:** [rts/Lua/LuaSyncedCtrl.cpp:3169](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L3169)
+- **Доступно в контекстах:** LuaGaia (synced), LuaRules (synced).
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-**Регистрация в C++:** `SetUnitAlwaysVisible` — [rts/Lua/LuaSyncedCtrl.cpp:211](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L211)
+#### Ограничения и примечания
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+Spring.SetUnitAlwaysVisible(unitID, alwaysVisible)
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaSyncedCtrl.cpp:3169](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L3169)
+    - **Регистрация в C++:** `SetUnitAlwaysVisible` — [rts/Lua/LuaSyncedCtrl.cpp:211](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L211)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -2215,33 +3520,50 @@ Spring.SetUnitAlwaysVisible(unitID: UnitID, alwaysVisible: boolean) -> nil
 
 **call-out** · **VERIFIED_SOURCE**
 
+#### Сигнатура
+
 ```lua
 Spring.SetUnitArmored(unitID: UnitID, armored: boolean?, armorMultiple: number?) -> nil
 ```
 
-**Параметры**
+#### Аргументы
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `unitID` | `UnitID` | да | — |  |
-| 2 | `armored` | `boolean?` | нет | — |  |
-| 3 | `armorMultiple` | `number?` | нет | `unit->armoredMultiple` |  |
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `unitID` | `UnitID` | да | — |  |
+| `armored` | `boolean?` | нет | — |  |
+| `armorMultiple` | `number?` | нет | `unit->armoredMultiple` |  |
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-**Возвращаемые значения**
+#### Возвращаемые значения
 
-| Тип | Имя | Описание |
-|---|---|---|
-| `nil` | — |  |
+Не возвращает значений (`nil`).
 
-**Контексты:** LuaGaia (synced), LuaRules (synced)
+#### Контекст выполнения
 
-**Источник:** [rts/Lua/LuaSyncedCtrl.cpp:2840](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L2840)
+- **Доступно в контекстах:** LuaGaia (synced), LuaRules (synced).
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-**Регистрация в C++:** `SetUnitArmored` — [rts/Lua/LuaSyncedCtrl.cpp:202](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L202)
+#### Ограничения и примечания
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+Spring.SetUnitArmored(unitID, armored, armorMultiple)
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaSyncedCtrl.cpp:2840](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L2840)
+    - **Регистрация в C++:** `SetUnitArmored` — [rts/Lua/LuaSyncedCtrl.cpp:202](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L202)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -2249,38 +3571,57 @@ Spring.SetUnitArmored(unitID: UnitID, armored: boolean?, armorMultiple: number?)
 
 **call-out** · **VERIFIED_SOURCE**
 
+#### Сигнатура
+
 ```lua
 Spring.SetUnitBlocking(unitID: UnitID, isBlocking: boolean?, isSolidObjectCollidable: boolean?, isProjectileCollidable: boolean?, isRaySegmentCollidable: boolean?, crushable: boolean?, blockEnemyPushing: boolean?, blockHeightChanges: boolean?) -> boolean isBlocking
 ```
 
-**Параметры**
+#### Аргументы
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `unitID` | `UnitID` | да | — |  |
-| 2 | `isBlocking` | `boolean?` | нет | — | If `true` add this unit to the `GroundBlockingMap`, but only if it collides with solid objects (or is being set to collide with the `isSolidObjectCollidable` argument). If `false`, remove this unit from the `GroundBlockingMap`. No change if `nil`. |
-| 3 | `isSolidObjectCollidable` | `boolean?` | нет | — | Enable or disable collision with solid objects, or no change if `nil`. |
-| 4 | `isProjectileCollidable` | `boolean?` | нет | — | Enable or disable collision with projectiles, or no change if `nil`. |
-| 5 | `isRaySegmentCollidable` | `boolean?` | нет | — | Enable or disable collision with ray segments, or no change if `nil`. |
-| 6 | `crushable` | `boolean?` | нет | — | Enable or disable crushable, or no change if `nil`. |
-| 7 | `blockEnemyPushing` | `boolean?` | нет | — | Enable or disable blocking enemy pushing, or no change if `nil`. |
-| 8 | `blockHeightChanges` | `boolean?` | нет | — | Enable or disable blocking height changes, or no change if `nil`. |
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `unitID` | `UnitID` | да | — |  |
+| `isBlocking` | `boolean?` | нет | — | If `true` add this unit to the `GroundBlockingMap`, but only if it collides with solid objects (or is being set to collide with the `isSolidObjectCollidable` argument). If `false`, remove this unit from the `GroundBlockingMap`. No change if `nil`. |
+| `isSolidObjectCollidable` | `boolean?` | нет | — | Enable or disable collision with solid objects, or no change if `nil`. |
+| `isProjectileCollidable` | `boolean?` | нет | — | Enable or disable collision with projectiles, or no change if `nil`. |
+| `isRaySegmentCollidable` | `boolean?` | нет | — | Enable or disable collision with ray segments, or no change if `nil`. |
+| `crushable` | `boolean?` | нет | — | Enable or disable crushable, or no change if `nil`. |
+| `blockEnemyPushing` | `boolean?` | нет | — | Enable or disable blocking enemy pushing, or no change if `nil`. |
+| `blockHeightChanges` | `boolean?` | нет | — | Enable or disable blocking height changes, or no change if `nil`. |
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-**Возвращаемые значения**
+#### Возвращаемые значения
 
 | Тип | Имя | Описание |
 |---|---|---|
 | `boolean` | `isBlocking` |  |
 
-**Контексты:** LuaGaia (synced), LuaRules (synced)
+#### Контекст выполнения
 
-**Источник:** [rts/Lua/LuaSyncedCtrl.cpp:3387](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L3387)
+- **Доступно в контекстах:** LuaGaia (synced), LuaRules (synced).
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-**Регистрация в C++:** `SetUnitBlocking` — [rts/Lua/LuaSyncedCtrl.cpp:219](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L219)
+#### Ограничения и примечания
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+local isBlocking = Spring.SetUnitBlocking(unitID, isBlocking, isSolidObjectCollidable, isProjectileCollidable, isRaySegmentCollidable, crushable, blockEnemyPushing, blockHeightChanges)
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaSyncedCtrl.cpp:3387](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L3387)
+    - **Регистрация в C++:** `SetUnitBlocking` — [rts/Lua/LuaSyncedCtrl.cpp:219](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L219)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -2288,32 +3629,49 @@ Spring.SetUnitBlocking(unitID: UnitID, isBlocking: boolean?, isSolidObjectCollid
 
 **call-out** · **VERIFIED_SOURCE**
 
+#### Сигнатура
+
 ```lua
 Spring.SetUnitBuildeeRadius(unitID: UnitID, build: number) -> nil
 ```
 
-**Параметры**
+#### Аргументы
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `unitID` | `UnitID` | да | — |  |
-| 2 | `build` | `number` | да | — | radius for when targeted by build, repair, reclaim-type commands. |
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `unitID` | `UnitID` | да | — |  |
+| `build` | `number` | да | — | radius for when targeted by build, repair, reclaim-type commands. |
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-**Возвращаемые значения**
+#### Возвращаемые значения
 
-| Тип | Имя | Описание |
-|---|---|---|
-| `nil` | — |  |
+Не возвращает значений (`nil`).
 
-**Контексты:** LuaGaia (synced), LuaRules (synced)
+#### Контекст выполнения
 
-**Источник:** [rts/Lua/LuaSyncedCtrl.cpp:3807](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L3807)
+- **Доступно в контекстах:** LuaGaia (synced), LuaRules (synced).
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-**Регистрация в C++:** `SetUnitBuildeeRadius` — [rts/Lua/LuaSyncedCtrl.cpp:236](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L236)
+#### Ограничения и примечания
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+Spring.SetUnitBuildeeRadius(unitID, build)
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaSyncedCtrl.cpp:3807](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L3807)
+    - **Регистрация в C++:** `SetUnitBuildeeRadius` — [rts/Lua/LuaSyncedCtrl.cpp:236](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L236)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -2321,33 +3679,50 @@ Spring.SetUnitBuildeeRadius(unitID: UnitID, build: number) -> nil
 
 **call-out** · **VERIFIED_SOURCE**
 
+#### Сигнатура
+
 ```lua
 Spring.SetUnitBuildParams(unitID: UnitID, paramName: string, value: (number|boolean)?) -> nil
 ```
 
-**Параметры**
+#### Аргументы
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `unitID` | `UnitID` | да | — |  |
-| 2 | `paramName` | `string` | да | — | one of `buildRange`\|`buildDistance`\|`buildRange3D` |
-| 3 | `value` | `(number\|boolean)?` | нет | `builder->buildDistance` | boolean when `paramName` is `buildRange3D`, otherwise number. |
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `unitID` | `UnitID` | да | — |  |
+| `paramName` | `string` | да | — | one of `buildRange`\|`buildDistance`\|`buildRange3D` |
+| `value` | `(number\|boolean)?` | нет | `builder->buildDistance` | boolean when `paramName` is `buildRange3D`, otherwise number. |
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-**Возвращаемые значения**
+#### Возвращаемые значения
 
-| Тип | Имя | Описание |
-|---|---|---|
-| `nil` | — |  |
+Не возвращает значений (`nil`).
 
-**Контексты:** LuaGaia (synced), LuaRules (synced)
+#### Контекст выполнения
 
-**Источник:** [rts/Lua/LuaSyncedCtrl.cpp:3242](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L3242)
+- **Доступно в контекстах:** LuaGaia (synced), LuaRules (synced).
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-**Регистрация в C++:** `SetUnitBuildParams` — [rts/Lua/LuaSyncedCtrl.cpp:216](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L216)
+#### Ограничения и примечания
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+Spring.SetUnitBuildParams(unitID, paramName, value)
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaSyncedCtrl.cpp:3242](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L3242)
+    - **Регистрация в C++:** `SetUnitBuildParams` — [rts/Lua/LuaSyncedCtrl.cpp:216](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L216)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -2355,36 +3730,54 @@ Spring.SetUnitBuildParams(unitID: UnitID, paramName: string, value: (number|bool
 
 **call-out** · **VERIFIED_SOURCE**
 
+#### Сигнатура
+
 ```lua
-Spring.SetUnitBuildSpeed(builderID: UnitID, buildSpeed: number, repairSpeed: number?, reclaimSpeed: number?, captureSpeed: number?, terraformSpeed: number?) -> nil
+Spring.SetUnitBuildSpeed(builderID: UnitID, buildSpeed: number, repairSpeed: number?, reclaimSpeed: number?, resurrectSpeed: number?, captureSpeed: number?, terraformSpeed: number?) -> nil
 ```
 
-**Параметры**
+#### Аргументы
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `builderID` | `UnitID` | да | — |  |
-| 2 | `buildSpeed` | `number` | да | — |  |
-| 3 | `repairSpeed` | `number?` | нет | — |  |
-| 4 | `reclaimSpeed` | `number?` | нет | — |  |
-| 5 | `captureSpeed` | `number?` | нет | — |  |
-| 6 | `terraformSpeed` | `number?` | нет | — |  |
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `builderID` | `UnitID` | да | — |  |
+| `buildSpeed` | `number` | да | — |  |
+| `repairSpeed` | `number?` | нет | — |  |
+| `reclaimSpeed` | `number?` | нет | — |  |
+| `resurrectSpeed` | `number?` | нет | — | 5-й аргумент. |
+| `captureSpeed` | `number?` | нет | — | 6-й аргумент. |
+| `terraformSpeed` | `number?` | нет | — | 7-й аргумент. |
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-**Возвращаемые значения**
+#### Возвращаемые значения
 
-| Тип | Имя | Описание |
-|---|---|---|
-| `nil` | — |  |
+Не возвращает значений (`nil`).
 
-**Контексты:** LuaGaia (synced), LuaRules (synced)
+#### Контекст выполнения
 
-**Источник:** [rts/Lua/LuaSyncedCtrl.cpp:3276](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L3276)
+- **Доступно в контекстах:** LuaGaia (synced), LuaRules (synced).
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-**Регистрация в C++:** `SetUnitBuildSpeed` — [rts/Lua/LuaSyncedCtrl.cpp:215](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L215)
+#### Ограничения и примечания
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- **Расхождение с doc-аннотацией:** Doc-аннотация перечисляет параметры в порядке `captureSpeed`, `terraformSpeed`, но реализация `LuaSyncedCtrl.cpp` читает 5-й аргумент как `resurrectSpeed`, 6-й как `captureSpeed`, 7-й как `terraformSpeed`.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+Spring.SetUnitBuildSpeed(builderID, buildSpeed, repairSpeed, reclaimSpeed, resurrectSpeed, captureSpeed, terraformSpeed)
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaSyncedCtrl.cpp:3276](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L3276)
+    - **Регистрация в C++:** `SetUnitBuildSpeed` — [rts/Lua/LuaSyncedCtrl.cpp:215](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L215)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -2392,33 +3785,50 @@ Spring.SetUnitBuildSpeed(builderID: UnitID, buildSpeed: number, repairSpeed: num
 
 **call-out** · **VERIFIED_SOURCE**
 
+#### Сигнатура
+
 ```lua
 Spring.SetUnitCloak(unitID: UnitID, cloak: (boolean|number)?, cloakArg: (boolean|number)?) -> nil
 ```
 
-**Параметры**
+#### Аргументы
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `unitID` | `UnitID` | да | — |  |
-| 2 | `cloak` | `(boolean\|number)?` | нет | — |  |
-| 3 | `cloakArg` | `(boolean\|number)?` | нет | — |  |
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `unitID` | `UnitID` | да | — |  |
+| `cloak` | `(boolean\|number)?` | нет | — |  |
+| `cloakArg` | `(boolean\|number)?` | нет | — |  |
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-**Возвращаемые значения**
+#### Возвращаемые значения
 
-| Тип | Имя | Описание |
-|---|---|---|
-| `nil` | — |  |
+Не возвращает значений (`nil`).
 
-**Контексты:** LuaGaia (synced), LuaRules (synced)
+#### Контекст выполнения
 
-**Источник:** [rts/Lua/LuaSyncedCtrl.cpp:3005](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L3005)
+- **Доступно в контекстах:** LuaGaia (synced), LuaRules (synced).
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-**Регистрация в C++:** `SetUnitCloak` — [rts/Lua/LuaSyncedCtrl.cpp:205](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L205)
+#### Ограничения и примечания
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+Spring.SetUnitCloak(unitID, cloak, cloakArg)
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaSyncedCtrl.cpp:3005](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L3005)
+    - **Регистрация в C++:** `SetUnitCloak` — [rts/Lua/LuaSyncedCtrl.cpp:205](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L205)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -2426,9 +3836,7 @@ Spring.SetUnitCloak(unitID: UnitID, cloak: (boolean|number)?, cloakArg: (boolean
 
 **call-out** · **VERIFIED_SOURCE**
 
-```lua
-Spring.SetUnitCollisionVolumeData(unitID: UnitID, scaleX: number, scaleY: number, scaleZ: number, offsetX: number, offsetY: number, offsetZ: number, vType: integer, tType: integer, Axis: integer) -> nil
-```
+**Назначение.**
 
 ```cpp
  enum COLVOL_TYPES {
@@ -2452,36 +3860,57 @@ Spring.SetUnitCollisionVolumeData(unitID: UnitID, scaleX: number, scaleY: number
    };
 ```
 
-**Параметры**
+#### Сигнатура
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `unitID` | `UnitID` | да | — |  |
-| 2 | `scaleX` | `number` | да | — |  |
-| 3 | `scaleY` | `number` | да | — |  |
-| 4 | `scaleZ` | `number` | да | — |  |
-| 5 | `offsetX` | `number` | да | — |  |
-| 6 | `offsetY` | `number` | да | — |  |
-| 7 | `offsetZ` | `number` | да | — |  |
-| 8 | `vType` | `integer` | да | — |  |
-| 9 | `tType` | `integer` | да | — |  |
-| 10 | `Axis` | `integer` | да | — |  |
+```lua
+Spring.SetUnitCollisionVolumeData(unitID: UnitID, scaleX: number, scaleY: number, scaleZ: number, offsetX: number, offsetY: number, offsetZ: number, vType: integer, tType: integer, Axis: integer) -> nil
+```
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+#### Аргументы
 
-**Возвращаемые значения**
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `unitID` | `UnitID` | да | — |  |
+| `scaleX` | `number` | да | — |  |
+| `scaleY` | `number` | да | — |  |
+| `scaleZ` | `number` | да | — |  |
+| `offsetX` | `number` | да | — |  |
+| `offsetY` | `number` | да | — |  |
+| `offsetZ` | `number` | да | — |  |
+| `vType` | `integer` | да | — |  |
+| `tType` | `integer` | да | — |  |
+| `Axis` | `integer` | да | — |  |
 
-| Тип | Имя | Описание |
-|---|---|---|
-| `nil` | — |  |
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-**Контексты:** LuaGaia (synced), LuaRules (synced)
+#### Возвращаемые значения
 
-**Источник:** [rts/Lua/LuaSyncedCtrl.cpp:3886](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L3886)
+Не возвращает значений (`nil`).
 
-**Регистрация в C++:** `SetUnitCollisionVolumeData` — [rts/Lua/LuaSyncedCtrl.cpp:238](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L238)
+#### Контекст выполнения
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- **Доступно в контекстах:** LuaGaia (synced), LuaRules (synced).
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
+
+#### Ограничения и примечания
+
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+Spring.SetUnitCollisionVolumeData(unitID, scaleX, scaleY, scaleZ, offsetX, offsetY, offsetZ, vType, tType, Axis)
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaSyncedCtrl.cpp:3886](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L3886)
+    - **Регистрация в C++:** `SetUnitCollisionVolumeData` — [rts/Lua/LuaSyncedCtrl.cpp:238](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L238)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -2489,32 +3918,49 @@ Spring.SetUnitCollisionVolumeData(unitID: UnitID, scaleX: number, scaleY: number
 
 **call-out** · **VERIFIED_SOURCE**
 
+#### Сигнатура
+
 ```lua
 Spring.SetUnitCosts(unitID: UnitID, where: table<number,number>) -> nil
 ```
 
-**Параметры**
+#### Аргументы
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `unitID` | `UnitID` | да | — |  |
-| 2 | `where` | `table<number,number>` | да | — | keys and values are, respectively and in this order: buildTime=amount, metalCost=amount, energyCost=amount |
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `unitID` | `UnitID` | да | — |  |
+| `where` | `table<number,number>` | да | — | keys and values are, respectively and in this order: buildTime=amount, metalCost=amount, energyCost=amount |
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-**Возвращаемые значения**
+#### Возвращаемые значения
 
-| Тип | Имя | Описание |
-|---|---|---|
-| `nil` | — |  |
+Не возвращает значений (`nil`).
 
-**Контексты:** LuaGaia (synced), LuaRules (synced)
+#### Контекст выполнения
 
-**Источник:** [rts/Lua/LuaSyncedCtrl.cpp:2100](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L2100)
+- **Доступно в контекстах:** LuaGaia (synced), LuaRules (synced).
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-**Регистрация в C++:** `SetUnitCosts` — [rts/Lua/LuaSyncedCtrl.cpp:189](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L189)
+#### Ограничения и примечания
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+Spring.SetUnitCosts(unitID, where)
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaSyncedCtrl.cpp:2100](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L2100)
+    - **Регистрация в C++:** `SetUnitCosts` — [rts/Lua/LuaSyncedCtrl.cpp:189](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L189)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -2522,32 +3968,51 @@ Spring.SetUnitCosts(unitID: UnitID, where: table<number,number>) -> nil
 
 **call-out** · **VERIFIED_SOURCE**
 
+#### Сигнатура
+
 ```lua
 Spring.SetUnitCrashing(unitID: UnitID, crashing: boolean?) -> boolean success
 ```
 
-**Параметры**
+#### Аргументы
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `unitID` | `UnitID` | да | — |  |
-| 2 | `crashing` | `boolean?` | нет | `false` |  |
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `unitID` | `UnitID` | да | — |  |
+| `crashing` | `boolean?` | нет | `false` |  |
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-**Возвращаемые значения**
+#### Возвращаемые значения
 
 | Тип | Имя | Описание |
 |---|---|---|
 | `boolean` | `success` |  |
 
-**Контексты:** LuaGaia (synced), LuaRules (synced)
+#### Контекст выполнения
 
-**Источник:** [rts/Lua/LuaSyncedCtrl.cpp:3405](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L3405)
+- **Доступно в контекстах:** LuaGaia (synced), LuaRules (synced).
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-**Регистрация в C++:** `SetUnitCrashing` — [rts/Lua/LuaSyncedCtrl.cpp:220](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L220)
+#### Ограничения и примечания
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+local success = Spring.SetUnitCrashing(unitID, crashing)
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaSyncedCtrl.cpp:3405](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L3405)
+    - **Регистрация в C++:** `SetUnitCrashing` — [rts/Lua/LuaSyncedCtrl.cpp:220](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L220)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -2555,37 +4020,52 @@ Spring.SetUnitCrashing(unitID: UnitID, crashing: boolean?) -> boolean success
 
 **call-out** · **VERIFIED_SOURCE** · **deprecated**
 
+#### Сигнатура
+
 ```lua
 Spring.SetUnitDirection(unitID: UnitID, frontx: number, fronty: number, frontz: number) -> nil
 ```
 
-**Параметры**
+#### Аргументы
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `unitID` | `UnitID` | да | — |  |
-| 2 | `frontx` | `number` | да | — |  |
-| 3 | `fronty` | `number` | да | — |  |
-| 4 | `frontz` | `number` | да | — |  |
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `unitID` | `UnitID` | да | — |  |
+| `frontx` | `number` | да | — |  |
+| `fronty` | `number` | да | — |  |
+| `frontz` | `number` | да | — |  |
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-**Возвращаемые значения**
+#### Возвращаемые значения
 
-| Тип | Имя | Описание |
-|---|---|---|
-| `nil` | — |  |
+Не возвращает значений (`nil`).
 
-**Контексты:** LuaGaia (synced), LuaRules (synced)
+#### Контекст выполнения
 
-**Источник:** [rts/Lua/LuaSyncedCtrl.cpp:4241](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L4241)
+- **Доступно в контекстах:** LuaGaia (synced), LuaRules (synced).
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-**Регистрация в C++:** `SetUnitDirection` — [rts/Lua/LuaSyncedCtrl.cpp:250](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L250)
+#### Ограничения и примечания
 
-!!! warning "Deprecated"
-    It's strongly that you use the overload that accepts
+- **Устарело:** It's strongly that you use the overload that accepts
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+Spring.SetUnitDirection(unitID, frontx, fronty, frontz)
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaSyncedCtrl.cpp:4241](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L4241)
+    - **Регистрация в C++:** `SetUnitDirection` — [rts/Lua/LuaSyncedCtrl.cpp:250](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L250)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
+    - **Deprecated:** It's strongly that you use the overload that accepts
 
 ---
 
@@ -2593,36 +4073,53 @@ Spring.SetUnitDirection(unitID: UnitID, frontx: number, fronty: number, frontz: 
 
 **call-out** · **VERIFIED_SOURCE** · **перегрузка 2**
 
+#### Сигнатура
+
 ```lua
 Spring.SetUnitDirection(unitID: UnitID, frontx: number, fronty: number, frontz: number, rightx: number, righty: number, rightz: number) -> nil
 ```
 
-**Параметры**
+#### Аргументы
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `unitID` | `UnitID` | да | — |  |
-| 2 | `frontx` | `number` | да | — |  |
-| 3 | `fronty` | `number` | да | — |  |
-| 4 | `frontz` | `number` | да | — |  |
-| 5 | `rightx` | `number` | да | — |  |
-| 6 | `righty` | `number` | да | — |  |
-| 7 | `rightz` | `number` | да | — |  |
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `unitID` | `UnitID` | да | — |  |
+| `frontx` | `number` | да | — |  |
+| `fronty` | `number` | да | — |  |
+| `frontz` | `number` | да | — |  |
+| `rightx` | `number` | да | — |  |
+| `righty` | `number` | да | — |  |
+| `rightz` | `number` | да | — |  |
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-**Возвращаемые значения**
+#### Возвращаемые значения
 
-| Тип | Имя | Описание |
-|---|---|---|
-| `nil` | — |  |
+Не возвращает значений (`nil`).
 
-**Контексты:** LuaGaia (synced), LuaRules (synced)
+#### Контекст выполнения
 
-**Источник:** [rts/Lua/LuaSyncedCtrl.cpp:4256](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L4256)
+- **Доступно в контекстах:** LuaGaia (synced), LuaRules (synced).
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-**Регистрация в C++:** `SetUnitDirection` — [rts/Lua/LuaSyncedCtrl.cpp:250](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L250)
+#### Ограничения и примечания
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- **Перегрузка 2:** проверяйте число и типы аргументов по сигнатуре выше.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+Spring.SetUnitDirection(unitID, frontx, fronty, frontz, rightx, righty, rightz)
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaSyncedCtrl.cpp:4256](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L4256)
+    - **Регистрация в C++:** `SetUnitDirection` — [rts/Lua/LuaSyncedCtrl.cpp:250](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L250)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---

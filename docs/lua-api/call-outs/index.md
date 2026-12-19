@@ -26,3 +26,9 @@
 | [`SendToUnsynced`](globals.md#fn-sendtounsynced) | LuaGaia (synced), LuaRules (synced) |
 
 Примечание: в исходных doc-комментариях `CallAsTeam` и `SendToUnsynced` подписаны как `Spring.CallAsTeam` / `SyncedCallins.SendToUnsynced`, однако фактическая регистрация в `CSyncedLuaHandle::Init` / `CUnsyncedLuaHandle::Init` добавляет их в глобальную таблицу (`_G`). См. [Lua API: контексты и расхождения](../../lua/sandboxing-security.md).
+
+## Связанные материалы
+
+- [Курс Lua и контексты выполнения](../../lua/index.md)
+- [Synced и unsynced](../../lua/synced-vs-unsynced.md)
+- [Gadgets](../../gadgets/index.md) · [Widgets](../../widgets/index.md)

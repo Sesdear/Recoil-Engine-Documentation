@@ -1,11 +1,8 @@
 # Система команд: `Action`, `Command`, `CCommandQueue`, `CCommandAI`
 
-> Источники: `rts/Game/Action.{h,cpp}`, `rts/Game/CommandMessage.{h,cpp}`, `rts/Game/IActionExecutor.h`,
-> `rts/Game/SyncedActionExecutor.h`, `rts/Game/UnsyncedActionExecutor.h`, `rts/Game/IGameCommands.h`,
-> `rts/Game/SyncedGameCommands.cpp`, `rts/Game/UnsyncedGameCommands.cpp`,
-> `rts/Sim/Units/CommandAI/{Command.h,CommandQueue.h,CommandAI.h,CommandAI.cpp}`,
-> `rts/Game/SelectedUnitsHandler.cpp`, `rts/Game/SelectedUnitsAI.cpp`, `rts/Net/NetCommands.cpp`,
-> `rts/Net/GameServer.cpp`. Pinned commit `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`.
+Страница разбирает две разные системы команд Recoil Engine: текстовые чат/консольные команды (`Action`/`IActionExecutor`) и приказы юнитам (`Command`/`CCommandQueue`/`CCommandAI`), а также их путь через сеть и симуляцию. Она нужна C++-разработчику, который добавляет команду/приказ или разбирается, почему команда не доходит до юнита.
+
+Версия движка: `2026.11.11`, pinned commit `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`. Практическое руководство — [../engine-development/adding-game-command.md](../engine-development/adding-game-command.md).
 
 ## 1. Два разных «Command» и один «Action»
 
@@ -16,22 +13,12 @@
 | `CommandMessage` | `rts/Game/CommandMessage.*` | Упаковка `Action` в `NETMSG_CCOMMAND` (чат-команды/серверные команды) | `VERIFIED_SOURCE` ([CommandMessage.h:16](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/CommandMessage.h#L16)) |
 | `RawCommand` | `Command.h:124` | C-совместимое представление `Command` для AI-интерфейсов | `VERIFIED_SOURCE` ([Command.h:124](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/CommandAI/Command.h#L124)) |
 
-### 1.1 Константы `Command`
-
-- `CMD_STOP=0`, `CMD_INSERT=1`, `CMD_REMOVE=2`, `CMD_WAIT=5`, `CMD_MOVE=10`, `CMD_PATROL=15`, `CMD_FIGHT=16`,
-  `CMD_ATTACK=20`, `CMD_AREA_ATTACK=21`, `CMD_GUARD=25`, `CMD_REPAIR=40`, `CMD_FIRE_STATE=45`, `CMD_MOVE_STATE=50`,
-  `CMD_SELFD=65`, `CMD_LOAD_UNITS=75`, `CMD_UNLOAD_UNITS=80`, `CMD_ONOFF=85`, `CMD_RECLAIM=90`, `CMD_CLOAK=95`,
-  `CMD_STOCKPILE=100`, `CMD_MANUALFIRE=105`, `CMD_RESTORE=110`, `CMD_REPEAT=115`, `CMD_TRAJECTORY=120`,
-  `CMD_RESURRECT=125`, `CMD_CAPTURE=130`, `CMD_AUTOREPAIRLEVEL=135`, `CMD_IDLEMODE=145`, `CMD_FAILED=150` и др.
-  ([Command.h:12](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/CommandAI/Command.h#L12) — `VERIFIED_SOURCE`).
-- Биты опций: `META_KEY=1<<2`, `INTERNAL_ORDER=1<<3`, `RIGHT_MOUSE_KEY=1<<4`, `SHIFT_KEY=1<<5`,
-  `CONTROL_KEY=1<<6`, `ALT_KEY=1<<7`; комментарий предупреждает, что `SHIFT_KEY` на деле означает «в очередь»,
-  `ALT_KEY` — «заменить очередь» и т.д. ([Command.h:104](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/CommandAI/Command.h#L104) — `VERIFIED_SOURCE`).
-- `MAX_COMMAND_PARAMS = 8` — максимум inline-параметров (в `Command` есть `params[8]`), большие команды могут
-  использовать пул параметров (`CommandParamsPool.hpp`) ([Command.h:146](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/CommandAI/Command.h#L146) — `VERIFIED_SOURCE`).
-- `CCommandQueue` — обёртка над `std::deque<Command>` с `tagCounter` (`maxTagValue = 1<<24`, циклический тег
-  `1..maxTagValue-1`) и типами `CommandQueueType`, `NewUnitQueueType`, `BuildQueueType`
-  ([CommandQueue.h:10](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/CommandAI/CommandQueue.h#L10) — `VERIFIED_SOURCE`).
+??? note "Константы и опции `Command` (C++)"
+    - `CMD_STOP=0`, `CMD_INSERT=1`, `CMD_REMOVE=2`, `CMD_WAIT=5`, `CMD_MOVE=10`, `CMD_PATROL=15`, `CMD_FIGHT=16`, `CMD_ATTACK=20`, `CMD_AREA_ATTACK=21`, `CMD_GUARD=25`, `CMD_REPAIR=40`, `CMD_FIRE_STATE=45`, `CMD_MOVE_STATE=50`, `CMD_SELFD=65`, `CMD_LOAD_UNITS=75`, `CMD_UNLOAD_UNITS=80`, `CMD_ONOFF=85`, `CMD_RECLAIM=90`, `CMD_CLOAK=95`, `CMD_STOCKPILE=100`, `CMD_MANUALFIRE=105`, `CMD_RESTORE=110`, `CMD_REPEAT=115`, `CMD_TRAJECTORY=120`, `CMD_RESURRECT=125`, `CMD_CAPTURE=130`, `CMD_AUTOREPAIRLEVEL=135`, `CMD_IDLEMODE=145`, `CMD_FAILED=150` и др.
+      ([Command.h:12](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/CommandAI/Command.h#L12) — `VERIFIED_SOURCE`).
+    - Биты опций: `META_KEY=1<<2`, `INTERNAL_ORDER=1<<3`, `RIGHT_MOUSE_KEY=1<<4`, `SHIFT_KEY=1<<5`, `CONTROL_KEY=1<<6`, `ALT_KEY=1<<7`; комментарий предупреждает, что `SHIFT_KEY` на деле означает «в очередь», `ALT_KEY` — «заменить очередь» и т.д. ([Command.h:104](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/CommandAI/Command.h#L104) — `VERIFIED_SOURCE`).
+    - `MAX_COMMAND_PARAMS = 8` — максимум inline-параметров (в `Command` есть `params[8]`), большие команды могут использовать пул параметров (`CommandParamsPool.hpp`) ([Command.h:146](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/CommandAI/Command.h#L146) — `VERIFIED_SOURCE`).
+    - `CCommandQueue` — обёртка над `std::deque<Command>` с `tagCounter` (`maxTagValue = 1<<24`, циклический тег `1..maxTagValue-1`) и типами `CommandQueueType`, `NewUnitQueueType`, `BuildQueueType` ([CommandQueue.h:10](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/CommandAI/CommandQueue.h#L10) — `VERIFIED_SOURCE`).
 
 ## 2. Текстовые команды (`/command`)
 
@@ -53,7 +40,7 @@ sequenceDiagram
     UGC-->>CG: выполнить локально
   else CGameServer::IsServerCommand
     CG->>NET: CommandMessage (NETMSG_CCOMMAND)
-    NET->>NET: сервер: local? PushAction; иначе ошибка/ретрансляция
+    NET->>NET: сервер: server command от локального хоста → PushAction; иначе CommandNotAllowed
   else
     CG->>CG: gameCommandConsole.ExecuteAction(action)
   end
@@ -188,3 +175,25 @@ sequenceDiagram
 
 Дополнительно о действиях/командах см. [../configuration/commands.md](../configuration/commands.md) и
 [../units/commands.md](../units/commands.md).
+
+## 6. Связанные материалы
+
+- [../engine-development/adding-game-command.md](../engine-development/adding-game-command.md) — как добавить новую чат-команду.
+- [../configuration/commands.md](../configuration/commands.md) — справочник команд `/...`.
+- [../units/commands.md](../units/commands.md) — пользовательские приказы юнитам.
+- [simulation-loop.md](simulation-loop.md) — где обрабатываются сетевые команды и `CCommandAI`.
+- [class-hierarchy.md](class-hierarchy.md) — иерархия `CCommandAI`/`CCommandQueue`.
+- [../multiplayer/security.md](../multiplayer/security.md) — валидация `playerNum` и серверных команд.
+
+## Следующий шаг
+
+[Изучить юниты и объекты мира →](units-and-objects.md)
+
+??? info "Источники и проверка достоверности"
+    Pinned commit `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00` (`2026.11.11`).
+
+    Файлы-источники: `rts/Game/Action.{h,cpp}`, `rts/Game/CommandMessage.{h,cpp}`, `rts/Game/IActionExecutor.h`, `rts/Game/SyncedActionExecutor.h`, `rts/Game/UnsyncedActionExecutor.h`, `rts/Game/IGameCommands.h`, `rts/Game/SyncedGameCommands.cpp`, `rts/Game/UnsyncedGameCommands.cpp`, `rts/Sim/Units/CommandAI/{Command.h,CommandQueue.h,CommandAI.h,CommandAI.cpp}`, `rts/Game/SelectedUnitsHandler.cpp`, `rts/Game/SelectedUnitsAI.cpp`, `rts/Net/NetCommands.cpp`, `rts/Net/GameServer.cpp`, `rts/Game/WaitCommandsAI.*`.
+
+    Ключевые ссылки: [Action.h:11](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/Action.h#L11), [Command.h:150](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/CommandAI/Command.h#L150), [Command.h:124](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/CommandAI/Command.h#L124), [CommandMessage.h:16](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/CommandMessage.h#L16), [Game.cpp:2199](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/Game.cpp#L2199), [Game.cpp:2213](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/Game.cpp#L2213), [Game.cpp:2230](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/Game.cpp#L2230), [Game.cpp:2247](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/Game.cpp#L2247), [GameServer.cpp:1797](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Net/GameServer.cpp#L1797), [GameServer.cpp:2358](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Net/GameServer.cpp#L2358), [GameServer.cpp:115](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Net/GameServer.cpp#L115), [IActionExecutor.h:35](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/IActionExecutor.h#L35), [IGameCommands.h:121](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/IGameCommands.h#L121), [IGameCommands.h:137](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/IGameCommands.h#L137), [SyncedGameCommands.cpp:580](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/SyncedGameCommands.cpp#L580), [UnsyncedGameCommands.cpp:4067](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/UnsyncedGameCommands.cpp#L4067), [SelectedUnitsHandler.cpp:171](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/SelectedUnitsHandler.cpp#L171), [SelectedUnitsHandler.cpp:725](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/SelectedUnitsHandler.cpp#L725), [SelectedUnitsHandler.cpp:1010](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/SelectedUnitsHandler.cpp#L1010), [SelectedUnitsHandler.cpp:1034](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/SelectedUnitsHandler.cpp#L1034), [SelectedUnitsAI.cpp:88](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/SelectedUnitsAI.cpp#L88), [CommandAI.cpp:818](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/CommandAI/CommandAI.cpp#L818), [CommandAI.cpp:834](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/CommandAI/CommandAI.cpp#L834), [CommandAI.cpp:1544](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/CommandAI/CommandAI.cpp#L1544), [CommandAI.h:19](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/CommandAI/CommandAI.h#L19), [GameServer.h:141](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Net/GameServer.h#L141), [LuaSyncedCtrl.cpp:1871](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L1871).
+
+    Статус: пути команд/приказов и таблицы — `VERIFIED_SOURCE`; сборка/запуск не выполнялись. Уточнена формулировка в диаграмме `NETMSG_CCOMMAND`: сервер выполняет server-команду только от локального игрока (`PushAction`), иначе отвечает `CommandNotAllowed`; обычные synced-команды broadcast'ятся.

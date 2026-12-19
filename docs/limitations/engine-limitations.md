@@ -1,13 +1,13 @@
 # Технические ограничения движка
 
-Подтверждённые по исходникам Recoil Engine 2026.11.11 ограничения. Числа
-приведены из кода pinned commit (`VERIFIED_SOURCE`); реальное достижение
-пределов не тестировалось (`PARTIAL` по производительности/стабильности на
-пределе).
+Страница перечисляет подтверждённые по исходникам Recoil Engine **2026.11.11**
+(commit `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`) лимиты и архитектурные
+ограничения: симуляция, модели/рендер, Lua/память, платформа, отсутствующие
+подсистемы. Числа приведены из кода pinned commit (`VERIFIED_SOURCE`);
+реальное достижение пределов не тестировалось (`PARTIAL` по
+производительности/стабильности на пределе).
 
 ## Жёсткие лимиты симуляции
-
-Источник: [`rts/Sim/Misc/GlobalConstants.h`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Misc/GlobalConstants.h#L59-L127).
 
 | Константа | Значение | Комментарий |
 |---|---:|---|
@@ -32,14 +32,11 @@
 
 ## Модели и рендер
 
-Источник: [`rts/Rendering/Models/3DModelDefs.hpp`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Rendering/Models/3DModelDefs.hpp#L6-L9),
-[`IModelParser.cpp:348-349`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Rendering/Models/IModelParser.cpp#L348-L349).
-
 | Ограничение | Значение | Поведение при превышении |
-|---|---:|---|
+|---|---|---|
 | `MAX_MODEL_OBJECTS` | 3840 | `Model pool of size 3840 is exhausted` — загрузка модели не удаётся |
 | `MAX_PIECES_PER_MODEL` | 65534 (`uint16_t` max − 1) | `A model has too many pieces (>65534)` — `content_error` |
-| OpenGL | Только OpenGL (контекст 2.0+ с расширениями; 3.3 для части профайлера/шейдеров) | `unsupported_error` при отсутствии GL/расширений ([`GlobalRendering.cpp:880-925`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Rendering/GlobalRendering.cpp#L880-L925)) |
+| OpenGL | Только OpenGL (контекст 2.0+ с расширениями; 3.3 для части профайлера/шейдеров) | `unsupported_error` при отсутствии GL/расширений |
 | Обязательные GL-возможности | GLSL/vertex+fragment shader, multitexture, texture_env_combine, texture_compression, texture_float, NPOT, FBO | Фатальная ошибка запуска на старых драйверах/GPU |
 
 - 3D-форматы ограничены парсерами движка: S3O, 3DO, glTF/GLB, Assimp-whitelist
@@ -52,10 +49,8 @@
 ## Lua и память
 
 - **`LuaAllocLimit`** (modrule) по умолчанию ограничивает Lua-аллокации
-  значением `1536 * 1024 * 1024` байт на состояние
-  ([`LuaAllocState.h:8-9`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaAllocState.h#L8-L9));
-  при исчерпании возможны `[OOM]`/ошибки Lua. См.
-  [../debugging/memory-leaks.md](../debugging/memory-leaks.md).
+  значением `1536 * 1024 * 1024` байт на состояние; при исчерпании возможны
+  `[OOM]`/ошибки Lua. См. [../debugging/memory-leaks.md](../debugging/memory-leaks.md).
 - **Synced sandbox:** в синхронизируемом Lua недоступны `io`, `os`,
   `collectgarbage`, `dofile`/`loadfile`/`require` и др. (см.
   [../debugging/lua-errors.md](../debugging/lua-errors.md)); `loadstring` не
@@ -70,8 +65,7 @@
 
 - **Только 64-bit:** `CMakeLists.txt` завершает конфигурацию с
   `RecoilEngine requires a 64-bit build environment`; поддержка 32-bit удалена
-  в 2025.06 ([`CMakeLists.txt:103-121`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/CMakeLists.txt#L103-L121),
-  [`changelog-2025-06.markdown:39`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/doc/site/content/changelogs/changelog-2025-06.markdown#L39)).
+  в 2025.06.
 - **Релизная матрица 2026.11.11:** x86-64 Linux, arm64 Linux, x86-64 Windows
   (`ENGINE_VERSION.md`); macOS не входит в официальную матрицу (`PARTIAL` для
   самостоятельных сборок).
@@ -101,6 +95,33 @@
 - **Нет поддержки горячей замены C++-кода/плагинов** (только пересборка
   движка).
 
+## Типичные ошибки
+
+| Симптом | Причина | Решение |
+|---|---|---|
+| Сборка останавливается с `requires a 64-bit build environment` | 32-bit окружение/флаги | Используйте x86-64 или arm64 |
+| `unsupported_error` при старте | Нет обязательных GL-расширений/драйвера | Обновите драйвер/проверьте OpenGL; для симуляции — `spring-headless` |
+| `Model pool of size 3840 is exhausted` | Слишком много уникальных моделей | Сократите число уникальных моделей |
+| `A model has too many pieces (>65534)` | Превышен лимит pieces | Уменьшите число pieces, упростите иерархию |
+| `content_error` из-за формата модели | Формат вне S3O/3DO/glTF/GLB/Assimp-whitelist | Пересохраните в поддерживаемый формат |
+| `[OOM]` / `not enough memory` в Lua | Достигнут `LuaAllocLimit` (1536 MiB) или утечка | См. [../debugging/memory-leaks.md](../debugging/memory-leaks.md) |
+| `attempt to call a nil value` для `io`/`os`/`collectgarbage` | Synced sandbox | Перенесите код в unsynced-часть/используйте `Spring.Log` |
+| Ожидали Vulkan/Direct3D/macOS-релиз или встроенный редактор | Эти возможности не поддерживаются/не входят в матрицу | Используйте OpenGL-сборку, внешние редакторы и самостоятельную сборку (`PARTIAL`) |
+
+??? note "Внутреннее устройство движка (C++)"
+    - Лимиты симуляции:
+      [`rts/Sim/Misc/GlobalConstants.h`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Misc/GlobalConstants.h#L59-L127)
+      (`static_assert` про `MAX_UNITS + MAX_FEATURES < 65535` — строки 118–119).
+    - Модели и рендер:
+      [`3DModelDefs.hpp`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Rendering/Models/3DModelDefs.hpp#L6-L9),
+      [`IModelParser.cpp:348-349`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Rendering/Models/IModelParser.cpp#L348-L349),
+      [`GlobalRendering.cpp:880-925`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Rendering/GlobalRendering.cpp#L880-L925).
+    - Lua-лимит:
+      [`LuaAllocState.h:8-9`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaAllocState.h#L8-L9).
+    - 64-bit требование:
+      [`CMakeLists.txt:103-121`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/CMakeLists.txt#L103-L121),
+      [`changelog-2025-06.markdown:39`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/doc/site/content/changelogs/changelog-2025-06.markdown#L39).
+
 ## Связанные разделы
 
 - [index.md](index.md), [unsupported-features.md](unsupported-features.md),
@@ -109,9 +130,15 @@
 - [../file-formats/index.md](../file-formats/index.md)
 - [../configuration/modrules.md](../configuration/modrules.md)
 
-## Источники
+??? info "Источники и проверка достоверности"
+    - `rts/Sim/Misc/GlobalConstants.h`, `rts/Rendering/Models/3DModelDefs.hpp`,
+      `rts/Rendering/Models/IModelParser.cpp`, `rts/Rendering/GlobalRendering.cpp`,
+      `rts/Lua/LuaAllocState.h`, `CMakeLists.txt`, `rts/System/Sound/OpenAL/*`,
+      `doc/site/content/changelogs/changelog-2025-06.markdown`, `ENGINE_VERSION.md`.
+    - Числа и требования подтверждены по pinned-исходникам (`VERIFIED_SOURCE`);
+      нагрузочные проверки не выполнялись (`PARTIAL`).
 
-`rts/Sim/Misc/GlobalConstants.h`, `rts/Rendering/Models/3DModelDefs.hpp`,
-`rts/Rendering/Models/IModelParser.cpp`, `rts/Rendering/GlobalRendering.cpp`,
-`rts/Lua/LuaAllocState.h`, `CMakeLists.txt`, `rts/System/Sound/OpenAL/*`,
-`doc/site/content/changelogs/changelog-2025-06.markdown`, `ENGINE_VERSION.md`.
+## Следующий шаг
+
+Полный список неподдерживаемых форматов и API — в
+[unsupported-features.md](unsupported-features.md).

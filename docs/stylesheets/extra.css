@@ -1,26 +1,127 @@
-/* Recoil Engine documentation tweaks */
+/* Recoil Engine documentation tweaks (Material 9.8.3 compatible) */
+
+/* Reading comfort: prose and code need distinct visual rhythm. */
+.md-typeset {
+  font-size: .85rem;
+  line-height: 1.75;
+  overflow-wrap: break-word;
+}
+.md-typeset p,
+.md-typeset ul,
+.md-typeset ol {
+  margin-block: .85em;
+}
+.md-typeset li + li {
+  margin-top: .25em;
+}
+
+/* Heading hierarchy */
+.md-typeset h1,
+.md-typeset h2,
+.md-typeset h3,
+.md-typeset h4 {
+  color: var(--md-default-fg-color);
+}
+.md-typeset h1 {
+  margin-bottom: .8em;
+  font-weight: 650;
+  letter-spacing: -.025em;
+}
+.md-typeset h2 {
+  margin-top: 2em;
+  padding-bottom: .35em;
+  border-bottom: 1px solid var(--md-default-fg-color--lightest);
+  font-weight: 650;
+}
+.md-typeset h3 {
+  margin-top: 1.65em;
+  font-weight: 600;
+}
+.md-typeset h4 {
+  margin-top: 1.4em;
+  font-weight: 600;
+}
+.md-typeset blockquote {
+  border-left: .2rem solid var(--md-default-fg-color--lightest);
+  padding-left: .9rem;
+  color: var(--md-default-fg-color--light);
+}
+
+/* Tables and their horizontal scroll wrapper */
+.md-typeset__table,
+.md-typeset .md-typeset__table {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.md-typeset .md-typeset__table table,
 .md-typeset table:not([class]) {
-  font-size: 0.72rem;
+  width: 100%;
+  font-size: .76rem;
+  line-height: 1.5;
+}
+.md-typeset .md-typeset__table table {
+  margin: 0;
+}
+.md-typeset table:not([class]) th {
+  background-color: var(--md-default-fg-color--lightest);
+  font-weight: 600;
 }
 .md-typeset table:not([class]) td,
 .md-typeset table:not([class]) th {
+  padding: .6em .8em;
   vertical-align: top;
 }
+
+/* Inline code wraps; fenced code scrolls horizontally instead of wrapping. */
 .md-typeset :not(pre) > code {
   white-space: normal;
   overflow-wrap: anywhere;
+  word-break: break-word;
 }
-.md-typeset pre code {
+.md-typeset .highlight,
+.md-typeset pre {
+  max-width: 100%;
+  margin-block: 1em;
+}
+.md-typeset pre {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.md-typeset pre > code {
+  display: block;
+  width: 100%;
+  min-width: max-content;
+  padding: .85rem 1rem;
+  line-height: 1.55;
   white-space: pre;
   word-break: normal;
   overflow-wrap: normal;
 }
 
-.md-typeset .md-typeset__table {
-  width: 100%;
+/* Closed details/admonitions remain compact and easy to scan. */
+.md-typeset .admonition,
+.md-typeset details {
+  margin-block: 1.2em;
+  font-size: .82rem;
 }
-.md-typeset .md-typeset__table table {
-  width: 100%;
+.md-typeset details > summary {
+  cursor: pointer;
+  font-weight: 600;
+  user-select: none;
+}
+.md-typeset details > summary:hover {
+  background-color: var(--md-default-fg-color--lightest);
+}
+.md-typeset details[open] > summary {
+  border-bottom: 1px solid var(--md-default-fg-color--lightest);
+}
+.md-typeset details pre,
+.md-typeset .admonition pre {
+  max-width: 100%;
+  overflow-x: auto;
 }
 
 /* Explicit lesson order, independent of the reference navigation. */
@@ -33,53 +134,25 @@
   padding-top: 1.25rem;
   border-top: 1px solid var(--md-default-fg-color--lightest);
 }
-.md-typeset .lesson-nav p { margin: 0; }
-.md-typeset .lesson-nav p:last-child { margin-left: auto; }
-@media (max-width: 35em) {
-  .md-typeset .lesson-nav p { width: 100%; }
-  .md-typeset .lesson-nav .md-button { box-sizing: border-box; width: 100%; text-align: center; }
+.md-typeset .lesson-nav p {
+  margin: 0;
+}
+.md-typeset .lesson-nav p:last-child:not(:first-child) {
+  margin-left: auto;
+}
+.md-typeset .lesson-nav .md-button {
+  box-sizing: border-box;
+  height: auto;
+  min-height: 2.4rem;
+  padding: .45rem .9rem;
+  line-height: 1.3;
+  text-align: center;
+  white-space: normal;
 }
 
-/* Reading comfort: prose and code need distinct visual rhythm. */
-.md-typeset {
-  font-size: .85rem;
-  line-height: 1.75;
-}
-.md-typeset p, .md-typeset ul, .md-typeset ol {
-  margin-block: .85em;
-}
-.md-typeset h1 {
-  font-weight: 650;
-  letter-spacing: -.025em;
-  color: var(--md-default-fg-color);
-}
-.md-typeset h2 {
-  margin-top: 2em;
-  padding-bottom: .35em;
-  border-bottom: 1px solid var(--md-default-fg-color--lightest);
-  font-weight: 650;
-}
-.md-typeset h3 {
-  margin-top: 1.65em;
-  font-weight: 600;
-}
-.md-typeset .highlight, .md-typeset pre {
-  margin-block: 1em;
-}
-.md-typeset pre > code {
-  line-height: 1.55;
-  padding: .85rem 1rem;
-}
-.md-typeset .admonition, .md-typeset details {
-  margin-block: 1.2em;
-  font-size: .82rem;
-}
-.md-typeset table:not([class]) {
-  font-size: .78rem;
-  line-height: 1.5;
-}
-.md-typeset table:not([class]) td, .md-typeset table:not([class]) th {
-  padding: .6em .8em;
+/* Light/dark theme readability */
+.md-typeset code {
+  border-radius: .15rem;
 }
 [data-md-color-scheme="slate"] .md-typeset {
   --md-default-fg-color: #e4e6ed;
@@ -88,6 +161,38 @@
   --md-code-hl-comment-color: #aab4c6;
   color: var(--md-default-fg-color);
 }
+[data-md-color-scheme="slate"] .md-typeset table:not([class]) th {
+  background-color: rgba(255, 255, 255, .06);
+}
+[data-md-color-scheme="default"] .md-typeset table:not([class]) th {
+  background-color: rgba(0, 0, 0, .04);
+}
+.md-banner {
+  font-size: .72rem;
+}
+
+/* Mobile layout */
+@media (max-width: 44em) {
+  .md-typeset h2 {
+    margin-top: 1.65em;
+  }
+  .md-typeset table:not([class]) {
+    font-size: .72rem;
+  }
+}
 @media (max-width: 35em) {
-  .md-typeset { font-size: .8rem; }
+  .md-typeset {
+    font-size: .8rem;
+    line-height: 1.7;
+  }
+  .md-typeset .lesson-nav p {
+    width: 100%;
+    margin-left: 0 !important;
+  }
+  .md-typeset .lesson-nav .md-button {
+    width: 100%;
+  }
+  .md-typeset pre > code {
+    padding: .7rem .8rem;
+  }
 }

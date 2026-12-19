@@ -11,34 +11,57 @@
 
 **метод** · **VERIFIED_SOURCE**
 
+**Назначение.**
+
+Bind a range within a buffer object to an indexed buffer target
+
+#### Сигнатура
+
 ```lua
 VBO:BindBufferRange(index: integer, elementOffset: integer?, elementCount: integer?, target: GL?) -> integer bindingIndex
 ```
 
-Bind a range within a buffer object to an indexed buffer target
+#### Аргументы
 
-**Параметры**
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `index` | `integer` | да | — | Should be in the range between `5 < index < GL_MAX_UNIFORM_BUFFER_BINDINGS` value (usually 31). |
+| `elementOffset` | `integer?` | нет | — |  |
+| `elementCount` | `integer?` | нет | — |  |
+| `target` | `GL?` | нет | — | glEnum |
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `index` | `integer` | да | — | Should be in the range between `5 < index < GL_MAX_UNIFORM_BUFFER_BINDINGS` value (usually 31). |
-| 2 | `elementOffset` | `integer?` | нет | — |  |
-| 3 | `elementCount` | `integer?` | нет | — |  |
-| 4 | `target` | `GL?` | нет | — | glEnum |
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
-
-**Возвращаемые значения**
+#### Возвращаемые значения
 
 | Тип | Имя | Описание |
 |---|---|---|
 | `integer` | `bindingIndex` | when successful, -1 otherwise |
 
-**Контексты:** LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (unsynced), LuaUI
+#### Контекст выполнения
 
-**Источник:** [rts/Lua/LuaVBOImpl.cpp:1421](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaVBOImpl.cpp#L1421)
+- **Доступно в контекстах:** LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (unsynced), LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+#### Ограничения и примечания
+
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+-- object — экземпляр объекта VBO (получите его в своём коде).
+local bindingIndex = object:BindBufferRange(index, elementOffset, elementCount, target)
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaVBOImpl.cpp:1421](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaVBOImpl.cpp#L1421)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -46,32 +69,55 @@ Bind a range within a buffer object to an indexed buffer target
 
 **метод** · **VERIFIED_SOURCE**
 
+**Назначение.**
+
+Copy the contents of the VBO to another VBO.
+
+#### Сигнатура
+
 ```lua
 VBO:CopyTo(destVBO: VBO, copySizeInBytes: integer) -> boolean success
 ```
 
-Copy the contents of the VBO to another VBO.
+#### Аргументы
 
-**Параметры**
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `destVBO` | `VBO` | да | — |  |
+| `copySizeInBytes` | `integer` | да | — |  |
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `destVBO` | `VBO` | да | — |  |
-| 2 | `copySizeInBytes` | `integer` | да | — |  |
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
-
-**Возвращаемые значения**
+#### Возвращаемые значения
 
 | Тип | Имя | Описание |
 |---|---|---|
 | `boolean` | `success` |  |
 
-**Контексты:** LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (unsynced), LuaUI
+#### Контекст выполнения
 
-**Источник:** [rts/Lua/LuaVBOImpl.cpp:1477](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaVBOImpl.cpp#L1477)
+- **Доступно в контекстах:** LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (unsynced), LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+#### Ограничения и примечания
+
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+-- object — экземпляр объекта VBO (получите его в своём коде).
+local success = object:CopyTo(destVBO, copySizeInBytes)
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaVBOImpl.cpp:1477](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaVBOImpl.cpp#L1477)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -79,9 +125,7 @@ Copy the contents of the VBO to another VBO.
 
 **метод** · **VERIFIED_SOURCE**
 
-```lua
-VBO:Define(size: integer, attribs: integer|VBOAttributeDef[]) -> nil
-```
+**Назначение.**
 
 Specify the kind of VBO you will be using.
 
@@ -109,28 +153,53 @@ They will be laid out consecutively: `[1,2],[1,2],[1,2],[1,2],[1,2]`.
 This is important for when you call `VBO:Upload`, you need to make sure you
 enter your data into the Lua array correctly.
 
-**Параметры**
+#### Сигнатура
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `size` | `integer` | да | — | The maximum number of elements this VBO can have. |
-| 2 | `attribs` | `integer\|VBOAttributeDef[]` | да | — | When integer, the maximum number of elements this VBO can have. Otherwise, an array of arrays specifying the layout. |
+```lua
+VBO:Define(size: integer, attribs: integer|VBOAttributeDef[]) -> nil
+```
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+#### Аргументы
 
-**Возвращаемые значения**
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `size` | `integer` | да | — | The maximum number of elements this VBO can have. |
+| `attribs` | `integer\|VBOAttributeDef[]` | да | — | When integer, the maximum number of elements this VBO can have. Otherwise, an array of arrays specifying the layout. |
 
-| Тип | Имя | Описание |
-|---|---|---|
-| `nil` | — |  |
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-**Контексты:** LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (unsynced), LuaUI
+#### Возвращаемые значения
 
-**Источник:** [rts/Lua/LuaVBOImpl.cpp:499](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaVBOImpl.cpp#L499)
+Не возвращает значений (`nil`).
 
-**См. также:** `GL.OpenGL_Data_Types`, `VBO:Upload`
+#### Контекст выполнения
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- **Доступно в контекстах:** LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (unsynced), LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
+
+#### Ограничения и примечания
+
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+-- object — экземпляр объекта VBO (получите его в своём коде).
+object:Define(size, attribs)
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+#### Связанные функции
+
+`GL.OpenGL_Data_Types`, `VBO:Upload`
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaVBOImpl.cpp:499](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaVBOImpl.cpp#L499)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -138,21 +207,44 @@ enter your data into the Lua array correctly.
 
 **метод** · **VERIFIED_SOURCE**
 
+#### Сигнатура
+
 ```lua
 VBO:Delete() -> nil
 ```
 
-**Возвращаемые значения**
+#### Аргументы
 
-| Тип | Имя | Описание |
-|---|---|---|
-| `nil` | — |  |
+Функция не принимает аргументов (кроме неявного `self` для методов).
 
-**Контексты:** LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (unsynced), LuaUI
+#### Возвращаемые значения
 
-**Источник:** [rts/Lua/LuaVBOImpl.cpp:111](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaVBOImpl.cpp#L111)
+Не возвращает значений (`nil`).
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+#### Контекст выполнения
+
+- **Доступно в контекстах:** LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (unsynced), LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
+
+#### Ограничения и примечания
+
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+-- object — экземпляр объекта VBO (получите его в своём коде).
+object:Delete()
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaVBOImpl.cpp:111](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaVBOImpl.cpp#L111)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -160,32 +252,53 @@ VBO:Delete() -> nil
 
 **метод** · **VERIFIED_SOURCE**
 
+#### Сигнатура
+
 ```lua
 VBO:Download(attributeIndex: integer?, elementOffset: integer?, elementCount: integer?, forceGPURead: boolean?) -> number[] vboData
 ```
 
-**Параметры**
+#### Аргументы
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `attributeIndex` | `integer?` | нет | — | (Default: `-1`) When supplied with non-default value: only data from specified attribute will be downloaded - otherwise all attributes are downloaded. |
-| 2 | `elementOffset` | `integer?` | нет | — | (Default: `0`) download data starting from this element |
-| 3 | `elementCount` | `integer?` | нет | — | number of elements to download |
-| 4 | `forceGPURead` | `boolean?` | нет | — | (Default: `false`) Force downloading the data from GPU buffer as opposed to using shadow RAM buffer. |
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `attributeIndex` | `integer?` | нет | — | (Default: `-1`) When supplied with non-default value: only data from specified attribute will be downloaded - otherwise all attributes are downloaded. |
+| `elementOffset` | `integer?` | нет | — | (Default: `0`) download data starting from this element |
+| `elementCount` | `integer?` | нет | — | number of elements to download |
+| `forceGPURead` | `boolean?` | нет | — | (Default: `false`) Force downloading the data from GPU buffer as opposed to using shadow RAM buffer. |
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-**Возвращаемые значения**
+#### Возвращаемые значения
 
 | Тип | Имя | Описание |
 |---|---|---|
 | `number[]` | `vboData` |  |
 
-**Контексты:** LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (unsynced), LuaUI
+#### Контекст выполнения
 
-**Источник:** [rts/Lua/LuaVBOImpl.cpp:660](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaVBOImpl.cpp#L660)
+- **Доступно в контекстах:** LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (unsynced), LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+#### Ограничения и примечания
+
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+-- object — экземпляр объекта VBO (получите его в своём коде).
+local vboData = object:Download(attributeIndex, elementOffset, elementCount, forceGPURead)
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaVBOImpl.cpp:660](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaVBOImpl.cpp#L660)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -193,23 +306,48 @@ VBO:Download(attributeIndex: integer?, elementOffset: integer?, elementCount: in
 
 **метод** · **VERIFIED_SOURCE**
 
+**Назначение.**
+
+Logs the definition of the VBO to the console
+
+#### Сигнатура
+
 ```lua
 VBO:DumpDefinition() -> nil
 ```
 
-Logs the definition of the VBO to the console
+#### Аргументы
 
-**Возвращаемые значения**
+Функция не принимает аргументов (кроме неявного `self` для методов).
 
-| Тип | Имя | Описание |
-|---|---|---|
-| `nil` | — |  |
+#### Возвращаемые значения
 
-**Контексты:** LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (unsynced), LuaUI
+Не возвращает значений (`nil`).
 
-**Источник:** [rts/Lua/LuaVBOImpl.cpp:1456](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaVBOImpl.cpp#L1456)
+#### Контекст выполнения
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- **Доступно в контекстах:** LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (unsynced), LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
+
+#### Ограничения и примечания
+
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+-- object — экземпляр объекта VBO (получите его в своём коде).
+object:DumpDefinition()
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaVBOImpl.cpp:1456](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaVBOImpl.cpp#L1456)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -217,11 +355,17 @@ Logs the definition of the VBO to the console
 
 **метод** · **VERIFIED_SOURCE**
 
+#### Сигнатура
+
 ```lua
 VBO:GetBufferSize() -> integer elementsCount, integer bufferSizeInBytes, integer size
 ```
 
-**Возвращаемые значения**
+#### Аргументы
+
+Функция не принимает аргументов (кроме неявного `self` для методов).
+
+#### Возвращаемые значения
 
 | Тип | Имя | Описание |
 |---|---|---|
@@ -229,11 +373,30 @@ VBO:GetBufferSize() -> integer elementsCount, integer bufferSizeInBytes, integer
 | `integer` | `bufferSizeInBytes` |  |
 | `integer` | `size` |  |
 
-**Контексты:** LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (unsynced), LuaUI
+#### Контекст выполнения
 
-**Источник:** [rts/Lua/LuaVBOImpl.cpp:580](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaVBOImpl.cpp#L580)
+- **Доступно в контекстах:** LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (unsynced), LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+#### Ограничения и примечания
+
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+-- object — экземпляр объекта VBO (получите его в своём коде).
+local elementsCount, bufferSizeInBytes, size = object:GetBufferSize()
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaVBOImpl.cpp:580](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaVBOImpl.cpp#L580)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -241,23 +404,50 @@ VBO:GetBufferSize() -> integer elementsCount, integer bufferSizeInBytes, integer
 
 **метод** · **VERIFIED_SOURCE**
 
+**Назначение.**
+
+Gets the OpenGL Buffer ID
+
+#### Сигнатура
+
 ```lua
 VBO:GetID() -> integer bufferID
 ```
 
-Gets the OpenGL Buffer ID
+#### Аргументы
 
-**Возвращаемые значения**
+Функция не принимает аргументов (кроме неявного `self` для методов).
+
+#### Возвращаемые значения
 
 | Тип | Имя | Описание |
 |---|---|---|
 | `integer` | `bufferID` |  |
 
-**Контексты:** LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (unsynced), LuaUI
+#### Контекст выполнения
 
-**Источник:** [rts/Lua/LuaVBOImpl.cpp:1516](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaVBOImpl.cpp#L1516)
+- **Доступно в контекстах:** LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (unsynced), LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+#### Ограничения и примечания
+
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+-- object — экземпляр объекта VBO (получите его в своём коде).
+local bufferID = object:GetID()
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaVBOImpl.cpp:1516](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaVBOImpl.cpp#L1516)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -265,24 +455,28 @@ Gets the OpenGL Buffer ID
 
 **метод** · **VERIFIED_SOURCE**
 
+**Назначение.**
+
+Fills in attribute data for each specified featureDefID
+
+#### Сигнатура
+
 ```lua
 VBO:InstanceDataFromFeatureDefIDs(featureDefIDs: FeatureDefID|FeatureDefID[], attrID: integer, teamIdOpt: integer?, elementOffset: integer?) -> [integer,integer,integer,integer] instanceData, integer elementOffset, integer attrID
 ```
 
-Fills in attribute data for each specified featureDefID
+#### Аргументы
 
-**Параметры**
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `featureDefIDs` | `FeatureDefID\|FeatureDefID[]` | да | — |  |
+| `attrID` | `integer` | да | — |  |
+| `teamIdOpt` | `integer?` | нет | — |  |
+| `elementOffset` | `integer?` | нет | — |  |
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `featureDefIDs` | `FeatureDefID\|FeatureDefID[]` | да | — |  |
-| 2 | `attrID` | `integer` | да | — |  |
-| 3 | `teamIdOpt` | `integer?` | нет | — |  |
-| 4 | `elementOffset` | `integer?` | нет | — |  |
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
-
-**Возвращаемые значения**
+#### Возвращаемые значения
 
 | Тип | Имя | Описание |
 |---|---|---|
@@ -290,11 +484,30 @@ Fills in attribute data for each specified featureDefID
 | `integer` | `elementOffset` |  |
 | `integer` | `attrID` |  |
 
-**Контексты:** LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (unsynced), LuaUI
+#### Контекст выполнения
 
-**Источник:** [rts/Lua/LuaVBOImpl.cpp:1234](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaVBOImpl.cpp#L1234)
+- **Доступно в контекстах:** LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (unsynced), LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+#### Ограничения и примечания
+
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+-- object — экземпляр объекта VBO (получите его в своём коде).
+local instanceData, elementOffset, attrID = object:InstanceDataFromFeatureDefIDs(featureDefIDs, attrID, teamIdOpt, elementOffset)
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaVBOImpl.cpp:1234](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaVBOImpl.cpp#L1234)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -302,24 +515,28 @@ Fills in attribute data for each specified featureDefID
 
 **метод** · **VERIFIED_SOURCE**
 
+**Назначение.**
+
+Fills in attribute data for each specified featureID
+
+#### Сигнатура
+
 ```lua
 VBO:InstanceDataFromFeatureIDs(featureIDs: FeatureID|FeatureID[], attrID: integer, teamIdOpt: integer?, elementOffset: integer?) -> [integer,integer,integer,integer] instanceData, integer elementOffset, integer attrID
 ```
 
-Fills in attribute data for each specified featureID
+#### Аргументы
 
-**Параметры**
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `featureIDs` | `FeatureID\|FeatureID[]` | да | — |  |
+| `attrID` | `integer` | да | — |  |
+| `teamIdOpt` | `integer?` | нет | — |  |
+| `elementOffset` | `integer?` | нет | — |  |
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `featureIDs` | `FeatureID\|FeatureID[]` | да | — |  |
-| 2 | `attrID` | `integer` | да | — |  |
-| 3 | `teamIdOpt` | `integer?` | нет | — |  |
-| 4 | `elementOffset` | `integer?` | нет | — |  |
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
-
-**Возвращаемые значения**
+#### Возвращаемые значения
 
 | Тип | Имя | Описание |
 |---|---|---|
@@ -327,11 +544,30 @@ Fills in attribute data for each specified featureID
 | `integer` | `elementOffset` |  |
 | `integer` | `attrID` |  |
 
-**Контексты:** LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (unsynced), LuaUI
+#### Контекст выполнения
 
-**Источник:** [rts/Lua/LuaVBOImpl.cpp:1311](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaVBOImpl.cpp#L1311)
+- **Доступно в контекстах:** LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (unsynced), LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+#### Ограничения и примечания
+
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+-- object — экземпляр объекта VBO (получите его в своём коде).
+local instanceData, elementOffset, attrID = object:InstanceDataFromFeatureIDs(featureIDs, attrID, teamIdOpt, elementOffset)
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaVBOImpl.cpp:1311](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaVBOImpl.cpp#L1311)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -339,24 +575,28 @@ Fills in attribute data for each specified featureID
 
 **метод** · **VERIFIED_SOURCE**
 
+**Назначение.**
+
+Fills in attribute data for each specified unitDefID
+
+#### Сигнатура
+
 ```lua
 VBO:InstanceDataFromUnitDefIDs(unitDefIDs: UnitDefID|UnitDefID[], attrID: integer, teamIdOpt: integer?, elementOffset: integer?) -> [integer,integer,integer,integer] instanceData, integer elementOffset, integer attrID
 ```
 
-Fills in attribute data for each specified unitDefID
+#### Аргументы
 
-**Параметры**
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `unitDefIDs` | `UnitDefID\|UnitDefID[]` | да | — |  |
+| `attrID` | `integer` | да | — |  |
+| `teamIdOpt` | `integer?` | нет | — |  |
+| `elementOffset` | `integer?` | нет | — |  |
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `unitDefIDs` | `UnitDefID\|UnitDefID[]` | да | — |  |
-| 2 | `attrID` | `integer` | да | — |  |
-| 3 | `teamIdOpt` | `integer?` | нет | — |  |
-| 4 | `elementOffset` | `integer?` | нет | — |  |
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
-
-**Возвращаемые значения**
+#### Возвращаемые значения
 
 | Тип | Имя | Описание |
 |---|---|---|
@@ -364,11 +604,30 @@ Fills in attribute data for each specified unitDefID
 | `integer` | `elementOffset` |  |
 | `integer` | `attrID` |  |
 
-**Контексты:** LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (unsynced), LuaUI
+#### Контекст выполнения
 
-**Источник:** [rts/Lua/LuaVBOImpl.cpp:1195](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaVBOImpl.cpp#L1195)
+- **Доступно в контекстах:** LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (unsynced), LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+#### Ограничения и примечания
+
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+-- object — экземпляр объекта VBO (получите его в своём коде).
+local instanceData, elementOffset, attrID = object:InstanceDataFromUnitDefIDs(unitDefIDs, attrID, teamIdOpt, elementOffset)
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaVBOImpl.cpp:1195](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaVBOImpl.cpp#L1195)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -376,24 +635,28 @@ Fills in attribute data for each specified unitDefID
 
 **метод** · **VERIFIED_SOURCE**
 
+**Назначение.**
+
+Fills in attribute data for each specified unitID
+
+#### Сигнатура
+
 ```lua
 VBO:InstanceDataFromUnitIDs(unitIDs: UnitID|UnitID[], attrID: integer, teamIdOpt: integer?, elementOffset: integer?) -> [integer,integer,integer,integer] instanceData, integer elementOffset, integer attrID
 ```
 
-Fills in attribute data for each specified unitID
+#### Аргументы
 
-**Параметры**
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `unitIDs` | `UnitID\|UnitID[]` | да | — |  |
+| `attrID` | `integer` | да | — |  |
+| `teamIdOpt` | `integer?` | нет | — |  |
+| `elementOffset` | `integer?` | нет | — |  |
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `unitIDs` | `UnitID\|UnitID[]` | да | — |  |
-| 2 | `attrID` | `integer` | да | — |  |
-| 3 | `teamIdOpt` | `integer?` | нет | — |  |
-| 4 | `elementOffset` | `integer?` | нет | — |  |
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
-
-**Возвращаемые значения**
+#### Возвращаемые значения
 
 | Тип | Имя | Описание |
 |---|---|---|
@@ -401,11 +664,30 @@ Fills in attribute data for each specified unitID
 | `integer` | `elementOffset` |  |
 | `integer` | `attrID` |  |
 
-**Контексты:** LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (unsynced), LuaUI
+#### Контекст выполнения
 
-**Источник:** [rts/Lua/LuaVBOImpl.cpp:1273](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaVBOImpl.cpp#L1273)
+- **Доступно в контекстах:** LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (unsynced), LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+#### Ограничения и примечания
+
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+-- object — экземпляр объекта VBO (получите его в своём коде).
+local instanceData, elementOffset, attrID = object:InstanceDataFromUnitIDs(unitIDs, attrID, teamIdOpt, elementOffset)
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaVBOImpl.cpp:1273](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaVBOImpl.cpp#L1273)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -413,22 +695,24 @@ Fills in attribute data for each specified unitID
 
 **метод** · **VERIFIED_SOURCE**
 
+#### Сигнатура
+
 ```lua
 VBO:MatrixDataFromProjectileIDs(projectileIDs: ProjectileID|ProjectileID[], attrID: integer, teamIdOpt: integer?, elementOffset: integer?) -> number[] matDataVec, integer elemOffset, integer|[integer,integer,integer,integer] attrID
 ```
 
-**Параметры**
+#### Аргументы
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `projectileIDs` | `ProjectileID\|ProjectileID[]` | да | — |  |
-| 2 | `attrID` | `integer` | да | — |  |
-| 3 | `teamIdOpt` | `integer?` | нет | — |  |
-| 4 | `elementOffset` | `integer?` | нет | — |  |
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `projectileIDs` | `ProjectileID\|ProjectileID[]` | да | — |  |
+| `attrID` | `integer` | да | — |  |
+| `teamIdOpt` | `integer?` | нет | — |  |
+| `elementOffset` | `integer?` | нет | — |  |
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-**Возвращаемые значения**
+#### Возвращаемые значения
 
 | Тип | Имя | Описание |
 |---|---|---|
@@ -436,11 +720,30 @@ VBO:MatrixDataFromProjectileIDs(projectileIDs: ProjectileID|ProjectileID[], attr
 | `integer` | `elemOffset` |  |
 | `integer\|[integer,integer,integer,integer]` | `attrID` |  |
 
-**Контексты:** LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (unsynced), LuaUI
+#### Контекст выполнения
 
-**Источник:** [rts/Lua/LuaVBOImpl.cpp:1339](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaVBOImpl.cpp#L1339)
+- **Доступно в контекстах:** LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (unsynced), LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+#### Ограничения и примечания
+
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+-- object — экземпляр объекта VBO (получите его в своём коде).
+local matDataVec, elemOffset, attrID = object:MatrixDataFromProjectileIDs(projectileIDs, attrID, teamIdOpt, elementOffset)
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaVBOImpl.cpp:1339](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaVBOImpl.cpp#L1339)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -448,23 +751,50 @@ VBO:MatrixDataFromProjectileIDs(projectileIDs: ProjectileID|ProjectileID[], attr
 
 **метод** · **VERIFIED_SOURCE**
 
+**Назначение.**
+
+Binds engine side vertex or index VBO containing models (units, features) data.
+
+#### Сигнатура
+
 ```lua
 VBO:ModelsVBO() -> integer? size
 ```
 
-Binds engine side vertex or index VBO containing models (units, features) data.
+#### Аргументы
 
-**Возвращаемые значения**
+Функция не принимает аргументов (кроме неявного `self` для методов).
+
+#### Возвращаемые значения
 
 | Тип | Имя | Описание |
 |---|---|---|
 | `integer?` | `size` | buffer size in bytes |
 
-**Контексты:** LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (unsynced), LuaUI
+#### Контекст выполнения
 
-**Источник:** [rts/Lua/LuaVBOImpl.cpp:1176](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaVBOImpl.cpp#L1176)
+- **Доступно в контекстах:** LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (unsynced), LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+#### Ограничения и примечания
+
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+-- object — экземпляр объекта VBO (получите его в своём коде).
+local size = object:ModelsVBO()
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaVBOImpl.cpp:1176](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaVBOImpl.cpp#L1176)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -472,32 +802,53 @@ Binds engine side vertex or index VBO containing models (units, features) data.
 
 **метод** · **VERIFIED_SOURCE**
 
+#### Сигнатура
+
 ```lua
 VBO:UnbindBufferRange(index: integer, elementOffset: integer?, elementCount: integer?, target: GL?) -> integer bindingIndex
 ```
 
-**Параметры**
+#### Аргументы
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `index` | `integer` | да | — |  |
-| 2 | `elementOffset` | `integer?` | нет | — |  |
-| 3 | `elementCount` | `integer?` | нет | — |  |
-| 4 | `target` | `GL?` | нет | — | glEnum |
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `index` | `integer` | да | — |  |
+| `elementOffset` | `integer?` | нет | — |  |
+| `elementCount` | `integer?` | нет | — |  |
+| `target` | `GL?` | нет | — | glEnum |
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-**Возвращаемые значения**
+#### Возвращаемые значения
 
 | Тип | Имя | Описание |
 |---|---|---|
 | `integer` | `bindingIndex` | when successful, -1 otherwise |
 
-**Контексты:** LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (unsynced), LuaUI
+#### Контекст выполнения
 
-**Источник:** [rts/Lua/LuaVBOImpl.cpp:1441](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaVBOImpl.cpp#L1441)
+- **Доступно в контекстах:** LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (unsynced), LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+#### Ограничения и примечания
+
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+-- object — экземпляр объекта VBO (получите его в своём коде).
+local bindingIndex = object:UnbindBufferRange(index, elementOffset, elementCount, target)
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaVBOImpl.cpp:1441](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaVBOImpl.cpp#L1441)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -505,9 +856,7 @@ VBO:UnbindBufferRange(index: integer, elementOffset: integer?, elementCount: int
 
 **метод** · **VERIFIED_SOURCE**
 
-```lua
-VBO:Upload(vboData: number[], attributeIndex: integer?, elemOffset: integer?, luaStartIndex: integer?, luaFinishIndex: integer?) -> number[] indexData, integer elemOffset, integer|[integer,integer,integer,integer] attrID
-```
+**Назначение.**
 
 Uploads data into the VBO.
 
@@ -518,19 +867,25 @@ The whole `vboData` is expected to contain only attributeIndex data.
 
 Otherwise all attributes get updated sequentially across attributes and elements.
 
-**Параметры**
+#### Сигнатура
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `vboData` | `number[]` | да | — | Array of values to upload into the VBO. |
-| 2 | `attributeIndex` | `integer?` | нет | — | (Default: `-1`) The attribute to upload to, or all attributes. |
-| 3 | `elemOffset` | `integer?` | нет | — | (Default: `0`) The index in destination VBO (on GPU) at which storing begins. |
-| 4 | `luaStartIndex` | `integer?` | нет | — | (Default: `1`) The index of `vboData` at which copying begins. |
-| 5 | `luaFinishIndex` | `integer?` | нет | — | (Default: `#vboData`) The index of `vboData` at which copying ends. |
+```lua
+VBO:Upload(vboData: number[], attributeIndex: integer?, elemOffset: integer?, luaStartIndex: integer?, luaFinishIndex: integer?) -> number[] indexData, integer elemOffset, integer|[integer,integer,integer,integer] attrID
+```
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+#### Аргументы
 
-**Возвращаемые значения**
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `vboData` | `number[]` | да | — | Array of values to upload into the VBO. |
+| `attributeIndex` | `integer?` | нет | — | (Default: `-1`) The attribute to upload to, or all attributes. |
+| `elemOffset` | `integer?` | нет | — | (Default: `0`) The index in destination VBO (on GPU) at which storing begins. |
+| `luaStartIndex` | `integer?` | нет | — | (Default: `1`) The index of `vboData` at which copying begins. |
+| `luaFinishIndex` | `integer?` | нет | — | (Default: `#vboData`) The index of `vboData` at which copying ends. |
+
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
+
+#### Возвращаемые значения
 
 | Тип | Имя | Описание |
 |---|---|---|
@@ -538,12 +893,33 @@ Otherwise all attributes get updated sequentially across attributes and elements
 | `integer` | `elemOffset` |  |
 | `integer\|[integer,integer,integer,integer]` | `attrID` |  |
 
-**Контексты:** LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (unsynced), LuaUI
+#### Контекст выполнения
 
-**Источник:** [rts/Lua/LuaVBOImpl.cpp:597](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaVBOImpl.cpp#L597)
+- **Доступно в контекстах:** LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (unsynced), LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-**См. также:** `VBO:Define`
+#### Ограничения и примечания
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+-- object — экземпляр объекта VBO (получите его в своём коде).
+local indexData, elemOffset, attrID = object:Upload(vboData, attributeIndex, elemOffset, luaStartIndex, luaFinishIndex)
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+#### Связанные функции
+
+`VBO:Define`
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaVBOImpl.cpp:597](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaVBOImpl.cpp#L597)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---

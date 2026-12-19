@@ -1,10 +1,6 @@
 # Реплеи (демо-файлы) и сохранения
 
-> Источники: `rts/System/LoadSave/demofile.h`, `Demo.{h,cpp}`, `DemoRecorder.{h,cpp}`, `DemoReader.{h,cpp}`,
-> `DemoFileExtension.{h,cpp}`, `rts/Game/PreGame.cpp`, `rts/Game/Game.cpp`, `rts/Net/GameServer.cpp`,
-> `rts/Net/NetCommands.cpp`, `rts/Net/Protocol/NetProtocol.cpp`, `rts/Lua/LuaUnsyncedRead.cpp`,
-> `tools/DemoTool/DemoTool.cpp`, `rts/System/LoadSave/LoadSaveHandler.*`. Pinned commit
-> `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`.
+Страница описывает, как Recoil Engine `2026.11.11` записывает и воспроизводит демо-файлы (`.sdfz`): что хранится в файле, как включается запись на клиенте и сервере, чем реплей отличается от сохранения и какие у формата ограничения. Она нужна, если вы пишете инструмент разбора демо, настраиваете запись матчей или разбираетесь с `DemoFromDemo`/`DemoTool`. Источники — pinned-коммит `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`.
 
 ## 1. Что такое реплей в Recoil
 
@@ -208,4 +204,37 @@ sequenceDiagram
 | Демо-сервер и `Other` | В демо-поток попадают не все пакеты: `GAMEDATA`, `SETPLAYERNUM`, `USER_SPEED`, `INTERNAL_SPEED` отфильтровываются `SendDemoData`, а `StartServerForDemo` выставляет `isfromdemo=1` | `VERIFIED_SOURCE` ([GameServer.cpp:480](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Net/GameServer.cpp#L480), [PreGame.cpp:485](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/PreGame.cpp#L485)) |
 | Тип `CDemo` | `CDemo` содержит `DemoFileHeader` и `demoName`; `CDemoRecorder` и `CDemoReader` — наследники | `VERIFIED_SOURCE` ([Demo.h:15](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/LoadSave/Demo.h#L15)) |
 
-См. также внутреннее описание replay-системы в [../engine-internals/replay-system.md](../engine-internals/replay-system.md).
+## 8. Типичные ошибки
+
+| Симптом | Причина | Что проверить |
+|---|---|---|
+| Демо не открывается после обновления движка | `CheckDemoHeader()` требует совпадения sync-версии в release | Тот же билд движка/мода/карты или `DisableDemoVersionCheck` (осторожно, возможны crash/UB) |
+| Нет файла клиентского демо | `RecordDemo=0` у хоста; либо не хватает прав/каталога `demos/` | `RecordDemo` в start script, `--write-dir`, путь из `GetReplayRecordingFilePath()` |
+| Нет серверного демо | `ServerRecordDemos=false` (default для обычной сборки) | Включите `ServerRecordDemos=true` или используйте `spring-dedicated` (там `dedicatedValue(true)`) |
+| Не получается перемотать реплей | `StartSkip/EndSkip` на клиенте отключены (`#if 0`) | Формат не хранит снапшотов; нужна пересимуляция |
+| Просмотр реплея конфликтует по порту | Просмотр поднимает локальный `CGameServer` | Используйте `--only-local` для параллельного просмотра |
+| Демо после crash повреждено | `demoStreamSize==0`, заголовок не обновлён | `CDemoReader` читает до EOF; проверьте `--header`/`--stats` в `demotool` |
+
+## Связанные материалы
+
+- [Multiplayer: обзор и проверка матча](index.md)
+- [Архитектура multiplayer-матча](architecture.md)
+- [Протокол и сообщения](protocol.md)
+- [Сеть и синхронизация](../networking/index.md)
+- [Детерминизм и отладка desync](../networking/desync.md)
+- [Внутреннее устройство replay-системы](../engine-internals/replay-system.md)
+
+## Следующий шаг
+
+Узнайте, как защищены (и не защищены) сеть и клиент: [Безопасность и античит](security.md).
+
+??? info "Источники и проверка достоверности"
+
+    Утверждения проверены по pinned-коммиту `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00` (`VERIFIED_SOURCE`),
+    если рядом не указан `DOCUMENTED`. Прикладная запись/воспроизведение демо в рамках подготовки не выполнялись
+    (`PARTIAL` для практических сценариев).
+
+    Исходники: `rts/System/LoadSave/demofile.h`, `Demo.{h,cpp}`, `DemoRecorder.{h,cpp}`, `DemoReader.{h,cpp}`,
+    `DemoFileExtension.{h,cpp}`, `rts/Game/PreGame.cpp`, `rts/Game/Game.cpp`, `rts/Net/GameServer.cpp`,
+    `rts/Net/NetCommands.cpp`, `rts/Net/Protocol/NetProtocol.cpp`, `rts/Lua/LuaUnsyncedRead.cpp`,
+    `tools/DemoTool/DemoTool.cpp`, `rts/System/LoadSave/LoadSaveHandler.*`.

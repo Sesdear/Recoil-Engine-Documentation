@@ -11,6 +11,7 @@
 - RmlUi доступен **только в `LuaUI`**; в `LuaMenu`/`LuaRules`/`LuaGaia` таблицы `RmlUi` нет ([`LuaUI.cpp#L152`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUI.cpp#L152)).
 - RML-документ загружается из VFS (`SPRING_VFS_RAW_FIRST`), например `luaui/widgets/my_panel.rml` (файл лежит в `LuaUI/Widgets/my_panel.rml`).
 - RmlUi перехватывает ввод над интерактивными элементами раньше LuaUI; RmlUi рендерится после LuaUI `DrawScreen` ([`Game.cpp#L1588`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/Game.cpp#L1588)).
+- Файлы `.lua`, `.rml` и `.rcss` должны лежать в `LuaUI/Widgets/` (пути внутри `LoadDocument`/`href` — в нижнем регистре, через `/`).
 
 ## Минимальный пример
 
@@ -116,6 +117,8 @@ function widget:Shutdown()
 end
 ```
 
+Виджет получает/создаёт контекст `"shared"`, открывает модель `my_panel_model` (handle сохраняется в `widget.dm` — это обязательно), загружает документ `my_panel.rml` с передачей `widget` для inline-событий, показывает документ и обновляет металл/энергию в `Update`. Метод `TogglePanel` переключает поле `visible`, а `Shutdown` удаляет модель и закрывает документ.
+
 ### `LuaUI/Widgets/my_panel.rml`
 
 ```html
@@ -138,6 +141,8 @@ end
 </body>
 </rml>
 ```
+
+Документ объявляет модель `my_panel_model` на `#panel`; `{{title}}`, `{{metal}}`, `{{energy}}` выводят поля модели, `data-if="visible"` скрывает тело панели при `false`, а кнопка вызывает `widget:TogglePanel()`.
 
 ### `LuaUI/Widgets/my_panel.rcss`
 
@@ -166,6 +171,15 @@ body {
 ```
 
 Файлы `my_panel.rml` и `my_panel.rcss` должны лежать в `LuaUI/Widgets/`; стиль подключается относительно RML-документа (`href="my_panel.rcss"` означает тот же каталог VFS).
+
+## Проверка результата
+
+1. Скопируйте три файла в `LuaUI/Widgets/` игры; убедитесь, что `LuaUI/main.lua` подключает обработчик виджетов (`LuaHandler/handler.lua` или совместимый).
+2. Запустите матч в графическом клиенте с картой; в `infolog.txt` не должно быть ошибок `[my_panel] no RmlUi context`, `failed to open data model` или `failed to load ...`.
+3. В левом верхнем углу появится панель с заголовком `My Panel`, числами `Metal: <число>`, `Energy: <число>`. При изменении ресурсов значения должны обновляться.
+4. Нажмите кнопку `Toggle` — тело панели скрывается/показывается; клик поглощается RmlUi и не должен выбирать юнитов/отдавать приказы в мире.
+5. Проверьте выгрузку виджета (`/luaui reload` или перезагрузка LuaUI): ошибок/утечек модели быть не должно; панель загружается заново.
+6. В `spring-headless` панель не отрисуется: headless не выполняет OpenGL-рендер и не вызывает `DrawScreen`.
 
 ## Пояснение
 
@@ -198,6 +212,26 @@ RmlUi не имеет браузерного default stylesheet: без явны
 - В `Shutdown` вызывайте `ctx:RemoveDataModel(MODEL)` и `doc:Close()`, иначе при перезагрузке отдельного виджета останутся модель/документ.
 - Если несколько виджетов используют контекст `"shared"`, имена data model должны быть уникальными; не закрывайте контекст, если им пользуются другие виджеты.
 
+??? note "Внутреннее устройство движка (C++): RmlUi bindings"
+    - `RmlUi` инициализируется только в LuaUI (`rts/Lua/LuaUI.cpp` L152); `rts/Rml/SolLua/bind/Global.cpp` L142 — `GetContext`/`CreateContext`; `Context.cpp` L407 — `LoadDocument(document_path, widget)`; `Context.cpp` L457 — `OpenDataModel(name, model)` (два Lua-аргумента; `widget` передаётся в `LoadDocument`); `Context.cpp` L339 — доступ к таблице/`DepthState` data model; `DataModel.cpp` L55 — метатаблица присваивания полей и вызов `DirtyVariable`; `Document.cpp` L143/L185 — методы документа (`Show`/`Hide`/`Close`/`ReloadStyleSheet`).
+    - Порядок кадра: `CGame::Draw` вызывает LuaUI `DrawScreen` и затем RmlUi `Context::Render` (`rts/Game/Game.cpp` L1588); ввод RmlUi обрабатывается раньше LuaUI (`rts/Game/UI/MouseHandler.cpp` L343), поэтому интерактивные элементы поглощают клики.
+    - RML-документы читаются через `VFSFileInterface` в режиме `SPRING_VFS_RAW_FIRST` (`rts/Rml/Backends/RmlUi_VFSFileInterface.cpp` L22) — файлы игры в архиве и loose-файлы доступны.
+    - `RmlUi.Context:OpenDataModel` возвращает `RmlUi.SolLuaDataModel<T>` (handle), `RemoveDataModel(name)` удаляет модель; при отсутствии сохранённой ссылки на handle движок может упасть (см. `doc/site/content/docs/guides/getting-started/getting-started-with-rmlui.md#L367`).
+    - Статус: `VERIFIED_SOURCE`.
+
+## Типичные ошибки
+
+| Симптом | Причина | Как проверить и исправить |
+|---|---|---|
+| `[my_panel] no RmlUi context` | `RmlUi` недоступен (запущен не LuaUI/старый билд) или `CreateContext` вернул `nil` | Проверьте, что виджет в `LuaUI/Widgets/` и `RmlUi` присутствует; смотрите `infolog.txt` |
+| `failed to open data model` | Модель с тем же именем уже открыта или неверный вызов | Используйте уникальное имя модели в контексте; проверьте аргументы `OpenDataModel` |
+| `failed to load luaui/widgets/my_panel.rml` | Файл не найден по VFS-пути/неверный регистр, или невалидный XML | Проверьте путь и имя, закройте все теги RML, убедитесь, что файлы лежат в `LuaUI/Widgets/` |
+| Панель не видна | Нет явных правил `display`/размеров/цвета в RCSS или не вызван `doc:Show()` | Задайте стили для `#panel`/`body`, вызовите `Show`; проверьте `visible`/`data-if` |
+| Панель не обновляется | Меняются не поля `dm.*` или не вызывается `__SetDirty` для вложенной таблицы | Обновляйте поля handle в `Update`/`GameFrame`; после изменения вложенной таблицы вызывайте `dm:__SetDirty("key")` |
+| Ошибка при перезагрузке/утечка | В `Shutdown` не вызваны `RemoveDataModel`/`doc:Close` | Освобождайте модель и документ в `Shutdown`, обнуляйте ссылки |
+| Клики по кнопке не работают или проходят в мир | Неверный обработчик/контекст или RmlUi перехватывает ввод | Используйте `onclick="widget:TogglePanel()"` и переданный `widget` в `LoadDocument`; учитывайте приоритет ввода RmlUi |
+| `RmlUi` равен `nil` в LuaRules/LuaMenu | RmlUi доступен только в LuaUI | Перенесите панель в `LuaUI`; из LuaRules передавайте данные через `RulesParam` |
+
 ## Ограничения
 
 - Только `LuaUI`; в других окружениях `RmlUi` нет.
@@ -210,3 +244,7 @@ RmlUi не имеет браузерного default stylesheet: без явны
 
 - [../user-interface/rmlui.md](../user-interface/rmlui.md) · [../user-interface/examples/rml-hud/README.md](../user-interface/examples/rml-hud/README.md) · [../user-interface/examples/gl-hud/README.md](../user-interface/examples/gl-hud/README.md)
 - [../user-interface/hud.md](../user-interface/hud.md) · [../widgets/drawing.md](../widgets/drawing.md) · [custom-resource.md](custom-resource.md)
+
+??? info "Источники и проверка достоверности"
+    - `rts/Lua/LuaUI.cpp` L152; `rts/Rml/SolLua/bind/Global.cpp` L142; `Context.cpp` L339, L407, L457; `DataModel.cpp` L55; `Document.cpp` L143, L185; `rts/Game/Game.cpp` L1588; `rts/Game/UI/MouseHandler.cpp` L343; `rts/Rml/Backends/RmlUi_VFSFileInterface.cpp` L22; `doc/site/content/docs/guides/getting-started/getting-started-with-rmlui.md#L367`.
+    - Статус: `VERIFIED_SOURCE`; пример проверен статически (`luac -p`), в движке не запускался (`PARTIAL`).

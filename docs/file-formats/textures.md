@@ -1,9 +1,25 @@
 # Текстуры: форматы и загрузчики
 
-Фактические загрузчики и форматы изображений Recoil Engine 2026.11.11.
-Практические руководства — в [../textures/index.md](../textures/index.md),
+Страница описывает фактические загрузчики и форматы изображений Recoil
+Engine `2026.11.11`: как `CBitmap::Load`/`Save` обрабатывают `.dds` и
+остальные форматы, как устроены текстурные подсистемы и какие параметры
+влияют на атласы и память. Практические руководства — в
+[../textures/index.md](../textures/index.md),
 [../textures/formats.md](../textures/formats.md),
 [../textures/alpha-and-mipmaps.md](../textures/alpha-and-mipmaps.md).
+
+## Краткая картина
+
+- **DDS** (`.dds`) загружается через `nv_dds` на non-headless сборках; в
+  headless создаётся dummy-битмап 1×1. DDS удобен для сжатых текстур и
+  buildpics.
+- **Остальные форматы** (PNG, TGA, JPG, BMP и т.д.) загружаются через
+  DevIL/OpenIL по содержимому файла.
+- **Сохранение** поддерживает `bmp`, `jpg`, `png`, `tga`, `tif`/`tiff`,
+  `dds`, `pbm`/`pgm`/`ppm`/`pnm`, `hdr`, `raw`; с 2025.01 скриншоты по
+  умолчанию сохраняются в PNG.
+- S3O использует две текстуры (`tex1` — диффуз + teamcolor в альфе, `tex2` —
+  glow/reflectivity/alpha); 3DO — палитровый атлас `unittextures/tatex/`.
 
 ## Загрузка (`CBitmap::Load`)
 
@@ -29,7 +45,8 @@
 - В комментарии к `IsValidImageType` перечислен минимальный список форматов
   DevIL: `IL_PNG, IL_JPG, IL_TGA, IL_DDS, IL_BMP, IL_TIF, IL_HDR, IL_EXR`
   (сам `IsValidImageType` закомментирован; реальная поддержка зависит от
-  сборки DevIL) ([`Bitmap.cpp`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Rendering/Textures/Bitmap.cpp#L375-L385)).
+  сборки DevIL)
+  ([`Bitmap.cpp`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Rendering/Textures/Bitmap.cpp#L375-L385)).
 - **Палитровые изображения:** в коде есть ветка преобразования
   `IL_COLOUR_INDEX` для палитр BGR/RGB/RGBA/BGRA, однако
   `migrating-from-spring.md` утверждает, что палитровые файлы «no longer
@@ -67,7 +84,16 @@
 - **Mipmaps/сжатие/лимиты VRAM:** см. [../textures/limits-vram.md](../textures/limits-vram.md),
   [../textures/texture-atlases.md](../textures/texture-atlases.md).
 
-## Ограничения и диагностика
+## Параметры
+
+| Параметр | Тип | По умолчанию | Назначение | Пример |
+|---|---|---|---|---|
+| `MaxTextureAtlasSizeX` | int | `4096` | Максимальный размер атласа по X (Lua/projectile атласы) | `4096` |
+| `MaxTextureAtlasSizeY` | int | `4096` | Максимальный размер атласа по Y | `4096` |
+| `TextureMemPoolSize` | unsigned | `512` | Размер пула памяти для `Bitmap`; `0` отключает пул | `512` |
+| `--textureatlas` (CLI) | flag | выкл. | Дамп каждого финализированного атласа в `textureatlasN.tga` | `./spring --textureatlas ...` |
+
+## Ограничения
 
 - В `headless` DDS-текстуры не декодируются (dummy), поэтому проверка
   текстур требует обычной сборки.
@@ -78,14 +104,39 @@
 - Пути текстур ищутся в VFS (`CFileHandler`), поэтому регистр/режим VFS и
   наличие файла в архиве игры/зависимостей/base важны — см. [vfs.md](vfs.md).
 
-## Связанные разделы
+## Типичные ошибки
+
+| Симптом | Причина | Как проверить и исправить |
+|---|---|---|
+| В headless текстуры пустые/dummy | DDS в headless не декодируется | Проверяйте текстуры в обычной сборке |
+| `[BMP::Load] invalid bitmap` | Файл битый или формат не поддержан сборкой DevIL | Пересохраните в PNG/TGA/DDS; проверьте `infolog` |
+| Текстура перевёрнута по вертикали (DDS) | `flipDDS` true для путей без `unitpics`; BC7 не переворачивается при загрузке | Учитывайте правило `unitpics`; для BC7 готовьте изображение в нижней ориентации |
+| Отсутствует `tex1` у S3O | Неверный путь/имя файла | Укажите `tex1`/`tex2` или положите в `unittextures/`; warning + dummy — признак проблемы |
+| PNG-скриншот не ожидаемого формата | С 2025.01 PNG — формат скриншотов по умолчанию | Не задавайте старый формат; см. migration |
+| Палитровый PNG/TGA не грузится | В коде есть ветка, но документация миграции говорит, что палитровые файлы не принимаются | Пересохраните в 24/32-битный формат |
+
+## Технические подробности
+
+??? note "Внутреннее устройство движка (C++)"
+    `CBitmap::Load` при `loadDDS` вызывает `ddsimage.load(filename, flipDDS)`
+    (кроме `HEADLESS`, где создаётся dummy через `AllocDummy()`), иначе
+    читает файл через `CFileHandler` и вызывает `ilLoadL`/`ilConvertImage`.
+    `CBitmap::Save` для сжатых DDS вызывает `ddsimage.save`, для остальных —
+    переворачивает копию по Y, пишет через DevIL (`SaveToFile`) с удалением
+    старого файла и логированием. `CTextureAtlas` ограничивает размер
+    значением `globalRendering->maxTextureSize` и `MaxTextureAtlasSizeX/Y`,
+    использует один из аллокаторов (`Legacy`, `Quadtree`, `Row`, `MultiPage`).
+
+??? info "Источники и проверка достоверности"
+    Исходники pinned commit: `rts/Rendering/Textures/Bitmap.cpp/.h`,
+    `nv_dds.cpp/.h`, `S3OTextureHandler.cpp`, `3DOTextureHandler.cpp`,
+    `TextureAtlas.cpp`, `rts/Rendering/Fonts/*`,
+    `rts/System/SpringApp.cpp`. Статусы: `VERIFIED_SOURCE` для DDS/DevIL и
+    `PARTIAL` для форматов, зависящих от сборки DevIL/документации.
+
+## Связанные материалы
 
 - [index.md](index.md), [models.md](models.md), [shaders-and-fonts.md](shaders-and-fonts.md)
 - [../textures/index.md](../textures/index.md), [../textures/formats.md](../textures/formats.md)
+- [../configuration/springsettings.md](../configuration/springsettings.md)
 - [../performance/level1-content.md](../performance/level1-content.md)
-
-## Источники
-
-`rts/Rendering/Textures/Bitmap.cpp/.h`, `nv_dds.cpp/.h`, `S3OTextureHandler.cpp`,
-`3DOTextureHandler.cpp`, `TextureAtlas.cpp`, `rts/Rendering/Fonts/*`,
-`rts/System/SpringApp.cpp`.

@@ -2,13 +2,15 @@
 
 **Статус:** `VERIFIED_SOURCE` по `GL/SceneTarget.*`, `GL/DisplayTransforms.h`, `DisplayCurves.glsl`, `DisplayFS.glsl`, `Game.cpp`, `LuaUnsyncedRead/Ctrl.cpp`; в движке не запускалось (`PARTIAL`).
 
+Страница описывает встроенный постпроцессинг Recoil: опциональный HDR Scene Target и единственный display pass (tone mapping, exposure, dither, sRGB). Здесь же — как сделать собственный экранный эффект и какие ограничения есть у `DisplayBoundary` и `DrawSceneDisplay`.
+
 ## Что реально есть в движке
 
-В `2026.11.11` встроенный постпроцессинг ограничен **опциональным HDR Scene Target + одним display pass** (tone mapping/exposure/dither/sRGB). Нет встроенных bloom, SSAO, FXAA, motion blur, DoF, lens flare, chromatic aberration и т.п. — в исходниках `Rendering/` и `shaders/GLSL` таких проходов нет (есть `DisplayFS.glsl`, `DisplayCurves.glsl`, `SceneDepthCopyFS.glsl`). Пользовательские эффекты можно делать через `DrawScreenEffects`/`DrawScreenPost` с `gl.RenderToTexture`/FBO и собственными шейдерами.
+В `2026.11.11` встроенный постпроцессинг ограничен **опциональным HDR Scene Target + одним display pass** (tone mapping/exposure/dither/sRGB). Нет встроенных bloom, SSAO, FXAA, motion blur, DoF, lens flare, chromatic aberration и т. п. — в исходниках `Rendering/` и `shaders/GLSL` таких проходов нет (есть `DisplayFS.glsl`, `DisplayCurves.glsl`, `SceneDepthCopyFS.glsl`). Пользовательские эффекты можно делать через `DrawScreenEffects`/`DrawScreenPost` с `gl.RenderToTexture`/FBO и собственными шейдерами.
 
 ## Конфигурация Scene Target
 
-`CONFIG`-параметры ([SceneTarget.cpp:19-26](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Rendering/GL/SceneTarget.cpp#L19-L26)):
+`CONFIG`-параметры:
 
 | Параметр | Default | Значения |
 | --- | --- | --- |
@@ -26,21 +28,28 @@
 - `CSceneTarget::BeginFrame()` в начале мира: читает конфиги, при `hdr` создаёт/пересоздаёт FBO (color + depth/stencil + R8 tone map mask; при MSAA окна — multisampled RBO + resolve FBO/текстуры), биндит его, очищает tone map mask и включает `worldPhase`.
 - Если `SceneTarget=direct` (default) — `sceneFBO=0`, `worldPhase=false`, `Present` ничего не делает.
 - При `hdr` `CGame::Draw` после `worldDrawer.Draw()` вызывает `sceneTarget.Present(Boundary::AfterWorld)`; если `DisplayBoundary=after-screen-effects`, display pass откладывается до `Present(AfterScreenEffects)` после `DrawScreenEffects`.
-- `Present()`: resolve MSAA (color и mask), bind окно, вызывает call-in `DrawSceneDisplay`; если игра вернула `true` (сама нарисовала display pass) — движок свой pass не делает (`info.displayPass="game"`), иначе `DrawDisplayPass()` (`info.displayPass="engine"`). Затем копирует depth/stencil в окно (blit для d24s8; шейдер `SceneDepthCopyFS.glsl` для d32fs8/если blit не сработал; stencil в этом случае теряется).
-- Display pass shader: вершинный `FullscreenTriangleVS.glsl` (fullscreen triangle), фрагментный = `DisplayCurves.glsl` + `DisplayFS.glsl` (конкатенация при загрузке, т.к. у загрузчика шейдеров нет `#include`). `DisplayFS.glsl`:
+- `Present()`: resolve MSAA (color и mask), bind окно, вызывает call-in `DrawSceneDisplay`; если игра вернула `true` (сама нарисовала display pass) — движок свой pass не делает (`info.displayPass="game"`), иначе `DrawDisplayPass()` (`info.displayPass="engine"`). Затем копирует depth/stencil в окно (blit для `d24s8`; шейдер `SceneDepthCopyFS.glsl` для `d32fs8`/если blit не сработал; stencil в этом случае теряется).
+- Display pass shader: вершинный `FullscreenTriangleVS.glsl` (fullscreen triangle), фрагментный = `DisplayCurves.glsl` + `DisplayFS.glsl` (конкатенация при загрузке, т. к. у загрузчика шейдеров нет `#include`). `DisplayFS.glsl`:
   - для `legacy`: `fragColor = stored` (без изменений);
   - при `useSceneMask=1` и `mask < 0.5`: `fragColor = stored` (пиксели без маски не тонируются);
   - иначе: `lin = SRGBDecode(stored.rgb) * exposureLinear`; `ApplyDisplayCurve(lin, transform)`; `DitherDisplay(..., ditherAmount)`; `fragColor = vec4(out, stored.a)`.
-  ([DisplayFS.glsl](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/cont/base/springcontent/shaders/GLSL/DisplayFS.glsl), [SceneTarget.cpp:608-630](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Rendering/GL/SceneTarget.cpp#L608-L630)).
-- Кривые и CPU-референс синхронизированы: `DisplayTransforms.h` содержит эталонные функции (Khronos PBR Neutral, AgX, ACES Narkowicz, ACES Hill, Hable, Uchimura, Reinhard, Reinhard-Jodie, Filmic Hejl, Unreal-like Filmic toe/shoulder, BAR custom, legacy, linear-debug) и `Display::ApplyDisplayPass`; `DisplayCurves.glsl` — их GPU-реализация; `filmic-hejl`/`filmic-toe-shoulder` уже включают sRGB-encode (в отличие от остальных, где encode применяется после кривой) ([DisplayTransforms.h:1-40](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Rendering/GL/DisplayTransforms.h#L1-L40), [DisplayCurves.glsl:248-263](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/cont/base/springcontent/shaders/GLSL/DisplayCurves.glsl#L248-L263)).
-- `Spring.TestDisplayTransforms()` запускает GPU-тест 0..64 яркостной рампы по всем кривым и сравнивает с CPU-эталоном; возвращает таблицу `{ran, pass, samples, maxError, worstTransform, failure}` ([LuaUnsyncedRead.cpp:2988-3007](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L2988-L3007)).
-- `Spring.GetSceneTargetInfo()` возвращает таблицу с полями `requested`, `active` (`"direct"`/`"hdr"`), `fallback`, `colorFormat`, `depthFormat`, `requestedDepthFormat`, `displayTransform`, `boundary`, `dither`, `displayPass`, `depthCopy` (`"blit"`/`"shader"`/`"none"`), `stencilCopied`, `width`, `height`, `samples`, `revision`, `allocationFailures`, `exposureEV`, `exposureLinear` ([LuaUnsyncedRead.cpp:2942-2969](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L2942-L2969)).
+- Кривые и CPU-референс синхронизированы: `DisplayTransforms.h` содержит эталонные функции (Khronos PBR Neutral, AgX, ACES Narkowicz, ACES Hill, Hable, Uchimura, Reinhard, Reinhard-Jodie, Filmic Hejl, Unreal-like Filmic toe/shoulder, BAR custom, legacy, linear-debug) и `Display::ApplyDisplayPass`; `DisplayCurves.glsl` — их GPU-реализация; `filmic-hejl`/`filmic-toe-shoulder` уже включают sRGB-encode (в отличие от остальных, где encode применяется после кривой).
+- `Spring.TestDisplayTransforms()` запускает GPU-тест 0..64 яркостной рампы по всем кривым и сравнивает с CPU-эталоном; возвращает таблицу `{ran, pass, samples, maxError, worstTransform, failure}`.
+- `Spring.GetSceneTargetInfo()` возвращает таблицу с полями `requested`, `active` (`"direct"`/`"hdr"`), `fallback`, `colorFormat`, `depthFormat`, `requestedDepthFormat`, `displayTransform`, `boundary`, `dither`, `displayPass`, `depthCopy` (`"blit"`/`"shader"`/`"none"`), `stencilCopied`, `width`, `height`, `samples`, `revision`, `allocationFailures`, `exposureEV`, `exposureLinear`.
+
+Пример проверки настроек в игре:
+
+```lua
+local info = Spring.GetSceneTargetInfo()
+Spring.Echo("SceneTarget:", info.requested, "->", info.active,
+    "fallback:", tostring(info.fallback), "displayPass:", info.displayPass)
+```
 
 ## Tone map mask и `DrawSceneDisplay`
 
 - При `SceneTarget=hdr` scene FBO имеет второй color attachment — `R8` маску (`GL_COLOR_ATTACHMENT1`), очищается каждый кадр. `gl.SceneTargetToneMapMask(enable)` включает/выключает запись в маску (draw buffers 0 и 1) для последующих розыгрышей (возвращает `true`, если маска реально пишется — только пока bound scene FBO в world phase); при включённой записи фрагментные шейдеры **обязаны** писать во второй выход `layout(location = 1) out float/vec4` (1 = scene-linear, tone map; 0 = display-referred). `layout(location = 0)` — основной цвет.
 - Встроенные шейдеры движка (модели/карта/частицы) при `SceneTarget=hdr`? Основной display pass использует `useSceneMask=1`: тонируются только пиксели с mask >= 0.5; пиксели без маски выводятся как stored. Пользовательские `DrawScreenEffects`-виджеты, рисующие через `gl.RenderToTexture`/шейдеры в окно (`after-world`), автоматически не тонируются.
-- `DrawSceneDisplay` callin (параметры/ожидания — в `inventory/lua-api.json` и [Lua API](../lua-api/index.md)): если `SceneTarget=hdr`, движок после resolve вызывает его; вернуть `true` — движок не рисует свой display pass. Внутри можно использовать `$scene_color`, `$scene_depth`, `$scene_tonemap_mask` и собственный полноэкранный шейдер/VAO для своей кривой/эффектов (bloom и т.п. — самостоятельно); после возврата из call-in движок всё равно вызывает `CopyDepthToWindow()`.
+- `DrawSceneDisplay` callin: если `SceneTarget=hdr`, движок после resolve вызывает его; вернуть `true` — движок не рисует свой display pass. Внутри можно использовать `$scene_color`, `$scene_depth`, `$scene_tonemap_mask` и собственный полноэкранный шейдер/VAO для своей кривой/эффектов (bloom и т. п. — самостоятельно); после возврата из call-in движок всё равно вызывает `CopyDepthToWindow()`.
 - `$scene_color` — `GL_TEXTURE_2D` цвета сцены (sRGB-encoded, может >1.0; формат `SceneColorFormat`), `$scene_depth` — `GL_TEXTURE_2D` depth/stencil (sampler2D depth в [0,1]), `$scene_tonemap_mask` — R8 (при MSAA — resolve-копия после display pass); при `SceneTarget=direct` текстуры могут быть 0.
 
 ## Deferred / GBuffer (не путать с display pass)
@@ -100,6 +109,18 @@ end
 - `DrawSceneDisplay` вызывается только при `SceneTarget=hdr`; если он возвращает `true`, Lua отвечает за tone mapping/exposure/dither и запись всех пикселей окна; копирование depth/stencil в окно движок выполняет сам после call-in.
 - `SceneTargetForceFailure` — только для тестов; не используйте в игре.
 
+## Типичные ошибки
+
+| Симптом | Причина | Как исправить |
+| --- | --- | --- |
+| `$scene_color` пустая/нулевая | `SceneTarget=direct` | Включить `SceneTarget=hdr` |
+| Эффект в `DrawScreenEffects` не тонируется | `DisplayBoundary=after-world` | Переключить на `after-screen-effects` или использовать `DrawSceneDisplay` |
+| HUD стал слишком тёмным/ярким после HDR | HUD рисуется после display pass | Учитывать порядок фаз; для HUD использовать отдельные настройки/эффекты |
+| `DrawSceneDisplay` не вызывается | `SceneTarget != hdr` или движок не дошёл до `Present` | Проверить `GetSceneTargetInfo().active` |
+| `gl.SceneTargetToneMapMask` возвращает false | Вызов вне world phase/не привязан scene FBO | Вызывать внутри мира после `BeginFrame` |
+| Свой эффект ломает картинку | Не восстановлены FBO/viewport/blend | Использовать `gl.ActiveFBO`, восстанавливать состояние |
+| Тест `TestDisplayTransforms` не проходит | Драйвер/точность GPU или несоответствие кривой | Проверить `pass`/`maxError`/`worstTransform` в результате |
+
 ## Связанные разделы
 
 - [Пайплайн](pipeline.md)
@@ -107,3 +128,25 @@ end
 - [OpenGL API](opengl-api.md)
 - [Текстуры: ссылочные строки](../textures/texture-reference-strings.md)
 - [Lua API: Spring.GetSceneTargetInfo / TestDisplayTransforms](../lua-api/namespaces/spring.md)
+- [Lua API: обзор](../lua-api/index.md)
+- [Проект 22: пользовательский шейдер](../projects/22-custom-shader.md)
+
+## Следующий шаг
+
+Разберитесь с освещением и тенями: [Свет, тени и динамические источники](lights-shadows.md).
+
+??? note "Внутреннее устройство движка (C++)"
+    - `CSceneTarget` (`GL/SceneTarget.cpp`): конфиги (`#L19-L26`), `BeginFrame`, `Present`, `DrawDisplayPass` (`#L608-L630`), `SceneTargetInfo`.
+    - `DisplayTransforms.h:1-40`, `DisplayCurves.glsl:248-263`, `DisplayFS.glsl`, `FullscreenTriangleVS.glsl`, `SceneDepthCopyFS.glsl`.
+    - `LuaUnsyncedRead.cpp:2942-3007` — `GetSceneTargetInfo`/`TestDisplayTransforms`.
+    - Копирование depth/stencil: blit для `d24s8`, шейдер `SceneDepthCopyFS.glsl` для `d32fs8`.
+
+??? info "Источники и проверка достоверности"
+    - [SceneTarget.cpp:19-26](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Rendering/GL/SceneTarget.cpp#L19-L26), [SceneTarget.cpp:608-630](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Rendering/GL/SceneTarget.cpp#L608-L630)
+    - [DisplayTransforms.h:1-40](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Rendering/GL/DisplayTransforms.h#L1-L40), [DisplayCurves.glsl:248-263](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/cont/base/springcontent/shaders/GLSL/DisplayCurves.glsl#L248-L263), [DisplayFS.glsl](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/cont/base/springcontent/shaders/GLSL/DisplayFS.glsl)
+    - [Game.cpp](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/Game.cpp), [LuaUnsyncedRead.cpp:2942-3007](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L2942-L3007), [LuaUnsyncedCtrl.cpp](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedCtrl.cpp)
+    - Статус `VERIFIED_SOURCE`; в движке не запускалось (`PARTIAL`).
+
+    - Дополнительные ссылки на исходники (pinned):
+      - [rts/Lua/LuaUnsyncedRead.cpp#L2942-L2969](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L2942-L2969)
+      - [rts/Lua/LuaUnsyncedRead.cpp#L2988-L3007](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L2988-L3007)

@@ -15,24 +15,49 @@ Lua API RmlUi (Sol2 bindings), доступно только в `LuaUI`. См. [
 
 **метод** · **VERIFIED_SOURCE**
 
+#### Сигнатура
+
 ```lua
 RmlUi.ElementForm:Submit(name: string?, value: string?) -> nil
 ```
 
-**Параметры**
+#### Аргументы
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `name` | `string?` | нет | — |  |
-| 2 | `value` | `string?` | нет | — |  |
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `name` | `string?` | нет | — |  |
+| `value` | `string?` | нет | — |  |
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-**Контексты:** LuaUI
+#### Возвращаемые значения
 
-**Источник:** [rts/Rml/SolLua/bind/ElementForm.cpp:166](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Rml/SolLua/bind/ElementForm.cpp#L166)
+Не возвращает значений (`nil`).
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+#### Контекст выполнения
+
+- **Доступно в контекстах:** LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
+
+#### Ограничения и примечания
+
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+-- object — экземпляр объекта RmlUi.ElementForm (получите его в своём коде).
+object:Submit(name, value)
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Rml/SolLua/bind/ElementForm.cpp:166](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Rml/SolLua/bind/ElementForm.cpp#L166)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -40,21 +65,46 @@ RmlUi.ElementForm:Submit(name: string?, value: string?) -> nil
 
 **метод** · **VERIFIED_SOURCE**
 
+#### Сигнатура
+
 ```lua
 RmlUi.ElementFormControlInput:GetSelection() -> any selection_start
 ```
 
-**Возвращаемые значения**
+#### Аргументы
+
+Функция не принимает аргументов (кроме неявного `self` для методов).
+
+#### Возвращаемые значения
 
 | Тип | Имя | Описание |
 |---|---|---|
 | `any` | `selection_start` | The first character selected; selection_end The first character *after* the selection; selected_text The selected text. |
 
-**Контексты:** LuaUI
+#### Контекст выполнения
 
-**Источник:** [rts/Rml/SolLua/bind/ElementForm.cpp:217](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Rml/SolLua/bind/ElementForm.cpp#L217)
+- **Доступно в контекстах:** LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+#### Ограничения и примечания
+
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+-- object — экземпляр объекта RmlUi.ElementFormControlInput (получите его в своём коде).
+local selection_start = object:GetSelection()
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Rml/SolLua/bind/ElementForm.cpp:217](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Rml/SolLua/bind/ElementForm.cpp#L217)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -62,15 +112,44 @@ RmlUi.ElementFormControlInput:GetSelection() -> any selection_start
 
 **метод** · **VERIFIED_SOURCE**
 
+#### Сигнатура
+
 ```lua
 RmlUi.ElementFormControlInput:Select() -> nil
 ```
 
-**Контексты:** LuaUI
+#### Аргументы
 
-**Источник:** [rts/Rml/SolLua/bind/ElementForm.cpp:205](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Rml/SolLua/bind/ElementForm.cpp#L205)
+Функция не принимает аргументов (кроме неявного `self` для методов).
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+#### Возвращаемые значения
+
+Не возвращает значений (`nil`).
+
+#### Контекст выполнения
+
+- **Доступно в контекстах:** LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
+
+#### Ограничения и примечания
+
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+-- object — экземпляр объекта RmlUi.ElementFormControlInput (получите его в своём коде).
+object:Select()
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Rml/SolLua/bind/ElementForm.cpp:205](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Rml/SolLua/bind/ElementForm.cpp#L205)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -78,24 +157,49 @@ RmlUi.ElementFormControlInput:Select() -> nil
 
 **метод** · **VERIFIED_SOURCE**
 
+#### Сигнатура
+
 ```lua
 RmlUi.ElementFormControlInput:SetSelection(selection_start: integer, selection_end: integer) -> nil
 ```
 
-**Параметры**
+#### Аргументы
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `selection_start` | `integer` | да | — | The first character to be selected. |
-| 2 | `selection_end` | `integer` | да | — | The first character *after* the selection. |
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `selection_start` | `integer` | да | — | The first character to be selected. |
+| `selection_end` | `integer` | да | — | The first character *after* the selection. |
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-**Контексты:** LuaUI
+#### Возвращаемые значения
 
-**Источник:** [rts/Rml/SolLua/bind/ElementForm.cpp:210](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Rml/SolLua/bind/ElementForm.cpp#L210)
+Не возвращает значений (`nil`).
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+#### Контекст выполнения
+
+- **Доступно в контекстах:** LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
+
+#### Ограничения и примечания
+
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+-- object — экземпляр объекта RmlUi.ElementFormControlInput (получите его в своём коде).
+object:SetSelection(selection_start, selection_end)
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Rml/SolLua/bind/ElementForm.cpp:210](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Rml/SolLua/bind/ElementForm.cpp#L210)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -103,24 +207,49 @@ RmlUi.ElementFormControlInput:SetSelection(selection_start: integer, selection_e
 
 **метод** · **VERIFIED_SOURCE**
 
+#### Сигнатура
+
 ```lua
 RmlUi.ElementFormControlSelect:Add(element: RmlUi.Element, before: integer?) -> nil
 ```
 
-**Параметры**
+#### Аргументы
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `element` | `RmlUi.Element` | да | — |  |
-| 2 | `before` | `integer?` | нет | — |  |
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `element` | `RmlUi.Element` | да | — |  |
+| `before` | `integer?` | нет | — |  |
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-**Контексты:** LuaUI
+#### Возвращаемые значения
 
-**Источник:** [rts/Rml/SolLua/bind/ElementForm.cpp:263](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Rml/SolLua/bind/ElementForm.cpp#L263)
+Не возвращает значений (`nil`).
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+#### Контекст выполнения
+
+- **Доступно в контекстах:** LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
+
+#### Ограничения и примечания
+
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+-- object — экземпляр объекта RmlUi.ElementFormControlSelect (получите его в своём коде).
+object:Add(element, before)
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Rml/SolLua/bind/ElementForm.cpp:263](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Rml/SolLua/bind/ElementForm.cpp#L263)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -128,23 +257,48 @@ RmlUi.ElementFormControlSelect:Add(element: RmlUi.Element, before: integer?) -> 
 
 **метод** · **VERIFIED_SOURCE**
 
+#### Сигнатура
+
 ```lua
 RmlUi.ElementFormControlSelect:Remove(index: integer) -> nil
 ```
 
-**Параметры**
+#### Аргументы
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `index` | `integer` | да | — |  |
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `index` | `integer` | да | — |  |
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-**Контексты:** LuaUI
+#### Возвращаемые значения
 
-**Источник:** [rts/Rml/SolLua/bind/ElementForm.cpp:273](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Rml/SolLua/bind/ElementForm.cpp#L273)
+Не возвращает значений (`nil`).
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+#### Контекст выполнения
+
+- **Доступно в контекстах:** LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
+
+#### Ограничения и примечания
+
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+-- object — экземпляр объекта RmlUi.ElementFormControlSelect (получите его в своём коде).
+object:Remove(index)
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Rml/SolLua/bind/ElementForm.cpp:273](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Rml/SolLua/bind/ElementForm.cpp#L273)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -152,15 +306,44 @@ RmlUi.ElementFormControlSelect:Remove(index: integer) -> nil
 
 **метод** · **VERIFIED_SOURCE**
 
+#### Сигнатура
+
 ```lua
 RmlUi.ElementFormControlSelect:RemoveAll() -> nil
 ```
 
-**Контексты:** LuaUI
+#### Аргументы
 
-**Источник:** [rts/Rml/SolLua/bind/ElementForm.cpp:278](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Rml/SolLua/bind/ElementForm.cpp#L278)
+Функция не принимает аргументов (кроме неявного `self` для методов).
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+#### Возвращаемые значения
+
+Не возвращает значений (`nil`).
+
+#### Контекст выполнения
+
+- **Доступно в контекстах:** LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
+
+#### Ограничения и примечания
+
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+-- object — экземпляр объекта RmlUi.ElementFormControlSelect (получите его в своём коде).
+object:RemoveAll()
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Rml/SolLua/bind/ElementForm.cpp:278](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Rml/SolLua/bind/ElementForm.cpp#L278)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -168,21 +351,46 @@ RmlUi.ElementFormControlSelect:RemoveAll() -> nil
 
 **метод** · **VERIFIED_SOURCE**
 
+#### Сигнатура
+
 ```lua
 RmlUi.ElementFormControlTextArea:GetSelection() -> any selection_start
 ```
 
-**Возвращаемые значения**
+#### Аргументы
+
+Функция не принимает аргументов (кроме неявного `self` для методов).
+
+#### Возвращаемые значения
 
 | Тип | Имя | Описание |
 |---|---|---|
 | `any` | `selection_start` | The first character selected; selection_end The first character *after* the selection; selected_text The selected text. |
 
-**Контексты:** LuaUI
+#### Контекст выполнения
 
-**Источник:** [rts/Rml/SolLua/bind/ElementForm.cpp:313](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Rml/SolLua/bind/ElementForm.cpp#L313)
+- **Доступно в контекстах:** LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+#### Ограничения и примечания
+
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+-- object — экземпляр объекта RmlUi.ElementFormControlTextArea (получите его в своём коде).
+local selection_start = object:GetSelection()
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Rml/SolLua/bind/ElementForm.cpp:313](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Rml/SolLua/bind/ElementForm.cpp#L313)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -190,15 +398,44 @@ RmlUi.ElementFormControlTextArea:GetSelection() -> any selection_start
 
 **метод** · **VERIFIED_SOURCE**
 
+#### Сигнатура
+
 ```lua
 RmlUi.ElementFormControlTextArea:Select() -> nil
 ```
 
-**Контексты:** LuaUI
+#### Аргументы
 
-**Источник:** [rts/Rml/SolLua/bind/ElementForm.cpp:301](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Rml/SolLua/bind/ElementForm.cpp#L301)
+Функция не принимает аргументов (кроме неявного `self` для методов).
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+#### Возвращаемые значения
+
+Не возвращает значений (`nil`).
+
+#### Контекст выполнения
+
+- **Доступно в контекстах:** LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
+
+#### Ограничения и примечания
+
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+-- object — экземпляр объекта RmlUi.ElementFormControlTextArea (получите его в своём коде).
+object:Select()
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Rml/SolLua/bind/ElementForm.cpp:301](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Rml/SolLua/bind/ElementForm.cpp#L301)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -206,24 +443,49 @@ RmlUi.ElementFormControlTextArea:Select() -> nil
 
 **метод** · **VERIFIED_SOURCE**
 
+#### Сигнатура
+
 ```lua
 RmlUi.ElementFormControlTextArea:SetSelection(selection_start: integer, selection_end: integer) -> nil
 ```
 
-**Параметры**
+#### Аргументы
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `selection_start` | `integer` | да | — | The first character to be selected. |
-| 2 | `selection_end` | `integer` | да | — | The first character *after* the selection. |
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `selection_start` | `integer` | да | — | The first character to be selected. |
+| `selection_end` | `integer` | да | — | The first character *after* the selection. |
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-**Контексты:** LuaUI
+#### Возвращаемые значения
 
-**Источник:** [rts/Rml/SolLua/bind/ElementForm.cpp:306](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Rml/SolLua/bind/ElementForm.cpp#L306)
+Не возвращает значений (`nil`).
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+#### Контекст выполнения
+
+- **Доступно в контекстах:** LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
+
+#### Ограничения и примечания
+
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+-- object — экземпляр объекта RmlUi.ElementFormControlTextArea (получите его в своём коде).
+object:SetSelection(selection_start, selection_end)
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Rml/SolLua/bind/ElementForm.cpp:306](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Rml/SolLua/bind/ElementForm.cpp#L306)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -231,23 +493,48 @@ RmlUi.ElementFormControlTextArea:SetSelection(selection_start: integer, selectio
 
 **метод** · **VERIFIED_SOURCE**
 
+#### Сигнатура
+
 ```lua
 RmlUi.ElementTabSet:RemoveTab(index: integer) -> nil
 ```
 
-**Параметры**
+#### Аргументы
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `index` | `integer` | да | — |  |
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `index` | `integer` | да | — |  |
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-**Контексты:** LuaUI
+#### Возвращаемые значения
 
-**Источник:** [rts/Rml/SolLua/bind/ElementDerived.cpp:78](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Rml/SolLua/bind/ElementDerived.cpp#L78)
+Не возвращает значений (`nil`).
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+#### Контекст выполнения
+
+- **Доступно в контекстах:** LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
+
+#### Ограничения и примечания
+
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+-- object — экземпляр объекта RmlUi.ElementTabSet (получите его в своём коде).
+object:RemoveTab(index)
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Rml/SolLua/bind/ElementDerived.cpp:78](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Rml/SolLua/bind/ElementDerived.cpp#L78)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -255,26 +542,53 @@ RmlUi.ElementTabSet:RemoveTab(index: integer) -> nil
 
 **метод** · **VERIFIED_SOURCE**
 
+**Назначение.**
+
+Sets the contents of a panel to the RML content rml. If index is out-of-bounds, a new panel will be added at the end.
+
+#### Сигнатура
+
 ```lua
 RmlUi.ElementTabSet:SetPanel(index: integer, rml: string) -> nil
 ```
 
-Sets the contents of a panel to the RML content rml. If index is out-of-bounds, a new panel will be added at the end.
+#### Аргументы
 
-**Параметры**
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `index` | `integer` | да | — |  |
+| `rml` | `string` | да | — |  |
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `index` | `integer` | да | — |  |
-| 2 | `rml` | `string` | да | — |  |
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+#### Возвращаемые значения
 
-**Контексты:** LuaUI
+Не возвращает значений (`nil`).
 
-**Источник:** [rts/Rml/SolLua/bind/ElementDerived.cpp:63](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Rml/SolLua/bind/ElementDerived.cpp#L63)
+#### Контекст выполнения
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- **Доступно в контекстах:** LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
+
+#### Ограничения и примечания
+
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+-- object — экземпляр объекта RmlUi.ElementTabSet (получите его в своём коде).
+object:SetPanel(index, rml)
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Rml/SolLua/bind/ElementDerived.cpp:63](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Rml/SolLua/bind/ElementDerived.cpp#L63)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -282,25 +596,52 @@ Sets the contents of a panel to the RML content rml. If index is out-of-bounds, 
 
 **метод** · **VERIFIED_SOURCE**
 
+**Назначение.**
+
+Sets the contents of a tab to the RML content rml. If index is out-of-bounds, a new tab will be added at the end.
+
+#### Сигнатура
+
 ```lua
 RmlUi.ElementTabSet:SetTab(index: integer, rml: string) -> nil
 ```
 
-Sets the contents of a tab to the RML content rml. If index is out-of-bounds, a new tab will be added at the end.
+#### Аргументы
 
-**Параметры**
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `index` | `integer` | да | — |  |
+| `rml` | `string` | да | — |  |
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `index` | `integer` | да | — |  |
-| 2 | `rml` | `string` | да | — |  |
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+#### Возвращаемые значения
 
-**Контексты:** LuaUI
+Не возвращает значений (`nil`).
 
-**Источник:** [rts/Rml/SolLua/bind/ElementDerived.cpp:70](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Rml/SolLua/bind/ElementDerived.cpp#L70)
+#### Контекст выполнения
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- **Доступно в контекстах:** LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
+
+#### Ограничения и примечания
+
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+-- object — экземпляр объекта RmlUi.ElementTabSet (получите его в своём коде).
+object:SetTab(index, rml)
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Rml/SolLua/bind/ElementDerived.cpp:70](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Rml/SolLua/bind/ElementDerived.cpp#L70)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---

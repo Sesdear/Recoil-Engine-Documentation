@@ -1,5 +1,7 @@
 # Распад конструкций (construction decay)
 
+Страница объясняет, что происходит с недостроенным нанофреймом, если строитель перестал вливать в него build power: как настроить `constructionDecay` в `gamedata/modrules.lua`, как считается распад, чем он отличается от отмены на фабрике и какие Lua-call-in'ы его отслеживают. Практические настройки и пример идут первыми, C++-подробности и источники — в закрытых блоках.
+
 **Статус:** `VERIFIED_SOURCE` (Recoil Engine `2026.11.11`, commit `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`). Механизм описан по `ModInfo.cpp`, `Unit.cpp` и `LuaConstGame.cpp`.
 
 ## Настройка в `gamedata/modrules.lua`
@@ -104,8 +106,65 @@ end
 
 > В примере намеренно нет попытки «подлечить» нанофрейм: в Lua API нет функции прямого добавления build power (`AddBuildPower` не экспортирован), а `Spring.SetUnitHealth` меняет здоровье, но не `buildProgress` (см. [repair-reclaim-assist.md](repair-reclaim-assist.md)). Чтобы остановить распад, нужно назначить строителя/фабрику или `CMD_WAIT` на активную стройку.
 
-## Связанные разделы
+## Описание параметров
 
-- [index.md](index.md) — общий пайплайн строительства.
+| Параметр | Тип | По умолчанию | Назначение | Пример использования |
+|---|---|---|---|---|
+| `construction.constructionDecay` | bool | `true` | Включает распад недостроенных объектов | `constructionDecay = true` |
+| `construction.constructionDecayTime` | number (секунды в `modrules.lua`) | `6.66` с (`199` кадров) | Задержка перед началом распада после последнего build power | `constructionDecayTime = 10` |
+| `construction.constructionDecaySpeed` | number | `0.03` | Скорость распада (`buildDecay = 1 / (buildTime * speed)`) | `constructionDecaySpeed = 0.01` |
+| `construction.insertBuiltUnitMoveCommand` | bool | `true` | Добавлять `CMD_MOVE` при выпуске наземного юнита | `false` |
+| `construction.useYardmapsForQueuedBuildOverlap` | bool | `false` | Проверять пересечение очередей по yardmap | `true` |
+| `Game.constructionDecay` | bool | — | Lua-чтение настройки (только чтение) | `if Game.constructionDecay then ... end` |
+| `Game.constructionDecayTime` | int (кадры) | `199` | Lua-чтение времени в кадрах | `frame > Game.constructionDecayTime` |
+| `Game.constructionDecaySpeed` | number | `0.03` | Lua-чтение скорости | `Game.constructionDecaySpeed` |
+| `Game.envDamageTypes.ConstructionDecay` | int | — | Код урона при смерти от распада | `-Game.envDamageTypes.ConstructionDecay` |
+
+## Проверка в игре
+
+1. Поставьте строителем здание с заметным `buildTime` (например, `buildTime = 300`) и дайте ему немного построить.
+2. Отведите строителя (`CMD_MOVE` или `CMD_STOP`) и ждите: в течение `constructionDecayTime` (около 6.66 с по умолчанию) нанофрейм стоит, затем начинает терять здоровье/прогресс и исчезает.
+3. В `infolog.txt`/UI проверьте, что вызывается `UnitConstructionDecayed`, а `UnitRulesParam` `decaySince`/`decayPart` обновляются; при исчезновении нанофрейма металл частично возвращается команде.
+4. Для проверки `CMD.WAIT`: во время стройки отправьте `CMD.WAIT` (или `SHIFT`-очередь фабрики с `WAIT`) и убедитесь, что нанофрейм не распадается дольше `constructionDecayTime`, пока стоит в очереди.
+5. Попробуйте отключить распад через `constructionDecay = false` в `modrules.lua` и перезапустить игру: нанофрейм должен оставаться без изменений неограниченно долго.
+
+## Типичные ошибки
+
+| Симптом | Причина | Как проверить и исправить |
+|---|---|---|
+| Нанофрейм распадается мгновенно | В `modrules.lua` задано `constructionDecaySpeed <= 0` или очень большое `buildTime`/маленькое время | Проверьте `Game.constructionDecaySpeed`; при `<= 0` делитель зажимается к `0.001` и `buildDecay` становится огромным |
+| Нанофрейм не распадается после отмены `CMD_STOP` у фабрики | Фабрика не оставляет нанофрейм: `CFactory::StopBuild` сразу убивает его и возвращает металл | Это штатное поведение; распад актуален для строителя |
+| Нанофрейм стоит дольше ожидаемого | Строитель/фабрика в `CMD.WAIT` продолжают вызывать `AddBuildPower(0)` и обновлять `lastNanoAdd` | Уберите `WAIT`/уведите строителя; `lastNanoAdd` обновляется даже при `amount == 0` |
+| Оглушённый недострой не распадается | Ветка `IsStunned()` выходит из `SlowUpdate` раньше проверки decay | Учитывайте при балансе EMP; после оглушения отсчёт продолжается |
+| Ожидается возврат энергии при распаде | Распад возвращает только металл `cost.metal * buildDecay` с `useIncomeMultiplier=false` | Учитывайте в экономике; энергия не возвращается |
+| Попытка изменить `constructionDecay` из Lua | Значения `Game.*` только для чтения, сеттеров нет | Меняйте `gamedata/modrules.lua` и перезапускайте матч |
+| `Spring.SetUnitHealth` не останавливает распад | Функция меняет здоровье, но не `buildProgress` и не обновляет `lastNanoAdd` | Используйте строителя/фабрику/`CMD.WAIT`, а не Lua-подмену прогресса |
+
+## Технические подробности
+
+??? note "Внутреннее устройство движка (C++)"
+
+    **Условие и вычисление.** В `CUnit::SlowUpdate` сначала проверяется `IsStunned()` (`if (IsStunned()) { ... return; }` выше ветки `beingBuilt`). Для `beingBuilt`: `framesSinceLastNanoAdd = gs.frameNum - lastNanoAdd`; если `constructionDecay && framesSinceLastNanoAdd > constructionDecayTime`: `buildDecay = 1 / max(0.001, buildTime * constructionDecaySpeed)`, затем `min(buildProgress, buildDecay)`. Здоровье уменьшается на `maxHealth * buildDecay`, `buildProgress -= buildDecay`, возвращается `AddResources({cost.metal * buildDecay, 0}, false)`, вызывается `UnitConstructionDecayed(unitID, unitDefID, team, framesSinceLastNanoAdd / GAME_SPEED, UNIT_SLOWUPDATE_RATE / GAME_SPEED, buildDecay)`, и при `health <= 0 || buildProgress <= 0` вызывается `KillUnit(nullptr, false, true, -DAMAGE_CONSTRUCTION_DECAY)` ([`Unit.cpp#L1097-L1138`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/Unit.cpp#L1097-L1138), `VERIFIED_SOURCE`).
+
+    **Парсинг `modrules.lua`.** `constructionDecayTime` читается как float в секундах и приводится к кадрам через `GAME_SPEED`: `int(6.66 * GAME_SPEED) = 199` по умолчанию ([`ModInfo.cpp#L254-L262`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Misc/ModInfo.cpp#L254-L262), [`ModInfo.cpp#L62-L72`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Misc/ModInfo.cpp#L62-L72), `VERIFIED_SOURCE`). В Lua экспортируются `Game.constructionDecay`, `Game.constructionDecayTime`, `Game.constructionDecaySpeed`, `Game.useYardmapsForQueuedBuildOverlap` ([`LuaConstGame.cpp#L142-L149`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaConstGame.cpp#L142-L149), `VERIFIED_SOURCE`). `DAMAGE_CONSTRUCTION_DECAY` экспортируется как `Game.envDamageTypes.ConstructionDecay` ([`LuaConstGame.cpp#L313-L316`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaConstGame.cpp#L313-L316), `VERIFIED_SOURCE`).
+
+    **Связь с `CMD_STOP` фабрики.** `CFactory::StopBuild` возвращает `cost.metal * buildProgress` и вызывает `KillUnit(..., DAMAGE_FACTORY_CANCEL)` сразу, поэтому decay к нанофреймам, отменённым на фабрике, не применяется ([`Factory.cpp#L337-L353`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/UnitTypes/Factory.cpp#L337-L353), `VERIFIED_SOURCE`).
+
+??? info "Источники и проверка достоверности"
+
+    - Механика распада: [`Unit.cpp#L1097-L1138`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/Unit.cpp#L1097-L1138), [`Unit.cpp#L2071-L2076`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/Unit.cpp#L2071-L2076), [`Builder.cpp#L307-L316`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/UnitTypes/Builder.cpp#L307-L316), [`Factory.cpp#L262-L267`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/UnitTypes/Factory.cpp#L262-L267), [`Factory.cpp#L337-L353`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/UnitTypes/Factory.cpp#L337-L353).
+    - Настройки и Lua: [`ModInfo.cpp#L62-L72`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Misc/ModInfo.cpp#L62-L72), [`ModInfo.cpp#L254-L262`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Misc/ModInfo.cpp#L254-L262), [`LuaConstGame.cpp#L142-L149`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaConstGame.cpp#L142-L149), [`LuaConstGame.cpp#L313-L316`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaConstGame.cpp#L313-L316), [`LuaHandle.cpp#L1220-L1250`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandle.cpp#L1220-L1250).
+    - `VERIFIED_SOURCE`: формула, условия и значения по умолчанию подтверждены по pinned-исходникам; `PARTIAL`: пример `UnitConstructionDecayed` и пример расчёта иллюстративные, не запускались в движке.
+
+## Связанные материалы
+
+- [index.md](index.md) — создание строителя и фабрики.
 - [../economy/construction-costs.md](../economy/construction-costs.md) — `buildTime` и стоимость.
 - [../economy/storage-and-income.md](../economy/storage-and-income.md) — возврат металла и статистика.
+- [buildpower-assist.md](buildpower-assist.md) — assist и `CMD.WAIT`.
+- [repair-reclaim-assist.md](repair-reclaim-assist.md) — ремонт/реклейм/ресёррект.
+- [../configuration/modrules.md](../configuration/modrules.md) — секция `construction`.
+
+## Следующий шаг
+
+[Ремонт, реклейм, ресёррект и assist →](repair-reclaim-assist.md)

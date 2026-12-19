@@ -2,6 +2,8 @@
 
 **Статус:** `VERIFIED_SOURCE` в части имён полей и API (сверено с `UnitDef.cpp`, `LuaSyncedCtrl.cpp`, `LuaSyncedRead.cpp`). **Примеры не запускались в движке.** Полный перечень полей — [`../definitions/unitdefs/reference.md`](../definitions/unitdefs/reference.md) и `inventory/unitdefs.json`.
 
+Страница содержит готовые шаблоны `UnitDef`/`WeaponDef` и синхронизированных гаджетов для типовых задач: описание юнита, создание, чтение состояния, обработка урона. Для первого пошагового юнита см. [урок 02](../tutorials/02-first-unit.md) и [проект 03-first-unit](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/03-first-unit/README.md); для полного каркаса — [`examples/templates/rts-starter`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/templates/rts-starter/README.md) и [`minimal-game`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/templates/minimal-game/README.md).
+
 ## 1. Структура файлов определений
 
 `gamedata/unitdefs.lua` читает `units/*.fbi` и `units/*.lua` (`unitdefs.lua#L51`). Файл `units/*.lua` должен вернуть таблицу `{ [unitName] = unitDefTable }`; `units/*.fbi` — TDF-секцию `[UNITINFO]` (см. `parse_fbi.lua`). `units/*.lua` перекрывает FBI с тем же именем. Оружие описывается отдельно в `weapons/*.lua` (или `weapons/*.tdf`) и ссылается из `UnitDef.weapons` по имени ключа.
@@ -45,6 +47,8 @@ return {
 }
 ```
 
+Модель обязательна: `gamedata/unitdefs.lua` удаляет определение, если нет `objectName`/`objectname` или файла `objects3d/<object>` (`VERIFIED_SOURCE`). Регистр ключей `LuaParser` не важен, но в примерах используется единый camelCase.
+
 ```lua
 -- weapons/my_unit_gun.lua — отдельный файл оружия (иллюстративно; не запускалось)
 return {
@@ -81,7 +85,7 @@ function gadget:GameStart()
 end
 ```
 
-`facing`: 0 = south, 1 = east, 2 = north, 3 = west (`Spring.CreateUnit` → `UnitLoadParams.facing`; в Lua используйте числа 0..3 или строки `"south"`,`"east"`,`"north"`,`"west"` через `LuaUtils::ParseFacing`). `teamID` по умолчанию — команда контекста (`CtrlTeam`).
+`facing`: 0 = south, 1 = east, 2 = north, 3 = west (`Spring.CreateUnit` → `UnitLoadParams.facing`; в Lua используйте числа 0..3 или строки `"south"`,`"east"`,`"north"`,`"west"` через `LuaUtils::ParseFacing`). `teamID` по умолчанию — команда контекста (`CtrlTeam`). `Spring.CreateUnit` доступна только в synced-контексте (`LuaRules`/`LuaGaia` synced).
 
 ## 3. Чтение состояния и безопасная работа с ID
 
@@ -125,18 +129,53 @@ function gadget:UnitPreDamaged(unitID, unitDefID, unitTeam, damage, paralyzer,
 end
 ```
 
-## 5. Мини-сценарий: выдать юнита и группу (UI)
+## 5. Мини-сценарий: выбрать созданного юнита и добавить в группу (UI)
+
+`Spring.CreateUnit` недоступна в unsynced-контексте (LuaUI), поэтому создание делаем в synced-гаджете (пример из раздела 2 или `Spring.CreateUnit` на старте), а выбор и группу — в unsynced-виджете по уже существующему юниту.
 
 ```lua
--- unsynced widget: выбрать созданного юнита и добавить в группу 3
-local uid = Spring.CreateUnit("my_unit", 1000, 100, 1000, 0, Spring.GetMyTeamID(), false, true)
-if uid then
-    Spring.SelectUnit(uid)                     -- unsynced selection API
-    Spring.SetUnitGroup(uid, 3)                -- группа существует, если создана/назначена
+-- Unsynced-виджет: находит первый юнит my_unit и добавляет его в группу 3.
+function widget:Initialize()
+    for _, uid in ipairs(Spring.GetAllUnits()) do
+        local defID = Spring.GetUnitDefID(uid)
+        if defID and UnitDefs[defID].name == "my_unit" then
+            Spring.SelectUnit(uid)          -- unsynced selection API
+            Spring.SetUnitGroup(uid, 3)     -- группа должна существовать в вашей команде
+            break
+        end
+    end
 end
 ```
 
-## См. также
+Проверка: в интерфейсе выделен созданный юнит; клавиша группы 3 выделяет его повторно. Если группа не назначается, проверьте, что группа существует в `uiGroupHandlers[myTeam]` и юнит принадлежит вашей команде. Для обмена событиями synced → unsynced см. [../lua/synced-vs-unsynced.md](../lua/synced-vs-unsynced.md).
 
-- [Определения UnitDef](../definitions/unitdefs/index.md) · [Справочник полей](../definitions/unitdefs/reference.md)
-- [Оружие: примеры](../weapons/examples.md) · [Анимации: примеры](../animations/examples.md) · [Фичи: примеры](../features/examples.md)
+## Типичные ошибки
+
+| Симптом | Причина | Как проверить и исправить |
+|---|---|---|
+| `Spring.CreateUnit` вызывается из LuaUI/виджета | Функция только synced | Перенесите создание в `LuaRules/Gadgets`; передайте `unitID` в UI через `SendToUnsynced` |
+| `UnitDefs[id].weapons[i].turret` не работает | `turret` — тег `WeaponDef`, а не `UnitDefWeapon` | Перенесите `turret = true` в `weapons/<name>.lua` |
+| `badTargetCategory`/`onlyTargetCategory` не фильтруют | Указаны как таблица или с запятыми вместо строки | Используйте строку имён через пробел; в Lua-прокси это `onlyTargets`/`badTargets` |
+| `weaponNum = 0` не действует | Индексация оружий в Lua 1-based | Передавайте `1..n` |
+| Ошибка Lua при `WeaponDefs[weaponDefID]` | Отрицательный `weaponDefID` для не-оружийного урона | Проверяйте `weaponDefID < 0` или используйте `if WeaponDefs[weaponDefID] then` |
+| Пример «my_unit» не найден в игре | Нет модели `objects3d/my_unit.s3o` или не создан `weapons/my_unit_gun.lua` | Замените имена на существующие из `rts-starter` (например, `starter_tank.s3o`, `aurora_cannon`) |
+| Сохранённый `unitID` указывает на другой юнит | Слот ID переиспользован после смерти | Удаляйте ID из своих таблиц по `UnitDestroyed` |
+
+## Технические подробности
+
+??? info "Источники и проверка достоверности"
+    - [Определения UnitDef](../definitions/unitdefs/index.md) · [Справочник полей](../definitions/unitdefs/reference.md) · [Загрузчик `unitdefs.lua`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/cont/base/springcontent/gamedata/unitdefs.lua#L51)
+    - [Оружие: примеры](../weapons/examples.md) · [Анимации: примеры](../animations/examples.md) · [Фичи: примеры](../features/examples.md)
+    - [Lua: synced vs unsynced](../lua/synced-vs-unsynced.md) · [Создать юнит (cookbook)](../cookbook/create-unit.md)
+    - Учебные проекты: [03-first-unit](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/03-first-unit/README.md) (headless `VERIFIED_RUNTIME` для загрузки и спавна), [`examples/templates/rts-starter`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/templates/rts-starter/README.md) (headless `VERIFIED_RUNTIME` для загрузки/спавна билдера), [`examples/templates/minimal-game`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/templates/minimal-game/README.md).
+    - Примеры на этой странице иллюстративные и отдельным runtime-логом не проверялись; исправлен пример 5: ранее в unsynced-виджете вызывался synced-only `Spring.CreateUnit`, теперь виджет выбирает уже существующий юнит через `Spring.GetAllUnits`/`Spring.SelectUnit`/`Spring.SetUnitGroup`.
+
+## Связанные материалы
+
+- [Юниты: индекс раздела](index.md) · [Что такое юнит](what-is-unit.md) · [Жизненный цикл](lifecycle.md)
+- [Определения UnitDef](../definitions/unitdefs/index.md) · [Оружие](../weapons/index.md) · [Анимации](../animations/index.md)
+- [Урок 02. Первый юнит](../tutorials/02-first-unit.md) · [Урок 03. Первое оружие](../tutorials/03-first-weapon.md)
+
+## Следующий шаг
+
+Попробуйте добавить оружие по [уроку 03](../tutorials/03-first-weapon.md) или изучите [типовые классы юнитов](unit-types-infantry.md).

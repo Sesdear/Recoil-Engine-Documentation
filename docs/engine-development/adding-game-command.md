@@ -1,16 +1,14 @@
 # Добавление чат-команды (`/command`)
 
-> Источники: `rts/Game/IActionExecutor.h`, `SyncedActionExecutor.h`, `UnsyncedActionExecutor.h`,
-> `IGameCommands.h`, `SyncedGameCommands.{h,cpp}`, `UnsyncedGameCommands.{h,cpp}`, `rts/Game/Game.cpp`
-> (`ProcessAction`, `ActionPressed`, `ActionReceived`), `rts/Net/GameServer.cpp` (`commandBlacklist`,
-> `ProcessPacket(NETMSG_CCOMMAND)`), `rts/System/SpringApp.cpp` (`--list-*-commands`). Pinned commit
-> `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`.
+Страница показывает, как добавить новую текстовую команду `/...` в консоль/чат Recoil Engine: выбрать между synced- и unsynced-исполнением, зарегистрировать executor и проверить результат. Она нужна разработчику движка, который хочет расширить управление игрой/сервером/UI командой без изменения Lua-модов.
+
+Версия движка: `2026.11.11`, pinned commit `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`. Дополнительная теория — [../engine-internals/commands.md](../engine-internals/commands.md) и [../configuration/commands.md](../configuration/commands.md).
 
 ## 1. Synced или unsynced?
 
 | Тип | Базовый класс | Где исполняется | Примеры | Когда выбирать |
 |---|---|---|---|---|
-| Synced | `ISyncedActionExecutor` (`SyncedActionExecutor.h`) | В synced-симуляции у **всех** клиентов после прохождения через сервер (`NETMSG_CCOMMAND`) | `/cheat`, `/godmode`, `/globallos`, `/give`, `/give`, `/atm`, `/nohelp`, `/desync`, `/luarules`, `/reloadcob` | Команда меняет состояние мира/правила/симуляцию |
+| Synced | `ISyncedActionExecutor` (`SyncedActionExecutor.h`) | В synced-симуляции у **всех** клиентов после прохождения через сервер (`NETMSG_CCOMMAND`) | `/cheat`, `/godmode`, `/globallos`, `/give`, `/atm`, `/nohelp`, `/desync`, `/luarules`, `/reloadcob` | Команда меняет состояние мира/правила/симуляцию |
 | Unsynced | `IUnsyncedActionExecutor` (`UnsyncedActionExecutor.h`) | Локально у нажавшего клиента (через `ActionPressed`), не пересылается | `/say`, `/spectator`, `/specfullview`, `/pause`, `/debug`, `/dumpstate`, `/luagc`, `/set`, `/team`, `/aicontrol` | Команда меняет только локальный UI/камеру/настройки/отправляет отдельный запрос |
 
 Общий путь описан в [../engine-internals/commands.md](../engine-internals/commands.md):
@@ -99,8 +97,8 @@
    `IUnsyncedActionExecutor`, по умолчанию `false`).
 2. Зарегистрируйте в `UnsyncedGameCommands::AddDefaultActionExecutors()` через
    `AddActionExecutor(AllocActionExecutor<ExampleUnsyncedActionExecutor>());`.
-3. `IUnsyncedActionExecutor` принимает также `arguments` (5-й параметр конструктора) для JSON-справки. Команда
-   исполняется в `CGame::ActionPressed` до `CGameServer::IsServerCommand`/консоли; `ActionReleased` вызывает
+3. `IUnsyncedActionExecutor` принимает также `arguments` (4-й параметр конструктора: `command`, `description`, `cheatRequired`, `arguments`) для JSON-справки. Команда
+   исполняется в `CGame::ActionPressed` до `CGameServer::IsServerCommand`/консоли; `CGame::ActionReleased` вызывает
    `unsyncedGameCommands->ActionReleased(action)`.
 
 ## 4. Пример демонстрационного патча
@@ -133,3 +131,25 @@
   синтаксиса/поведения существующей команды — вопрос обратной совместимости (см.
   [backward-compatibility.md](backward-compatibility.md)).
 - Сборка/проверка примера не выполнялась (`EXPERIMENTAL`).
+
+## 7. Связанные материалы
+
+- [../engine-internals/commands.md](../engine-internals/commands.md) — путь `Action`/`Command`, `IActionExecutor`, серверная обработка `NETMSG_CCOMMAND`.
+- [../configuration/commands.md](../configuration/commands.md) — справочник команд `/...`.
+- [adding-lua-api.md](adding-lua-api.md) — добавление функции Lua API для модов.
+- [backward-compatibility.md](backward-compatibility.md) — совместимость синтаксиса/поведения существующих команд.
+- [build-and-test.md](build-and-test.md) — сборка и проверка, включая `--list-*-commands`.
+- [patches/example-add-game-command.patch](patches/example-add-game-command.patch) — демонстрационный патч (`EXPERIMENTAL`).
+
+## Следующий шаг
+
+[Добавить поле в определения (`DEFTAG`/`WEAPONTAG`) →](adding-definition-tag.md)
+
+??? info "Источники и проверка достоверности"
+    Pinned commit `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00` (`2026.11.11`).
+
+    Файлы-источники: `rts/Game/IActionExecutor.h`, `SyncedActionExecutor.h`, `UnsyncedActionExecutor.h`, `IGameCommands.h`, `SyncedGameCommands.{h,cpp}`, `UnsyncedGameCommands.{h,cpp}`, `rts/Game/Game.cpp` (`ProcessAction`, `ActionPressed`, `ActionReceived`, `ActionReleased`), `rts/Net/GameServer.cpp` (`commandBlacklist`, `ProcessPacket(NETMSG_CCOMMAND)`), `rts/System/SpringApp.cpp` (`--list-*-commands`).
+
+    Ключевые ссылки: [IActionExecutor.h:35](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/IActionExecutor.h#L35), [IActionExecutor.h:96](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/IActionExecutor.h#L96), [IGameCommands.h:38](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/IGameCommands.h#L38), [IGameCommands.h:121](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/IGameCommands.h#L121), [IGameCommands.h:137](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/IGameCommands.h#L137), [SyncedGameCommands.cpp:580](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/SyncedGameCommands.cpp#L580), [UnsyncedGameCommands.cpp:4067](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/UnsyncedGameCommands.cpp#L4067), [UnsyncedGameCommands.cpp:154](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/UnsyncedGameCommands.cpp#L154), [UnsyncedGameCommands.cpp:182](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/UnsyncedGameCommands.cpp#L182).
+
+    Статус: архитектура executor'ов, пул 64 КБ, путь synced/unsynced — `VERIFIED_SOURCE`; пример патча — `EXPERIMENTAL`. Уточнено: `arguments` — 4-й параметр конструктора `IUnsyncedActionExecutor`, а не 5-й.

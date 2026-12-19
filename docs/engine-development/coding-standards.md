@@ -1,7 +1,8 @@
 # Стиль кода и правила разработки
 
-> Источники: `AGENTS.md` (корень движка), `contributing.md`, `.editorconfig`, `coding-agents/BACKWARDS_COMPATIBILITY.md`,
-> `AI_POLICY.md`, фактический код `rts/**`. Pinned commit `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`.
+Страница кратко фиксирует стиль C++/CMake/Lua и правила разработки Recoil Engine из `AGENTS.md`, `contributing.md`, `.editorconfig` и наблюдаемого кода. Она нужна разработчику движка перед первым патчем и как чек-лист перед PR.
+
+Версия движка: `2026.11.11`, pinned commit `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`. Правила сообщества и политика ИИ — в [preparing-upstream.md](preparing-upstream.md).
 
 ## 1. Общие принципы
 
@@ -105,3 +106,36 @@
   следуйте локальному стилю файла/подсистемы (`VERIFIED_SOURCE`).
 - В этом разделе документации сборка/линт не запускались; описание стиля — компиляция требований из `AGENTS.md`,
   `.editorconfig` и наблюдаемого кода (`VERIFIED_SOURCE`/`DOCUMENTED`).
+
+## 6. Типичные ошибки
+
+| Ошибка | Где проявляется | Как исправить |
+|---|---|---|
+| Пробелы вместо табов в C++/CMake | Расхождение с `.editorconfig`, шум в диффе | Используйте табы; проверьте настройки редактора по `.editorconfig` |
+| Пропущен GPL-заголовок в новом файле | Нарушение лицензионного соглашения проекта | Добавьте `/* This file is part of the Spring engine (GPL v2 or later), see LICENSE.html */` |
+| Неверный порядок `#include`/абсолютные пути | Ломает локальный стиль и изоляцию заголовков | Соответствующий заголовок → системные/библиотечные → проектные; пути относительно `rts/` |
+| `guRNG`/время/`unordered_map` в synced-коде | Потенциальный desync | `gsRNG`, `gs->frameNum`, `std::vector` + детерминированная сортировка |
+| Вызов Lua/GL из рабочего потока | Падение/гонка/повреждение GL-контекста | Только главный поток или предусмотренные блокировки (`CLoadLock`, `CModelsLock`) |
+| `new` для объектов, у которых есть пул | Лишние аллокации/отклонение от архитектуры памяти | Используйте `UnitMemPool`/`FeatureMemPool`/`ProjMemPool`/`WeaponMemPool` |
+| Публичная Lua-функция без doc-комментария `/*** @function ... */` | Падает/ругается `lua-doc-extractor` в CI | Добавьте doc-комментарий и проверьте `check-lua` |
+| Изменение существующего Lua API без плана совместимости | Ломает моды | Аддитивное изменение + `Engine.FeatureSupport`/`Script.IsEngineMinVersion`, см. [backward-compatibility.md](backward-compatibility.md) |
+
+## 7. Связанные материалы
+
+- [build-and-test.md](build-and-test.md) — сборка и проверки, включая линтеры/CI.
+- [modifying-simulation.md](modifying-simulation.md) — детерминизм и synced-правила.
+- [adding-definition-tag.md](adding-definition-tag.md) — `DEFTAG`/ручной разбор определений.
+- [backward-compatibility.md](backward-compatibility.md) — совместимость API и тегов.
+- [preparing-upstream.md](preparing-upstream.md) — политика ИИ и оформление PR.
+- [../engine-internals/index.md](../engine-internals/index.md) — архитектурные контракты движка.
+
+## Следующий шаг
+
+[Подготовить изменение к отправке в upstream →](preparing-upstream.md)
+
+??? info "Источники и проверка достоверности"
+    Pinned commit `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00` (`2026.11.11`).
+
+    Файлы-источники: `AGENTS.md` (корень движка), `contributing.md`, `.editorconfig`, `coding-agents/BACKWARDS_COMPATIBILITY.md`, `AI_POLICY.md`, фактический код `rts/**`; [AGENTS.md](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/AGENTS.md) и [.editorconfig](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/.editorconfig) — `DOCUMENTED`/`VERIFIED_SOURCE`.
+
+    Статус: требования из `AGENTS.md`/`.editorconfig` — `DOCUMENTED`, примеры из кода — `VERIFIED_SOURCE`; сборка/линт не запускались.

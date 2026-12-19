@@ -1,27 +1,17 @@
 # Подключение, готовность, spectators и переподключение
 
-> Источники: `rts/Game/PreGame.cpp`, `rts/Net/GameServer.cpp` (`HandleConnectionAttempts`, `BindConnection`,
-> `CheckForGameStart`, `StartGame`, `ResignPlayer`), `rts/Net/GameParticipant.{h,cpp}`,
-> `rts/Net/Protocol/NetProtocol.cpp`, `rts/System/Net/UDPConnection.cpp`, `rts/Game/Players/Player.{h,cpp}`,
-> `rts/Game/UnsyncedGameCommands.cpp`, `rts/Game/SelectedUnitsHandler.cpp`. Pinned commit
-> `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`.
+Страница описывает жизненный цикл участника сетевого матча Recoil Engine `2026.11.11`: от пакета `ATTEMPTCONNECT` и проверки пароля/версии до готовности, старта, переподключения и режима наблюдателя. Она нужна, если клиент не подключается, «зависает» на загрузке, не может переподключиться или нужно понять права spectator. Все утверждения сверены с pinned-коммитом `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`.
 
 ## 1. Идентичность игрока и состав участников
 
-- Состав игроков задаётся в start script секциями `[PLAYER0] .. [PLAYERn]`, `[TEAMn]`, `[ALLYTEAMn]`,
-  `[AI0]..`; `CGameSetup::Init()` читает их, убирает «дыры» в нумерации (`RemapPlayers/Teams/Allyteams`) и
-  формирует `playerStartingData`, `teamStartingData`, `allyStartingData`, `skirmishAIStartingData`
-  ([GameSetup.cpp:557](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/GameSetup.cpp#L557), [GameSetup.cpp:321](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/GameSetup.cpp#L321) — `VERIFIED_SOURCE`).
-- `CGameServer::Initialize()` копирует стартовые данные в `players` (`GameParticipant`), `teams` (`GameTeam`) и
-  `skirmishAIs`; `players.size()` ограничен `MAX_PLAYERS = 251`, AIs — `MAX_AIS = 255`
-  ([GameServer.cpp:219](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Net/GameServer.cpp#L219), [GlobalConstants.h:87](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Misc/GlobalConstants.h#L87) — `VERIFIED_SOURCE`).
-- Игрок различается по `Name=` (чистое имя без пробелов после `SanityCheck`: пробелы заменяются на `_`,
-  [ClientSetup.cpp:33](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/ClientSetup.cpp#L33)) и паролю
-  `Password=`; `MyPasswd` клиента передаётся в `NETMSG_ATTEMPTCONNECT` в открытом виде (см. [security.md](security.md)).
-- `Player 0` не имеет особого сетевого статуса хоста; «хост» — это процесс, в котором запущен `CGameServer`
-  (и, возможно, локальный клиент). Фраза в `start-script-format` «player 0 is the host only if IsHost is not set»
-  относится к историческому соглашению, но в текущем коде ростер и `IsHost` разделены; серверные команды
-  разрешены только `players[a].isLocal` (локальному клиенту).
+Состав участников задаётся в start script:
+
+- секции `[PLAYER0] .. [PLAYERn]`, `[TEAMn]`, `[ALLYTEAMn]`, `[AI0]..`;
+- `CGameSetup::Init()` читает их и убирает «дыры» в нумерации (`RemapPlayers/Teams/Allyteams`);
+- результат сохраняется в `playerStartingData`, `teamStartingData`, `allyStartingData`, `skirmishAIStartingData` ([GameSetup.cpp:557](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/GameSetup.cpp#L557), [GameSetup.cpp:321](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/GameSetup.cpp#L321) — `VERIFIED_SOURCE`).
+- `CGameServer::Initialize()` копирует стартовые данные в `players` (`GameParticipant`), `teams` (`GameTeam`) и `skirmishAIs`; `players.size()` ограничен `MAX_PLAYERS = 251`, AIs — `MAX_AIS = 255` ([GameServer.cpp:219](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Net/GameServer.cpp#L219), [GlobalConstants.h:87](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Misc/GlobalConstants.h#L87) — `VERIFIED_SOURCE`).
+- Игрок различается по `Name=` (чистое имя без пробелов после `SanityCheck`: пробелы заменяются на `_`, [ClientSetup.cpp:33](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/ClientSetup.cpp#L33)) и паролю `Password=`; `MyPasswd` клиента передаётся в `NETMSG_ATTEMPTCONNECT` в открытом виде (см. [security.md](security.md)).
+- `Player 0` не имеет особого сетевого статуса хоста; «хост» — это процесс, в котором запущен `CGameServer` (и, возможно, локальный клиент). Фраза в `start-script-format` «player 0 is the host only if IsHost is not set» относится к историческому соглашению, но в текущем коде ростер и `IsHost` разделены; серверные команды разрешены только `players[a].isLocal` (локальному клиенту).
 
 ## 2. Поток подключения (join flow)
 
@@ -203,7 +193,7 @@ sequenceDiagram
   полные данные в памяти; `SpecFullView`/`fullRead`/LOS-ограничения — это клиентская/UI-логика, а не защита от
   модифицированного клиента (подробнее [security.md](security.md)).
 
-## 6. Команды/команды и роли
+## 6. Команды, роли и права
 
 - `CPlayer::SetControlledTeams()` / `CanControlTeam(teamID)` определяет, какими юнитами игрок может управлять:
   своя команда, плюс другие при `gs->godMode`; spectator без godmode не контролирует ни одной команды
@@ -218,3 +208,36 @@ sequenceDiagram
   (`TEAMMSG_GIVEAWAY`) разрешена лидеру своей команды или для команд без игроков; `TEAMMSG_TEAM_DIED`
   обрабатывается только локальным хостом (не-dedicated) или не-desynced клиентом на dedicated и переводит
   игроков команды в spectator ([GameServer.cpp:1498](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Net/GameServer.cpp#L1498) — `VERIFIED_SOURCE`).
+
+## 7. Типичные ошибки
+
+| Симптом | Вероятная причина | Что проверить |
+|---|---|---|
+| `User name not authorized to connect` | Имени нет в `[PLAYERn]`, а `AllowSpectatorJoin=0` (default у `spring-dedicated`) | Добавьте игрока в start script или включите `AllowSpectatorJoin` |
+| `User can not reconnect` / `User is already ingame` | Попытка reconnect с того же адреса при ещё активном линке или попытка занять чужой слот | Дождитесь `ReconnectTimeout`, проверьте адрес/порт; см. §4 |
+| Клиент застрял на загрузке | Сервер считает соединение истёкшим (`InitialNetworkTimeout`/`NetworkTimeout`) | Проверьте heartbeat и таймауты; см. [../networking/index.md](../networking/index.md) |
+| Игрок не может стать spectator / выйти из spectator | `/team` в мультиплеере без cheat запрещён (`NoTeamChange`); спектатор получает слот через join | Используйте `/spectator` (resign) или `Spectator=1` в скрипте |
+| Mid-game join не работает | Сервер не хранит `packetCache`, если `canReconnect == false && allowSpecJoin == false` | Включите `ReconnectTimeout > 0` или `AllowSpectatorJoin` до старта игры |
+| Spectator видит не всё | `/specfullview` — локальная unsynced-команда, по умолчанию `3` (FullView+FullSelect) | Проверьте `/specfullview [0..3]`; настройка не серверная и не влияет на симуляцию |
+
+## Связанные материалы
+
+- [Multiplayer: обзор и проверка матча](index.md)
+- [Архитектура multiplayer-матча](architecture.md)
+- [Dedicated server, headless и хостинг](dedicated-server.md)
+- [Безопасность и модель доверия](security.md)
+- [Сеть и синхронизация](../networking/index.md)
+- [Реплеи и сохранения](replays.md)
+
+## Следующий шаг
+
+Разберитесь, где заканчивается доверие к клиенту и что сервер проверяет: [Безопасность и античит](security.md).
+
+??? info "Источники и проверка достоверности"
+
+    Утверждения проверены по pinned-коммиту `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00` (`VERIFIED_SOURCE`).
+    Исходники: `rts/Game/PreGame.cpp`, `rts/Net/GameServer.cpp` (`HandleConnectionAttempts`, `BindConnection`,
+    `CheckForGameStart`, `StartGame`, `ResignPlayer`), `rts/Net/GameParticipant.{h,cpp}`,
+    `rts/Net/Protocol/NetProtocol.cpp`, `rts/System/Net/UDPConnection.cpp`, `rts/Game/Players/Player.{h,cpp}`,
+    `rts/Game/UnsyncedGameCommands.cpp`, `rts/Game/SelectedUnitsHandler.cpp`.
+    Многоклиентские сценарии при подготовке не запускались (`PARTIAL` для прикладных рекомендаций).

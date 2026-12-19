@@ -5,6 +5,8 @@
 
 [← К справочнику](reference.md)
 
+Сгенерированная справочная таблица; практическое руководство — [к разделу](index.md).
+
 | Поле | Тип | Доступ | Изменяемо (editDefs) | Устарело | C++ доступ | Источник |
 |---|---|---|---|---|---|---|
 | `autoreclaim` | `boolean` | поле | да | нет | `fd.autoreclaim` | [rts/Lua/LuaFeatureDefs.cpp:367](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaFeatureDefs.cpp#L367) |
@@ -50,3 +52,5 @@
 | `upright` | `boolean` | поле | да | нет | `fd.upright` | [rts/Lua/LuaFeatureDefs.cpp:364](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaFeatureDefs.cpp#L364) |
 | `xsize` | `integer` | поле | да | нет | `fd.xsize` | [rts/Lua/LuaFeatureDefs.cpp:359](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaFeatureDefs.cpp#L359) |
 | `zsize` | `integer` | поле | да | нет | `fd.zsize` | [rts/Lua/LuaFeatureDefs.cpp:360](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaFeatureDefs.cpp#L360) |
+
+*Для строк с доступом `getter` тип `function` в таблице означает регистрацию через C++ функцию: при обращении к полю в Lua возвращается значение (boolean, string, number или таблица), а не функция.*

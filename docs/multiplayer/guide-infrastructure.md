@@ -1,7 +1,6 @@
 # Руководство: инфраструктура multiplayer RTS
 
-> Практическое руководство по запуску и интеграции Recoil Engine в multiplayer-инфраструктуру.
-> Все технические детали проверены по pinned-коммиту `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`.
+Это практическое руководство по запуску и интеграции Recoil Engine `2026.11.11` в multiplayer-инфраструктуру: от лобби и загрузки контента до autohost-бота и масштабирования. Вы найдёте схему компонентов, быстрый старт локального тестового матча, обязательные поля start script и типовые проблемы. Все технические детали проверены по pinned-коммиту `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`.
 
 ## 1. Из чего состоит инфраструктура
 
@@ -143,3 +142,23 @@ flowchart LR
 | Роли/готовность не совпадают | `StartPosType`, `TeamLeader`, `Spectator`, `FixedAllies` | `script.txt` секции `PLAYER/TEAM/ALLYTEAM`, логи `GameServer` |
 | Reconnect не работает | `ReconnectTimeout=0` или сервер не получал пакетов дольше таймаута | Конфиг `ReconnectTimeout`, `NetworkTimeout`; см. [joining-reconnecting.md](joining-reconnecting.md) |
 | Desync | Разные версии/контент, FPU, Lua unsynced в synced, разный билд | [../networking/desync.md](../networking/desync.md), `DumpGameStateOnDesync`, `--sync-version` |
+
+## Связанные материалы
+
+- [Multiplayer: обзор и проверка матча](index.md)
+- [Dedicated server, headless и хостинг](dedicated-server.md)
+- [Архитектура multiplayer-матча](architecture.md)
+- [Сеть и синхронизация](../networking/index.md)
+- [Проект 24. Multiplayer Determinism Test](../projects/24-multiplayer-match.md)
+- [Урок 09. Проверка мультиплеера](../tutorials/09-multiplayer-test.md)
+
+## Следующий шаг
+
+Закрепите инфраструктуру практической проверкой по шагам [проекта 24](../projects/24-multiplayer-match.md) и [урока 09](../tutorials/09-multiplayer-test.md).
+
+??? info "Источники и проверка достоверности"
+
+    Технические детали сверены по pinned-коммиту `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`
+    (`VERIFIED_SOURCE`); ссылки на источники приведены в таблицах и по тексту. Документированные положения
+    (`DOCUMENTED`) отмечены отдельно. Интеграционные запуски лобби/autohost при подготовке не выполнялись
+    (`PARTIAL` для прикладных сценариев).

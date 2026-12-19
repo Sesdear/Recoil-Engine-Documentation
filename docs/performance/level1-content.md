@@ -151,7 +151,18 @@
 - Headless-сборка не показывает стоимость рендера моделей/текстур; для неё
   нужны обычная сборка или `--background-window`.
 
-## Связанные разделы
+## Типичные ошибки
+
+| Ошибка | Почему плохо | Как правильно |
+|---|---|---|
+| Сотни pieces у модели «на всякий случай» | Changelog прямо предупреждает о «terrible performance» даже при сотнях pieces | Держите число pieces минимальным; используйте `MAX_PIECES_PER_MODEL = 65534` как предел, а не цель |
+| Текстуры без сжатия и огромные атласы | Больше VRAM и bandwidth, атлас ограничен `MaxTextureAtlasSizeX/Y` (4096) | DDS/BC-сжатие, разумные размеры, проверка размера атласа |
+| Забыть про `tex1` у S3O | Отсутствие `tex1` даёт warning и dummy-пиксель | Проверяйте две текстуры S3O (`tex1`, `tex2`) |
+| Ждать влияния `GrassDetail`/`Shadows` в headless | Это визуальные настройки | Тестируйте рендер-настройки на графической сборке |
+| Править defs без перезагрузки/пересборки архива | Старые/VFS-кэшированные данные | Перепакуйте архив/используйте изоляцию данных |
+| Хранить в hot path обращения к `UnitDefs[id].customParams` | Каждое обращение к `customParams` строит таблицу | Кэшируйте значения при инициализации |
+
+## Связанные материалы
 
 - [../file-formats/models.md](../file-formats/models.md),
   [../file-formats/textures.md](../file-formats/textures.md),
@@ -160,10 +171,14 @@
 - [level2-lua.md](level2-lua.md), [profiling.md](profiling.md)
 - `../../benchmarks/scenarios/complex-models.md`
 
-## Источники
+## Следующий шаг
 
-Исходники pinned commit: `rts/Rendering/Models/*`, `rts/Rendering/Textures/*`,
-`rts/System/Sound/*`, `cont/base/springcontent/gamedata/defs.lua`,
-`doc/site/content/changelogs/*`. Статусы: архитектурные утверждения —
-`VERIFIED_SOURCE`; оценки влияния на производительность — `PARTIAL` (не
-измерялись).
+Перейдите к оптимизации Lua-кода: [Уровень 2: оптимизация Lua](level2-lua.md).
+
+??? info "Источники и проверка достоверности"
+
+    Исходники pinned commit: `rts/Rendering/Models/*`, `rts/Rendering/Textures/*`,
+    `rts/System/Sound/*`, `cont/base/springcontent/gamedata/defs.lua`,
+    `doc/site/content/changelogs/*`. Статусы: архитектурные утверждения —
+    `VERIFIED_SOURCE`; оценки влияния на производительность — `PARTIAL` (не
+    измерялись).

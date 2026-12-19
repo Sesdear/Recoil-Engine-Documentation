@@ -1,5 +1,7 @@
 # Территориальный контроль и зоны влияния
 
+Страница объясняет, как построить территориальный контроль или зоны влияния в Recoil Engine `2026.11.11`, где нативной системы нет: показывает примитивы запросов юнитов в области, правила `RulesParams`, нативный захват конкретных юнитов и три Lua-паттерна (сетка секторов, aura вокруг зданий, экономические территории). Практические примеры идут первыми, источники и технические детали — в закрытых блоках.
+
 **Статус:** нативной системы территориального контроля, зон влияния и «захвата секторов» в Recoil Engine `2026.11.11` **нет** — `UNSUPPORTED`. В движке есть примитивы для запросов юнитов в области, правила (`RulesParams`) и механизм захвата конкретных юнитов (`CMD_CAPTURE`); всё остальное — Lua-логика мода (`EXPERIMENTAL`, примеры не запускались в движке).
 
 ## Что есть нативно, а чего нет
@@ -83,7 +85,7 @@ local function updateSectors()
             local x, _, z = Spring.GetUnitPosition(unitID)
             if x and z then
                 local key = sectorKey(x, z)
-                local weight = ud.isBuilding and 2 or 1
+                local weight = ud.isBuilding() and 2 or 1
                 local bucket = bucketFor(key)
                 bucket[teamID] = (bucket[teamID] or 0) + weight
             end
@@ -131,6 +133,8 @@ end
 - Нет нативного «влияния»: веса, радиусы, требования к зданиям — полностью ваша логика.
 - `sectorProgress[key]` создаётся через `bucketFor(key)`; не обращайтесь к `sectorProgress[key]` напрямую до создания.
 - `Spring.SetGameRulesParam` виден всем (с учётом access-флагов); для скрытой информации используйте `SetTeamRulesParam`/`SetUnitRulesParam` с `access` (см. [../economy/custom-resources.md](../economy/custom-resources.md)).
+- `ud.isBuilding()` — функция-предикат; вызов обязателен (в отличие от boolean-поля).
+- Переменные `CAPTURE_RADIUS`, `sectorCenter`, `oldOwner` в заготовке демонстрируют точки расширения; для минимального примера их можно удалить.
 
 ### Вариант B: Зоны вокруг зданий/юнитов (aura-контроль)
 
@@ -152,6 +156,69 @@ end
 
 Помните о производительности: `AddTeamResource` каждую секунду для многих команд дёшев, но `GetUnitsInCylinder`/`GetAllUnits` каждый кадр — нет.
 
+## Пример кода: минимальная зона контроля вокруг здания
+
+```lua
+-- Иллюстративно; не запускалось. LuaRules (synced).
+local zones = {} -- unitID -> { teamID = n, x = x, z = z, radius = r }
+
+local function readRadius(defID)
+    local ud = UnitDefs[defID]
+    local v = ud and ud.customParams and tonumber(ud.customParams.controlRadius)
+    return v or 0
+end
+
+function UnitFinished(unitID, unitDefID, teamID)
+    local radius = readRadius(unitDefID)
+    if radius > 0 then
+        local x, _, z = Spring.GetUnitPosition(unitID)
+        if x and z then
+            zones[unitID] = { teamID = teamID, x = x, z = z, radius = radius }
+        end
+    end
+end
+
+function UnitDestroyed(unitID)
+    zones[unitID] = nil
+end
+
+function UnitTaken(unitID, unitDefID, oldTeam, newTeam)
+    -- До фактической смены команды; после смены придёт UnitGiven.
+end
+
+function UnitGiven(unitID, unitDefID, newTeam, oldTeam)
+    local zone = zones[unitID]
+    if zone then
+        zone.teamID = newTeam
+    end
+end
+```
+
+При реальном использовании добавьте периодическую проверку врагов в зоне через `Spring.GetUnitsInCylinder(x, z, radius, teamID)` и обновляйте позиции/радиусы зданий (здания неподвижны, но команда может меняться). Для `.slsf` сохраняйте таблицу `zones` через `Callins:Save`/`Load`.
+
+## Описание параметров
+
+| Параметр | Тип | По умолчанию | Назначение | Пример использования |
+|---|---|---|---|---|
+| `SECTOR_SIZE` | number | `1024` в примере | Размер сектора в эльмах | `math.floor(x / SECTOR_SIZE)` |
+| `UPDATE_EVERY` | int | `60` в примере | Интервал обновления секторов в кадрах | `frame % UPDATE_EVERY == 0` |
+| `weight` | number | `1`/`2` в примере | Вклад юнита/здания во влияние сектора | `ud.isBuilding() and 2 or 1` |
+| `allegiance` | int | `-1` (`AllUnits`) | Фильтр команд в запросах области; отрицательные в FullRead → `AllUnits` | `Spring.GetUnitsInCylinder(x, z, r, enemyTeamID)` |
+| `customParams.controlRadius` | string | — | Пользовательский радиус зоны контроля здания | `controlRadius = "600"` |
+| `sectorOwner` key | string | — | Ключ сектора `"sx:sz"` | `sectorOwner[sectorKey(x, z)]` |
+| `sector:<key>` (`GameRulesParam`) | number/string | — | Публикация владельца сектора для UI | `Spring.SetGameRulesParam("sector:" .. key, bestTeam)` |
+| `TransferUnit(unitID, newTeam, given, adjustUnitLimit)` | bool | — | Передача здания по территории | `Spring.TransferUnit(buildingID, newTeam, false, true)` |
+| `controlProgress` | number | — | Накопление прогресса захвата зоны (ваша логика) | хранить в `TeamRulesParam`/таблице |
+
+## Проверка в игре
+
+1. Добавьте тестовое здание с `customParams.controlRadius = "600"` и запустите локальный матч с читами.
+2. Создайте здание (`/cheat` + `/give ...`) и проверьте, что `UnitFinished` добавляет запись в `zones`, а `UnitDestroyed` удаляет.
+3. Вызовите `Spring.GetUnitsInCylinder(x, z, 600, enemyTeam)` и убедитесь, что возвращаются только юниты указанной команды; в LuaRules с отрицательным `allegiance` проверьте, что возвращаются все, и отфильтруйте вручную.
+4. Передайте юнит/здание другой команде через `Spring.TransferUnit`: проверьте вызовы `UnitTaken`/`UnitGiven` и обновление владельца в вашей таблице.
+5. Для варианта A выведите `GameRulesParam("sector:...")` в LuaUI и сравните с картой; проверьте, что `GetAllUnits` не вызывается каждый кадр.
+6. Для `.slsf` добавьте `Save`/`Load` и проверьте восстановление `sectorOwner`/`zones`; `.ssf` восстанавливает Lua state автоматически.
+
 ## Типичные ошибки
 
 | Ошибка | Последствие / как правильно |
@@ -163,8 +230,25 @@ end
 | Считать, что `SetGameRulesParam` скрывает данные | Он доступен всем в пределах access-правил; для приватности используйте `TeamRulesParam`/`UnitRulesParam` с `access` |
 | Ожидать сохранение в `.slsf` без кода | Lua-таблицы не сериализуются в `.slsf`; нужны `Callins:Save/Load` или `.ssf` (см. [missions-campaigns-save.md](missions-campaigns-save.md)) |
 | Считать `UnitDestroyed` единственным событием смены владельца | При захвате/передаче приходят `UnitTaken`/`UnitGiven` (и `UnitCaptured` для AI); обрабатывайте их тоже |
+| `ud.isBuilding` используется как boolean | В Lua это функция-предикат; вызывайте `ud.isBuilding()` (иначе условие всегда истинно) |
+| `customParams.controlRadius` используется без `tonumber` | В `customParams` значения строковые; преобразуйте через `tonumber` с значением по умолчанию |
+| Рисование границ через LuaUI каждый кадр | Кэшируйте геометрию и пересчитывайте по событиям/интервалу; для сложных зон используйте декали/шейдеры |
 
-## Связанные разделы
+## Технические подробности
+
+??? note "Внутреннее устройство движка (C++)"
+
+    **Захват и смена команды.** `CUnit::ChangeTeam` проверяет `maxThisUnit`, вызывает `AllowUnitTransfer`, уведомляет `UnitTaken`/`UnitGiven` (и внешние AI `eoh->UnitCaptured`/`UnitGiven`), переносит склад, меняет команду/альянс/LOS и при несоюзных командах вызывает `ChangeTeamReset()` ([`Unit.cpp#L1600-L1740`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/Unit.cpp#L1600-L1740), `VERIFIED_SOURCE`). Нативного владельца клетки/сектора в C++ нет: запросы `GetUnitsIn*` используют `QuadField` и фильтр `allegiance` ([`LuaSyncedRead.cpp#L2988-L3165`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedRead.cpp#L2988-L3165), `VERIFIED_SOURCE`).
+
+    **Состояние мода.** `RulesParams` хранят скаляры в `CTeam`/`CUnit`/`CGame`; в `.ssf` они сериализуются через `creg`, а Lua-таблицы вроде `sectorOwner`/`zones` — как состояние `LuaRules` (`creg::SerializeLuaState`). Для `.slsf` Lua-таблицы не сохраняются без `Callins:Save`/`Load` ([`LuaRulesParams.h#L10-L35`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaRulesParams.h#L10-L35), `VERIFIED_SOURCE`).
+
+??? info "Источники и проверка достоверности"
+
+    - Примитивы запросов и `allegiance`: [`LuaSyncedRead.cpp#L2988-L3165`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedRead.cpp#L2988-L3165), [`LuaSyncedRead.cpp#L4113-L4494`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedRead.cpp#L4113-L4494), [`LuaUtils.h#L80-L90`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUtils.h#L80-L90), [`LuaUtils.cpp#L1837-L1856`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUtils.cpp#L1837-L1856).
+    - `RulesParams` и `ChangeTeam`: [`LuaSyncedCtrl.cpp#L1557-L1765`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L1557-L1765), [`LuaRulesParams.h#L10-L35`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaRulesParams.h#L10-L35), [`Unit.cpp#L1600-L1740`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/Unit.cpp#L1600-L1740), [`NetCommands.cpp#L1182-L1195`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Net/NetCommands.cpp#L1182-L1195).
+    - `VERIFIED_SOURCE`: примитивы запросов, захват и `RulesParams` подтверждены по pinned-исходникам; `UNSUPPORTED`: нативная система территорий отсутствует; `EXPERIMENTAL`: Lua-паттерны иллюстративные и в движке не запускались. Исправлен пример: `ud.isBuilding` заменено на `ud.isBuilding()`.
+
+## Связанные материалы
 
 - [index.md](index.md), [support-matrix.md](support-matrix.md).
 - [../construction/capture.md](../construction/capture.md) — нативный захват юнитов и `ChangeTeam`.
@@ -172,3 +256,8 @@ end
 - [visibility-fog-of-war-los-radar-sonar.md](visibility-fog-of-war-los-radar-sonar.md) — видимость и `losStatus`.
 - [../economy/custom-resources.md](../economy/custom-resources.md) — `RulesParams` и пользовательские ресурсы.
 - [../performance/level2-lua.md](../performance/level2-lua.md) — производительность Lua.
+- [missions-campaigns-save.md](missions-campaigns-save.md) — сохранение состояния.
+
+## Следующий шаг
+
+[Технологии, исследования и улучшения (tech tree) →](tech-tree-research-upgrades.md)

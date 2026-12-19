@@ -1,9 +1,8 @@
 # Взаимодействие подсистем
 
-> Источники: `rts/Game/Game.cpp`, `rts/System/SpringApp.cpp`, `rts/Net/GameServer.cpp`, `rts/Net/NetCommands.cpp`,
-> `rts/Lua/LuaHandle*`, `rts/Sim/**`, `rts/Rendering/**`, `rts/ExternalAI/**`, `rts/System/FileSystem/**`.
-> Pinned commit `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`. Страница показывает, как подсистемы связаны во время
-> выполнения; детали — на отдельных страницах раздела.
+Страница показывает, как подсистемы Recoil Engine связаны во время выполнения: запуск и загрузка контента, кадр симуляции и сеть, главный поток `Update → Draw`, событийная шина и владение состоянием. Она нужна C++-разработчику, который проектирует изменение на стыке подсистем и хочет увидеть всю цепочку вызовов и точки, где чаще всего возникают ошибки.
+
+Версия движка: `2026.11.11`, pinned commit `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`. Детали каждой подсистемы — на отдельных страницах раздела.
 
 ## 1. Запуск и загрузка контента
 
@@ -142,3 +141,35 @@ flowchart LR
    затрагивают `ArchiveScanner`/`unitsync`/`pr-downloader` (см. [vfs.md](vfs.md)).
 5. **Потоки**: любые новые фоновые задачи должны соблюдать `CLoadLock` (GL), `CModelsLock`, `gameServerMutex`,
    `serverConnMutex`, не трогать Lua/симуляцию; см. [../multithreading/index.md](../multithreading/index.md).
+
+## 7. Типичные ошибки на стыках подсистем
+
+| Симптом | Причина | Как проверить/исправить |
+|---|---|---|
+| Desync после изменения порядка обновлений | Затронут порядок `SimFrame()` или synced-вызовы Lua | Сверьте [simulation-loop.md](simulation-loop.md), запустите `synctest`/`streflop-float-test` |
+| Новый `NETMSG_*` не доходит/ломает демо | Не обновлены все звенья протокола (`NetMessageTypes.h`, `BaseNetProtocol`, `ProtocolDef`, обработчики, demo) | Пройдите цепочку из §2/§6.2 и [../multiplayer/protocol.md](../multiplayer/protocol.md) |
+| Lua-функция доступна не везде | Неверный контекст регистрации (`PushEntries`) | См. [lua-bindings.md](lua-bindings.md), [../engine-development/adding-lua-api.md](../engine-development/adding-lua-api.md) |
+| Файл не найден у части игроков/после изменения VFS | Разный порядок/состав архивов или кэш `CFileHandler` | См. [vfs.md](vfs.md), `AddModArchivesToVFS`/`ArchiveScanner` |
+| Падение/гонка после добавления фоновой задачи | Нарушены блокировки (`CLoadLock`, `CModelsLock`, `gameServerMutex`, `serverConnMutex`) или потоки трогают Lua/симуляцию | Сверьте §5 и [../multithreading/index.md](../multithreading/index.md) |
+| Симуляция читает `gu->*`/настройки, различающиеся у клиентов | Нарушено владение состоянием из §5 | Разделите synced/unsynced-данные; см. [../networking/desync.md](../networking/desync.md) |
+
+## 8. Связанные материалы
+
+- [index.md](index.md) — карта раздела и общая архитектура.
+- [application-lifecycle.md](application-lifecycle.md), [game-loop.md](game-loop.md), [simulation-loop.md](simulation-loop.md), [rendering-loop.md](rendering-loop.md).
+- [network-subsystem.md](network-subsystem.md), [event-system.md](event-system.md), [lua-bindings.md](lua-bindings.md), [vfs.md](vfs.md).
+- [../multiplayer/protocol.md](../multiplayer/protocol.md), [../multiplayer/architecture.md](../multiplayer/architecture.md), [../networking/desync.md](../networking/desync.md).
+- [../multithreading/index.md](../multithreading/index.md), [../memory-management/index.md](../memory-management/index.md).
+
+## Следующий шаг
+
+[Изучить точки расширения движка →](extension-points.md)
+
+??? info "Источники и проверка достоверности"
+    Pinned commit `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00` (`2026.11.11`).
+
+    Файлы-источники: `rts/Game/Game.cpp`, `rts/System/SpringApp.cpp`, `rts/Net/GameServer.cpp`, `rts/Net/NetCommands.cpp`, `rts/Lua/LuaHandle*`, `rts/Sim/**`, `rts/Rendering/**`, `rts/ExternalAI/**`, `rts/System/FileSystem/**`, `rts/Game/PreGame.cpp`, `rts/Game/GameData.cpp`, `rts/System/Events.def`, `rts/System/EventHandler.cpp`.
+
+    Ключевые ссылки: [PreGame.cpp:248](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/PreGame.cpp#L248), [PreGame.cpp:259](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/PreGame.cpp#L259), [PreGame.cpp:277](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/PreGame.cpp#L277), [GameData.cpp:70](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/GameData.cpp#L70), [Game.cpp:356](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/Game.cpp#L356), [Game.cpp:455](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/Game.cpp#L455), [Game.cpp:898](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/Game.cpp#L898), [Game.cpp:1187](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/Game.cpp#L1187), [Game.cpp:1235](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/Game.cpp#L1235), [Game.cpp:1488](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/Game.cpp#L1488), [Game.cpp:1741](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/Game.cpp#L1741), [SpringApp.cpp:884](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/SpringApp.cpp#L884), [Events.def:24](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/Events.def#L24), [EventHandler.cpp:63](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/EventHandler.cpp#L63), [SelectedUnitsHandler.cpp:1010](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/SelectedUnitsHandler.cpp#L1010), [LuaSyncedCtrl.cpp:125](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L125), [EngineOutHandler.cpp:128](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/ExternalAI/EngineOutHandler.cpp#L128), [NetCommands.cpp:756](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Net/NetCommands.cpp#L756), [WorldDrawer.cpp:323](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Rendering/WorldDrawer.cpp#L323), [NetProtocol.cpp:129](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Net/Protocol/NetProtocol.cpp#L129), [GameServer.cpp:480](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Net/GameServer.cpp#L480), [CregLoadSaveHandler.cpp:347](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/LoadSave/CregLoadSaveHandler.cpp#L347), [Game.cpp:2074](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/Game.cpp#L2074).
+
+    Статус: диаграммы, владение состоянием и точки связности — `VERIFIED_SOURCE` по pinned commit; сборка/запуск не выполнялись.

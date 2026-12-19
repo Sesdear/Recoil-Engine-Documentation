@@ -2,11 +2,22 @@
 
 **Статус:** `VERIFIED_SOURCE` (`UnitDef.h`, `MoveTypeFactory.cpp`, `StrafeAirMoveType.cpp`, `AirCAI.cpp`, `BombDropper.cpp`). Про «винтокрылые»/гоншипы см. [unit-types-gunships-helicopters.md](unit-types-gunships-helicopters.md).
 
+Самолёт — летающий юнит, который не может висеть на месте: он постоянно движется вперёд, разворачивается через крен/тангаж и атакует заходами. Страница описывает, как задать такой юнит в `UnitDef`/`WeaponDef`, чем отличаются истребители и бомбардировщики и как проверить полёт из Lua.
+
 ## Как определяется самолёт
 
 `UnitDef::IsAirUnit()` = `pathType == -1 && canFly` (`UnitDef.h#L75`). `pathType` остаётся `-1`, так как `RequireMoveDef()` требует `!canFly`, поэтому `movementClass` для самолётов не ищется ([`UnitDef.cpp#L599`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/UnitDef.cpp#L599)).
 
 `IsStrafingAirUnit()` = `IsAirUnit() && !(IsBuilderUnit() || IsTransportUnit() || hoverAttack)` → `CStrafeAirMoveType` (`MoveTypeFactory.cpp#L44`). `CUnitLoader::NewCommandAI` для такого юнита создаёт `CAirCAI` (`UnitLoader.cpp#L44`). `IsFighterAirUnit()` = strafing + есть оружие 0 + оно не «бомбовое»; `IsBomberAirUnit()` = strafing + есть оружие 0 + оно бомбовое (`WeaponDef::IsAircraftWeapon()`: `TorpedoLauncher` или `Explosive` с `defInterceptType==8`, то есть `AircraftBomb`; [`WeaponDef.h#L32`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.h#L32)). Классификация влияет на `turnRadius` по умолчанию (бомбардировщикам удваивается, если `turnRadius == 500`, `UnitDef.cpp#L641-L646`), `canLoopbackAttack` и поведение `CAirCAI`.
+
+```lua
+local ud = UnitDefs[unitDefID]
+if ud.isStrafingAirUnit then
+    Spring.Echo(ud.name, "is a strafing aircraft; fighter:", ud.isFighterAirUnit, "bomber:", ud.isBomberAirUnit)
+end
+local move = Spring.GetUnitMoveTypeData(unitID)
+Spring.Echo("aircraft state:", move.aircraftState, "wantedHeight:", move.wantedHeight)
+```
 
 ## Полёт и посадка (`CStrafeAirMoveType`)
 
@@ -103,9 +114,50 @@ return {
 
 *Примечания:* `trajectoryHeight`, `wobble`, `dance`, `smokeTrail`, `texture2` — визуальные/траекторные теги; `tracks=true` требует `turnRate > 0`; `fixedLauncher` и `startvelocity` влияют на старт (`WeaponDef.cpp#L111-L124`). `turret` должен быть в `WeaponDef`, а не в `UnitDef.weapons`.
 
-## Ссылки
+### Проверка в игре
 
-- [`rts/Sim/MoveTypes/StrafeAirMoveType.cpp`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/MoveTypes/StrafeAirMoveType.cpp#L1046)
-- [`rts/Sim/Units/CommandAI/AirCAI.cpp`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/CommandAI/AirCAI.cpp#L1)
-- [`rts/Sim/Weapons/BombDropper.cpp`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/BombDropper.cpp#L80)
-- [`rts/Sim/Units/UnitDef.cpp#L641`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/UnitDef.cpp#L641)
+1. Модель положите в `objects3d/` (или замените `objectName` на `starter_tank.s3o` из `rts-starter` для быстрого теста).
+2. Создайте юнит `/cheat` + `/give interceptor`; он должен взлететь, лететь с заданной `cruiseAltitude` и атаковать цель заходом.
+3. Проверьте `Spring.GetUnitMoveTypeData(unitID).name == "airplane"`, состояние `aircraftState` и высоту `wantedHeight`.
+4. Если самолёт висит/останавливается — проверьте, что `hoverAttack=false` и нет `builder`/транспортных полей.
+
+## Типичные ошибки
+
+| Симптом | Причина | Как проверить и исправить |
+|---|---|---|
+| Самолёт ведёт себя как вертолёт (висит) | `hoverAttack=true` или юнит является строителем/транспортом | Установите `hoverAttack=false`, уберите `builder`/транспортные поля; проверьте `ud.isStrafingAirUnit` |
+| `Couldn't find a MoveClass` | Указан `movementClass` при `canFly=true` (хотя обычно не требуется) | Уберите `movementClass`; `canFly=true` не требует `MoveDef` |
+| Бомбардировщик не сбрасывает бомбы | Цель не в зоне сброса (проверка `TestRange`), `salvoSize`/`salvoDelay`/скорость не дают попасть | Проверьте `AircraftBomb`/`TorpedoLauncher`, `salvoSize`/`salvoDelay`, заход на цель |
+| Ракета не наводится | `tracks=true` при `turnRate=0` | Задайте `turnRate > 0` и `tracks = true` |
+| `turret=false` не стреляет вбок | Оружие с `turret=false` имеет `onlyForward` | Для стрельбы в конусе используйте `turret=true` в `WeaponDef` или `tolerance`/`maxAngle` |
+| `turnRadius` не учитывается | У бомбардировщика с `turnRadius=500` значение удваивается автоматически | Задайте явный `turnRadius`, отличный от 500, если нужно точное значение |
+| Самолёт не садится | `dontLand`/`GetAllowLanding`, или состояние не `LANDING` | Проверьте `Spring.GetUnitMoveTypeData().aircraftState`, `dontLand`; для `CStrafeAirMoveType` посадка через `LANDING`/`TAKEOFF` |
+
+## Технические подробности
+
+??? note "Внутреннее устройство движка (C++)"
+    - `UnitDef::IsAirUnit()` = `pathType == -1 && canfly`; `RequireMoveDef()` = `canMove && speed > 0 && !canFly`, поэтому `pathType` для самолёта остаётся `-1` (`UnitDef.h#L75`, `UnitDef.cpp#L599`).
+    - `IsStrafingAirUnit()` = `IsAirUnit() && !(IsBuilderUnit() || IsTransportUnit() || hoverAttack)` (`UnitDef.h#L76`); `MoveTypeFactory::GetMoveType` создаёт `CStrafeAirMoveType` (`MoveTypeFactory.cpp#L44`); `CUnitLoader::NewCommandAI` — `CAirCAI` (`UnitLoader.cpp#L44`).
+    - `IsFighterAirUnit()`/`IsBomberAirUnit()` используют `WeaponDef::IsAircraftWeapon()` (`TorpedoLauncher` или `Explosive` с `defInterceptType==8`, `WeaponDef.h#L32`); для бомбардировщика при `turnRadius == 500` значение удваивается (`UnitDef.cpp#L641-L646`); `maxAcc` по умолчанию `0.065` для fighter/bomber (`UnitDef.cpp#L644`).
+    - `CStrafeAirMoveType::UpdateAirPhysics` (`StrafeAirMoveType.cpp#L1046`) использует `wingDrag=0.07`, `wingAngle=0.08`, `frontToSpeed=0.1`, `speedToFront=0.07`, `myGravity=0.4`, `crashDrag=0.005`, `maxBank=0.8`, `maxPitch=0.45`, `turnRadius=500`, `maxAileron=0.015`, `maxElevator=0.01`, `maxRudder=0.004` (`UnitDef.cpp#L571-L575`). `canLoopbackAttack` проверяется в `StrafeAirMoveType.cpp#L386`.
+    - `canCrash` в Lua-прокси — deprecated-функция `ReturnFalse` (`LuaUnitDefs.cpp#L581`); крушение — `AAirMoveType::CRASHING`, CEG из `SFXTypes.crashExplosionGenerators` (`UnitDef.cpp#L725-L756`).
+    - `CBombDropper` (для `AircraftBomb` и `TorpedoLauncher` у летающего владельца без `submissile`): `onlyForward=true`, `doTargetGroundPos=true`, `noAutoTarget=true` (`BombDropper.cpp#L36-L42`); `TestRange` проверяет высоту/скорость/`salvoSize`/`salvoDelay` (`BombDropper.cpp#L93-L116`); `torpMoveRange = range * useTorps`.
+    - `CAirCAI`: `CanWeaponAutoTarget`/`IsValidTarget`, `ExecuteAreaAttack`, `ExecuteAttack` с заходами; манёвры `CStrafeAirMoveType` — `MANEUVER_FLY_STRAIGHT`, `IMMELMAN`, `IMMELMAN_INV` (`StrafeAirMoveType.h`); `strafeToAttack`/`stopToAttack` наследуются из `CMobileCAI`.
+
+??? info "Источники и проверка достоверности"
+    - [`rts/Sim/MoveTypes/StrafeAirMoveType.cpp`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/MoveTypes/StrafeAirMoveType.cpp#L1046)
+    - [`rts/Sim/Units/CommandAI/AirCAI.cpp`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/CommandAI/AirCAI.cpp#L1)
+    - [`rts/Sim/Weapons/BombDropper.cpp`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/BombDropper.cpp#L80)
+    - [`rts/Sim/Units/UnitDef.cpp#L641`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/UnitDef.cpp#L641)
+    - [`rts/Sim/Weapons/WeaponDef.h#L32`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.h#L32)
+    - Примеры `interceptor`/`interceptor_missile` иллюстративные, не запускались; поля сверены с `UnitDef.cpp`/`WeaponDef.cpp`.
+
+## Связанные материалы
+
+- [Гоншипы и вертолёты](unit-types-gunships-helicopters.md) · [Движение](movement-basics.md) · [Осадная артиллерия](unit-types-siege-artillery.md)
+- [Оружие: виды](../weapons/weapon-types.md) · [Оружие: наведение](../weapons/targeting-and-aiming.md) · [WeaponDefs](../definitions/weapondefs/index.md)
+- [Анимации: call-in'ы оружия](../animations/events-callins.md) · [Примеры для юнитов](examples.md)
+
+## Следующий шаг
+
+Изучите [гоншипы и вертолёты](unit-types-gunships-helicopters.md).

@@ -90,8 +90,223 @@ SUBSECTION_TITLES = {
         "featuredefs": "FeatureDefs",
         "movedefs": "MoveDefs",
     },
+    "lua": {"examples": "Примеры"},
+    "maps": {"examples": "Примеры"},
+    "user-interface": {"examples": "Примеры"},
+    "engine-development": {"patches": "Патчи"},
     "configuration": {},
     "engine-internals": {},
+}
+
+# Logical learning/documentation order instead of alphabetical sorting.
+# Files not listed here are appended in natural order, so newly added pages
+# remain visible in navigation without manual edits.
+SECTION_SUBDIR_ORDER = {
+    "lua-api": [
+        "synced-read", "synced-control", "unsynced-read", "unsynced-control",
+        "call-outs", "call-ins", "namespaces", "constants", "api-index",
+    ],
+    "definitions": ["unitdefs", "weapondefs", "featuredefs", "movedefs"],
+    "lua": ["examples"],
+    "maps": ["examples"],
+    "user-interface": ["examples"],
+    "engine-development": ["patches"],
+}
+
+PAGE_ORDER = {
+    "introduction": [
+        "what-is-recoil.md", "learning-roadmap.md", "architecture-overview.md",
+        "capabilities-and-limitations.md", "platforms.md", "comparison.md",
+        "history-and-spring.md", "development-process.md",
+    ],
+    "getting-started": [
+        "first-steps.md", "hello-world.md", "workflow.md", "editor-setup.md",
+        "cli.md", "launch-reference.md",
+    ],
+    "installation": [
+        "prebuilt.md", "build-from-source.md", "docker-build-v2.md",
+        "linux-debian-ubuntu.md", "linux-fedora.md", "linux-other.md",
+        "windows.md", "macos.md", "ide-vscode-luals.md", "troubleshooting-build.md",
+    ],
+    "project-structure": [
+        "directory-layout.md", "lua-code-organization.md", "load-order.md",
+        "naming-rules.md", "archives.md", "assets-organization.md", "templates.md",
+        "packaging-and-distribution.md",
+    ],
+    "lua": [
+        "syntax-basics.md", "types-tables.md", "functions-closures-metatables.md",
+        "coroutines.md", "modules-errors.md", "contexts-overview.md",
+        "synced-vs-unsynced.md", "luarules.md", "luaui.md", "luagaia.md",
+        "luamenu.md", "luaintro.md", "unit-scripts.md", "memory-gc.md",
+        "implementation.md", "lua-cpp-interaction.md", "sandboxing-security.md",
+        "limitations.md", "debugging-performance.md",
+    ],
+    "units": [
+        "what-is-unit.md", "stats-armor-categories.md", "lifecycle.md", "commands.md",
+        "movement-basics.md", "builders-and-factories.md", "transports.md",
+        "repair-reclaim-capture.md", "cloaking-detection.md", "veterancy.md",
+        "experience.md", "wrecks-and-death.md", "groups-and-selection.md", "examples.md",
+        "unit-types-infantry.md", "unit-types-tanks.md", "unit-types-apc-transport.md",
+        "unit-types-siege-artillery.md", "unit-types-aircraft.md",
+        "unit-types-gunships-helicopters.md", "unit-types-naval.md",
+        "unit-types-submarines.md", "unit-types-buildings-factories.md",
+        "unit-types-engineers-builders.md", "unit-types-resource-extractors.md",
+    ],
+    "weapons": [
+        "weapon-definition-guide.md", "weapon-types.md", "examples.md",
+        "targeting-and-aiming.md", "damage-and-armor.md", "reload-burst-accuracy.md",
+        "interceptors-and-shields.md", "custom-logic.md",
+    ],
+    "projectiles": [
+        "projectile-classes.md", "lifecycle.md", "damage-explosions.md", "visuals.md",
+        "custom-projectiles.md", "interceptors.md",
+    ],
+    "features": [
+        "featuredefs.md", "examples.md", "feature-lifecycle.md", "wrecks.md",
+        "reclaim-resurrect.md", "map-features.md",
+    ],
+    "models": [
+        "supported-formats.md", "s3o-spec.md", "model-pieces.md", "s3o-tools.md",
+        "s3o-editor-guide.md", "blender-workflow.md", "gltf.md",
+    ],
+    "textures": [
+        "formats.md", "s3o-texture-handler.md", "alpha-and-mipmaps.md", "team-color.md",
+        "texture-atlases.md", "texture-reference-strings.md", "limits-vram.md",
+    ],
+    "materials": ["index.md"],
+    "animations": [
+        "model-pieces.md", "lua-unit-scripts.md", "events-callins.md",
+        "signals-threads.md", "cob-bos.md", "examples.md", "performance.md",
+    ],
+    "collision": ["volumes.md", "detection.md", "spatial-queries.md"],
+    "physics": ["falling-and-gravity.md", "projectile-ballistics.md", "limitations.md"],
+    "movement": [
+        "movetypes.md", "ground.md", "turning-acceleration.md", "air.md", "hover.md",
+        "naval-submarine.md", "script-move.md", "groups-formations.md",
+    ],
+    "pathfinding": ["algorithms.md", "movemath.md", "performance.md"],
+    "maps": [
+        "map-creation.md", "mapinfo.md", "smf-format.md", "heightmap-terrain.md",
+        "texture-maps-water-lighting.md", "features-start-positions.md",
+        "terrain-deformation.md", "terrain-boundaries.md", "custom-terrain.md",
+        "performance.md",
+    ],
+    "terrain": ["index.md"],
+    "economy": [
+        "resources-metal-energy.md", "storage-and-income.md", "construction-costs.md",
+        "production.md", "custom-resources.md", "examples.md",
+    ],
+    "construction": [
+        "factories-and-queues.md", "buildpower-assist.md", "repair-reclaim-assist.md",
+        "capture.md", "construction-decay.md", "terraforming.md", "examples.md",
+    ],
+    "game-mechanics": [
+        "support-matrix.md", "teams-allies-diplomacy.md",
+        "visibility-fog-of-war-los-radar-sonar.md", "cloaking-detection.md",
+        "experience-veterancy-statuses.md", "custom-commands-and-events.md",
+        "victory-modes.md", "territory-control.md", "factions.md",
+        "tech-tree-research-upgrades.md", "missions-campaigns-save.md",
+    ],
+    "artificial-intelligence": [
+        "lua-ai.md", "unit-ai.md", "skirmish-ai.md", "bot-examples.md", "cpp-ai.md",
+        "performance.md",
+    ],
+    "user-interface": [
+        "hud.md", "command-panel.md", "unit-selection.md", "minimap.md", "camera.md",
+        "hotkeys-and-input.md", "tooltips-context-menus.md", "main-menu.md", "rmlui.md",
+        "scaling-localization.md", "drag-and-drop.md", "ui-libraries.md",
+    ],
+    "widgets": [
+        "lifecycle.md", "drawing.md", "events-and-input.md", "widget-communication.md",
+        "performance.md",
+    ],
+    "gadgets": [
+        "lifecycle.md", "gadget-api.md", "synced-vs-unsynced.md", "communication.md",
+        "examples.md", "performance.md",
+    ],
+    "rendering": [
+        "pipeline.md", "opengl-api.md", "lua-vbo-vao.md", "cameras.md", "lights-shadows.md",
+        "particles-decals.md", "postprocessing.md", "water-sky-fog.md",
+        "culling-lod-instancing.md", "performance.md",
+    ],
+    "shaders": ["glsl-ubo.md", "lua-shader-examples.md"],
+    "audio": [
+        "sounddefs.md", "lua-audio.md", "spatial-and-channels.md", "formats.md",
+        "examples.md",
+    ],
+    "multiplayer": [
+        "architecture.md", "protocol.md", "dedicated-server.md",
+        "joining-reconnecting.md", "replays.md", "security.md", "guide-infrastructure.md",
+    ],
+    "networking": ["desync.md"],
+    "multithreading": ["synchronization.md", "task-scheduling.md"],
+    "memory-management": [
+        "pools-and-allocators.md", "cache-locality.md", "limits.md", "lua-gc.md",
+    ],
+    "performance": [
+        "profiling.md", "bottlenecks.md", "level1-content.md", "level2-lua.md",
+        "level3-engine-settings.md", "level4-architecture.md", "level5-engine-source.md",
+        "techniques-simd-ecs-dod.md",
+    ],
+    "benchmarks": ["index.md"],
+    "configuration": [
+        "modinfo.md", "modrules.md", "modoptions.md", "customparams.md",
+        "start-scripts.md", "springsettings.md", "engine-config.md",
+        "engine-config-01.md", "engine-config-02.md", "engine-config-03.md",
+        "engine-config-04.md", "engine-config-05.md", "engine-config-06.md",
+        "commands.md", "commands-synced.md", "commands-unsynced.md",
+    ],
+    "file-formats": [
+        "vfs.md", "archives.md", "configuration.md", "maps.md", "models.md",
+        "textures.md", "audio.md", "replays.md", "shaders-and-fonts.md",
+    ],
+    "tools": [
+        "runtime-smoke.md", "game-archives.md", "model-and-map-editors.md",
+    ],
+    "debugging": [
+        "logging.md", "lua-errors.md", "desync-debugging.md", "cpp-crash.md",
+        "profilers.md", "memory-leaks.md",
+    ],
+    "troubleshooting": [
+        "engine-wont-start.md", "game-wont-load.md", "lua-script-errors.md",
+        "gadget-not-loaded.md", "widget-not-shown.md", "animations-not-working.md",
+        "model-not-loading.md", "missing-model-pieces.md", "wrong-pivots.md",
+        "invalid-s3o.md", "black-textures.md", "units-not-moving.md",
+        "units-not-attacking.md", "weapon-not-firing.md", "desync.md", "low-fps.md",
+        "freezes-and-crashes.md",
+    ],
+    "engine-internals": [
+        "application-lifecycle.md", "entry-point-and-init.md", "game-loop.md",
+        "simulation-loop.md", "rendering-loop.md", "class-hierarchy.md",
+        "units-and-objects.md", "event-system.md", "commands.md", "lua-bindings.md",
+        "vfs.md", "network-subsystem.md", "replay-system.md",
+        "audio-and-ai-subsystems.md", "subsystem-interactions.md", "extension-points.md",
+        "source-map.md", "source-files.md",
+    ],
+    "engine-development": [
+        "build-and-test.md", "source-organization.md", "coding-standards.md",
+        "architecture-decisions.md", "adding-lua-api.md", "adding-definition-tag.md",
+        "adding-config-variable.md", "adding-game-command.md", "modifying-simulation.md",
+        "modifying-rendering.md", "modifying-pathfinding.md", "adding-tests.md",
+        "backward-compatibility.md", "preparing-upstream.md",
+    ],
+    "migration": [
+        "from-spring.md", "changes-2025-2026.md", "checklist.md",
+    ],
+    "limitations": [
+        "engine-limitations.md", "unsupported-features.md", "experimental.md",
+    ],
+    "glossary": ["index.md"],
+    "cookbook": [
+        "create-unit.md", "modify-health.md", "modify-speed.md", "get-position.md",
+        "destroy-unit.md", "detect-unit-created.md", "change-unit-team.md",
+        "assign-team.md", "cloak-unit.md", "add-custom-command.md",
+        "get-selected-units.md", "map-data.md", "modify-terrain.md",
+        "move-model-piece.md", "rotate-turret.md", "spawn-projectile.md",
+        "shot-event.md", "visual-effect.md", "custom-resource.md",
+        "read-rules-params.md", "send-synced-to-unsynced.md", "ui-panel.md",
+        "optimize-lua-queries.md", "diagnose-desync.md",
+    ],
 }
 
 
@@ -120,20 +335,20 @@ def page_title(rel: str) -> str:
 
 
 def sort_pages(paths: list[str], base: str) -> list[str]:
+    order = PAGE_ORDER.get(base, [])
+
     def key(rel: str):
         name = rel[len(base) + 1 :] if base else rel
         is_index = 1 if name == "index.md" else 0
-        is_ref_index = 1 if name == "reference.md" else 0
-        # Keep the onboarding page before its technical references.
-        if base == "getting-started" and name == "first-steps.md":
-            return (1, [])
-        if base == "getting-started" and name == "hello-world.md":
-            return (1, ["hello"])
-        if base == "introduction" and name in ("what-is-recoil.md", "learning-roadmap.md"):
-            return (1, [0 if name == "what-is-recoil.md" else 1])
-        # natural sort by digit groups
+        # Keep index.md first, then explicit learning/documentation order.
+        if name in order:
+            return (1, order.index(name), [])
+        if is_index:
+            return (0, 0, [])
+        # natural sort by digit groups for pages not listed explicitly
         natural = [int(x) if x.isdigit() else x.lower() for x in re.split(r"(\d+)", name)]
-        return (0 if is_index else 1 if is_ref_index else 2, natural)
+        return (2, 0, natural)
+
     return sorted(paths, key=key)
 
 
@@ -166,6 +381,13 @@ def make_nav() -> list:
                     subdirs.append((p.name, build_section(p, sub_rel, sub_title)))
         for f in sort_pages(direct_files, rel):
             entries.append({page_title(f): f})
+        sub_order = SECTION_SUBDIR_ORDER.get(rel.split("/")[0], [])
+        subdirs.sort(
+            key=lambda item: (
+                sub_order.index(item[0]) if item[0] in sub_order else len(sub_order),
+                item[0],
+            )
+        )
         for _, sd in subdirs:
             entries.append(sd)
         return {title: entries}

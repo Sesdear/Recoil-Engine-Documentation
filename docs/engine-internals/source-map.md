@@ -16,7 +16,7 @@
 | **Collision, spatial queries and physics** | `rts/Sim/Misc`<br>`rts/Sim/Objects` | 70 | 14496 | `CCollisionHandler`, `CCollisionVolume`, `CQuadField`, `CPlane`, `CSphere`, `CTri` | docs/collision/index.md; docs/physics/index.md |
 | **Maps, terrain and map damage** | `rts/Map`<br>`rts/Rendering/Map`<br>`rts/Map/Generation` | 69 | 12735 | `CSMFMapFile`, `CSMFReadMap`, `CMapInfo`, `CReadMap`, `CSMFGroundDrawer`, `CMapDamage` | docs/maps/index.md; docs/terrain/index.md; docs/file-formats/smf.md |
 | **Rendering, OpenGL and models** | `rts/Rendering`<br>`rts/Rendering/Models`<br>`rts/Rendering/Shaders`<br>`rts/Rendering/Textures`<br>`rts/Rendering/Env`<br>`rts/Rendering/Features` | 508 | 111940 | `CGlobalRendering`, `S3DModel`, `CModelLoader`, `CS3OParser`, `CGLTFParser`, `CAssParser`, `C3DOParser`, `CShader`, `CShaderHandler`, `CTextureHandler`, `S3DModelVAO` | docs/rendering/index.md; docs/shaders/index.md; docs/models/index.md; docs/textures/index.md |
-| **Audio subsystem** | `rts/System/Sound` | 37 | 4727 | `ISound`, `CSound`, `CNullSound`, `SoundChannels`, `CWeaponDef` | docs/audio/index.md |
+| **Audio subsystem** | `rts/System/Sound` | 37 | 4727 | `ISound`, `CSound`, `NullSound`, `SoundChannels`, `CWeaponDef` | docs/audio/index.md |
 | **Multiplayer, protocol and replays** | `rts/Net`<br>`rts/Net/Protocol`<br>`rts/System/Net`<br>`rts/System/LoadSave` | 53 | 12853 | `CNet`, `CNetServer`, `CNetClient`, `CConnection`, `CProtocol`, `CDemoRecorder`, `CDemoReader` | docs/multiplayer/index.md; docs/networking/index.md |
 | **AI interfaces and unit AI** | `rts/ExternalAI`<br>`AI`<br>`rts/Sim/Units/CommandAI` | 43 | 20321 | `CSkirmishAIHandler`, `CGlobalAI`, `CCommandAI`, `CAirCAI`, `CGroundCAI`, `CBuilderCAI` | docs/artificial-intelligence/index.md |
 | **Virtual file system, archives and formats** | `rts/System/FileSystem`<br>`tools/unitsync`<br>`rts/System/LoadSave` | 63 | 10960 | `CVFSHandler`, `CArchiveScanner`, `CFileHandler`, `CArchiveLoader`, `CZipArchive` | docs/file-formats/index.md; docs/engine-internals/vfs.md |
@@ -69,3 +69,9 @@
 | `rts/Rendering/Common` | 10 | 2103 | 0 |
 
 Полный список файлов и машинно-читаемые данные — в `inventory/source-files.json` и `inventory/engine-subsystems.json`.
+
+## Связанные материалы
+
+- [Внутренняя архитектура C++](index.md)
+- [Индекс исходных файлов](source-files.md)
+- [Разработка движка](../engine-development/index.md)

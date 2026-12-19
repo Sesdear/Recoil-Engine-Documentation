@@ -5,6 +5,8 @@
 
 [← К справочнику](reference.md)
 
+Сгенерированная справочная таблица; практическое руководство — [к разделу](index.md).
+
 | Тег |internalName| Тип | По умолчанию | Fallback | Мин / Макс / Scale | Описание | Источник |
 |---|---|---|---|---|---|---|---|
 | `soundHitWet` | `soundHitWet` | `std::string` | `` | `soundHit` | — | The sound emitted when hitting in water. Note that a #BeamLaser will play this once per sim frame. | [rts/Sim/Weapons/WeaponDef.cpp:None](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L1) |
@@ -41,3 +43,5 @@
 | `weaponVelocity` | `projectilespeed` | `float` | `0` | `maxVelocity` | min 0.01; scale 0.0333333; scaleStr INV_GAME_SPEED | Maximum speed in elmo/s (won't accelerate further on its own) | [rts/Sim/Weapons/WeaponDef.cpp:76](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L76) |
 | `windup` | `salvoWindup` | `float` | — | — | — | Delay between firing and the first shot | [rts/Sim/Weapons/WeaponDef.cpp:None](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L1) |
 | `wobble` | `wobble` | `float` | `0` | — | scale 3.19579e-06; scaleStr TAANG2RAD * INV_GAME_SPEED | Missile only. Missiles will turn towards random directions (new direction rolled every 16 sim frames). In legacy angular units per second. | [rts/Sim/Weapons/WeaponDef.cpp:117](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L117) |
+
+*Для строк с доступом `getter` тип `function` в таблице означает регистрацию через C++ функцию: при обращении к полю в Lua возвращается значение (boolean, string, number или таблица), а не функция.*

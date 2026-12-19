@@ -5,26 +5,61 @@ hide:
 
 # Урок 08. Простой AI-противник
 
-**Цели:** добавить в игру управляемого гаджетом «бота», который создаёт юниты и отдаёт им приказы; понять, чем это отличается от Skirmish AI движка.  
+**Результат:** вы добавите в игру управляемого гаджетом «бота», который создаёт танки за команду `BOT_TEAM` и отдаёт им приказы атаковать врагов или идти к центру карты.
+
+Продолжайте работать с `minimal-game.sdd` после [уроков 02](02-first-unit.md), [03](03-first-weapon.md) и [04](04-first-gadget.md).
+
 **Статус:** API сверены с `LuaSyncedCtrl.cpp`, `LuaSyncedRead.cpp`; **в движке не запускалось** (`PARTIAL`).
 
-## Предварительные знания
+## Что это такое
 
-- Уроки [02-first-unit.md](02-first-unit.md), [03-first-weapon.md](03-first-weapon.md), [04-first-gadget.md](04-first-gadget.md).
-- [../gadgets/lifecycle.md](../gadgets/lifecycle.md), [../gadgets/performance.md](../gadgets/performance.md).
+В Recoil есть два разных подхода к противнику:
 
-## Skirmish AI или Lua-бот?
+- **Skirmish AI** — внешний модуль с интерфейсом `AI/`. Движок запускает его по start script (`[AI0]` и т. п.); модуль общается с движком через AI Interface. Базовый `springcontent.sdz` не содержит игрового AI-кода.
+- **Lua-бот** — обычный synced-гаджет. Он читает состояние через `Spring.GetTeamUnits` и `Spring.GetUnitPosition`, отдаёт приказы через `Spring.GiveOrderToUnit` и синхронизируется как часть игры.
 
-- **Skirmish AI** — внешний модуль (интерфейс `AI/`), запускается движком по start script (`[AI0]` и т. п.) и общается с движком через AI Interface; базовый `springcontent.sdz` не содержит игрового AI-кода. См. [../multiplayer/dedicated-server.md](../multiplayer/dedicated-server.md) (раздел о start script) и [../lua-api/index.md](../lua-api/index.md).
-- **Lua-бот** — обычный synced-гаджет, который читает состояние через `Spring.GetTeamUnits`/`GetUnitPosition` и отдаёт приказы `Spring.GiveOrderToUnit`. Он синхронизируется как часть игры и не требует внешних библиотек, но должен быть детерминированным.
+Этот урок посвящён второму варианту. Lua-бот не требует внешних библиотек, но обязан быть детерминированным: все клиенты должны выполнять одинаковые вычисления и команды.
 
-Ниже — Lua-бот для команды `BOT_TEAM = 1` (настраивается в начале файла). Он рассчитан на то, что команда 1 — противник игрока (команда 0).
+## Зачем это нужно
 
-## Шаг 1. Юниты для бота
+Бот-гаджет полезен для:
 
-Используйте `pulse_tank` из урока 03 (или любой юнит с оружием и движением) и `weapons/pulse_cannon.lua`. Для спавна бота нужны `units/pulse_tank.lua`, `weapons/pulse_cannon.lua`, `scripts/pulse_tank.lua`, `LuaRules/Gadgets/unit_script_framework.lua`, movedef `ground_small` (см. урок 03).
+- учебного сценария без внешнего AI-модуля;
+- простых волн противника и тренировочных матчей;
+- автоматизации тестов и headless-прогонов;
+- прототипа игровых правил, которые позже можно вынести в полноценный Skirmish AI.
 
-## Шаг 2. Гаджет `LuaRules/Gadgets/simple_bot.lua`
+В примере бот работает за команду `BOT_TEAM = 1` и считает, что команда 1 — противник игрока (команда 0).
+
+## Как это работает
+
+1. При старте матча `GameStart` пишет в лог запуск бота.
+2. Каждые 10 секунд (`SPAWN_INTERVAL = 30 * 10`) `SpawnWave` проверяет число юнитов команды. Если их меньше `MAX_UNITS`, бот берёт стартовую позицию команды, добавляет небольшой разброс, находит высоту земли и создаёт `pulse_tank` через `Spring.CreateUnit`.
+3. Каждую секунду (`THINK_INTERVAL = 30`) `Think` перебирает юнитов бота. Если у юнита нет очереди команд (`GetUnitCommands(unitID, 0) == 0`), бот ищет ближайшего врага среди команд, которые не являются союзниками.
+4. Если враг найден, юнит получает `CMD.ATTACK` с ID цели; иначе — `CMD.MOVE` к центру карты.
+5. `Spring.GetTeamAllyTeamID`, `Spring.GetTeamList` и `Spring.GetGaiaTeamID` помогают не атаковать себя, союзников и Gaia.
+6. Гаджет загружается только в synced-части (`if not gadgetHandler:IsSyncedCode() then return false end`), потому что создаёт юнитов и отдаёт команды.
+
+??? note "Внутреннее устройство движка (C++)"
+    - `Spring.GetTeamUnits(teamID)` → массив `UnitID` или `nil` ([`LuaSyncedRead.cpp` L2467](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedRead.cpp#L2467)).
+    - `Spring.GetUnitPosition(unitID)` → `x, y, z` (+ mid/aim позиции) или `nil` ([`LuaSyncedRead.cpp` L4472](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedRead.cpp#L4472)).
+    - `Spring.GetUnitCommands(unitID, 0)` возвращает **число** команд в очереди; `count = -1` возвращает массив команд ([`LuaSyncedRead.cpp` L6444](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedRead.cpp#L6444), [L6449](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedRead.cpp#L6449)).
+    - `Spring.GiveOrderToUnit(unitID, CMD.ATTACK, { targetID }, {})` — параметры команды передаются таблицей; options можно передать `0` или `{}` ([`LuaSyncedCtrl.cpp` L6024](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L6024)).
+    - `Spring.CreateUnit(unitDef, x, y, z, facing, teamID)` возвращает `UnitID` или `nil` ([`LuaSyncedCtrl.cpp` L1853](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L1853)).
+    - `Spring.GetTeamAllyTeamID`, `Spring.GetTeamList`, `Spring.GetGaiaTeamID` — чтение команд ([`LuaSyncedRead.cpp` L1816](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedRead.cpp#L1816), [L1658](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedRead.cpp#L1658), [L1536](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedRead.cpp#L1536)).
+    - [`LuaHandleSynced.cpp` L457](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandleSynced.cpp#L457) — `math.random()` в synced-состоянии подменён на `SyncedRandom`/`SyncedRandomSeed`.
+
+## Практическая реализация
+
+1. Убедитесь, что в проекте есть юнит `pulse_tank` из урока 03: `units/pulse_tank.lua`, `weapons/pulse_cannon.lua`, `scripts/pulse_tank.lua`, `LuaRules/Gadgets/unit_script_framework.lua` и `MoveDef` `ground_small`.
+2. Создайте `LuaRules/Gadgets/simple_bot.lua` с кодом из [«Примера кода»](#пример-кода).
+3. Запустите игру с двумя командами (например, хост + AI-команда) или в одиночном матче с командой 1. Если команды 1 нет в `GetTeamList()`, бот ничего не сделает — создайте матч с двумя командами.
+4. Проверьте `infolog.txt`: должны появиться `[bot] started for team 1` и `[bot] spawned pulse_tank <id>` каждые 10 секунд (до 6 юнитов).
+5. Понаблюдайте за танками: они атакуют юниты игрока или идут к центру карты.
+
+## Пример кода
+
+### `LuaRules/Gadgets/simple_bot.lua`
 
 ```lua
 -- LuaRules/Gadgets/simple_bot.lua
@@ -136,31 +171,65 @@ function gadget:Shutdown()
 end
 ```
 
-### Пояснения к API
+### Как устроен код
 
-- `Spring.GetTeamUnits(teamID)` → массив `UnitID` или `nil` ([`LuaSyncedRead.cpp#L2467`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedRead.cpp#L2467)).
-- `Spring.GetUnitPosition(unitID)` → `x, y, z` (+ mid/aim позиции) или `nil` ([`LuaSyncedRead.cpp#L4472`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedRead.cpp#L4472)).
-- `Spring.GetUnitCommands(unitID, 0)` возвращает **число** команд в очереди; `count = -1` — массив команд ([`LuaSyncedRead.cpp#L6444`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedRead.cpp#L6444), [`LuaSyncedRead.cpp#L6449`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedRead.cpp#L6449)).
-- `Spring.GiveOrderToUnit(unitID, CMD.ATTACK, { targetID }, {})` — параметры команды передаются таблицей; options можно передать `0` или `{}` ([`LuaSyncedCtrl.cpp#L6024`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L6024)).
-- `Spring.CreateUnit(unitDef, x, y, z, facing, teamID)` возвращает `UnitID` или `nil` ([`LuaSyncedCtrl.cpp#L1853`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L1853)).
-- `Spring.GetTeamAllyTeamID`, `Spring.GetTeamList`, `Spring.GetGaiaTeamID` — чтение команд ([`LuaSyncedRead.cpp#L1816`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedRead.cpp#L1816), [`LuaSyncedRead.cpp#L1658`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedRead.cpp#L1658), [`LuaSyncedRead.cpp#L1536`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedRead.cpp#L1536)).
+- `BOT_TEAM`, `SPAWN_INTERVAL`, `MAX_UNITS`, `THINK_INTERVAL`, `UNIT_NAME` и `START_ENERGY` вынесены в начало файла, чтобы их было легко настроить.
+- `FindEnemyTarget` проходит по всем командам, исключая `BOT_TEAM` и Gaia, сравнивает ally team и ищет ближайшего врага по квадрату расстояния.
+- `SpawnWave` берёт стартовую позицию команды, добавляет разброс, находит высоту земли (`GetGroundHeight`) и создаёт юнит. `Spring.SetTeamResource(..., "e", START_ENERGY)` каждый спавн — учебный приём.
+- `Think` не отдаёт приказ, если у юнита уже есть очередь (`cmdCount > 0`). Без врагов танк идёт в центр карты (`Game.mapSizeX`, `Game.mapSizeZ`).
+- `GameFrame` запускает спавн и размышление по таймерам; `Shutdown` пишет сообщение в лог.
+- `math.random()` в synced-состоянии использует синхронизированный генератор, поэтому вызовы дают одинаковый результат у всех клиентов при одинаковом порядке.
 
-## Проверка
+## Описание параметров
 
-1. Запустите игру с двумя командами (например, хост + AI-команда) или в одиночном матче с командой 1; если команды 1 нет в `GetTeamList()`, бот ничего не сделает — создайте матч с двумя командами.
-2. В логе: `[bot] started for team 1`, `[bot] spawned pulse_tank <id>` каждые 10 секунд (до 6 юнитов).
-3. Танки бота атакуют юниты игрока или идут к центру карты.
+| Параметр | Тип | По умолчанию | Назначение | Пример использования |
+|---|---|---|---|---|
+| `BOT_TEAM` | number | — | Команда, за которую играет бот | `1` |
+| `SPAWN_INTERVAL` | number | — | Интервал спавна в симуляционных кадрах | `30 * 10` |
+| `MAX_UNITS` | number | — | Максимум одновременно живых юнитов бота | `6` |
+| `THINK_INTERVAL` | number | — | Интервал обновления приказов в кадрах | `30` |
+| `UNIT_NAME` | string | — | Имя `UnitDef` для спавна | `"pulse_tank"` |
+| `START_ENERGY` | number | — | Энергия, выставляемая команде при спавне | `1000` |
+| `Spring.CreateUnit` | `unitDef, x, y, z, facing, teamID` | — | Создаёт юнит и возвращает `UnitID` или `nil` | `Spring.CreateUnit(UNIT_NAME, x, y, z, "south", BOT_TEAM)` |
+| `Spring.GiveOrderToUnit` | `unitID, cmdID, params, options` | — | Отдаёт приказ юниту | `Spring.GiveOrderToUnit(unitID, CMD.ATTACK, { targetID }, {})` |
+
+## Типичные ошибки
+
+| Симптом | Причина | Как проверить и исправить |
+|---|---|---|
+| Бот ничего не делает | в матче нет команды `BOT_TEAM` | проверьте `Spring.GetTeamList()`; создайте матч с двумя командами или измените `BOT_TEAM` |
+| Танки не появляются | уже достигнут `MAX_UNITS` или не найдена стартовая позиция | проверьте лог и число юнитов команды; убедитесь, что команда существует |
+| Танки не двигаются или не стреляют | у юнита уже есть очередь команд либо нет `pulse_tank`/`ground_small`/скрипта | проверьте `GetUnitCommands`, наличие файлов из урока 03 и ошибки в `infolog.txt` |
+| Расхождение состояния в сетевой игре | использование `os.time`/`os.clock` или локальных данных в synced | используйте только synced-API и синхронизированный `math.random` |
+| Нагрузка растёт при сотнях юнитов | `Think` перебирает всех врагов и юнитов раз в секунду | кэшируйте списки/цели и увеличивайте интервалы |
 
 ## Ограничения
 
-- **Детерминизм:** `math.random()` в synced-состоянии подменён на `SyncedRandom`/`SyncedRandomSeed`, поэтому вызовы дают одинаковый результат у всех клиентов при одинаковом порядке ([`LuaHandleSynced.cpp#L457`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandleSynced.cpp#L457)). Не используйте `os.time`/`os.clock` и данные unsynced.
-- **Нагрузка:** `Think` перебирает всех врагов и юнитов раз в секунду; при сотнях юнитов кэшируйте списки/цели и увеличивайте интервалы ([`../gadgets/performance.md`](../gadgets/performance.md)).
+- **Детерминизм:** `math.random()` в synced-состоянии подменён на `SyncedRandom`/`SyncedRandomSeed`, поэтому вызовы дают одинаковый результат у всех клиентов при одинаковом порядке. Не используйте `os.time`/`os.clock` и данные unsynced.
+- **Нагрузка:** `Think` перебирает всех врагов и юнитов раз в секунду; при сотнях юнитов кэшируйте списки/цели и увеличивайте интервалы.
 - **Спавн ресурсов:** `Spring.SetTeamResource(BOT_TEAM, "e", START_ENERGY)` каждый спавн — учебный приём; в реальной игре используйте экономику или `Spring.SetTeamResource`/`GiveOrderToUnit` фабрикам.
-- `FindEnemyTarget` возвращает только `UnitID`; для атаки по позиции передайте `{x, y, z}` в `CMD.ATTACK`. Если цель скрыта/невидима для бота (synced видит всё), это нормально для synced-логики.
+- `FindEnemyTarget` возвращает только `UnitID`; для атаки по позиции передайте `{x, y, z}` в `CMD.ATTACK`. Synced-логика видит всё состояние мира — это нормально для synced-бота.
 
-## Ссылки
+## Технические подробности
 
-- [../cookbook/add-custom-command.md](../cookbook/add-custom-command.md) · [../cookbook/diagnose-desync.md](../cookbook/diagnose-desync.md)
+??? info "Источники и проверка достоверности"
+    - API сверены с `LuaSyncedCtrl.cpp`, `LuaSyncedRead.cpp`.
+    - Запуск в движке не выполнялся (`PARTIAL`).
+    - Дополнительно: [Жизненный цикл гаджета](../gadgets/lifecycle.md), [Производительность гаджетов](../gadgets/performance.md), [Dedicated server и start script](../multiplayer/dedicated-server.md).
+
+## Связанные материалы
+
+- [Добавить пользовательскую команду](../cookbook/add-custom-command.md)
+- [Диагностировать desync](../cookbook/diagnose-desync.md)
+- [Жизненный цикл гаджета](../gadgets/lifecycle.md)
+- [Производительность гаджетов](../gadgets/performance.md)
+- [Skirmish AI](../artificial-intelligence/skirmish-ai.md)
+- [Lua AI](../artificial-intelligence/lua-ai.md)
+- [Справочник Lua API](../lua-api/index.md)
+
+## Следующий шаг
+
+Проверьте игру в сетевом матче и убедитесь, что synced-логика не вызывает рассинхронизацию: переходите к [уроку 09 «Проверка мультиплеера и синхронизации»](09-multiplayer-test.md).
 
 <div class="lesson-nav" markdown>
 

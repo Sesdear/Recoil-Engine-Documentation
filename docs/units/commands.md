@@ -1,6 +1,58 @@
 # Команды и `CommandAI`
 
-**Статус:** `VERIFIED_SOURCE` (`Command.h`, `CommandAI.h/.cpp`, `MobileCAI.cpp`, `BuilderCAI.cpp`, `FactoryCAI.cpp`, `LuaConstCMD.cpp`). Полный список CMD-констант с описаниями — в Lua API (`inventory/lua-api.json`, enum `CMD`) и [`LuaConstCMD.cpp`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaConstCMD.cpp#L12).
+**Статус:** `VERIFIED_SOURCE` (`Command.h`, `CommandAI.h/.cpp`, `MobileCAI.cpp`, `BuilderCAI.cpp`, `FactoryCAI.cpp`, `LuaConstCMD.cpp`). Полный список CMD-констант с описаниями — в [Lua API](../lua-api/index.md) (`inventory/lua-api.json`, enum `CMD`) и [`LuaConstCMD.cpp`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaConstCMD.cpp#L12).
+
+Команда — это приказ юниту: двигаться в точку, атаковать цель, строиться, включить маскировку или самоуничтожиться. Страница описывает структуру команды, очереди `CommandAI`, константы `CMD`, события и функции для выдачи приказов из Lua.
+
+## Практическое использование из Lua
+
+```lua
+-- Synced-гаджет: приказ идти, атаковать и сменить режим огня.
+local function OrderExample(unitID, targetID, x, y, z)
+    -- Движение в точку: параметры {x, y, z}
+    Spring.GiveOrderToUnit(unitID, CMD.MOVE, { x, y, z }, 0)
+
+    -- Атака цели: параметр — UnitID
+    Spring.GiveOrderToUnit(unitID, CMD.ATTACK, { targetID }, 0)
+
+    -- Очистить очередь и добавить приказ с опцией SHIFT (в конец очереди)
+    Spring.GiveOrderToUnit(unitID, CMD.STOP, {}, 0)
+    Spring.GiveOrderToUnit(unitID, CMD.MOVE, { x, y, z }, CMD.OPT_SHIFT)
+
+    -- Режим огня: 0 hold fire, 1 return fire, 2 fire at will
+    Spring.GiveOrderToUnit(unitID, CMD.FIRE_STATE, { 2 }, 0)
+
+    -- Режим движения: 0 hold position, 1 maneuver, 2 roam
+    Spring.GiveOrderToUnit(unitID, CMD.MOVE_STATE, { 2 }, 0)
+end
+```
+
+Чтение очереди и текущей команды:
+
+```lua
+local count = Spring.GetUnitCommandCount(unitID)
+local cmds = Spring.GetUnitCommands(unitID, -1) -- -1 = все команды
+for i, cmd in ipairs(cmds or {}) do
+    Spring.Echo(i, "id:", cmd.id, "tag:", cmd.tag, "options:", cmd.options)
+end
+
+local cmdID, opts, tag, p1, p2, p3 = Spring.GetUnitCurrentCommand(unitID)
+```
+
+`Spring.GiveOrderToUnit(unitID, cmdID, params?, options?, timeout?)` существует в двух вариантах: synced-версия в `LuaSyncedCtrl` (для `LuaRules`/`LuaGaia` synced) и unsynced-версия в `LuaUnsyncedCtrl` (для `LuaUI` и unsynced-контекстов), которая отправляет команду через сетевой клиент. Для фабрики очередь новых юнитов (`newUnitCommands`) читается через `GetUnitCommands`/`GetUnitCurrentCommand`/`GetUnitCommandCount`, а команды самой фабрики — через `GetFactoryCommands`/`GetFactoryCommandCount`.
+
+Чтобы запретить или переписать команду на лету, используйте `AllowCommand`:
+
+```lua
+-- Synced-гаджет: запрещает гражданским юнитам атаковать вручную.
+function gadget:AllowCommand(unitID, unitDefID, unitTeam, cmdID, cmdParams,
+                             cmdOptions, cmdTag, playerID, fromSynced, fromLua)
+    if cmdID == CMD.ATTACK and UnitDefs[unitDefID].customParams.civilian == "1" then
+        return false
+    end
+    return true
+end
+```
 
 ## Структура `Command`
 
@@ -90,14 +142,38 @@
 
 ## Полезные Lua API
 
-- `Spring.GiveOrderToUnit(unitID, cmdID, params?, options?, timeout?)` — синхронная команда (в гаджетах); `Spring.GiveOrder`/`GiveOrderToUnit` в unsynced UI.
+- `Spring.GiveOrderToUnit(unitID, cmdID, params?, options?, timeout?)` — synced-версия в `LuaRules`/`LuaGaia` и unsynced-версия в `LuaUI`/unsynced-контекстах (отправляет команду по сети); в LuaUI также доступна `Spring.GiveOrder` для выделенных юнитов.
 - `Spring.GetUnitCommands(unitID, count)` / `Spring.GetUnitCommandCount(unitID)`, `Spring.GetUnitCurrentCommand(unitID[, idx])`, `Spring.GetFactoryCommands(factoryID, count)` / `Spring.GetFactoryCommandCount(factoryID)` (`LuaSyncedRead.cpp#L6406-L6565`): для `CFactoryCAI` `GetUnitCommands`/`GetUnitCurrentCommand`/`GetUnitCommandCount` работают с очередью `newUnitCommands` (команды, назначенные новым юнитам), для остальных — с `commandAI->commandQue`; `GetFactoryCommands`/`GetFactoryCommandCount` работают с `CFactoryCAI::commandQue` (и возвращают пустой результат для не-фабрики). В `GetUnitCommands`/`GetFactoryCommands` второй аргумент — `count` (`-1` — все команды), третий boolean-аргумент устарел; `count=0` в старом API возвращал число команд (с предупреждением `LOG_DEPRECATED`) — используйте `GetUnitCommandCount`/`GetFactoryCommandCount`. Также доступны `Spring.GetCommandQueue(unitID, count)`, `Spring.GetUnitCmdDescs(unitID)`, `Spring.FindUnitCmdDesc(unitID, cmdID)`.
 - Переключение состояний: прямых функций установки состояния (`SetUnitFireState`/`SetUnitMoveState`/`SetUnitTrajectory`) в `2026.11.11` нет — отправляйте state-команды через `Spring.GiveOrderToUnit(unitID, CMD.FIRE_STATE, {value}, 0)` (`CMD.FIRE_STATE=45`), `CMD.MOVE_STATE=50`, `CMD.TRAJECTORY=120`; обработка — `CCommandAI::ExecuteStateCommand`.
 
-## Ссылки
+## Типичные ошибки
 
-- [`rts/Sim/Units/CommandAI/Command.h`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/CommandAI/Command.h#L127)
-- [`rts/Sim/Units/CommandAI/CommandAI.cpp`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/CommandAI/CommandAI.cpp#L637)
-- [`rts/Sim/Units/CommandAI/MobileCAI.cpp`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/CommandAI/MobileCAI.cpp#L1463)
-- [`rts/Sim/Units/CommandAI/FactoryCAI.h`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/CommandAI/FactoryCAI.h#L12)
-- [`rts/Lua/LuaConstCMD.cpp`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaConstCMD.cpp#L12)
+| Симптом | Причина | Как проверить и исправить |
+|---|---|---|
+| Команда игнорируется | `AllowCommand` вернул `false`, команда не разрешена флагами `UnitDef` или юнит мёртв | Подпишитесь на `AllowCommand`/`UnitCommand`, проверьте `UnitDefs[id]` и `Spring.ValidUnitID(unitID)` |
+| Команда не выполняется | Нет прав/контроля над юнитом, `AllowCommand` вернул `false` или неверен `cmdID`/параметры | Проверьте `Spring.ValidUnitID`, права и `AllowCommand`; `Spring.GiveOrderToUnit` доступна и в `LuaUI` (unsynced-версия отправляет команду по сети), и в synced-гаджетах |
+| `GetUnitCommands` возвращает команды не того типа | Для фабрики это очередь `newUnitCommands`, а не очередь самой фабрики | Используйте `GetFactoryCommands` для команд фабрики |
+| `CMD.FIRE_STATE` не меняет поведение | Оружие/юнит не поддерживает режимы или передан неверный параметр | Проверьте `canFireControl`, значения `0..3`; отправляйте через `GiveOrderToUnit` |
+| Порядок команд сбивается | Используются разные опции (`SHIFT`, `RIGHT_MOUSE`, `META`) или неправильные параметры | Сверьте `Command::IsObjectCommand`/`IsMoveCommand` и формат параметров |
+| Очередь не очищается | `CMD_STOP` у фабрики очищает очередь производства, но не текущую стройку | Для отмены используйте соответствующую команду/логику фабрики |
+
+## Технические подробности
+
+??? info "Источники и проверка достоверности"
+    - [`rts/Sim/Units/CommandAI/Command.h`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/CommandAI/Command.h#L127)
+    - [`rts/Sim/Units/CommandAI/CommandAI.cpp`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/CommandAI/CommandAI.cpp#L637)
+    - [`rts/Sim/Units/CommandAI/MobileCAI.cpp`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/CommandAI/MobileCAI.cpp#L1463)
+    - [`rts/Sim/Units/CommandAI/FactoryCAI.h`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/CommandAI/FactoryCAI.h#L12)
+    - [`rts/Lua/LuaConstCMD.cpp`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaConstCMD.cpp#L12)
+    - [`rts/Sim/Units/UnitLoader.cpp#L44`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/UnitLoader.cpp#L44) — выбор `CommandAI`.
+    - Примеры Lua-гаджетов иллюстративные; имена констант и функций сверены с `LuaConstCMD.cpp`/`LuaSyncedRead.cpp`/`LuaSyncedCtrl.cpp`.
+
+## Связанные материалы
+
+- [Строители и фабрики](builders-and-factories.md) · [Транспорт](transports.md) · [Ремонт, реклейм, захват](repair-reclaim-capture.md)
+- [Жизненный цикл](lifecycle.md) · [Что такое юнит](what-is-unit.md) · [Lua API](../lua-api/index.md)
+- [Примеры для юнитов](examples.md) · [Создать юнит (cookbook)](../cookbook/create-unit.md)
+
+## Следующий шаг
+
+Изучите [строителей и фабрики](builders-and-factories.md) — как команды постройки и очереди производства работают на практике.

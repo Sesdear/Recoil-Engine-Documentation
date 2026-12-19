@@ -1,9 +1,8 @@
 # Подготовка изменений для upstream
 
-> Источники: `AI_POLICY.md`, `contributing.md`, `AGENTS.md`, `coding-agents/BACKWARDS_COMPATIBILITY.md`,
-> `coding-agents/ENGINE_PERFORMANCE.md`, `LICENSE`/`gpl-2.0.txt`, `.github/workflows/*`, `docker-build-v2/*`.
-> Pinned commit `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`.
-> **Никакие git-команды (commit/push/PR) в рамках подготовки документации не выполнялись.**
+Страница собирает требования к вкладу в upstream Recoil Engine: лицензия, политика использования ИИ, ветка/коммиты/PR, обязательные CI-проверки и чек-лист перед отправкой. Она нужна внешнему контрибьютору или разработчику, который хочет отправить исправление/возможность в `beyond-all-reason/RecoilEngine`.
+
+Pinned commit `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`, версия `2026.11.11`. **Никакие git-команды (commit/push/PR) в рамках подготовки документации не выполнялись.**
 
 ## 1. Лицензия и происхождение кода
 
@@ -14,7 +13,7 @@
 - Внешние библиотеки в `rts/lib/` — submodules со своими лицензиями (см. `THIRD_PARTY_NOTICES.md`/их файлы);
   не копируйте код с несовместимой лицензией без согласования.
 - Изменения в upstream отправляются в `beyond-all-reason/RecoilEngine`; этот репозиторий документации —
-  отдельный (`Sesdear/Recoil-Engine-Documentation-`). Не смешивайте патчи движка с файлами документации.
+  отдельный (`Sesdear/Recoil-Engine-Documentation`). Не смешивайте патчи движка с файлами документации.
 
 ## 2. Политика использования ИИ (`AI_POLICY.md`)
 
@@ -59,7 +58,7 @@
    `synctest`/`streflop-float-test`, для Lua — `check-lua`; для рендера/UI — ручной сценарий/скриншоты.
 5. В описании PR укажите: ссылку на issue, что изменено и почему, какие тесты/ручные проверки выполнены (и на каких
    платформах), влияние на совместимость/производительность, **раскрытие ИИ** (инструмент и объём), если применимо.
-6. Не добавляйте несвязанные изменения/格式化-шумы/секреты; придерживайтесь [coding-standards.md](coding-standards.md).
+6. Не добавляйте несвязанные изменения/форматирование/шумы/секреты; придерживайтесь [coding-standards.md](coding-standards.md).
 
 > Для изменений в этом репозитории документации: следуйте `AGENTS.md` репозитория документации (язык, статусы,
 > pinned-ссылки, авто-генерируемые файлы, проверки `scripts/check_docs.py` и т.д.); не изменяйте исходники движка.
@@ -99,3 +98,36 @@
 > **Статус:** требования политики/процесса — `DOCUMENTED` по `AI_POLICY.md`/`contributing.md`/`AGENTS.md`;
 > команды CI — `DOCUMENTED` по workflow; реальные сборка/тесты/PR не выполнялись (`UNVERIFIED` для фактического
 > прохождения CI).
+
+## 7. Типичные ошибки
+
+| Ошибка | Последствие | Как исправить |
+|---|---|---|
+| PR без ссылки на принятый issue | AI-PR и drive-by PR будут закрыты по `AI_POLICY.md`/`contributing.md` | Создайте/найдите issue, обсудите изменение, укажите `#NNNN` в PR |
+| Не раскрыто использование ИИ | PR закрывается; нарушение политики | Укажите инструмент и степень помощи ИИ в описании PR |
+| Отправлен непроверенный AI-код | Нарушение требования полной человеческой проверки | Соберите и проверьте изменение в реальном окружении/сценарии |
+| В одном PR смешаны рефакторинг и функциональность/форматирование | Тяжело ревьюить, риск конфликтов | Разделите логические коммиты, рефакторинг — отдельно в начале |
+| Не инициализированы submodules/не собрана нужная цель | Локально «работает», в CI падает | `git submodule update --init --recursive`, соберите затронутые цели по [build-and-test.md](build-and-test.md) |
+| Нет плана миграции для изменения Lua API/тега/сети | Ломаются игры/реплеи | Оцените по [backward-compatibility.md](backward-compatibility.md), добавьте `Engine.FeatureSupport`/fallback |
+
+## 8. Связанные материалы
+
+- [coding-standards.md](coding-standards.md) — стиль кода и форматирование.
+- [build-and-test.md](build-and-test.md) — сборка, `ctest`, `synctest`, `streflop`, `check-lua`.
+- [backward-compatibility.md](backward-compatibility.md) — оценка совместимости и версионирование.
+- [architecture-decisions.md](architecture-decisions.md) — ограничения архитектуры (сеть, пулы, реплеи).
+- [../multiplayer/architecture.md](../multiplayer/architecture.md), [../networking/desync.md](../networking/desync.md) — проверка сетевых изменений.
+- [../engine-internals/index.md](../engine-internals/index.md) — устройство движка.
+
+## Следующий шаг
+
+[Открыть демонстрационные патчи →](patches/README.md)
+
+??? info "Источники и проверка достоверности"
+    Pinned commit `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00` (`2026.11.11`).
+
+    Файлы-источники: `AI_POLICY.md`, `contributing.md`, `AGENTS.md`, `coding-agents/BACKWARDS_COMPATIBILITY.md`, `coding-agents/ENGINE_PERFORMANCE.md`, `LICENSE`/`gpl-2.0.txt`, `.github/workflows/*`, `docker-build-v2/*`.
+
+    Ключевые ссылки: [engine-build.yml](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/.github/workflows/engine-build.yml), [synctest.yml](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/.github/workflows/synctest.yml), [streflop-float-test.yml](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/.github/workflows/streflop-float-test.yml), [check-lua.yml](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/.github/workflows/check-lua.yml), [test/synctest/README.md](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/test/synctest/README.md), [test/AGENTS.md](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/test/AGENTS.md).
+
+    Статус: политика и процесс — `DOCUMENTED`; реальные сборка/тесты/PR не выполнялись (`UNVERIFIED` для фактического прохождения CI). Исправлено случайное китайское слово «格式化» в тексте о форматировании.

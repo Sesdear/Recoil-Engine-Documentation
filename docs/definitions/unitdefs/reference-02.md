@@ -5,6 +5,8 @@
 
 [← К справочнику](reference.md)
 
+Сгенерированная справочная таблица; практическое руководство — [к разделу](index.md).
+
 | Поле | Тип | Доступ | Изменяемо (editDefs) | Устарело | C++ доступ | Источник |
 |---|---|---|---|---|---|---|
 | `description` | `string` | поле | да | нет | `ud.tooltip` | [rts/Lua/LuaUnitDefs.cpp:666](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnitDefs.cpp#L666) |
@@ -71,3 +73,5 @@
 | `isTargetingUpgrade` | `boolean` | поле | да | нет | `ud.targfac` | [rts/Lua/LuaUnitDefs.cpp:680](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnitDefs.cpp#L680) |
 | `isTransport` | `function` | getter (`IsTransportUnit`) | нет | нет | `ud` | [rts/Lua/LuaUnitDefs.cpp:606](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnitDefs.cpp#L606) |
 | `jammerRadius` | `integer` | поле | да | нет | `ud.jammerRadius` | [rts/Lua/LuaUnitDefs.cpp:653](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnitDefs.cpp#L653) |
+
+*Для строк с доступом `getter` тип `function` в таблице означает регистрацию через C++ функцию: при обращении к полю в Lua возвращается значение (boolean, string, number или таблица), а не функция.*

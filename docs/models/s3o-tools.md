@@ -2,7 +2,41 @@
 
 **Статус:** `VERIFIED_TEST` — Python-тесты (`24` теста) и C++ читатель реально собраны и запущены; движковый рантайм не запускался.
 
-В репозитории документации есть автономный набор инструментов для S3O (не зависит от сборки движка и сторонних Python-пакетов):
+Страница описывает автономный набор инструментов для чтения, записи, валидации и конвертации S3O. Он не зависит от сборки движка и сторонних Python-пакетов — удобен для проверки моделей до запуска игры и для генерации учебных ассетов.
+
+## Быстрый старт
+
+```bash
+# краткая информация + дерево частей
+python3 tools/s3o/s3o_tool.py info model.s3o
+
+# машинно-читаемая информация
+python3 tools/s3o/s3o_tool.py info model.s3o --json
+
+# валидация (--strict считает предупреждения ошибкой)
+python3 tools/s3o/s3o_tool.py validate model.s3o
+python3 tools/s3o/s3o_tool.py validate model.s3o --strict --json
+
+# канонизация/roundtrip
+python3 tools/s3o/s3o_tool.py roundtrip in.s3o out.s3o
+
+# конвертация JSON/OBJ в S3O
+python3 tools/s3o/s3o_tool.py convert shape.obj out.s3o --format auto --tex1 my1.dds --tex2 my2.dds --scale 1.0
+python3 tools/s3o/s3o_tool.py convert model.json out.s3o --midpos 0,8,0 --radius 0 --height 0
+```
+
+Коды возврата CLI: `0` — успех; `1` — ошибка парсинга/валидации/конвертации или (при `--strict`) предупреждения; `2` — ошибка аргументов CLI. `convert` отказывается записывать модель с validation errors.
+
+Типичный результат проверки учебной модели `04-first-unit-model`:
+
+```bash
+python3 ../../../tools/s3o/s3o_tool.py info objects3d/model_unit.s3o
+python3 ../../../tools/s3o/s3o_tool.py validate objects3d/model_unit.s3o
+# Ожидается: pieces base (offset 0) и top (offset 0,10,0), errors=0,
+# допустимое предупреждение no_texture2 (если texture2 не задана)
+```
+
+## Состав инструментов
 
 | Путь | Назначение |
 | --- | --- |
@@ -98,29 +132,6 @@ tris_engine_bug = s3o.triangulate_indices(strip_indices, s3o.PRIM_TRIANGLE_STRIP
 - OBJ: `v`, `vt`, `vn`, `f` (включая отрицательные индексы и формы `v/vt/vn`, `v//vn`), `g`/`o` как отдельные части под пустым корнем. Полигоны триангулируются fan-ом. Без `vn` считается плоская нормаль треугольника.
 - **Ограничения OBJ-конвертера:** нет материалов/встроенных текстур/сглаживающих групп кроме авторских нормалей, линий, кривых, анимаций, встроенных трансформаций; координаты не конвертируются (предполагается Y-up); winding не переворачивается.
 
-## CLI `s3o_tool.py`
-
-```bash
-# краткая информация + дерево частей
-python3 tools/s3o/s3o_tool.py info model.s3o
-
-# машинно-читаемая информация
-python3 tools/s3o/s3o_tool.py info model.s3o --json
-
-# валидация (--strict считает предупреждения ошибкой)
-python3 tools/s3o/s3o_tool.py validate model.s3o
-python3 tools/s3o/s3o_tool.py validate model.s3o --strict --json
-
-# канонизация/roundtrip
-python3 tools/s3o/s3o_tool.py roundtrip in.s3o out.s3o
-
-# конвертация JSON/OBJ в S3O
-python3 tools/s3o/s3o_tool.py convert shape.obj out.s3o --format auto --tex1 my1.dds --tex2 my2.dds --scale 1.0
-python3 tools/s3o/s3o_tool.py convert model.json out.s3o --midpos 0,8,0 --radius 0 --height 0
-```
-
-Коды возврата: `0` — успех; `1` — ошибка парсинга/валидации/конвертации или (при `--strict`) предупреждения; `2` — ошибка аргументов CLI. `convert` отказывается записывать модель с validation errors.
-
 ## C++ читатель (`tools/s3o/s3o_reader.cpp`)
 
 Требования: компилятор C++20, стандартная библиотека; движковых заголовков и внешних библиотек не требуется. Читает little-endian переносимо (`bit_cast`, без unaligned `reinterpret_cast`), проверяет границы, строки, циклы/повторы, лимит pieces и печатает сводку/валидацию.
@@ -158,8 +169,7 @@ python3 examples/s3o/create_simple_s3o.py
 python3 examples/s3o/hierarchy_example.py
 ```
 
-Строит `base → turret → {barrel, antenna}`; `antenna` сначала создаётся у `base`, затем переносится под `turret` с сохранением глобальной позиции:
-`local = (6, 4, 0)` у `base` → после `reparent_piece` глобальная точка `(6, 4, 0)` сохраняется, локальное смещение становится `(6, 0, 0)` относительно `turret` (`turret` имеет offset `(0,4,0)`). Печатает flattened-порядок, `piece_map`, bounds, effective radius/height.
+Строит `base → turret → {barrel, antenna}`; `antenna` сначала создаётся у `base`, затем переносится под `turret` с сохранением глобальной позиции: `local = (6, 4, 0)` у `base` → после `reparent_piece` глобальная точка `(6, 4, 0)` сохраняется, локальное смещение становится `(6, 0, 0)` относительно `turret` (`turret` имеет offset `(0,4,0)`). Печатает flattened-порядок, `piece_map`, bounds, effective radius/height.
 
 ### 3. Конвертация OBJ/JSON
 
@@ -196,8 +206,30 @@ python3 -m unittest discover -s tests -p 'test_s3o.py' -v
 - OBJ/JSON-конвертер намеренно ограничен; для полноценного пайплайна используйте Blender → glTF/GLB (см. [blender-workflow.md](blender-workflow.md)) или собственный экспортёр.
 - Roundtrip канонизирует layout и не сохраняет оригинальные «дыры»/порядок секций произвольного S3O-файла; семантика и валидность сохраняются.
 
-## Связанные разделы
+## Типичные ошибки
+
+| Симптом | Причина | Как проверить и исправить |
+| --- | --- | --- |
+| `validate --strict` возвращает 1 | Есть предупреждения (например, `no_texture2` или `version`) | Посмотреть `--json`, исправить или осознанно принять предупреждение |
+| `S3OParseError` на «рабочей» модели | Повреждены смещения/строки или нет NUL | Прогнать `info`/`validate`, найти код ошибки; пересобрать модель |
+| `strip_engine_bug` | В модели `primitiveType = 1` | Перевести в треугольники (`primitiveType = 0`) |
+| Модель прошла валидатор, но в игре не видна | Валидатор не проверяет winding, UV-ориентацию и текстуры | Проверить в игре; см. [s3o-spec.md](s3o-spec.md) и [textures/index.md](../textures/index.md) |
+| `convert` не пишет файл | Validation errors в исходных данных | Исправить данные или убрать `--strict`-конфликтующие предупреждения |
+| C++ читатель не собирается | Нет компилятора C++20 | Использовать Python-версию `s3o_tool.py` |
+
+## Связанные материалы
 
 - [Спецификация S3O](s3o-spec.md)
 - [Руководство по редактору S3O](s3o-editor-guide.md)
 - [Форматы моделей](supported-formats.md)
+- [Модели и пайплайн](index.md)
+- [Проект 04: модель юнита](../projects/04-first-unit-model.md)
+
+## Следующий шаг
+
+Если планируете собственный редактор S3O, изучите [руководство по редактору](s3o-editor-guide.md).
+
+??? info "Источники и проверка достоверности"
+    - Инструменты и примеры: `tools/s3o/s3o.py`, `tools/s3o/s3o_tool.py`, `tools/s3o/s3o_reader.cpp`, `examples/s3o/*`, `tests/test_s3o.py`.
+    - Сверка констант с движком: [3DModelDefs.hpp:6-9](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Rendering/Models/3DModelDefs.hpp#L6-L9), [S3OParser.cpp:93-94](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Rendering/Models/S3OParser.cpp#L93-L94), [S3OParser.cpp:203-225](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Rendering/Models/S3OParser.cpp#L203-L225).
+    - Статус `VERIFIED_TEST`: Python-тесты (`24` теста) и C++ читатель реально собраны и запущены; движковый рантайм не запускался.

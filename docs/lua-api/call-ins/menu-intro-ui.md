@@ -11,17 +11,50 @@
 
 **call-in** · **VERIFIED_SOURCE**
 
+**Назначение.**
+
+Called whenever LuaMenu is on with a game loaded.
+
+#### Сигнатура
+
 ```lua
 Menu:ActivateGame() -> nil
 ```
 
-Called whenever LuaMenu is on with a game loaded.
+#### Аргументы
 
-**Контексты:** LuaMenu
+Функция не принимает аргументов (кроме неявного `self` для методов).
 
-**Источник:** [rts/Lua/LuaMenu.cpp:350](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaMenu.cpp#L350)
+#### Возвращаемые значения
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+Не возвращает значений (`nil`).
+
+#### Контекст выполнения
+
+- **Доступно в контекстах:** LuaMenu.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
+
+#### Ограничения и примечания
+
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Каркас обработчика события. В гаджете используйте `gadget`, в виджете — `widget`
+function handler:ActivateGame()
+    -- ...
+end
+```
+
+См. практические руководства: [LuaMenu](../../lua/luamenu.md), [LuaIntro](../../lua/luaintro.md).
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaMenu.cpp:350](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaMenu.cpp#L350)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -29,17 +62,50 @@ Called whenever LuaMenu is on with a game loaded.
 
 **call-in** · **VERIFIED_SOURCE**
 
+**Назначение.**
+
+Called whenever LuaMenu is on with no game loaded.
+
+#### Сигнатура
+
 ```lua
 Menu:ActivateMenu() -> nil
 ```
 
-Called whenever LuaMenu is on with no game loaded.
+#### Аргументы
 
-**Контексты:** LuaMenu
+Функция не принимает аргументов (кроме неявного `self` для методов).
 
-**Источник:** [rts/Lua/LuaMenu.cpp:329](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaMenu.cpp#L329)
+#### Возвращаемые значения
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+Не возвращает значений (`nil`).
+
+#### Контекст выполнения
+
+- **Доступно в контекстах:** LuaMenu.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
+
+#### Ограничения и примечания
+
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Каркас обработчика события. В гаджете используйте `gadget`, в виджете — `widget`
+function handler:ActivateMenu()
+    -- ...
+end
+```
+
+См. практические руководства: [LuaMenu](../../lua/luamenu.md), [LuaIntro](../../lua/luaintro.md).
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaMenu.cpp:329](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaMenu.cpp#L329)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -47,25 +113,54 @@ Called whenever LuaMenu is on with no game loaded.
 
 **call-in** · **VERIFIED_SOURCE**
 
-```lua
-Menu:AllowDraw() -> boolean allowDraw
-```
+**Назначение.**
 
 Enables Draw{Genesis,Screen,ScreenPost} callins if true is returned,
 otherwise they are called once every 30 seconds. Only active when a game
 isn't running.
 
-**Возвращаемые значения**
+#### Сигнатура
+
+```lua
+Menu:AllowDraw() -> boolean allowDraw
+```
+
+#### Аргументы
+
+Функция не принимает аргументов (кроме неявного `self` для методов).
+
+#### Возвращаемые значения
 
 | Тип | Имя | Описание |
 |---|---|---|
 | `boolean` | `allowDraw` |  |
 
-**Контексты:** LuaMenu
+#### Контекст выполнения
 
-**Источник:** [rts/Lua/LuaMenu.cpp:370](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaMenu.cpp#L370)
+- **Доступно в контекстах:** LuaMenu.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+#### Ограничения и примечания
+
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Каркас обработчика события. В гаджете используйте `gadget`, в виджете — `widget`
+function handler:AllowDraw()
+    -- ...
+end
+```
+
+См. практические руководства: [LuaMenu](../../lua/luamenu.md), [LuaIntro](../../lua/luaintro.md).
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaMenu.cpp:370](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaMenu.cpp#L370)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -73,15 +168,46 @@ isn't running.
 
 **call-in** · **VERIFIED_SOURCE**
 
+#### Сигнатура
+
 ```lua
 UI:ConfigureLayout() -> nil
 ```
 
-**Контексты:** LuaUI
+#### Аргументы
 
-**Источник:** [rts/Lua/LuaUI.cpp:281](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUI.cpp#L281)
+Функция не принимает аргументов (кроме неявного `self` для методов).
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+#### Возвращаемые значения
+
+Не возвращает значений (`nil`).
+
+#### Контекст выполнения
+
+- **Доступно в контекстах:** LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
+
+#### Ограничения и примечания
+
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Каркас обработчика события. В гаджете используйте `gadget`, в виджете — `widget`
+function handler:ConfigureLayout()
+    -- ...
+end
+```
+
+См. практические руководства: [LuaMenu](../../lua/luamenu.md), [LuaIntro](../../lua/luaintro.md).
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaUI.cpp:281](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUI.cpp#L281)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -89,17 +215,50 @@ UI:ConfigureLayout() -> nil
 
 **call-in** · **VERIFIED_SOURCE**
 
+**Назначение.**
+
+Draws custom load screens.
+
+#### Сигнатура
+
 ```lua
 Intro:DrawLoadScreen() -> nil
 ```
 
-Draws custom load screens.
+#### Аргументы
 
-**Контексты:** LuaIntro
+Функция не принимает аргументов (кроме неявного `self` для методов).
 
-**Источник:** [rts/Lua/LuaIntro.cpp:305](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaIntro.cpp#L305)
+#### Возвращаемые значения
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+Не возвращает значений (`nil`).
+
+#### Контекст выполнения
+
+- **Доступно в контекстах:** LuaIntro.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
+
+#### Ограничения и примечания
+
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Каркас обработчика события. В гаджете используйте `gadget`, в виджете — `widget`
+function handler:DrawLoadScreen()
+    -- ...
+end
+```
+
+См. практические руководства: [LuaMenu](../../lua/luamenu.md), [LuaIntro](../../lua/luaintro.md).
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaIntro.cpp:305](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaIntro.cpp#L305)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -107,23 +266,50 @@ Draws custom load screens.
 
 **call-in** · **VERIFIED_SOURCE**
 
+#### Сигнатура
+
 ```lua
 Intro:LoadProgress(message: string, replaceLastLine: boolean) -> nil
 ```
 
-**Параметры**
+#### Аргументы
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `message` | `string` | да | — |  |
-| 2 | `replaceLastLine` | `boolean` | да | — |  |
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `message` | `string` | да | — |  |
+| `replaceLastLine` | `boolean` | да | — |  |
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-**Контексты:** LuaIntro
+#### Возвращаемые значения
 
-**Источник:** [rts/Lua/LuaIntro.cpp:332](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaIntro.cpp#L332)
+Не возвращает значений (`nil`).
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+#### Контекст выполнения
+
+- **Доступно в контекстах:** LuaIntro.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
+
+#### Ограничения и примечания
+
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Каркас обработчика события. В гаджете используйте `gadget`, в виджете — `widget`
+function handler:LoadProgress(message, replaceLastLine)
+    -- ...
+end
+```
+
+См. практические руководства: [LuaMenu](../../lua/luamenu.md), [LuaIntro](../../lua/luaintro.md).
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaIntro.cpp:332](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaIntro.cpp#L332)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---

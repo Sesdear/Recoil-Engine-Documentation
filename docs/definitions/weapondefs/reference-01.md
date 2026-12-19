@@ -5,6 +5,8 @@
 
 [← К справочнику](reference.md)
 
+Сгенерированная справочная таблица; практическое руководство — [к разделу](index.md).
+
 | Тег |internalName| Тип | По умолчанию | Fallback | Мин / Макс / Scale | Описание | Источник |
 |---|---|---|---|---|---|---|---|
 | `accuracy` | `accuracy` | `float` | `0` | — | — | How INaccurate are entire bursts? Larger is worse, 0 is perfect accuracy. This is an angle, so long range shots are always less likely to hit than close range given same target and inaccuracy. Can improve with unit XP. | [rts/Sim/Weapons/WeaponDef.cpp:131](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L131) |
@@ -44,3 +46,5 @@
 | `collideNonTarget` | `collideNonTarget` | `bool` | `1` | — | — | Does the projectile ghost through everything that isn't its target (incl. other enemies)? Combine with `tracks` and `impactOnly` for 'starcraft' style weapons that are largely just graphics. There is no corresponding `avoidNonTarget`. | [rts/Sim/Weapons/WeaponDef.cpp:None](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L1) |
 | `collisionSize` | `collisionSize` | `float` | `0.05` | — | — | Width for hitscan interceptors. Supposed to be collision radius for others but it's broken at the moment | [rts/Sim/Weapons/WeaponDef.cpp:73](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L73) |
 | `colormap` | `colormap` | `std::string` | `` | — | — | A series of RGBA tuples. If the projectile is a sprite then it will shift over these colours over its lifetime | [rts/Sim/Weapons/WeaponDef.cpp:275](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L275) |
+
+*Для строк с доступом `getter` тип `function` в таблице означает регистрацию через C++ функцию: при обращении к полю в Lua возвращается значение (boolean, string, number или таблица), а не функция.*

@@ -5,6 +5,8 @@
 
 [← К справочнику](reference.md)
 
+Сгенерированная справочная таблица; практическое руководство — [к разделу](index.md).
+
 | Тег |internalName| Тип | По умолчанию | Fallback | Мин / Макс / Scale | Описание | Источник |
 |---|---|---|---|---|---|---|---|
 | `impulseFactor` | `impulseFactor` | `float` | `1` | — | — | A multiplier to base impulse (knockback). For most weapons, base impulse is equal to applied damage. For #Melee weapons the base impulse is the hitting unit's mass. | [rts/Sim/Weapons/WeaponDef.cpp:93](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L93) |
@@ -44,3 +46,5 @@
 | `scarDiameter` | `scarDiameter` | `float` | `-1` | — | — | Diameter of the scar decal | [rts/Sim/Weapons/WeaponDef.cpp:228](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L228) |
 | `scarDotElimination` | `scarDotElimination` | `float` | `0` | — | — | Specifies the exponent of dot product of projection vector and current terrain normal vector, this is used to remove to remove scar projection from surfaces that usually should not receive the ground scar effect, the exponent controls the degree of elimination. The default 0.0 means there will be no elimination at all. | [rts/Sim/Weapons/WeaponDef.cpp:233](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L233) |
 | `scarGlow` | `scarGlow` | `float` | `0` | — | — | Initial glow intensity of the scar decal (0-1) | [rts/Sim/Weapons/WeaponDef.cpp:230](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L230) |
+
+*Для строк с доступом `getter` тип `function` в таблице означает регистрацию через C++ функцию: при обращении к полю в Lua возвращается значение (boolean, string, number или таблица), а не функция.*

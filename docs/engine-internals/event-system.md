@@ -1,9 +1,8 @@
 # Система событий (`CEventHandler`, `CEventClient`)
 
-> Источники: `rts/System/EventHandler.{h,cpp}`, `rts/System/EventClient.{h,cpp}`, `rts/System/Events.def`,
-> `rts/Lua/LuaHandle.{h,cpp}`, `rts/Lua/LuaHandleSynced.{h,cpp}`, `rts/Lua/LuaCallInCheck.h`,
-> `rts/Lua/LuaHandle.cpp` (`HasCallIn`, `UpdateCallIn`). Pinned commit
-> `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`.
+Страница объясняет, как устроена шина событий Recoil Engine: как `CEventHandler` регистрирует подписчиков `CEventClient`, как работают флаги событий в `Events.def`, synced/unsynced-разделение и порядок вызова call-in'ов. Она нужна C++-разработчику и автору Lua-гаджетов/виджетов, который добавляет событие или разбирается, почему call-in не вызывается.
+
+Версия движка: `2026.11.11`, pinned commit `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`.
 
 ## 1. Назначение
 
@@ -41,7 +40,7 @@ flowchart LR
   Def --> Lists["EventClientList listName"]
   Add["ec->WantsEvent(name)"] --> Insert["InsertEvent(ec, name)"]
   Insert --> Sort["ListInsert: сортировка по (order, name)"]
-  Insert --> Reject{"ec->GetSynced() && event.UNSYNCED?"}
+  Insert --> Reject{"ec->GetSynced() && event.UNSYNCED_BIT?"}
   Reject -- да --> Skip["отказ"]
   Call["eventHandler.GameFrame(...)"] --> Iter["ITERATE_EVENTCLIENTLIST: вызов по списку"]
 ```
@@ -74,25 +73,22 @@ flowchart LR
 
 ### 4.1 Synced (симуляция)
 
-Примеры из `Events.def`: `Load`, `GamePreload`, `GameStart`, `GameLoaded`, `GameOver`, `GamePaused`, `GameFrame`,
-`GameFramePost`, `TeamDied`, `TeamChanged`, `ResourceExcess` (control), `PlayerChanged/Added/Removed` (помечены
-`UNSYNCED_BIT`), `UnitCreated/Finished/...`, `UnitDamaged`, `UnitEnteredLos/LeftLos`, `UnitCommand`, `UnitIdle`,
-`FeatureCreated/Destroyed`, `ProjectileCreated/Destroyed`, `Explosion` (control), `StockpileChanged`,
-`AllowCommand`/`CommandFallback`/`AllowUnit*`/`AllowFeature*`/`AllowResource*`/`AllowWeaponTarget*`/`UnitPreDamaged`/
-`FeaturePreDamaged`/`ShieldPreDamaged`/`TerraformComplete`/`MoveCtrlNotify` (control), `GameID` и др.
-([Events.def:24](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/Events.def#L24) — `VERIFIED_SOURCE`).
+Примеры из `Events.def`:
+
+- **Жизненный цикл партии**: `Load`, `GamePreload`, `GameStart`, `GameLoaded`, `GameOver`, `GamePaused`, `GameFrame`, `GameFramePost`, `TeamDied`, `TeamChanged`, `GameID`.
+- **Юниты/фичи/снаряды**: `UnitCreated/Finished/...`, `UnitDamaged`, `UnitEnteredLos/LeftLos`, `UnitCommand`, `UnitIdle`, `FeatureCreated/Destroyed`, `ProjectileCreated/Destroyed`.
+- **Control-события**: `ResourceExcess`, `Explosion`, `AllowCommand`, `CommandFallback`, `AllowUnit*`, `AllowFeature*`, `AllowResource*`, `AllowWeaponTarget*`, `UnitPreDamaged`, `FeaturePreDamaged`, `ShieldPreDamaged`, `TerraformComplete`, `MoveCtrlNotify`.
+- **Прочее**: `StockpileChanged`; `PlayerChanged/Added/Removed` помечены `UNSYNCED_BIT`.
+
+([Events.def:24](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/Events.def#L24) — `VERIFIED_SOURCE`.)
 
 ### 4.2 Unsynced (UI/рендер/ввод)
 
-`Save`, `UnsyncedHeightMapUpdate`, `Update`, `UpdateTimeOffset` (control), `NanoParticleUpdate`,
-`KeyBindingsChanged`, `KeyMapChanged`, `KeyPress`, `KeyRelease`, `TextInput`, `TextEditing`, `MouseMove`,
-`MousePress`, `MouseRelease`, `MouseWheel`, `IsAbove`, `GetTooltip`, `Download*`, `LastMessagePosition`,
-`DefaultCommand`, `ActiveCommandChanged`, `CameraRotationChanged`, `CameraPositionChanged`, `MiniMap*`,
-`CommandNotify`, `AllowQuit`, `AddConsoleLine`, `GroupChanged`, `GameSetup`, `WorldTooltip`, `MapDrawCmd`,
-`SunChanged`, `ViewResize`, многочисленные `Draw*` (`DrawGenesis`, `DrawWorld`, `DrawWorldPreUnit`, ...,
-`DrawScreenEffects`, `DrawScreenPost`, `DrawInMiniMap`, `DrawOpaqueUnitsLua`, ...), `RenderUnit*`, `RenderFeature*`,
-`RenderProjectile*`, `GameProgress`, `FontsChanged`.
-([Events.def:101](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/Events.def#L101) — `VERIFIED_SOURCE`).
+- **Ввод и UI**: `KeyBindingsChanged`, `KeyMapChanged`, `KeyPress`, `KeyRelease`, `TextInput`, `TextEditing`, `MouseMove`, `MousePress`, `MouseRelease`, `MouseWheel`, `IsAbove`, `GetTooltip`, `CommandNotify`, `AllowQuit`, `AddConsoleLine`, `GroupChanged`, `GameSetup`, `WorldTooltip`, `MapDrawCmd`, `DefaultCommand`, `ActiveCommandChanged`, `CameraRotationChanged`, `CameraPositionChanged`, `MiniMap*`.
+- **Кадр/время/сеть**: `Save`, `UnsyncedHeightMapUpdate`, `Update`, `UpdateTimeOffset` (control), `GameProgress`, `FontsChanged`, `LastMessagePosition`, `SunChanged`, `ViewResize`, `Download*`.
+- **Отрисовка**: многочисленные `Draw*` (`DrawGenesis`, `DrawWorld`, `DrawWorldPreUnit`, ..., `DrawScreenEffects`, `DrawScreenPost`, `DrawInMiniMap`, `DrawOpaqueUnitsLua`, ...), `RenderUnit*`, `RenderFeature*`, `RenderProjectile*`, `NanoParticleUpdate`.
+
+([Events.def:101](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/Events.def#L101) — `VERIFIED_SOURCE`.)
 
 `CLuaHandle::WantsEvent` возвращает `HasCallIn(L, name)`; для Lua-хэндла call-in существует, если глобальная
 функция с таким именем определена в состоянии. `UpdateCallIn(L, name)` пересчитывает/регистрирует call-in
@@ -120,10 +116,7 @@ flowchart LR
 - У `LuaRules` и `LuaGaia` — раздельные synced/unsynced состояния (`CSplitLuaHandle`); synced-экземпляр
   зарегистрирован в `eventHandler` как `synced=true`, unsynced — как `synced=false`. Synced-клиент не получит
   `UNSYNCED`-события (например, `Update`, `Draw*`, ввод) — это гарантирует `InsertEvent`.
-- Unsynced-клиент может получать synced-события? `UNSYNCED_BIT` не запрещает unsynced-клиенту быть в списке;
-  `CLuaHandle` unsynced части LuaRules/LuaGaia получает события, для которых у него есть call-in, но многие
-  synced-события фильтруются внутри Lua-реализации (`LUA_CALL_IN_CHECK`/`GetHandleSynced`). `LuaUI` — полностью
-  unsynced.
+- Unsynced-клиент (`synced_=false`) формально может быть подписан на synced-событие, если `WantsEvent` истинно; `UNSYNCED_BIT` запрещает только обратное — synced-клиент не попадает в список unsynced-событий. Для `CSplitLuaHandle` unsynced-часть `LuaRules`/`LuaGaia` получает события, для которых у неё есть call-in, но многие synced-события фильтруются внутри Lua-реализации (`LUA_CALL_IN_CHECK`/`GetHandleSynced`). `LuaUI` — полностью unsynced.
 - `LUA_CALL_IN_CHECK`/`LUA_CALL_IN_CHECK_NAMED` (в `rts/Lua/LuaCallInCheck.h`) проверяет, что вызов происходит
   в корректном контексте (synced/unsynced/`running`), и отбрасывает/логирует нарушения; точные правила зависят от
   макроса и контекста. См. [lua-bindings.md](lua-bindings.md).
@@ -163,3 +156,35 @@ flowchart LR
   одинаковым `order`, кроме документированных констант `LUA_HANDLE_ORDER_*`.
 - `Call-in`-имена чувствительны к регистру; ошибка в имени приводит к тому, что `WantsEvent` вернёт false и
   call-in не будет вызван (частая причина «не работает Lua call-in»).
+
+## 9. Типичные ошибки
+
+| Симптом | Причина | Как проверить/исправить |
+|---|---|---|
+| Lua call-in не вызывается | Опечатка/неверный регистр имени глобальной функции; событие `UNSYNCED_BIT` у synced-клиента; клиент не зарегистрирован | Проверьте `WantsEvent`/`HasCallIn`, точное имя из `Events.def`, контекст (LuaRules/LuaGaia/LuaUI) и `InsertEvent` |
+| Событие приходит не в том порядке | Равный `order` и алфавитный порядок имён; или неправильная константа `LUA_HANDLE_ORDER_*` | Задайте явный `order`/имя; см. [lua-bindings.md](lua-bindings.md) |
+| Synced-обработчик видит врага вне LOS/не видит событие | `GetReadAllyTeam()`/`CanReadAllyTeam` фильтрует событие | Настройте права (`SetReadAllyTeam`/`FullRead` в `LuaRules`) или проверяйте LOS явно; см. [../lua/contexts-overview.md](../lua/contexts-overview.md) и [../multiplayer/security.md](../multiplayer/security.md) |
+| C++-подписчик «висит» после удаления | Объект удалён без `RemoveClient` | `CEventClient::~CEventClient()` вызывает `RemoveClient`; не уничтожайте клиента во время итерации без учёта макросов |
+| Добавление клиента во время рассылки события не работает | `eventHandler` не потокобезопасен и список не рассчитан на мутацию в итерации | Добавляйте клиентов в основном/загрузочном потоке до событий; см. §8 |
+| Desync из-за изменения `SimFrame`/порядка событий | Переставлены вызовы `GameFrame`/`GameFramePost` или добавлены unsynced-действия в synced-обработчик | Сверьте [simulation-loop.md](simulation-loop.md), проверьте `synctest` |
+
+## 10. Связанные материалы
+
+- [extension-points.md](extension-points.md) — место событий среди других точек расширения.
+- [lua-bindings.md](lua-bindings.md) — `CLuaHandle`/`CSplitLuaHandle`, `HasCallIn`, контексты.
+- [simulation-loop.md](simulation-loop.md), [game-loop.md](game-loop.md), [rendering-loop.md](rendering-loop.md) — откуда вызываются события.
+- [../lua/index.md](../lua/index.md), [../lua-api/index.md](../lua-api/index.md) — практическая работа с call-in'ами.
+- [../multiplayer/desync.md](../networking/desync.md), [../multiplayer/security.md](../multiplayer/security.md).
+
+## Следующий шаг
+
+[Разобрать систему команд (`Action`/`Command`) →](commands.md)
+
+??? info "Источники и проверка достоверности"
+    Pinned commit `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00` (`2026.11.11`).
+
+    Файлы-источники: `rts/System/EventHandler.{h,cpp}`, `rts/System/EventClient.{h,cpp}`, `rts/System/Events.def`, `rts/Lua/LuaHandle.{h,cpp}`, `rts/Lua/LuaHandleSynced.{h,cpp}`, `rts/Lua/LuaCallInCheck.h`.
+
+    Ключевые ссылки: [Events.def:24](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/Events.def#L24), [Events.def:101](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/Events.def#L101), [EventHandler.h:341](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/EventHandler.h#L341), [EventHandler.h:392](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/EventHandler.h#L392), [EventHandler.cpp:63](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/EventHandler.cpp#L63), [EventHandler.cpp:146](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/EventHandler.cpp#L146), [EventHandler.cpp:200](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/EventHandler.cpp#L200), [EventClient.h:57](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/EventClient.h#L57), [LuaHandle.cpp:686](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandle.cpp#L686), [LuaHandle.cpp:709](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandle.cpp#L709), [Game.cpp:1488](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/Game.cpp#L1488), [Game.cpp:1741](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/Game.cpp#L1741), [WorldDrawer.cpp:323](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Rendering/WorldDrawer.cpp#L323).
+
+    Статус: флаги, регистрация, порядок вызова и ограничения — `VERIFIED_SOURCE`. Уточнено: unsynced-клиент формально может быть подписан на synced-событие; запрет `InsertEvent` действует только для synced-клиента на `UNSYNCED_BIT`-событии. Сборка/запуск не выполнялись.

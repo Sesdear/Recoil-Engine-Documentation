@@ -192,7 +192,19 @@ LogSections = VFS:30,ArchiveScanner:30,Model:30
 - Изменение `modrules` — это изменение правил матча; оно должно быть одинаковым
   у всех участников и меняет воспроизводимость реплеев.
 
-## Связанные разделы
+## Типичные ошибки
+
+| Ошибка | Последствия | Как правильно |
+|---|---|---|
+| Менять `WorkerThreadCount` без учёта, что он включает главный поток | Ожидаете N воркеров, получаете N−1 | Учитывайте `GetNumThreads() = workerThreads.size() + 1` |
+| Ставить `WorkerThreadCount=0` и ждать исчезновения всех потоков | `SetThreadCount(0)` после clamp к `1` оставляет только главный поток (`HasThreads()==false`), но сервисные потоки (`netcode`, `audio`, `heartbeat`, ...) продолжают работать | Помните, что `0` отключает только воркеров ThreadPool; для сборки без ThreadPool нужен `DEDICATED`/без `THREADPOOL` |
+| Менять `modrules` в середине сетевого матча или у части игроков | Разные правила → desync/несовместимость реплеев | `modrules` читаются один раз при загрузке; одинаковы у всех |
+| Ожидать live-применения всех ключей | Часть настроек применяется только при создании соединения/перезапуске | Сверяйте `Engine.FeatureSupport.liveConfigChanges` и `ConfigNotify` |
+| Использовать устаревшие ключи (`UnitLodDist`, `UseVBO`, `UsePBO`, ...) | Помечены `deprecated`, часть не действует | Убирайте из конфигурации; см. [../migration/from-spring.md](../migration/from-spring.md) |
+| Менять настройки рендера и ждать эффекта в headless | В headless значения часто `0`/`-1` | Тестируйте на графической сборке |
+| Полагаться на `FontConfigSearchAttributes` как бесплатную настройку | Описание предупреждает о «nontrivial performance cost» | Отключайте, если системные шрифты не нужны |
+
+## Связанные материалы
 
 - [../configuration/springsettings.md](../configuration/springsettings.md),
   [../configuration/modrules.md](../configuration/modrules.md)
@@ -200,9 +212,14 @@ LogSections = VFS:30,ArchiveScanner:30,Model:30
   [../configuration/commands.md](../configuration/commands.md)
 - [level2-lua.md](level2-lua.md), [profiling.md](profiling.md)
 
-## Источники
+## Следующий шаг
 
-`inventory/runtime/configs.json` (снимок `--list-config-vars` 2026.11.11) и
-исходники pinned commit, указанные в таблицах. Статус: `VERIFIED_SOURCE` для
-значений/мест объявления; эффекты на производительность — `PARTIAL` (не
-измерялись).
+Перейдите к архитектуре игровой логики: [Уровень 4: архитектура игры](level4-architecture.md).
+
+??? info "Источники и проверка достоверности"
+
+    `inventory/runtime/configs.json` (снимок `--list-config-vars` 2026.11.11) и
+    исходники pinned commit, указанные в таблицах. Статус: `VERIFIED_SOURCE` для
+    значений/мест объявления; эффекты на производительность — `PARTIAL` (не
+    измерялись). Численные значения — значения по умолчанию/диапазоны из исходников,
+    а не результаты измерений.

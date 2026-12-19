@@ -2,6 +2,8 @@
 
 **Статус:** `VERIFIED_SOURCE` (`UnitDef.cpp`, `UnitDef.h`, `UnitDef.cpp#L818-L895`, `Factory.cpp`, `Unit.cpp`).
 
+Здание — неподвижный юнит с `yardMap`, а фабрика — здание-строитель, которое производит юнитов из очереди. Страница объясняет, какие поля `UnitDef` делают юнит зданием или фабрикой, как устроен `yardMap` и как собрать рабочую фабрику и геотермальную станцию.
+
 ## Признаки здания и фабрики
 
 - `UnitDef::IsImmobileUnit()` = `pathType == -1U && !canfly && speed <= 0.0f` (`UnitDef.h#L68`). `pathType` остаётся `-1`, если `RequireMoveDef()` ложно (`canMove && speed > 0 && !canFly`). Поэтому для здания **не задавайте** `canMove=true` или `speed>0` (иначе потребуется `movementClass` и юнит станет `CGroundMoveType`); `canFly` также не должен быть `true`.
@@ -10,11 +12,19 @@
 - `CUnitHandler::NewUnit`: `IsFactoryUnit()` → `CFactory`; иначе `IsStaticBuilderUnit()` → `CBuilder`; иначе `IsBuildingUnit() && IsExtractorUnit()` → `CExtractorBuilding`; иначе `CUnit`.
 - `CUnitLoader::NewCommandAI`: фабрика → `CFactoryCAI`; мобильный/статический строитель (`IsMobileBuilderUnit() || IsStaticBuilderUnit()`) → `CBuilderCAI`; иначе `CMobileCAI` для мобильных/летающих/транспортов и `CCommandAI` для прочих зданий (`UnitLoader.cpp#L44-L67`).
 
+Проверка из Lua:
+
+```lua
+local ud = UnitDefs[unitDefID]
+Spring.Echo(ud.name, "building:", ud.isBuilding, "factory:", ud.isFactory, "extractor:", ud.isExtractor, "needGeo:", ud.needGeo)
+```
+
 ## `yardMap`
 
 `UnitDef::CreateYardMap` ([`UnitDef.cpp#L818`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/UnitDef.cpp#L818)) читает строку `yardMap` и строит `yardmap` размера `xsize*zsize` (в клетках карты; `xsize = footprintX * SPRING_FOOTPRINT_SCALE`, `zsize = footprintZ * SPRING_FOOTPRINT_SCALE`, `SPRING_FOOTPRINT_SCALE = 2`; для `footprintX=2` получается `xsize=4`, и низкорезольная строка `yardMap` должна содержать `xsize/2 × zsize/2 = 2×2` символов).
 
 Символы:
+
 - `g` — геотермальная зона (требует `needGeo=true`, `yardmap` для `IsBuildingUnit`); `j` — геотермальная + stackable;
 - `y` — открытая земля (проходима/застраиваема);
 - `s` — stackable (`YARDMAP_STACKABLE = 1`): постройка может располагаться поверх `YARDMAP_BLOCKED`; условие `yardmap[ymIdx] <= YARDMAP_STACKABLE` проверяется в `GameHelper.cpp#L1435`/`QueuedBuildOverlap.cpp#L96-L105`;
@@ -94,9 +104,49 @@ local plantDef = {
 return { land_factory = factoryDef, geo_plant = plantDef }
 ```
 
-## Ссылки
+### Проверка в игре
 
-- [`rts/Sim/Units/UnitDef.cpp#L660-L720` — building/yardMap/factory](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/UnitDef.cpp#L660)
-- [`rts/Sim/Units/UnitDef.cpp#L818` — CreateYardMap](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/UnitDef.cpp#L818)
-- [`rts/Sim/Units/UnitTypes/Factory.cpp`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/UnitTypes/Factory.cpp#L107)
-- [Строители и фабрики](builders-and-factories.md) · [Ресурсодобывающие здания](unit-types-resource-extractors.md)
+1. Убедитесь, что в `gamedata/` есть `movedefs.lua` и определения юнитов `light_tank`/`battle_tank` из `buildOptions` (или замените на существующие, например `aurora_tank` из `rts-starter`).
+2. Создайте здание через `/cheat` + `/give land_factory` или постройте строителем; проверьте, что `UnitDefs[id].isFactory == true` и `UnitDefs[id].isBuilding == true`.
+3. Закажите производство: `Spring.GiveOrderToUnit(factoryID, -unitDefID, {}, 0)`; проверьте `Spring.GetFullBuildQueue(factoryID)` и появление юнита после завершения.
+4. Для `geo_plant` убедитесь, что в `UnitDefs[id].needGeo == true` (появилось из-за `g` в `yardMap`), и ставьте здание только на геотермальный источник.
+
+## Типичные ошибки
+
+| Симптом | Причина | Как проверить и исправить |
+|---|---|---|
+| Здание не считается зданием (`isBuilding == false`) | Нет `yardMap` или юнит подвижный (`canMove=true`, `speed>0`, `canFly=true`) | Задайте непустой `yardMap` и уберите движение/полёт |
+| `sets isFactory but is not an immobile builder with a yardMap` | `isFactory=true`, но не выполнены `builder`, `workerTime>0`, `buildDistance>0`, `yardMap` | Добавьте поля или уберите `isFactory=true` |
+| `yardMap` обрезан/лишние символы | Неверное число символов: для `footprintX=4` нужно `4×4=16` символов низкого разрешения | Сверьте длину с предупреждениями в логе; пробелы игнорируются |
+| `needGeo` не включается | В `yardMap` нет `g`/`j`; ключ `needGeo` в конфиге не читается | Добавьте `g` в `yardMap` (для 2×2: `"g g g g"`) |
+| Фабрика не производит юнит | `buildOptions` пуст/юниты не найдены (удалены `CleanBuildOptions`) или не хватает ресурсов | Проверьте `UnitDefs[id].buildOptions` и лог загрузки; используйте `Spring.GetFullBuildQueue` |
+| Постройка на склоне не удаётся | `levelGround`/`maxSlope` (`maxHeightDif`) или `maxWaterDepth`/вода | Настройте `maxSlope` у здания (он задаёт `maxHeightDif`, а не проходимость) и `levelGround` |
+| `activateWhenBuilt` не срабатывает | Стройка не завершена или скрипт не вызвал `Activate` | Дождитесь `UnitFinished`; проверьте `UnitDefs[id].activateWhenBuilt` и работу скрипта (`Activate`/`Deactivate` call-in) |
+
+## Технические подробности
+
+??? note "Внутреннее устройство движка (C++)"
+    - `CUnitHandler::NewUnit` (`UnitHandler.cpp#L73`): порядок проверки — `IsFactoryUnit()` → `CFactory`; `IsStaticBuilderUnit()` → `CBuilder`; `IsBuildingUnit() && IsExtractorUnit()` → `CExtractorBuilding`; иначе `CUnit`. `CUnitLoader::NewCommandAI` (`UnitLoader.cpp#L44-L67`) — `CFactoryCAI`, `CBuilderCAI`, `CMobileCAI`, `CCommandAI`.
+    - `UnitDef.cpp#L681-L688`: `canBeFactory = IsBuilderUnit() && IsBuildingUnit()`; `isFactory = GetBool("isFactory", canBeFactory)`; при `isFactory && !canBeFactory` — предупреждение и `isFactory = false`.
+    - `CreateYardMap` (`UnitDef.cpp#L818-L895`): `highResMap = tolower(yardMapStr[0]) == 'h'`; `hxSize = xsize >> (1 - highResMap)`, `hzSize = zsize >> (1 - highResMap)`; массив `defYardMap` размера 256×256, предупреждения о лишних/недостающих символах; символы `g/j/y/s/c/i/b/u/e/w/x/f/o` → `YARDMAP_*`; `g`/`j` выставляют `needGeo = true`; результат апсэмплится 2:1 в `yardmap[xsize*zsize]` для низкого разрешения.
+    - `CUnit::PreInit`: `xsize = (facing & 1) == 0 ? def.xsize : def.zsize`; `upright |= !canfly` для юнитов без `MoveDef`; `maxHeightDif = 40 * tan(clamp(maxSlope, 0, 89) * DEG_TO_RAD)` (`UnitDef.cpp#L424-L428`).
+    - `CFactory` (`Factory.cpp#L107`): очередь производства в `CFactoryCAI::newUnitCommands` + `commandQue`; `buildSpeed = unitDef->buildSpeed / GAME_SPEED`; `StartBuild`/`UpdateBuild`/`FinishBuild`; `AssignBuildeeOrders` копирует `newUnitCommands` с `SHIFT_KEY`; `SendToEmptySpot`; `StopBuild`/`KillUnit` причины `DAMAGE_FACTORY_CANCEL`/`DAMAGE_FACTORY_KILLED`.
+    - `FinishedBuilding` (`Unit.cpp#L429-L450`): применяет `storage`, вызывает `Activate()` при `activateWhenBuilt`, уведомляет `UnitFinished`; `isFeature=true` создаёт фичу через `featureHandler.CreateWreckage(...)`.
+    - `needGeo`: `UnitDef.needGeo` — вычисляемое поле Lua (`LuaUnitDefs.cpp`), входной ключ `needGeo` не читается; `CreateYardMap` выставляет `needGeo` только для `g`/`j`.
+
+??? info "Источники и проверка достоверности"
+    - [`rts/Sim/Units/UnitDef.cpp#L660-L720` — building/yardMap/factory](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/UnitDef.cpp#L660)
+    - [`rts/Sim/Units/UnitDef.cpp#L818` — CreateYardMap](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/UnitDef.cpp#L818)
+    - [`rts/Sim/Units/UnitTypes/Factory.cpp`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/UnitTypes/Factory.cpp#L107)
+    - [Строители и фабрики](builders-and-factories.md) · [Ресурсодобывающие здания](unit-types-resource-extractors.md)
+    - Примеры `factory`/`geo_plant` иллюстративные, не запускались; `yardMap` требует проверки под конкретную модель/карту.
+
+## Связанные материалы
+
+- [Строители и фабрики](builders-and-factories.md) · [Ресурсодобывающие здания](unit-types-resource-extractors.md) · [Жизненный цикл](lifecycle.md)
+- [Команды](commands.md) · [Строительство: фабрики и очереди](../construction/factories-and-queues.md) · [UnitDef reference](../definitions/unitdefs/reference.md)
+- [Примеры для юнитов](examples.md) · [`examples/templates/rts-starter`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/templates/rts-starter/README.md)
+
+## Следующий шаг
+
+Изучите [инженеров и строителей](unit-types-engineers-builders.md) или [ресурсодобывающие здания](unit-types-resource-extractors.md).

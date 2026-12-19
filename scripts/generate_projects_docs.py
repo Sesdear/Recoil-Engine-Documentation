@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parent.parent
 DOCS = ROOT / "docs"
 EXAMPLES = ROOT / "examples"
 INV = ROOT / "inventory"
-REPO = "https://github.com/Sesdear/Recoil-Engine-Documentation-"
+REPO = "https://github.com/Sesdear/Recoil-Engine-Documentation"
 EDIT_BRANCH = "main"
 HEADER = "<!-- AUTO-GENERATED FILE. Do not edit manually: run `python3 scripts/generate_projects_docs.py` after editing examples/*/README.md. -->\n\n"
 
@@ -174,6 +174,30 @@ def main() -> int:
         entries.append({"path": page_rel, "title": title, "project": d.name})
         summary_rows.append((d.name, title, desc, st_code, st_label, page_rel))
 
+    # Add explicit lesson navigation between consecutive practical projects.
+    for i, (name, title, desc, st_code, st_label, page_rel) in enumerate(summary_rows):
+        if i == 0:
+            prev_link, prev_title = "index.md", "К списку проектов"
+        else:
+            prev_link, prev_title = f"{summary_rows[i - 1][0]}.md", summary_rows[i - 1][1]
+        if i == len(summary_rows) - 1:
+            next_link, next_title = "../cookbook/index.md", "Cookbook: типовые рецепты"
+        else:
+            next_link, next_title = f"{summary_rows[i + 1][0]}.md", summary_rows[i + 1][1]
+        nav = [
+            "",
+            '<div class="lesson-nav" markdown>',
+            "",
+            f"[← {prev_title}]({prev_link}){{ .md-button }}",
+            "",
+            f"[Далее: {next_title} →]({next_link}){{ .md-button .md-button--primary .lesson-next }}",
+            "",
+            "</div>",
+            "",
+        ]
+        page_path = DOCS / page_rel
+        page_path.write_text(page_path.read_text(encoding="utf-8").rstrip() + "\n" + "\n".join(nav), encoding="utf-8")
+
     # Templates and S3O examples pages
     for sub, page_name, heading in [
         (EXAMPLES / "templates", "templates.md", "Шаблоны игровых проектов"),
@@ -240,12 +264,33 @@ def main() -> int:
     # Index page
     runtime_count = sum(1 for row in summary_rows if row[3] == "runtime")
     idx = [HEADER, "# Практические проекты", ""]
+    idx.append("Постепенно усложняющиеся примеры для Recoil Engine **2026.11.11**. Каждый проект — самостоятельная папка с `README.md`, `modinfo.lua`, определениями и Lua-кодом.")
+    idx.append("")
+    idx.append("## Что это такое")
+    idx.append("")
+    idx.append("**Практический проект** — это небольшая законченная Recoil-игра, которую можно скопировать в `games/<name>.sdd`, запустить и разобрать по шагам. Проекты идут от минимального Hello World до небольшой RTS с двумя фракциями, экономикой, ИИ и мультиплеером.")
+    idx.append("")
+    idx.append("## Зачем это нужно")
+    idx.append("")
+    idx.append("Если вы уже прошли [первые уроки](../tutorials/index.md), проекты помогут закрепить материал на готовых примерах: посмотреть, как устроены реальные `UnitDef`, оружие, модели S3O, гаджеты, виджеты, HUD и сценарии тестирования.")
+    idx.append("")
+    idx.append("## Как работать с проектами")
+    idx.append("")
+    idx.append("1. Выберите проект по таблице ниже и откройте его страницу.")
+    idx.append("2. Прочитайте разделы «Назначение», «Структура» и «Запуск» в карточке проекта.")
+    idx.append("3. Скопируйте папку в `games/<имя>.sdd` или упакуйте её через `pack.sh`.")
+    idx.append("4. Запустите движок и сравните ожидаемый результат из раздела «Ожидаемый результат» с фактическим.")
+    idx.append("5. Меняйте параметры по одному и наблюдайте эффект в игре или в `infolog.txt`.")
+    idx.append("")
+    idx.append("## Статус проверки")
+    idx.append("")
     idx.append(
-        f"Постепенно усложняющиеся примеры для Recoil Engine 2026.11.11. Каждый проект самостоятелен и имеет собственный `README.md` в `examples/projects/`. "
-        f"Статусы указаны по README: {runtime_count} из {len(summary_rows)} проектов прошли headless runtime smoke (`spring-headless`, встроенная blank-map `InitBlank=1`) — "
+        f"По README проектов **{runtime_count} из {len(summary_rows)}** прошли headless runtime smoke (`spring-headless`, встроенная blank-map `InitBlank=1`): "
         f"движок загрузил `modinfo.lua`, `gamedata/`, synced-гаджеты и `LuaUI` и дошёл до `finished loading and is now ingame`. "
-        f"Это не проверяет OpenGL-рендер, отображение HUD и игровой баланс на реальной карте; эта часть остаётся `PARTIAL`."
+        f"Это не проверяет OpenGL-рендер, отображение HUD и игровой баланс на реальной карте — эта часть остаётся `PARTIAL`."
     )
+    idx.append("")
+    idx.append("## Список проектов")
     idx.append("")
     idx.append("| № | Проект | Описание | Статус |")
     idx.append("|---|---|---|---|")
@@ -258,6 +303,18 @@ def main() -> int:
     idx.append("- [Шаблоны проектов](templates.md) — минимальный и расширенный шаблоны.")
     idx.append("- [Примеры и генераторы S3O](s3o-examples.md) — процедурные модели и конвертация.")
     idx.append("- [Cookbook](../cookbook/index.md) и [Tutorials](../tutorials/index.md).")
+    idx.append("")
+    idx.append("## Следующий шаг")
+    idx.append("")
+    idx.append("После разбора проектов переходите к [Cookbook: типовые рецепты](../cookbook/index.md) — коротким решениям конкретных задач.")
+    idx.append("")
+    idx.append('<div class="lesson-nav" markdown>')
+    idx.append("")
+    idx.append("[← Разработка движка](../engine-development/index.md){ .md-button }")
+    idx.append("")
+    idx.append("[Далее: Cookbook →](../cookbook/index.md){ .md-button .md-button--primary .lesson-next }")
+    idx.append("")
+    idx.append("</div>")
     idx.append("")
     (out_dir / "index.md").write_text("\n".join(idx) + "\n", encoding="utf-8")
     entries.insert(0, {"path": "projects/index.md", "title": "Практические проекты", "project": None})

@@ -2,6 +2,8 @@
 
 **Статус:** `DOCUMENTED` на основе `VERIFIED_SOURCE` парсеров glTF/Assimp и официального guide движка; сам экспорт из Blender в этом окружении не выполнялся (`PARTIAL`).
 
+Страница описывает практический маршрут создания моделей в Blender для Recoil: какой формат выбрать, как подготовить сцену, как экспортировать glTF/GLB и как перенести старую S3O-модель. Начните с выбора формата и раздела «Экспорт glTF из Blender», а детали парсеров смотрите в [gltf.md](gltf.md) и [supported-formats.md](supported-formats.md).
+
 ## Выбор формата
 
 | Задача | Рекомендуемый путь | Ограничения |
@@ -11,7 +13,7 @@
 | Старые ассеты Collada/OBJ/3DS/LWO/Blend | Assimp whitelist (`dae`, `obj`, `3ds`, `lwo`, `blend`) | Только эти расширения включены; текстуры ищутся эвристиками; материалы игнорируются; предпочтительнее glTF для новых моделей |
 | «Экспорт S3O из Blender» | Встроенного экспортёра S3O в движке/репозитории **нет** | Используйте внешний S3O Kit (статус `UNVERIFIED` в этом окружении), собственный скрипт/конвертер (`examples/s3o/convert_example.py` — только простые OBJ/JSON) или glTF |
 
-Официальный guide движка: [blender-gltf-import](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/doc/site/content/docs/guides/getting-started/blender-gltf-import/_index.md). Детали парсера: [gltf.md](gltf.md).
+Официальный guide движка: [blender-gltf-import](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/doc/site/content/docs/guides/getting-started/blender-gltf-import/_index.md).
 
 ## Подготовка сцены в Blender
 
@@ -54,7 +56,7 @@
 - **Custom Properties сцены** в Blender (Scene → Custom Properties), экспортируемые в extras сцены glTF;
 - **Lua-файл** рядом с моделью: `objects3d/<name>.glb.lua` или `objects3d/<name>.lua`, возвращающий таблицу.
 
-Lua-файл имеет приоритет над scene extras (значения из Lua перезаписывают соответствующие ключи). Поддерживаемые ключи ([ModelUtils.cpp:301-326](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Rendering/Models/ModelUtils.cpp#L301-L326)):
+Lua-файл имеет приоритет над scene extras (значения из Lua перезаписывают соответствующие ключи). Поддерживаемые ключи:
 
 | Ключ | Тип | Описание |
 | --- | --- | --- |
@@ -68,6 +70,22 @@ Lua-файл имеет приоритет над scene extras (значения
 | `s3ocompat` | bool | выбор конвенции осей: `false` → `(x,z,-y)`, `true` → `(-x,z,y)` (см. ниже) |
 
 > Важно: `tex1`/`tex2` для glTF ищутся только как `unittextures/<имя>`. Имена `midpos/mins/maxs/radius/height` задаются уже в координатах движка и не конвертируются парсером.
+
+Пример метафайла `objects3d/myunit.lua`:
+
+```lua
+return {
+    tex1 = "myunit_1.dds",
+    tex2 = "myunit_2.dds",
+    s3ocompat = false,
+    invertteamcolor = false,
+    fliptextures = false,
+    -- необязательные переопределения в координатах движка:
+    -- midpos = {0, 10, 0},
+    -- radius = 12,
+    -- height = 20,
+}
+```
 
 ### `s3ocompat` при переносе S3O → Blender → glTF
 
@@ -114,6 +132,18 @@ flowchart LR
    - `s3ocompat` не выставлен для конвертированной S3O → зеркальный facing;
    - модель не триангулирована или содержит points/lines → fatal error парсера glTF.
 
+## Типичные ошибки
+
+| Симптом | Причина | Как исправить |
+| --- | --- | --- |
+| `A GLTF model has invalid primitive type` | В файле есть points/lines/strips/fans | Переэкспортировать только треугольники |
+| Модель повёрнута/оси анимации не совпадают | Оставлена галочка `+Y Up` или неверный `s3ocompat` | Экспортировать Z-up без `+Y Up`; для конвертированной S3O — `s3ocompat = true` |
+| Текстура не найдена (dummy) | Указан путь/имя не из `unittextures/` | Положить текстуру в `unittextures/` и указать только имя |
+| Модель «зеркальная» | Неверный `s3ocompat` | См. таблицу осей в [gltf.md](gltf.md) |
+| Лишние pieces | Служебные ноды S3O Kit, камеры, свет | Удалить лишние объекты перед экспортом |
+| Предупреждение о генерации тангентов | Не экспортированы Tangents | Включить экспорт Tangents |
+| Анимации не работают | glTF-анимации не проигрываются движком | Использовать BOS/LUS ([animations/index.md](../animations/index.md)) |
+
 ## Связанные разделы
 
 - [glTF/GLB](gltf.md)
@@ -121,3 +151,12 @@ flowchart LR
 - [Pieces](model-pieces.md)
 - [S3O-инструменты](s3o-tools.md)
 - [Team color](../textures/team-color.md)
+
+## Следующий шаг
+
+Изучите, как части модели индексируются и анимируются: [Pieces и иерархия](model-pieces.md).
+
+??? info "Источники и проверка достоверности"
+    - [ModelUtils.cpp:301-326](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Rendering/Models/ModelUtils.cpp#L301-L326), [GLTFParser.cpp](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Rendering/Models/GLTFParser.cpp), [GLTFModelAxisConversion.hpp](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Rendering/Models/GLTFModelAxisConversion.hpp) — метаданные и оси.
+    - Официальный guide: [blender-gltf-import](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/doc/site/content/docs/guides/getting-started/blender-gltf-import/_index.md).
+    - Статус `DOCUMENTED`/`PARTIAL`: экспорт из Blender в этом окружении не выполнялся; S3O Kit — `UNVERIFIED`.

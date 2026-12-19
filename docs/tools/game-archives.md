@@ -1,14 +1,16 @@
 # Упаковка игровых архивов, `unitsync` и `pr-downloader`
 
-Практическое руководство по сборке/проверке архивов для Recoil Engine
-2026.11.11. Команды не выполнялись в этом окружении (нет тестовых игр/карт);
-помечены `PARTIAL`, если не указано иное.
+Практическое руководство по сборке и проверке архивов для Recoil Engine
+**2026.11.11** (commit `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`): форматы
+`.sd7`/`.sdz`/`.sdd`, требования к корню архива, проверка сканером и
+`unitsync`, скачивание контента через `pr-downloader`. Команды в этом
+окружении не выполнялись (нет тестовых игр/карт); помечены `PARTIAL`, если не
+указано иное.
 
 ## Форматы архивов
 
-Движок сканирует только зарегистрированные расширения:
-`.sd7` (7z/LZMA), `.sdz` (ZIP), `.sdd` (каталог), `.sdp` (Rapid pool),
-`.sva` (виртуальный) ([`ArchiveLoader.cpp`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/FileSystem/ArchiveLoader.cpp#L17-L31)).
+Движок сканирует только зарегистрированные расширения: `.sd7` (7z/LZMA),
+`.sdz` (ZIP), `.sdd` (каталог), `.sdp` (Rapid pool), `.sva` (виртуальный).
 Сырые `.7z`/`.zip` с другим расширением сканер не увидит — переименуйте или
 упакуйте сразу в `.sd7`/`.sdz`.
 
@@ -23,6 +25,7 @@ unzip -l ../MyTestGame.sdz | head
 ```
 
 Требования:
+
 - `modinfo.lua` (для игры) или `mapinfo.lua` + `.smf` (для карты) — в корне
   архива; см. [../configuration/modinfo.md](../configuration/modinfo.md),
   [../file-formats/maps.md](../file-formats/maps.md).
@@ -38,20 +41,19 @@ cd MyTestGame.sdd
 # или p7zip: 7z a -t7z -ms=off ...
 ```
 
-**Почему `-ms=off`:** `ArchiveScanner::CheckCompression` проверяет solid-архивы;
-если мета-файл класса 1 (`mapinfo.lua`/`modinfo.lua`) читается слишком дорого
-(солидный блок), архив отклоняется с сообщением
+**Почему `-ms=off`:** `ArchiveScanner::CheckCompression` проверяет
+solid-архивы; если мета-файл класса 1 (`mapinfo.lua`/`modinfo.lua`) читается
+слишком дорого (солидный блок), архив отклоняется с сообщением
 `"reading primary meta-file ... too expensive; please repack this archive with
-non-solid compression"`; для secondary meta-файлов — warning
-([`ArchiveScanner.cpp`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/FileSystem/ArchiveScanner.cpp#L570-L597)).
-`-ms=off` отключает solid-сжатие в 7-Zip.
+non-solid compression"`; для secondary meta-файлов — warning. `-ms=off`
+отключает solid-сжатие в 7-Zip.
 
 ## Каталог `.sdd` (для разработки)
 
 - Просто каталог с именем, оканчивающимся на `.sdd` (например,
   `MyTestGame.sdd/`); внутри — `modinfo.lua` и файлы в обычной файловой
   структуре. Собирать/распаковывать ничего не нужно; движок читает файлы
-  напрямую ([`DirArchive.cpp`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/FileSystem/Archives/DirArchive.cpp#L16-L50)).
+  напрямую.
 - Не рекомендуется для релиза (медленнее и зависит от ФС), но удобно для
   отладки и бенчмарков.
 - Внутри `.sdd` не должны лежать вложенные `.sd7`/`.sdz` (сканер исключает
@@ -61,37 +63,37 @@ non-solid compression"`; для secondary meta-файлов — warning
 
 1. **Запуск с логами сканера:**
 
-```bash
-# springsettings.cfg: LogSections = ArchiveScanner:30,VFS:30
-./spring --isolation --isolation-dir /path/to/data --write-dir /tmp/opencode/out
-```
+   ```bash
+   # springsettings.cfg: LogSections = ArchiveScanner:30,VFS:30
+   ./spring --isolation --isolation-dir /path/to/data --write-dir /tmp/opencode/out
+   ```
 
-В `infolog.txt` ищите `Scanning: ...`, `Found new game/map`, `missing
-modinfo.lua/mapinfo.lua`, `failed to scan`, `brokenArchives`.
+   В `infolog.txt` ищите `Scanning: ...`, `Found new game/map`, `missing
+   modinfo.lua/mapinfo.lua`, `failed to scan`, `brokenArchives`.
 
 2. **Checksum/кэш:**
 
-```bash
-./spring --calc-checksum "MyTestGame v1.0"
-```
+   ```bash
+   ./spring --calc-checksum "MyTestGame v1.0"
+   ```
 
-Печатает `Archive "MyTestGame v1.0", checksum = "<sha512 hex>"` и обновляет
-`cache/ArchiveCache22.lua` (см. [../file-formats/archives.md](../file-formats/archives.md)).
+   Печатает `Archive "MyTestGame v1.0", checksum = "<sha512 hex>"` и обновляет
+   `cache/ArchiveCache22.lua` (см. [../file-formats/archives.md](../file-formats/archives.md)).
 
 3. **`unitsync`** (для лобби/CI): используйте C API через `libunitsync`:
    `Init(false, 0)` → `GetPrimaryModCount()`/`GetPrimaryModName(i)` или
    `GetMapCount()`/`GetMapName(i)` → `GetNextError()` для ошибок → `UnInit()`.
    Опции: `GetModOptionCount()`, `GetMapOptionCount(mapName)`.
-   См. [`unitsync_api.h`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/tools/unitsync/unitsync_api.h) и пример
-   `tools/unitsync/test/test.cpp` (вручную компилируется с `libunitsync`).
-   Статус: не запускалось (`PARTIAL`).
+   См. [`unitsync_api.h`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/tools/unitsync/unitsync_api.h)
+   и пример `tools/unitsync/test/test.cpp` (вручную компилируется с
+   `libunitsync`). Статус: не запускалось (`PARTIAL`).
 
 4. **`DemoTool`** для `.sdfz` (не для игровых архивов):
 
-```bash
-cmake --build build --target demotool
-./demotool --header --stats path/to/demo.sdfz
-```
+   ```bash
+   cmake --build build --target demotool
+   ./demotool --header --stats path/to/demo.sdfz
+   ```
 
 ## Скачивание контента через `pr-downloader`
 
@@ -125,7 +127,8 @@ cmake --build build --target demotool
 `PRD_MAX_HTTP_REQS_PER_SEC`, `PRD_HTTP_SEARCH_URL`,
 `PRD_DISABLE_CERT_CHECK` (см. `--help`).
 
-> **О Rapid:** в [`first-steps-with-the-engine.md`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/doc/site/content/docs/guides/getting-started/first-steps-with-the-engine.md#content-delivery-with-rapid)
+> **О Rapid:** в
+> [`first-steps-with-the-engine.md`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/doc/site/content/docs/guides/getting-started/first-steps-with-the-engine.md#content-delivery-with-rapid)
 > отмечены проблемы инфраструктуры `repos.springrts.com` (нестабильность,
 > отсутствие CDN). Для новых проектов рекомендуется прямая раздача
 > `.sd7/.sdz` (GitHub Releases/CDN/launcher), а не Rapid. Структура Rapid:
@@ -142,6 +145,30 @@ cmake --build build --target demotool
       (`--calc-checksum`) и, при необходимости, `unitsync`.
 - [ ] Для разработки предпочтителен `.sdd`; для релиза — `.sd7`/`.sdz`.
 
+## Типичные ошибки
+
+| Симптом в логе/при проверке | Причина | Решение |
+|---|---|---|
+| Архив не найден сканером | Расширение не `.sd7`/`.sdz`/`.sdd`/`.sdp`/`.sva` (например, `.zip`/`.7z`) | Переименуйте или упакуйте в `.sd7`/`.sdz` |
+| `missing modinfo.lua/mapinfo.lua` | Метафайл не в корне (лишняя внешняя папка при упаковке) | Упакуйте содержимое каталога, а не сам каталог |
+| `reading primary meta-file ... too expensive...` | Солидный `.sd7` | Перепакуйте с `-ms=off` |
+| `Dependent archive "..." not found` | Нет архива из `depend` или неверное имя/версия | Добавьте зависимость в data-dir, проверьте имя |
+| Дубликат basecontent / архива | Одинаковое имя архива в нескольких data-dir'ах | Уберите дубликат; для basecontent это фатальная ошибка |
+| `modinfo.lua` есть, но игра не появляется в списке | `modtype` не `1` для primary-игры или ошибка в Lua | Проверьте `modname`/`modtype`; включите `LogSections=ArchiveScanner:30,VFS:30` |
+| `--calc-checksum` не находит игру | Имя указано неточно или архив не просканирован | Укажите точное имя/версию из `modinfo.lua`; проверьте кэш `ArchiveCache22.lua` |
+| `pr-downloader` не качает | Сеть/недоступность Rapid-инфраструктуры | Проверьте сеть/URL; распространяйте архивы напрямую |
+| В `.sdd` не видны вложенные архивы | Вложенные `.sd7`/`.sdz` игнорируются сканером | Не храните вложенные архивы в `.sdd` |
+
+??? note "Внутреннее устройство движка (C++)"
+    - Список расширений сканера:
+      [`ArchiveLoader.cpp`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/FileSystem/ArchiveLoader.cpp#L17-L31).
+    - Проверка solid-сжатия:
+      [`ArchiveScanner.cpp`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/FileSystem/ArchiveScanner.cpp#L570-L597).
+    - Чтение `.sdd` напрямую:
+      [`DirArchive.cpp`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/FileSystem/Archives/DirArchive.cpp#L16-L50).
+    - Сообщения сканера о зависимостях/метафайлах:
+      [`ArchiveScanner.cpp`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/FileSystem/ArchiveScanner.cpp#L741-L825).
+
 ## Связанные разделы
 
 - [index.md](index.md)
@@ -149,10 +176,19 @@ cmake --build build --target demotool
   [../file-formats/vfs.md](../file-formats/vfs.md)
 - [../configuration/modinfo.md](../configuration/modinfo.md)
 - [../file-formats/replays.md](../file-formats/replays.md) (`DemoTool`)
+- [../tools/index.md](../tools/index.md) (`unitsync`, `pr-downloader`)
 
-## Источники
+??? info "Источники и проверка достоверности"
+    - `rts/System/FileSystem/ArchiveLoader.cpp`, `ArchiveScanner.cpp`,
+      `rts/System/FileSystem/Archives/*`, `tools/unitsync/unitsync_api.h`,
+      `tools/CMakeLists.txt`,
+      `doc/site/content/docs/guides/getting-started/first-steps-with-the-engine.md`,
+      `--help` бинарника `pr-downloader` 2026.11.11.
+    - Опции `pr-downloader` подтверждены запуском `--help` официального
+      Linux-бинарника (`VERIFIED_RUNTIME`); остальные команды упаковки/проверки
+      не запускались (`PARTIAL`).
 
-`rts/System/FileSystem/ArchiveLoader.cpp`, `ArchiveScanner.cpp`,
-`rts/System/FileSystem/Archives/*`, `tools/unitsync/unitsync_api.h`,
-`tools/CMakeLists.txt`, `doc/site/content/docs/guides/getting-started/first-steps-with-the-engine.md`,
-`--help` бинарника `pr-downloader` 2026.11.11.
+## Следующий шаг
+
+Если архивы готовы, переходите к созданию моделей и карт:
+[model-and-map-editors.md](model-and-map-editors.md).

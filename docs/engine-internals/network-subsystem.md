@@ -1,10 +1,8 @@
 # Сетевой подсистемный слой (C++)
 
-> Источники: `rts/Net/**`, `rts/System/Net/**`, `rts/Net/Protocol/**`, `rts/System/LoadSave/Demo*`,
-> `rts/Game/PreGame.cpp`, `rts/Net/NetCommands.cpp` (`CGame::ClientReadNet`), `rts/Net/GameServer.cpp`.
-> Pinned commit `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`.
-> Пользовательские/протокольные подробности — [../multiplayer/architecture.md](../multiplayer/architecture.md),
-> [../multiplayer/protocol.md](../multiplayer/protocol.md), [../networking/index.md](../networking/index.md).
+Страница описывает C++-классы сетевого слоя Recoil Engine: клиентский `CNetProtocol`, транспорт `UDPConnection`/`CLocalConnection`, relay-сервер `CGameServer`, потоки/блокировки и поток пакета от клиента до симуляции. Она нужна разработчику движка, который меняет сетевой протокол, обработку команд/демо или синхронизацию потоков.
+
+Версия движка: `2026.11.11`, pinned commit `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`. Пользовательские/протокольные подробности — [../multiplayer/architecture.md](../multiplayer/architecture.md), [../multiplayer/protocol.md](../multiplayer/protocol.md), [../networking/index.md](../networking/index.md).
 
 ## 1. Классы и ответственность
 
@@ -114,3 +112,34 @@ flowchart LR
   `globalConfig.linkIncoming*` в `ServerReadNet`.
 - `packetCache` не ограничен по размеру и растёт при включённых `canReconnect`/`allowSpecJoin` до конца матча
   ([GameServer.cpp:579](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Net/GameServer.cpp#L579) — `VERIFIED_SOURCE`).
+
+## 8. Типичные ошибки
+
+| Симптом | Причина | Как проверить/исправить |
+|---|---|---|
+| `WrongPlayer`/`CommandNotAllowed` в логе сервера | Клиент подставил чужой `playerNum` или отправил server-only команду не с локального хоста | Проверьте `ProcessPacket`/`commandBlacklist` в `GameServer.cpp`; см. [commands.md](commands.md) |
+| Клиент отключается по таймауту во время загрузки | Не работает heartbeat `CNetProtocol::UpdateLoop` (100 мс) | Проверьте жизненный цикл `CLoadScreen`/heartbeat и `serverConnMutex` |
+| Утечка/рост памяти в длинном матче | `packetCache` растёт при `canReconnect`/`allowSpecJoin` | Учитывайте лимиты `packetCache`; для изменений протокола проверяйте reconnect/spectate |
+| «Залипание»/микро-фризы из-за сети | Сервер не создаёт кадры при `isPaused`/`fixedFrameTime`, либо клиент отстаёт по очереди | Смотрите [game-loop.md](game-loop.md), `ClientReadNet`, `UseNetMessageSmoothingBuffer` |
+| Порт занят при запуске demo/локального сервера | `UDPListener` не может занять порт | В demo-режиме используется временный порт; проверьте логи `port_in_use_error`, `--only-local` |
+| Desync после изменения протокола | Не обновлены `NetMessageTypes.h`/`BaseNetProtocol`/`ProtocolDef`/обработчики сторон | См. [subsystem-interactions.md](subsystem-interactions.md), [protocol.md](../multiplayer/protocol.md), проверьте `synctest` |
+
+## 9. Связанные материалы
+
+- [../multiplayer/architecture.md](../multiplayer/architecture.md), [../multiplayer/protocol.md](../multiplayer/protocol.md), [../multiplayer/security.md](../multiplayer/security.md), [../multiplayer/replays.md](../multiplayer/replays.md).
+- [../networking/index.md](../networking/index.md), [../networking/desync.md](../networking/desync.md), [../multiplayer/protocol.md](../multiplayer/protocol.md).
+- [game-loop.md](game-loop.md), [replay-system.md](replay-system.md), [commands.md](commands.md), [subsystem-interactions.md](subsystem-interactions.md).
+- [../multithreading/synchronization.md](../multithreading/synchronization.md) — `gameServerMutex`, `serverConnMutex`, `CLocalConnection`.
+
+## Следующий шаг
+
+[Изучить систему событий движка →](event-system.md)
+
+??? info "Источники и проверка достоверности"
+    Pinned commit `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00` (`2026.11.11`).
+
+    Файлы-источники: `rts/Net/**`, `rts/System/Net/**`, `rts/Net/Protocol/**`, `rts/System/LoadSave/Demo*`, `rts/Game/PreGame.cpp`, `rts/Net/NetCommands.cpp` (`CGame::ClientReadNet`), `rts/Net/GameServer.cpp`, `test/engine/System/Net/TestUDPListener.cpp`.
+
+    Ключевые ссылки: [NetProtocol.h:28](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Net/Protocol/NetProtocol.h#L28), [NetProtocol.h:84](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Net/Protocol/NetProtocol.h#L84), [BaseNetProtocol.h:31](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Net/Protocol/BaseNetProtocol.h#L31), [ProtocolDef.h:7](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/Net/ProtocolDef.h#L7), [RawPacket.h:28](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/Net/RawPacket.h#L28), [Connection.h:16](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/Net/Connection.h#L16), [UDPConnection.h:86](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/Net/UDPConnection.h#L86), [UDPListener.h:19](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/Net/UDPListener.h#L19), [LocalConnection.h:18](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/Net/LocalConnection.h#L18), [LocalConnection.cpp:16](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/Net/LocalConnection.cpp#L16), [GameServer.h:55](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Net/GameServer.h#L55), [GameServer.h:214](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Net/GameServer.h#L214), [NetCommands.cpp:259](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Net/NetCommands.cpp#L259), [GameParticipant.h:18](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Net/GameParticipant.h#L18), [AutohostInterface.h:15](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Net/AutohostInterface.h#L15), [DemoRecorder.h:16](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/LoadSave/DemoRecorder.h#L16), [DemoReader.h:16](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/LoadSave/DemoReader.h#L16), [GameServer.cpp:2798](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Net/GameServer.cpp#L2798), [GameServer.cpp:2662](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Net/GameServer.cpp#L2662), [GameServer.cpp:1239](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Net/GameServer.cpp#L1239), [GameServer.cpp:1281](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Net/GameServer.cpp#L1281), [GameServer.cpp:171](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Net/GameServer.cpp#L171), [GameServer.cpp:579](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Net/GameServer.cpp#L579), [PreGame.cpp:71](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/PreGame.cpp#L71), [UDPConnection.cpp:349](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/Net/UDPConnection.cpp#L349).
+
+    Статус: классы/потоки/инициализация/транспорт — `VERIFIED_SOURCE`; тесты сети (`TestUDPListener`) — наличие/условие `CI` в `test/CMakeLists.txt` (`VERIFIED_SOURCE`), запуск не выполнялся.

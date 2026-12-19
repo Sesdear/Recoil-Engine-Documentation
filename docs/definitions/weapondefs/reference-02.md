@@ -5,6 +5,8 @@
 
 [← К справочнику](reference.md)
 
+Сгенерированная справочная таблица; практическое руководство — [к разделу](index.md).
+
 | Тег |internalName| Тип | По умолчанию | Fallback | Мин / Макс / Scale | Описание | Источник |
 |---|---|---|---|---|---|---|---|
 | `commandfire` | `manualfire` | `bool` | `0` | — | — | Does the weapon respond to the manual fire command instead of regular attack? | [rts/Sim/Weapons/WeaponDef.cpp:105](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L105) |
@@ -44,3 +46,5 @@
 | `highTrajectory` | `highTrajectory` | `int` | `2` | — | — | 0: low trajectory, 1: high trajectory, 2: the unit will have a state toggle for the player to pick | [rts/Sim/Weapons/WeaponDef.cpp:114](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L114) |
 | `impactOnly` | `impactOnly` | `bool` | `0` | — | — | Does the projectile only damage a single thing it hits? Mostly equivalent to having 0 AoE without the issues with 0. Also removes cratering. | [rts/Sim/Weapons/WeaponDef.cpp:67](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L67) |
 | `impulseBoost` | `impulseBoost` | `float` | `0` | — | — | A flat bonus to impulse. | [rts/Sim/Weapons/WeaponDef.cpp:94](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L94) |
+
+*Для строк с доступом `getter` тип `function` в таблице означает регистрацию через C++ функцию: при обращении к полю в Lua возвращается значение (boolean, string, number или таблица), а не функция.*

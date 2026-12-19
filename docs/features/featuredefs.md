@@ -1,6 +1,8 @@
 # `FeatureDef`: входные ключи и Lua-прокси
 
-**Статус:** `VERIFIED_SOURCE` (`FeatureDef.h`, `FeatureDefHandler.cpp#L88-L160`, `LuaFeatureDefs.cpp`, `cont/base/springcontent/gamedata/featuredefs.lua`, `featuredefs_post.lua`). Сгенерированный справочник 43 Lua-полей — [`../definitions/featuredefs/reference.md`](../definitions/featuredefs/reference.md); машинный индекс — `inventory/featuredefs.json`.
+**Статус:** `VERIFIED_SOURCE` (`FeatureDef.h`, `FeatureDefHandler.cpp`, `LuaFeatureDefs.cpp`, `cont/base/springcontent/gamedata/featuredefs.lua`, `featuredefs_post.lua`). Сгенерированный справочник 43 Lua-полей — [`../definitions/featuredefs/reference.md`](../definitions/featuredefs/reference.md); машинный индекс — `inventory/featuredefs.json`.
+
+Страница перечисляет входные ключи `FeatureDef`, их значения по умолчанию и отличия от Lua-полей `FeatureDefs[id]`. Практический пример создания камня — в [Features: как создать объект окружения](index.md), обломки — в [wrecks.md](wrecks.md).
 
 ## Загрузка
 
@@ -13,7 +15,9 @@
 5. `CFeatureDefHandler::Init(LuaParser*)` создаёт `FeatureDef` для каждого ключа (имя lower-case, ID с 1, ID 0 — dummy) и вторым проходом заполняет `deathFeatureDefID` по имени `featureDead` (если не найдено — `-1`);
 6. `LoadFeatureDefsFromMap` создаёт дефолтные `treetype*`/`geovent` для типов фич карты, отсутствующих в `FeatureDefs` (см. [map-features.md](map-features.md)).
 
-## Входные ключи (`FeatureDefHandler.cpp#L88-L160`)
+Если игра переопределяет `gamedata/featuredefs.lua` (как `examples/templates/rts-starter`), она перечисляет определения в этой таблице, и `features/*.lua` автоматически не сканируются.
+
+## Входные ключи
 
 | Входной ключ | C++ поле | Lua-поле | По умолчанию | Примечание |
 |---|---|---|---|---|
@@ -43,19 +47,21 @@
 | `collisionVolume*`, `selectionVolume*` | `collisionVolume`, `selectionVolume` | getter'ы `collisionVolume`, `selectionVolume` | default | Ключи `SolidObjectDef`: `collisionVolumeType`, `collisionVolumeTest`, `collisionVolumeScale*`, `collisionVolumeOffset*`, `collisionVolumeBoundingBox*` и аналогичные `selectionVolume*` |
 | `decal*` | `decalDef` | — | default | Поля грунтовой декали (`useGroundDecal`, ...), парсятся `DecalParams::Parse` |
 
-### Важно: `noSelect` в Lua-прокси
+## Важно: `noSelect` в Lua-прокси
 
-`LuaFeatureDefs.cpp#L372` регистрирует `ADD_BOOL("noSelect", fd.selectable)` — **напрямую на `fd.selectable` без инверсии**. В `CFeatureDefHandler` `fd.selectable = !noselect`, а `CFeature::Initialize` делает `noSelect = !def->selectable`. Следствие в `2026.11.11`: `FeatureDefs[id].noSelect` возвращает `fd.selectable` (т.е. `true`, если фичу **можно** выделять), а не «noSelect»-флаг; при `noselect = true` в файле `.noSelect == false`. Для проверки запрета выделения используйте `not FeatureDefs[id].noSelect` либо для экземпляра — `Spring.GetFeatureNoSelect(featureID)` (этот возвращает реальный `CFeature::noSelect`). (`VERIFIED_SOURCE`, см. `inventory/featuredefs.json` поле `noSelect` → `cpp_access: fd.selectable`.)
+`LuaFeatureDefs.cpp` регистрирует `ADD_BOOL("noSelect", fd.selectable)` — **напрямую на `fd.selectable` без инверсии**. В `CFeatureDefHandler` `fd.selectable = !noselect`, а `CFeature::Initialize` делает `noSelect = !def->selectable`.
 
-### Прочие отличия входных и Lua-имён
+Следствие в `2026.11.11`: `FeatureDefs[id].noSelect` возвращает `fd.selectable` (то есть `true`, если фичу **можно** выделять), а не «noSelect»-флаг; при `noselect = true` в файле `.noSelect == false`. Для проверки запрета выделения используйте `not FeatureDefs[id].noSelect` либо для экземпляра — `Spring.GetFeatureNoSelect(featureID)` (этот возвращает реальный `CFeature::noSelect`).
+
+## Прочие отличия входных и Lua-имён
 
 - `description` → `tooltip`; `health`/`damage` → `maxHealth`; `metal`/`energy` → `metal`/`energy` (`cost.*`); `indestructible` → `destructable` (инверсия при парсинге); `flammable` → `burnable`; `autoreclaimable` → `autoreclaim`; `featureDead` → `deathFeatureID`.
 - В Lua нет `object`, `crushResistance`, `decal*`; для модели используйте `modelname`/`model`/`modelpath`/`modeltype`.
 - **Устаревшие ключи Lua (10):** `minx`, `miny`, `minz`, `midx`, `midy`, `midz`, `maxx`, `maxy`, `maxz`, `deathFeature` — при чтении возвращают `nil`/0 и пишут предупреждение; используйте `xsize`/`zsize`, `radius`/`height`, `deathFeatureID`.
 
-### Изменение в рантайме
+## Изменение в рантайме
 
-Запись в `FeatureDefs[id].<field>` разрешена только при `gs->editDefsEnabled` (synced-команда `EditDefs`, см. [configuration/commands.md](../configuration/commands.md)); getter'ы (`model`, `collisionVolume`, `customParams`, `drawTypeString`, ...) только для чтения; запись при выключенном режиме вызывает Lua-ошибку (`LuaFeatureDefs.cpp#L196`).
+Запись в `FeatureDefs[id].<field>` разрешена только при `gs->editDefsEnabled` (synced-команда `EditDefs`); getter'ы (`model`, `collisionVolume`, `customParams`, `drawTypeString`, ...) только для чтения; запись при выключенном режиме вызывает Lua-ошибку (`LuaFeatureDefs.cpp`).
 
 ## Пример
 
@@ -83,11 +89,42 @@ return {
 }
 ```
 
-## Ссылки
+Готовый пример с моделью `starter_rock.s3o` из `rts-starter` — в [Features: как создать объект окружения](index.md). Помните, что `health` и `damage` — синонимы входного ключа (в Lua виден только `maxHealth`), а не два разных параметра.
 
-- [Сгенерированный справочник `FeatureDefs`](../definitions/featuredefs/reference.md)
-- [`rts/Sim/Features/FeatureDefHandler.cpp#L88-L160`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Features/FeatureDefHandler.cpp#L88)
-- [`rts/Lua/LuaFeatureDefs.cpp#L326-L390`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaFeatureDefs.cpp#L326)
-- [`cont/base/springcontent/gamedata/featuredefs.lua`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/cont/base/springcontent/gamedata/featuredefs.lua#L18)
-- [`cont/base/springcontent/gamedata/featuredefs_post.lua`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/cont/base/springcontent/gamedata/featuredefs_post.lua#L27)
-- [Определения `FeatureDefs`](../definitions/featuredefs/index.md) · [Обломки](wrecks.md) · [Реклейм/ресёррект](reclaim-resurrect.md)
+## Типичные ошибки
+
+| Симптом | Причина | Как проверить и исправить |
+|---|---|---|
+| `FeatureDefs[id].noSelect` ведёт себя наоборот | Инверсия в `LuaFeatureDefs` (`fd.selectable`) | Использовать `not FeatureDefs[id].noSelect` или `Spring.GetFeatureNoSelect(fid)` |
+| `health = 0` не отображается как ноль | Clamp до `0.1` | Учитывать минимум `0.1` |
+| `featureDead` не работает | `deathFeatureDefID` не нашёл имя (остался `-1`) или `destructable = false` | Проверить точное имя `FeatureDef`, `indestructible`/`destructable` |
+| `reclaimTime` странный | Не задан — берётся `max(1, (metal+energy)*6)` | Задать явно, если нужна другая скорость |
+| В Lua нет `object`/`crushResistance` | Этих полей нет в прокси | Использовать `modelname`/`model*`; `crushResistance` доступен только в C++ |
+| Предупреждения о `minx`/`deathFeature` | Устаревшие Lua-ключи | Использовать `xsize`/`zsize`, `radius`/`height`, `deathFeatureID` |
+| Запись `FeatureDefs[id].maxHealth = ...` падает с ошибкой | `editDefs` выключен или поле getter/readonly | Включить `EditDefs` в synced-контексте; getter'ы не изменяются |
+
+## Технические подробности
+
+??? note "Внутреннее устройство движка (C++)"
+    - `FeatureDefHandler*.cpp`: `CFeatureDefHandler::CreateFeatureDef` (`#L88-L160`) читает ключи `description`, `blocking`, `noselect`, `flammable`, `indestructible`, `reclaimable`, `autoreclaimable`, `resurrectable`, `geoThermal`, `floating`, `metal`, `energy`, `health` (fallback `damage`), `reclaimTime`, `smokeTime`, `object`, `drawType`, `upright`, `footprintX/Z`, `mass`, `crushResistance`, `collisionVolume*`/`selectionVolume*`, `decal*`, `customParams`.
+    - `fd.health = std::max(0.1f, ...)`, `fd.reclaimTime = std::max(1.0f, ...)`, `fd.smokeTime = GetInt("smokeTime", 300)`, `fd.modelName = GetString("object", "")`, `fd.drawType = GetInt("drawType", DRAWTYPE_NONE)`, при непустом `modelName` — `DRAWTYPE_MODEL`; `fd.xsize = std::max(1 * SPRING_FOOTPRINT_SCALE, footprintX * SPRING_FOOTPRINT_SCALE)` (то же для `zsize`); `fd.mass = clamp(GetFloat("mass", metal*0.4 + health*0.1), MINIMUM_MASS, MAXIMUM_MASS)`; `fd.crushResistance = GetFloat("crushResistance", fd.mass)`.
+    - `FeatureDefHandler.cpp` второй проход по `featureDead`: `deathFeatureDefID` ищется по имени среди уже созданных `FeatureDefs`; `featuredefs_post.lua` обрабатывает `UnitDef.featuredefs` и `UnitDef.corpse`.
+    - `LuaFeatureDefs.cpp#L326-L390`: `PushEntries`, `GET`-функции (`model`, `collisionVolume`, `selectionVolume`, `modelname`, `modeltype`, `modelpath`, `height`, `radius`, `customParams`, `drawTypeString`), скалярные поля (`deathFeatureID`, `reclaimTime`, `drawType`, `reclaimable`, `autoreclaim`, `geoThermal`, `resurrectable`, ...), `ADD_BOOL("noSelect", fd.selectable)` (`#L372`); запись при выключенном `editDefs` — `luaL_error` (`#L196`).
+    - `AddFeatureDef` вызывает `collisionVolume.SetIgnoreHits(true)` для `geoThermal`.
+
+??? info "Источники и проверка достоверности"
+    - [`rts/Sim/Features/FeatureDefHandler.cpp#L88-L160`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Features/FeatureDefHandler.cpp#L88)
+    - [`rts/Lua/LuaFeatureDefs.cpp#L326-L390`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaFeatureDefs.cpp#L326)
+    - [`cont/base/springcontent/gamedata/featuredefs.lua#L18`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/cont/base/springcontent/gamedata/featuredefs.lua#L18)
+    - [`cont/base/springcontent/gamedata/featuredefs_post.lua#L27`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/cont/base/springcontent/gamedata/featuredefs_post.lua#L27)
+    - Статус: `VERIFIED_SOURCE`; `inventory/featuredefs.json`.
+
+## Связанные материалы
+
+- [Features: как создать объект окружения](index.md) · [Жизненный цикл фичи](feature-lifecycle.md) · [Обломки](wrecks.md)
+- [Фичи на карте](map-features.md) · [Реклейм и ресёррект](reclaim-resurrect.md) · [Примеры фич](examples.md)
+- [Определения FeatureDef](../definitions/featuredefs/index.md) · [Сгенерированный справочник](../definitions/featuredefs/reference.md)
+
+## Следующий шаг
+
+Разберитесь с деревьями, геовентами и дефолтными фичами карты — переходите к [Фичам на карте](map-features.md).

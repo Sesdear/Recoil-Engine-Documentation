@@ -1,11 +1,9 @@
 # Сборка и тестирование движка
 
-> Источники: `AGENTS.md` (корень движка), `test/AGENTS.md`, `test/README.md`, `test/CMakeLists.txt`,
-> `CMakeLists.txt`, `rts/CMakeLists.txt`, `rts/builds/*/CMakeLists.txt`, `docker-build-v2/build.sh`,
-> `.github/workflows/{engine-build,synctest,check-lua,streflop-float-test}.yml`, `test/synctest/README.md`,
-> `tools/sync-test/CMakeLists.txt`. Pinned commit `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`.
+Страница собирает в одном месте требования к окружению, команды CMake для целей `engine-legacy`, `engine-headless`, `engine-dedicated` и `tests`, ключевые опции сборки и способы запуска тестов/CI-проверок. Она нужна разработчику движка перед первой сборкой и при проверке изменений.
+
 > **При подготовке этой страницы сборка и тесты не запускались** — команды ниже взяты из репозитория движка
-> (`DOCUMENTED`/`VERIFIED_SOURCE` для конфигурации), а не из результатов измерений.
+> (`DOCUMENTED`/`VERIFIED_SOURCE` для конфигурации), а не из результатов измерений. Версия движка: `2026.11.11`, pinned commit `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`.
 
 ## 1. Требования
 
@@ -115,7 +113,7 @@ cmake --build . --target check   # пересобрать и запустить 
 | `engine-build` CI | `.github/workflows/engine-build.yml` | Сборка `amd64-linux`, `arm64-linux`, `amd64-windows` через `docker-build-v2`, ccache/bazel-remote, упаковка | [.github/workflows/engine-build.yml](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/.github/workflows/engine-build.yml) — `DOCUMENTED` |
 | `tools/demotool` | `cmake --build build --target demotool` (цель `EXCLUDE_FROM_ALL`) | Разбор `.sdfz` | [tools/DemoTool/CMakeLists.txt](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/tools/DemoTool/CMakeLists.txt) — `VERIFIED_SOURCE` |
 
-## 6. Частые проблемы сборки/тестов
+## 6. Типичные ошибки сборки и тестов
 
 | Симптом | Причина/решение | Источник |
 |---|---|---|
@@ -133,3 +131,25 @@ cmake --build . --target check   # пересобрать и запустить 
   (`VERIFIED_SOURCE` для конфигурации).
 - Сборка, `ctest`, `synctest`, `streflop-float-test`, `mkdocs`/`check_docs.py` для этого раздела **не запускались**
   в рамках подготовки страницы; результаты не заявляются.
+
+## 8. Связанные материалы
+
+- [source-organization.md](source-organization.md) — каталоги и цели сборки крупным планом.
+- [adding-tests.md](adding-tests.md) — как добавить свой Catch2-тест.
+- [modifying-simulation.md](modifying-simulation.md) — проверка изменений симуляции (`synctest`, `streflop`).
+- [preparing-upstream.md](preparing-upstream.md) — какие проверки нужны в PR и как их описать.
+- [coding-standards.md](coding-standards.md) — стиль кода и CMake.
+- [../engine-internals/entry-point-and-init.md](../engine-internals/entry-point-and-init.md) — CLI-флаги вроде `--test-creg`.
+
+## Следующий шаг
+
+[Добавить тест в `test/engine/**` →](adding-tests.md)
+
+??? info "Источники и проверка достоверности"
+    Pinned commit `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00` (`2026.11.11`).
+
+    Файлы-источники: `AGENTS.md` (корень движка), `test/AGENTS.md`, `test/README.md`, `test/CMakeLists.txt`, `CMakeLists.txt`, `rts/CMakeLists.txt`, `rts/builds/*/CMakeLists.txt`, `docker-build-v2/build.sh`, `.github/workflows/{engine-build,synctest,check-lua,streflop-float-test}.yml`, `test/synctest/README.md`, `tools/sync-test/CMakeLists.txt`.
+
+    Ключевые ссылки: [CMakeLists.txt:111](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/CMakeLists.txt#L111), [CMakeLists.txt:3](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/CMakeLists.txt#L3), [CMakeLists.txt:22](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/CMakeLists.txt#L22), [CMakeLists.txt:250](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/CMakeLists.txt#L250), [CMakeLists.txt:255](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/CMakeLists.txt#L255), [CMakeLists.txt:440](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/CMakeLists.txt#L440), [CMakeLists.txt:672](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/CMakeLists.txt#L672), [CMakeLists.txt:397](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/CMakeLists.txt#L397), [CMakeLists.txt:261](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/CMakeLists.txt#L261), [CMakeLists.txt:266](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/CMakeLists.txt#L266), [CMakeLists.txt:284](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/CMakeLists.txt#L284), [CMakeLists.txt:331](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/CMakeLists.txt#L331), [CMakeLists.txt:354](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/CMakeLists.txt#L354), [CMakeLists.txt:705](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/CMakeLists.txt#L705), [CMakeLists.txt:301](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/CMakeLists.txt#L301), [rts/CMakeLists.txt:18](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/CMakeLists.txt#L18), [test/CMakeLists.txt:86](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/test/CMakeLists.txt#L86), [test/CMakeLists.txt:99](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/test/CMakeLists.txt#L99), [test/CMakeLists.txt:35](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/test/CMakeLists.txt#L35), [test/synctest/README.md](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/test/synctest/README.md), [test/AGENTS.md](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/test/AGENTS.md), [.github/workflows/streflop-float-test.yml](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/.github/workflows/streflop-float-test.yml), [.github/workflows/check-lua.yml](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/.github/workflows/check-lua.yml), [.github/workflows/engine-build.yml](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/.github/workflows/engine-build.yml), [tools/DemoTool/CMakeLists.txt](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/tools/DemoTool/CMakeLists.txt), [rts/lib/CMakeLists.txt:18](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/lib/CMakeLists.txt#L18).
+
+    Статус: конфигурация CMake/тестов и команды из репозитория — `VERIFIED_SOURCE`/`DOCUMENTED`; фактическая сборка/тесты/CI не запускались (`PARTIAL` для инструкций).

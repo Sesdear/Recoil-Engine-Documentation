@@ -211,3 +211,10 @@
 ## Unit Script call-in'ы
 
 Отдельный список из 40 имён: [unit-script-callins.md](unit-script-callins.md).
+
+## Связанные материалы
+
+- [Курс Lua и контексты выполнения](../../lua/index.md)
+- [Gadgets → жизненный цикл](../../gadgets/lifecycle.md)
+- [Widgets → жизненный цикл](../../widgets/lifecycle.md)
+- [Анимации: call-in'ы Unit Scripts](../../animations/events-callins.md)

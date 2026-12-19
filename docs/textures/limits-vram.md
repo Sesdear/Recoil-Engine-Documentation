@@ -2,6 +2,17 @@
 
 **Статус:** `VERIFIED_SOURCE` по исходникам `2026.11.11`; формулы оценки — расчётные (`DOCUMENTED`), без замеров на GPU.
 
+Страница помогает оценить потребление видеопамяти текстурами, кадровыми буферами и моделями и выбрать настройки для слабых GPU. Числа — аналитические оценки по коду, а не результаты замеров.
+
+## Быстрые оценки
+
+- Текстура: `ширина × высота × байт/тексель × (4/3 при полной mip-цепочке) × слои/грани`.
+  - 1024² RGBA8 ≈ 5.33 МБ; 1024² DXT5/BC7 ≈ 1.33 МБ; 1024² RGBA16F ≈ 10.67 МБ.
+- Модель: `вершины × 80 Б + индексы × 4 Б + shatter-индексы`; S3DModelVAO резервирует минимум ~96 МБ под vertex+index VBO при первой загрузке, плюс transform SSBO (~2 МБ) и ModelUniformData SSBO.
+- Тени: `ShadowMapSize² × (глубина ~4 Б + color 4 или 1 Б)`; 2048² ≈ 16–32 МБ.
+- HDR SceneTarget: `W×H × (color 4/8 + depth 4/8 + mask 1) × samples`; 1920×1080 RGBA16F+d24s8+R8 ≈ 27 МБ без MSAA.
+- Атлас 4096² RGBA8 с mipmaps ≈ 85 МБ; 2048² ≈ 21 МБ.
+
 ## Лимиты и настройки
 
 | Параметр | Default | Где | Примечание |
@@ -19,13 +30,13 @@
 | `MaxDynamicModelLights` / `MaxDynamicMapLights` | 1 / 1 | [UnitDrawer.cpp:75](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Rendering/Units/UnitDrawer.cpp#L75), [SMFGroundDrawer.cpp:42](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Map/SMF/SMFGroundDrawer.cpp#L42) | Влияет на шейдерные константы/стоимость |
 | `MaxPinnedFonts` | 10 | [SpringApp.cpp:120](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/SpringApp.cpp#L120) | Кэш шрифтовых атласов |
 
-Модельные лимиты (`3DModelDefs.hpp`): `MAX_MODEL_OBJECTS = 3840`, `MAX_PIECES_PER_MODEL = 65534`, начальный пул pieces `61440` (`3840×16`). S3DModelVAO (GL4): `SVertexData` = **80 байт**, индекс = 4 байта; начальный VBO вершин выделяется под `VERT_SIZE0 = 1<<20` вершин (≈80 МБ) с ростом по 8 МБ, индексный — под `INDX_SIZE0 = VERT_SIZE0*4` индексов (≈16 МБ) с ростом по 8 МБ ([3DModelVAO.hpp:44-49](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Rendering/Models/3DModelVAO.hpp#L44-L49), [3DModelVAO.cpp:192-238](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Rendering/Models/3DModelVAO.cpp#L192-L238)). Это резервирование/оценка, а не жёсткий лимит VRAM драйвера.
+Модельные лимиты (`3DModelDefs.hpp`): `MAX_MODEL_OBJECTS = 3840`, `MAX_PIECES_PER_MODEL = 65534`, начальный пул pieces `61440` (`3840×16`). S3DModelVAO (GL4): `SVertexData` = **80 байт**, индекс = 4 байта; начальный VBO вершин выделяется под `VERT_SIZE0 = 1<<20` вершин (≈80 МБ) с ростом по 8 МБ, индексный — под `INDX_SIZE0 = VERT_SIZE0*4` индексов (≈16 МБ) с ростом по 8 МБ. Это резервирование/оценка, а не жёсткий лимит VRAM драйвера.
 
-## Как движок оценивает VRAM
+## Оценка VRAM
 
-`GL::VRAMTracker` ([glVRAMTracker.h](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Rendering/GL/glVRAMTracker.h), [glVRAMTracker.cpp](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Rendering/GL/glVRAMTracker.cpp)) работает только в сборках с Tracy (`TRACY_ENABLE` и не HEADLESS): оборачивает GL-функции выделения текстур/буферов/renderbuffer'ов, оценивает размеры по internal format и отправляет в пулы Tracy `VRAM: textures`, `VRAM: buffers`, `VRAM: renderbuffers`; на Windows дополнительно читает DXGI budget/usage, на NVIDIA — evictions. Это инструмент профилирования, а не ограничитель памяти.
+`GL::VRAMTracker` работает только в сборках с Tracy (`TRACY_ENABLE` и не HEADLESS): оборачивает GL-функции выделения текстур/буферов/renderbuffer'ов, оценивает размеры по internal format и отправляет в пулы Tracy `VRAM: textures`, `VRAM: buffers`, `VRAM: renderbuffers`; на Windows дополнительно читает DXGI budget/usage, на NVIDIA — evictions. Это инструмент профилирования, а не ограничитель памяти.
 
-Оценка на тексель по `BytesPerTexel` ([glVRAMTracker.cpp:75-113](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Rendering/GL/glVRAMTracker.cpp#L75-L113)):
+Оценка на тексель по `BytesPerTexel`:
 
 | Формат | Байт/тексель |
 | --- | ---: |
@@ -71,9 +82,31 @@ Mipmap-цепочка добавляет примерно `1/4 + 1/16 + ... = 1/
 6. Для профилирования используйте Tracy-сборку: пулы `VRAM: textures/buffers/renderbuffers`, а также `gl.PushDebugGroup`/`gl.PopDebugGroup`, `Spring.GetLastSwapBuffersDuration`, `Spring.GetLastSwapBuffersEnd`.
 7. Модельные лимиты: держите число частей в разумных пределах (не приближайтесь к 65534/61440); помните, что при `PreloadModels` (default true) все модели загружаются заранее.
 
+## Типичные ошибки
+
+| Симптом | Причина | Решение |
+| --- | --- | --- |
+| «Закончилась VRAM» после включения HDR/MSAA | SceneTarget + MSAA умножают память кадровых буферов | Уменьшить `MSAALevel`, отключить `SceneTarget=hdr` или `AllowMultiSampledFrameBuffers` |
+| Атлас 4096² занимает десятки МБ | RGBA8 + mipmaps ≈ 85 МБ | Уменьшить `MaxTextureAtlasSizeX/Y` или размер атласа |
+| Текстуры не загружаются при большом числе ассетов | Ограничение `TextureMemPoolSize` (CPU-пул) | Увеличить `TextureMemPoolSize` или поставить 0 |
+| Сжатие ухудшило качество | Включён `CompressTextures` | Отключить, использовать заранее сжатые DDS |
+| Модели занимают много памяти | Много vertices/pieces, `PreloadModels=true` | Уменьшить геометрию, объединить pieces, проверить `PreloadModels` |
+
 ## Связанные разделы
 
 - [Форматы текстур](formats.md)
 - [Атласы](texture-atlases.md)
 - [Рендеринг: производительность](../rendering/performance.md)
 - [Postprocessing](../rendering/postprocessing.md)
+- [Текстуры: обзор](index.md)
+
+## Следующий шаг
+
+Перейдите к настройке памяти и форматов: [Форматы текстур](formats.md) и [Атласы](texture-atlases.md).
+
+??? info "Источники и проверка достоверности"
+    - [glVRAMTracker.h](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Rendering/GL/glVRAMTracker.h), [glVRAMTracker.cpp:75-113](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Rendering/GL/glVRAMTracker.cpp#L75-L113) — `BytesPerTexel` и пулы Tracy.
+    - [3DModelVAO.hpp:44-49](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Rendering/Models/3DModelVAO.hpp#L44-L49), [3DModelVAO.cpp:192-238](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Rendering/Models/3DModelVAO.cpp#L192-L238) — резервирование VBO и рост.
+    - [3DModelDefs.hpp](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Rendering/Models/3DModelDefs.hpp) — лимиты моделей/частей.
+    - [TextureAtlas.cpp:25-26](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Rendering/Textures/TextureAtlas.cpp#L25-L26), [SceneTarget.cpp:19-21](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Rendering/GL/SceneTarget.cpp#L19-L21), [ShadowHandler.cpp:32-35](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Rendering/ShadowHandler.cpp#L32-L35).
+    - Статус: `VERIFIED_SOURCE` (лимиты/механики) + `DOCUMENTED` (расчётные оценки, без GPU-замеров).

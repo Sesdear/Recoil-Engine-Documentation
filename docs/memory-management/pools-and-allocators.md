@@ -1,13 +1,6 @@
 # Пулы и аллокаторы
 
-> Источники: `rts/System/MemPoolTypes.h`, `rts/System/recoil-smmalloc.h`, `rts/System/MemoryOverride.{cpp,hpp}`,
-> `rts/System/SpringHashMap.hpp`, `rts/System/UnorderedMap.hpp`, `rts/System/UnorderedSet.hpp`,
-> `rts/System/ContainerUtil.h`, `rts/Sim/Units/UnitMemPool.h`, `rts/Sim/Features/FeatureMemPool.h`,
-> `rts/Sim/Projectiles/ProjectileMemPool.h`, `rts/Sim/Weapons/WeaponMemPool.h`,
-> `rts/Sim/Units/UnitHandler.cpp`, `rts/Sim/Features/FeatureHandler.cpp`, `rts/Sim/Projectiles/ProjectileHandler.cpp`,
-> `rts/Lua/LuaMemPool.{h,cpp}`, `rts/Rendering/Textures/Bitmap.cpp`, `rts/lib/CMakeLists.txt`,
-> `test/other/testMemPoolTypes.cpp`, `test/other/benchmarkMemPoolTypes.cpp`, `test/other/benchmarkMimalloc.cpp`.
-> Pinned commit `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`.
+Страница подробно разбирает аллокаторы и шаблоны пулов Recoil Engine `2026.11.11`: `mimalloc`, `smmalloc`, `StaticMemPool`, `FixedDynMemPool`, `DynMemPool`, `PassThroughPool` и конкретные объектные пулы. Она нужна C++-разработчику, который добавляет массовый объект или диагностирует переполнение/фрагментацию. Утверждения сверены с pinned-коммитом `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`.
 
 ## 1. Глобальные аллокаторы
 
@@ -103,3 +96,41 @@
 - `test/other/benchmarkMimalloc.cpp` — сравнение `std::malloc/free` и `mi_malloc/mi_free` на размерах 16..64KB.
 - Никаких утверждений о результатах этих тестов/бенчмарков в документации нет: они не запускались при
   подготовке (`UNVERIFIED` для производительности, `VERIFIED_SOURCE` для наличия тестов).
+
+## 7. Типичные ошибки
+
+| Ошибка | Последствия | Как правильно |
+|---|---|---|
+| Считать, что `StaticMemPool::allocMem` вернёт `nullptr` при переполнении | В release `assert(can_alloc())` отключён, возможен выход за границы | Проверяйте лимиты/`can_alloc()` до аллокации или используйте `FixedDynMemPool` с проверкой |
+| Не освобождать/не очищать пул при `Kill()`/`reload` | «Висящие» индексы и занятые страницы | Вызывайте `clear()`/`free()` в жизненном цикле; см. §5 |
+| Ожидать, что `DynMemPool` так же быстр, как `StaticMemPool` | `DynMemPool` ищет страницу по указателю в `unsynced_map` | Для горячих объектов — `StaticMemPool`/`FixedDynMemPool` |
+| Считать `TextureMemPoolSize` лимитом VRAM | Это пул RAM для `CBitmap` | VRAM контролируйте отдельно (Tracy/`GetVidMemUsage`) |
+| Забыть про `aligned_alloc` при выравнивании | Неверное выравнивание для SIMD/типов | Используйте `recoil::aligned_alloc`/`aligned_free` и соответствующие аллокаторы |
+| Вызывать `CBitmap::KillPool` при живых битмапах | Активные аллокации в уничтожаемом пуле | Проверяйте `CBitmap::CanBeKilled()` |
+
+## Связанные материалы
+
+- [Управление памятью: обзор](index.md)
+- [Lua GC и `LuaMemPool`](lua-gc.md)
+- [Локальность данных и кэш](cache-locality.md)
+- [Лимиты памяти](limits.md)
+- [Производительность: уровень 5 (C++)](../performance/level5-engine-source.md)
+- [Отладка утечек памяти](../debugging/memory-leaks.md)
+
+## Следующий шаг
+
+Перейдите к вопросам локальности данных и кэша: [Локальность данных и кэш](cache-locality.md).
+
+??? info "Источники и проверка достоверности"
+
+    Утверждения о классах, шаблонах и конфигурации сверены с pinned-коммитом
+    `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00` (`VERIFIED_SOURCE`). Производительность пулов не измерялась
+    (`UNVERIFIED` для бенчмарков).
+
+    Источники: `rts/System/MemPoolTypes.h`, `rts/System/recoil-smmalloc.h`, `rts/System/MemoryOverride.{cpp,hpp}`,
+    `rts/System/SpringHashMap.hpp`, `rts/System/UnorderedMap.hpp`, `rts/System/UnorderedSet.hpp`,
+    `rts/System/ContainerUtil.h`, `rts/Sim/Units/UnitMemPool.h`, `rts/Sim/Features/FeatureMemPool.h`,
+    `rts/Sim/Projectiles/ProjectileMemPool.h`, `rts/Sim/Weapons/WeaponMemPool.h`,
+    `rts/Sim/Units/UnitHandler.cpp`, `rts/Sim/Features/FeatureHandler.cpp`, `rts/Sim/Projectiles/ProjectileHandler.cpp`,
+    `rts/Lua/LuaMemPool.{h,cpp}`, `rts/Rendering/Textures/Bitmap.cpp`, `rts/lib/CMakeLists.txt`,
+    `test/other/testMemPoolTypes.cpp`, `test/other/benchmarkMemPoolTypes.cpp`, `test/other/benchmarkMimalloc.cpp`.

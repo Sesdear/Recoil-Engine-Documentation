@@ -1,9 +1,8 @@
 # Игровой цикл (main loop)
 
-> Источники: `rts/System/SpringApp.cpp` (`Update`, `Run`), `rts/Game/Game.cpp` (`Update`, `UpdateUnsynced`,
-> `Draw`, `SimFrame`, `ClientReadNet`), `rts/Net/NetCommands.cpp`, `rts/Net/GameServer.cpp`,
-> `rts/Rendering/GlobalRendering.h`, `rts/System/Misc/SpringTime.*`, `rts/Sim/Misc/GlobalSynced.h`,
-> `rts/Sim/Misc/GlobalConstants.h`. Pinned commit `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`.
+Страница разбирает главный цикл Recoil Engine: как `SpringApp::Update()` чередует `Update()`/`Draw()` контроллера, как `CGame::Update()` внутри synced-секции читает сеть и запускает несколько `SimFrame()`, и как устроены `UpdateUnsynced()`, `Draw()` и интерполяция времени. Она нужна C++-разработчику, который меняет тайминги, сетевую обработку, кадровую логику или интерполяцию рендера.
+
+Версия движка: `2026.11.11`, pinned commit `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`.
 
 ## 1. Общая схема
 
@@ -73,33 +72,31 @@ sequenceDiagram
 
 ## 4. `ClientReadNet()`: очередь, догон и `SimFrame()`
 
-`CGame::ClientReadNet()` ([NetCommands.cpp:259](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Net/NetCommands.cpp#L259) — `VERIFIED_SOURCE`):
+`CGame::ClientReadNet()` ([NetCommands.cpp:259](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Net/NetCommands.cpp#L259) — `VERIFIED_SOURCE`) разбит на три смысловые части.
+
+### 4.1 Оценка очереди и скорость потребления
 
 1. `UpdateNumQueuedSimFrames()` — читает очередь `Peek` без извлечения:
    - обрабатывает `NETMSG_PING` (вызывает `eventHandler.Pong`, удаляет пакет из буфера) и
      `NETMSG_GAME_FRAME_PROGRESS` (вызывает unsynced `eventHandler.GameProgress`, удаляет пакет);
-   - считает количество `NETMSG_NEWFRAME/KEYFRAME` (`GetNumQueuedSimFrameMessages(maxFrames)`).
+   - считает количество `NETMSG_NEWFRAME/KEYFRAME` (`GetNumQueuedSimFrameMessages(maxFrames)`);
    - если клиент — хост (`gameServer != nullptr`), буфера нет, ранний выход;
-   - иначе вычисляет `consumeSpeedMult`: при `UseNetMessageSmoothingBuffer=true` — сглаженная оценка
-     `GAME_SPEED * gs->speedFactor + lastNumQueuedSimFrames - 2 * gs->speedFactor`, иначе
-     `GAME_SPEED * gs->speedFactor + numQueuedFrames/2 - 1`. При пустой очереди `msgProcTimeLeft` сбрасывается
-     в `-1000 * gs->speedFactor`, чтобы подождать следующий кадр.
-2. `UpdateNetMessageProcessingTimeLeft()` — начисляет бюджет обработки (`msgProcTimeLeft += consumeSpeedMult *
-   deltaReadNetTime.ms`), кроме случая `gameServer != nullptr` (хост), где бюджет фиксирован, чтобы
-   `ClientReadNet` возвращался не реже, чем раз в 15 sim-кадров и успевал рендерить/обрабатывать ввод.
-3. `GetNetMessageProcessingTimeLimit()` — ограничивает время в `ClientReadNet` по `MinSimDrawBalance`/`MinDrawFPS`
-   и средним временам sim/draw кадров, clamp `[5 мс, 1000/MinDrawFPS]`.
+   - иначе вычисляет `consumeSpeedMult`:
+     - при `UseNetMessageSmoothingBuffer=true` — сглаженная оценка `GAME_SPEED * gs->speedFactor + lastNumQueuedSimFrames - 2 * gs->speedFactor`;
+     - иначе — `GAME_SPEED * gs->speedFactor + numQueuedFrames/2 - 1`;
+   - при пустой очереди `msgProcTimeLeft` сбрасывается в `-1000 * gs->speedFactor`, чтобы подождать следующий кадр.
+2. `UpdateNetMessageProcessingTimeLeft()` — начисляет бюджет обработки (`msgProcTimeLeft += consumeSpeedMult * deltaReadNetTime.ms`), кроме случая `gameServer != nullptr` (хост), где бюджет фиксирован, чтобы `ClientReadNet` возвращался не реже, чем раз в 15 sim-кадров и успевал рендерить/обрабатывать ввод.
+3. `GetNetMessageProcessingTimeLimit()` — ограничивает время в `ClientReadNet` по `MinSimDrawBalance`/`MinDrawFPS` и средним временам sim/draw кадров, clamp `[5 мс, 1000/MinDrawFPS]`.
+
+### 4.2 Цикл разбора пакетов
+
 4. Цикл `while (msgProcTimeLeft > 0 && now < msgProcEndTime)`:
    - `clientNet->Peek(0)` для подмены `NETMSG_SYNCRESPONSE` при `DemoFromDemo`+godmode;
    - `clientNet->GetData(gs->frameNum)` (пишет пакет в клиентское демо, если оно есть);
    - `switch (packetCode)` — обработка сообщений (см. [../multiplayer/protocol.md](../multiplayer/protocol.md));
-   - `NETMSG_NEWFRAME`/`NETMSG_KEYFRAME`: `msgProcTimeLeft -= 1000.0f; SimFrame();` затем при `SYNCCHECK`
-     отправляет `NETMSG_SYNCRESPONSE(gu->myPlayerNum, gs->frameNum, CSyncChecker::GetChecksum())`, сохраняет
-     `CSyncChecker::SetPrevChecksum(...)`, кэширует checksum для демо и каждые 4096 кадров сбрасывает
-     `CSyncChecker::NewFrame()`.
+   - `NETMSG_NEWFRAME`/`NETMSG_KEYFRAME`: `msgProcTimeLeft -= 1000.0f; SimFrame();` затем при `SYNCCHECK` отправляет `NETMSG_SYNCRESPONSE(gu->myPlayerNum, gs->frameNum, CSyncChecker::GetChecksum())`, сохраняет `CSyncChecker::SetPrevChecksum(...)`, кэширует checksum для демо и каждые 4096 кадров сбрасывает `CSyncChecker::NewFrame()`.
 
-Таким образом, **симуляционных кадров за один `Update()` может быть несколько (догон при отставании/загрузке)
-или ноль** — темп задаётся `msgProcTimeLeft` и серверной очередью.
+**Итог:** симуляционных кадров за один `Update()` может быть несколько (догон при отставании/загрузке) или ноль — темп задаётся `msgProcTimeLeft` и серверной очередью.
 
 ## 5. `SimFrame()` vs `UpdateUnsynced()` vs `Draw()`
 
@@ -126,9 +123,7 @@ sequenceDiagram
   `UpdateUnsynced()`; `eventHandler.UpdateTimeOffset(...)` (LuaUI call-in) может переопределить `timeOffset` и
   `presentedFrameTime` (clamp `[-0.5, 1.5]`, `MAX_PRESENTED_SECS_NO_PERIOD=0.25`).
   ([Game.cpp:1350](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/Game.cpp#L1350) — `VERIFIED_SOURCE`).
-- При `gs->paused` `SimFrame()` не вызывается (сервер не шлёт `NEWFRAME`? На самом деле сервер не продвигает
-  `serverFrameNum` при `isPaused`, а `SimFrame()` при этом не запускается); `UpdateUnsynced` продолжает рендерить
-  и обновлять HUD.
+- При `gs->paused` сервер в обычном режиме не создаёт новые кадры: в `CGameServer::CreateNewFrame` `normalFrame = !isPaused && !vidRecording`, а `videoFrame = !isPaused && fixedFrameTime`; поэтому клиент не получает `NEWFRAME`/`KEYFRAME` и `SimFrame()` не вызывается. `UpdateUnsynced()` продолжает рендерить и обновлять HUD, а `modGameTime` не растёт из-за множителя `(1 - gs->paused)`. Исключение — команда `/singlestep` (`singleStep = fixedFrameTime && !vidRecording`), которая при паузе создаёт ровно один кадр.
 - `gu->gameTime`/`gu->modGameTime` обновляются по реальному времени в `UpdateUnsynced()`; `totalGameTime`
   накапливает время только при `playing && !gameOver`.
 
@@ -154,7 +149,7 @@ sequenceDiagram
 `GAME_FRAME_PROGRESS` отправляется каждые `GAME_SPEED * 5` кадров (каждый 5-й игровой кадр) в обход кеша
 ([GameServer.cpp:2662](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Net/GameServer.cpp#L2662) — `VERIFIED_SOURCE`).
 
-## 9. Типичные проблемы
+## 9. Типичные ошибки
 
 | Симптом | Вероятная причина | Где смотреть |
 |---|---|---|
@@ -163,3 +158,26 @@ sequenceDiagram
 | Игра зависла в pause | `gs->paused=true` (нет `NEWFRAME` от сервера); локальная пауза vs сетевая | `NetCommands.cpp:384`, `GameServer.cpp:1100` |
 | `accumulated time`/desync при записи видео | `CreateNewFrame(false, true)` форсирует фиксированный шаг; сервер тоже создаёт кадры | `Game.cpp:1197`, `GameServer.cpp:2662` |
 | Lua OOM | `spring_lua_alloc_get_error` в `Game::Update` | `Game.cpp:1217`, [../memory-management/lua-gc.md](../memory-management/lua-gc.md) |
+
+## 10. Связанные материалы
+
+- [application-lifecycle.md](application-lifecycle.md) — контроллеры и `SpringApp::Run()/Update()`.
+- [simulation-loop.md](simulation-loop.md) — что именно происходит внутри `SimFrame()`.
+- [rendering-loop.md](rendering-loop.md) — что происходит внутри `UpdateUnsynced()` и `Draw()`.
+- [network-subsystem.md](network-subsystem.md) — `CNetProtocol`/`CGameServer` и буферы пакетов.
+- [subsystem-interactions.md](subsystem-interactions.md) — сводные диаграммы потоков.
+- [../networking/desync.md](../networking/desync.md), [../multithreading/index.md](../multithreading/index.md).
+- [../engine-development/modifying-simulation.md](../engine-development/modifying-simulation.md) — изменения таймингов/симуляции.
+
+## Следующий шаг
+
+[Разобрать порядок симуляции (`SimFrame`) →](simulation-loop.md)
+
+??? info "Источники и проверка достоверности"
+    Pinned commit `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00` (`2026.11.11`).
+
+    Файлы-источники: `rts/System/SpringApp.cpp` (`Update`, `Run`), `rts/Game/Game.cpp` (`Update`, `UpdateUnsynced`, `Draw`, `SimFrame`, `ClientReadNet`), `rts/Net/NetCommands.cpp`, `rts/Net/GameServer.cpp`, `rts/Rendering/GlobalRendering.h`, `rts/System/Misc/SpringTime.*`, `rts/Sim/Misc/GlobalSynced.h`, `rts/Sim/Misc/GlobalConstants.h`, `rts/Game/GameJobDispatcher.h`.
+
+    Ключевые ссылки: [SpringApp.cpp:884](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/SpringApp.cpp#L884), [SpringApp.cpp:918](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/SpringApp.cpp#L918), [Game.cpp:1187](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/Game.cpp#L1187), [Game.cpp:1235](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/Game.cpp#L1235), [Game.cpp:1350](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/Game.cpp#L1350), [Game.cpp:1488](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/Game.cpp#L1488), [Game.cpp:1741](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/Game.cpp#L1741), [Game.cpp:306](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/Game.cpp#L306), [NetCommands.cpp:259](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Net/NetCommands.cpp#L259), [NetCommands.cpp:161](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Net/NetCommands.cpp#L161), [NetCommands.cpp:384](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Net/NetCommands.cpp#L384), [NetCommands.cpp:403](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Net/NetCommands.cpp#L403), [GameServer.cpp:825](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Net/GameServer.cpp#L825), [GameServer.cpp:910](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Net/GameServer.cpp#L910), [GameServer.cpp:1100](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Net/GameServer.cpp#L1100), [GameServer.cpp:2662](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Net/GameServer.cpp#L2662), [GameServer.cpp:2680](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Net/GameServer.cpp#L2680), [GameServer.cpp:2798](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Net/GameServer.cpp#L2798), [GlobalConstants.h:52](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Misc/GlobalConstants.h#L52), [GlobalSynced.h:67](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Misc/GlobalSynced.h#L67), [GlobalSynced.h:96](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Misc/GlobalSynced.h#L96), [GlobalRendering.h:114](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Rendering/GlobalRendering.h#L114).
+
+    Статус: схема, функции, пороги и ссылки — `VERIFIED_SOURCE`; неопределённость про паузу уточнена по `CGameServer::CreateNewFrame` (обычные кадры при `isPaused` не создаются; `/singlestep` использует ветку `singleStep`). Сборка/запуск не выполнялись.

@@ -5,9 +5,11 @@
 
 Функции чтения несинхронизированного/клиентского состояния.
 
+Это справочная страница. Если вы только начинаете, сначала прочитайте [Lua и контексты выполнения](../../lua/index.md), затем откройте практические руководства по [Gadgets](../../gadgets/index.md) или [Widgets](../../widgets/index.md).
+
 **Найдено записей:** 194 (уникальных имён: 187).
 
-Контексты в таблице сокращены: `R:S` — LuaRules synced, `R:U` — LuaRules unsynced, `G:S` — LuaGaia synced, `G:U` — LuaGaia unsynced, `UI` — LuaUI, `Menu` — LuaMenu, `Intro` — LuaIntro. Полные условия и регистрации указаны на страницах функций.
+Контексты в таблице сокращены: `R:S` — LuaRules synced, `R:U` — LuaRules unsynced, `G:S` — LuaGaia synced, `G:U` — LuaGaia unsynced, `UI` — LuaUI, `Menu` — LuaMenu, `Intro` — LuaIntro. Полные условия и регистрации указаны в карточках функций; технические ссылки на C++ спрятаны в закрытый блок «Технические подробности и источники».
 
 ## Страницы
 

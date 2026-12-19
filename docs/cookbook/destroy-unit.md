@@ -11,6 +11,7 @@
 - Только **synced** (`LuaRules/Gadgets/*.lua`).
 - Функция требует контроля над юнитом (`ParseUnit` проверяет права управления командой юнита).
 - После удаления движок вызывает `UnitDestroyed(unitID, unitDefID, unitTeam, attackerID, attackerDefID, attackerTeam, weaponDefID)`.
+- Удаление синхронизируемо: вызывайте его в одинаковом порядке на всех клиентах.
 
 ## Минимальный пример
 
@@ -53,7 +54,18 @@ function gadget:UnitDestroyed(unitID, unitDefID, unitTeam, attackerID, attackerD
 end
 ```
 
+Команда `/luarules clearmarked` перебирает все юниты, находит помеченные `RulesParam remove_me`, вызывает `Spring.DestroyUnit(unitID, false, true, nil, true)` (без self-destruct, с `reclaimed=true`, без атакующего, с немедленной очисткой) и логирует число удалённых. `UnitDestroyed` выводит информацию по каждому уничтоженному юниту.
+
+## Проверка результата
+
+1. Запустите матч и создайте пару юнитов (например, `/cheat`, затем `/give <unit>`). Для проверки пометьте один юнит из synced-гаджета/временного кода: `Spring.SetUnitRulesParam(unitID, "remove_me", 1)`.
+2. Выполните `/luarules clearmarked`. Ожидаемо в логе: `[cleanup] removed 1 units` (или фактическое число помеченных юнитов) и для каждого удалённого — `[cleanup] destroyed <name> (id=<id>, team=<team>)`.
+3. Помеченный юнит исчезает без анимации смерти и обломков; повторный вызов `clearmarked` выведет `[cleanup] removed 0 units`.
+4. Убедитесь, что `UnitDestroyed` не запускает новые `DestroyUnit` рекурсивно и что удаление не ломает логику других гаджетов.
+
 ## Пояснение
+
+### Сигнатура
 
 Сигнатура ([`LuaSyncedCtrl.cpp#L1953`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L1953)):
 
@@ -62,7 +74,7 @@ Spring.DestroyUnit(
     unitID,
     selfd?,                -- true: как self-destruct (по умолчанию false)
     reclaimed?,            -- true: без DeathSequence и обломков; ресурсы НЕ возвращаются
-    attackerID?,           -- UnitsID атакующего или nil
+    attackerID?,           -- UnitID атакующего или nil
     cleanupImmediately?    -- true: удалить безусловно и сразу освободить UnitID
 ) -> nil
 ```
@@ -80,13 +92,36 @@ Spring.DestroyUnit(
 
 Если нужно нанести урон (с обработкой брони, щитов, `UnitPreDamaged`), используйте [modify-health.md](modify-health.md) (`Spring.AddUnitDamage`), а не `DestroyUnit`.
 
+??? note "Внутреннее устройство движка (C++): DestroyUnit и UnitDestroyed"
+    - `LuaSyncedCtrl::DestroyUnit` (`LuaSyncedCtrl.cpp` L1953–L1994) проверяет `ParseUnit`, читает `selfd` (2-й аргумент, default `false`), `reclaimed` (3-й, default `false`), `cleanupImmediately` (5-й, default `false` -> `recycleID`), при необходимости парсит `attackerID` (4-й аргумент, `nil` допустим), проверяет `inDestroyUnit >= MAX_CMD_RECURSION_DEPTH`, вызывает `unit->ForcedKillUnit(attacker, selfDestr, reclaimed, -CSolidObject::DAMAGE_KILLED_LUA)`, а при `recycleID` — `unitHandler.GarbageCollectUnit(unit->id)` для немедленного возврата ID.
+    - `ForcedKillUnit` уведомляет `eventHandler.UnitDestroyed` с аргументами `(unitID, unitDefID, unitTeam, attackerID, attackerDefID, attackerTeam, weaponDefID)`; `CLuaHandle::UnitDestroyed` передаёт 7 значений (`LuaHandle.cpp` L1253–L1289). Атакующие поля могут быть ограничены видимостью/LOS.
+    - `UnitDestroyed` очищает зависимости/регистрации юнита; при `recycleID` освобождение ID происходит сразу, иначе — через несколько кадров.
+    - `Spring.KillTeam` обходит команды/юниты команды; `CMD.SELFD` проходит обычную очередь команд и задержку self-destruct (см. `CommandAI`/`Unit::KillUnit`).
+    - Статус: `VERIFIED_SOURCE`.
+
+## Типичные ошибки
+
+| Симптом | Причина | Как проверить и исправить |
+|---|---|---|
+| Ничего не удаляется, `removed 0 units` | Юниты не помечены `remove_me` или параметр равен `0`/не установлен | Проверьте `Spring.SetUnitRulesParam(unitID, "remove_me", 1)` и `Spring.GetUnitRulesParam` до очистки |
+| Команда `clearmarked` не реагирует | Гаджет не synced/не загружен | Проверьте `IsSyncedCode()`, `AddChatAction` и лог загрузки |
+| После удаления у других гаджетов ошибки по `unitID` | Использован `cleanupImmediately=true`: ID сразу переиспользуется | Используйте `cleanupImmediately=false` (`Spring.DestroyUnit(unitID, false, true, nil, false)`) и обрабатывайте `UnitDestroyed` |
+| `attempt to call field 'DestroyUnit'` из LuaUI | Функция доступна только в synced | Отправьте `Spring.SendLuaRulesMsg` в synced-гаджет или используйте `CMD.SELFD` |
+| Юнит исчез, но ресурсы не вернулись | `reclaimed=true` не возвращает ресурсы (это не reclaim-команда) | Для возврата ресурсов используйте механику reclaim или начисляйте ресурсы явно |
+| Ошибка рекурсии при удалении из `UnitDestroyed` | `DestroyUnit` вызывается рекурсивно глубже `MAX_CMD_RECURSION_DEPTH` | Не удаляйте юнитов из `UnitDestroyed`; откладывайте действия на `GameFrame` |
+
 ## Ограничения
 
 - Из LuaUI `Spring.DestroyUnit` недоступен; отправьте запрос в synced-гаджет через `Spring.SendLuaRulesMsg` или отдайте команду `CMD.SELFD`.
 - В LuaRules unsynced (`draw.lua`) функции нет.
 - `DestroyUnit` синхронизируемый: вызывайте его в одинаковом порядке на всех клиентах; не используйте локальные условия (мышь, камера, время ОС).
+- `cleanupImmediately = true` немедленно освобождает `UnitID` — другие гаджеты могут хранить старый ID в этот кадр.
 
 ## Связанные разделы
 
 - [create-unit.md](create-unit.md) · [modify-health.md](modify-health.md) · [detect-unit-created.md](detect-unit-created.md)
 - [../units/lifecycle.md](../units/lifecycle.md) · [../gadgets/gadget-api.md](../gadgets/gadget-api.md)
+
+??? info "Источники и проверка достоверности"
+    - `LuaSyncedCtrl.cpp` L1948–L1994; `LuaHandle.cpp` L1253–L1289; `Unit.cpp` (`ForcedKillUnit`/`KillUnit`); `LuaSyncedCtrl.cpp` (`KillTeam`).
+    - Статус: `VERIFIED_SOURCE`; пример проверен статически (`luac -p`), в движке не запускался (`PARTIAL`).

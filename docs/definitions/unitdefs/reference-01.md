@@ -5,6 +5,8 @@
 
 [← К справочнику](reference.md)
 
+Сгенерированная справочная таблица; практическое руководство — [к разделу](index.md).
+
 | Поле | Тип | Доступ | Изменяемо (editDefs) | Устарело | C++ доступ | Источник |
 |---|---|---|---|---|---|---|
 | `activateWhenBuilt` | `boolean` | поле | да | нет | `ud.activateWhenBuilt` | [rts/Lua/LuaUnitDefs.cpp:775](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnitDefs.cpp#L775) |
@@ -71,3 +73,5 @@
 | `decloakOnFire` | `boolean` | поле | да | нет | `ud.decloakOnFire` | [rts/Lua/LuaUnitDefs.cpp:856](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnitDefs.cpp#L856) |
 | `decloakSpherical` | `boolean` | поле | да | нет | `ud.decloakSpherical` | [rts/Lua/LuaUnitDefs.cpp:855](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnitDefs.cpp#L855) |
 | `decoyDef` | `function` | getter (`UnitDefToID`) | нет | нет | `ud.decoyDef` | [rts/Lua/LuaUnitDefs.cpp:595](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnitDefs.cpp#L595) |
+
+*Для строк с доступом `getter` тип `function` в таблице означает регистрацию через C++ функцию: при обращении к полю в Lua возвращается значение (boolean, string, number или таблица), а не функция.*

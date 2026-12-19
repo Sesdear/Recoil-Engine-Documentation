@@ -2,10 +2,12 @@
 
 **Статус:** `VERIFIED_SOURCE` по `LuaOpenGL.cpp`, `LuaShaders.cpp`, `LuaVBO.cpp`, `LuaVAO.cpp`, `LuaFBOs.cpp`, `LuaRBOs.cpp`, `LuaFonts.cpp`, `LuaTextures.cpp`; полный сгенерированный справочник — [docs/lua-api/namespaces/gl-01.md](../lua-api/namespaces/gl-01.md), [gl-02.md](../lua-api/namespaces/gl-02.md), [gl-03.md](../lua-api/namespaces/gl-03.md), [vao.md](../lua-api/namespaces/vao.md), [vbo.md](../lua-api/namespaces/vbo.md), [luafont.md](../lua-api/namespaces/luafont.md); константы — [docs/lua-api/constants/gl-01.md](../lua-api/constants/gl-01.md)…`gl-03.md`.
 
+Страница даёт обзор Lua-интерфейса `gl.*`: правила использования, группы функций, минимальный рабочий пример и типичные ошибки. Точные сигнатуры и параметры — в сгенерированном справочнике.
+
 ## Правила использования
 
 - `gl.*` функции доступны в LuaUI/LuaRules (unsynced draw), LuaGaia, LuaMenu/Intro (ограничения по handle); большинство GL-вызовов требуют активного draw call-in'а или создания display list (`CheckDrawingEnabled`: `"OpenGL calls can only be used in Draw() call-ins, or while creating display lists"`).
-- Состояние GL глобальное для кадра; движок не откатывает произвольные изменения Lua автоматически (кроме обёрток `gl.ActiveFBO`, `gl.UnsafeState`, `gl.PushAttrib` и т.п.). Восстанавливайте shader (`gl.UseShader(0)`), FBO, VAO/VBO, blend/depth/cull/texture bindings.
+- Состояние GL глобальное для кадра; движок не откатывает произвольные изменения Lua автоматически (кроме обёрток `gl.ActiveFBO`, `gl.UnsafeState`, `gl.PushAttrib` и т. п.). Восстанавливайте shader (`gl.UseShader(0)`), FBO, VAO/VBO, blend/depth/cull/texture bindings.
 - Контекст по умолчанию 3.0 compatibility (см. [index.md](index.md)); для GL4-функций проверяйте `Platform.glHaveGL4` и `Engine.FeatureSupport`/расширения `gl.HasExtension`.
 - Lua-функции возвращают `nil`/`false` при ошибке; ошибки шейдеров читайте через `gl.GetShaderLog()`, GL-ошибки — `DebugGL`/`verifyGLState`.
 - Справочник по константам `GL.*` — сгенерированные таблицы `docs/lua-api/constants/gl-*.md`.
@@ -20,7 +22,19 @@
 
 `gl.Texture(image|texNum, image|enable)` (строки-ссылки: [texture-reference-strings.md](../textures/texture-reference-strings.md)), `gl.ActiveTexture(texNum, func, ...)`, `gl.CreateTexture(xsize, ysize, table?)`, `gl.CreateTexture(xsize, ysize, zsize, table?)`, `gl.ChangeTextureParams(texName, params)`, `gl.DeleteTexture(texName)`, `gl.TextureInfo(texName)`, `gl.CopyToTexture(...)`, `gl.CopyImageSubData(...)` (требует `GLAD_GL_ARB_copy_image`, changelog 2026-09), `gl.RenderToTexture(texName, func, ...)`, `gl.GenerateMipmap(texName)`, `gl.RenderEnvironmentFace(texName, face, x, y, z, skyOnly?, sunFree?)`, `gl.PublishTexture(name, texName?)`, `gl.SceneTargetToneMapMask(enable)`, `gl.BindImageTexture(unit, texID, level?, layer?, access?, format)`, `gl.TexEnv`/`MultiTexEnv`/`TexGen`/`MultiTexGen`.
 
-Параметры `gl.CreateTexture` (таблица `Texture`): `format` (default `GL_RGBA8`; `GL.RGBA`/`GL.ALPHA` устарели и трактуются как `GL_RGBA8` с предупреждением), `min_filter`/`mag_filter` (default `GL_LINEAR`), `wrap_s/t/r` (default `GL_REPEAT`), `lodBias`, `aniso`, `samples` (игнорирует значение, использует `globalRendering->msaaLevel`), `border`, `fbo`, `fboDepth`, `compareFunc`. Имя возвращается как `"!N"` (локально для Lua handle) ([LuaOpenGL.cpp:4352-4433](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaOpenGL.cpp#L4352-L4433)).
+Параметры `gl.CreateTexture` (таблица `Texture`):
+
+| Параметр | Default | Назначение |
+| --- | --- | --- |
+| `format` | `GL_RGBA8` | Внутренний формат; `GL.RGBA`/`GL.ALPHA` устарели и трактуются как `GL_RGBA8` с предупреждением |
+| `min_filter` / `mag_filter` | `GL_LINEAR` | Фильтры уменьшения/увеличения |
+| `wrap_s` / `wrap_t` / `wrap_r` | `GL_REPEAT` | Режим повтора |
+| `lodBias` | — | Смещение mipmap |
+| `aniso` | — | Анизотропия |
+| `samples` | — | Игнорирует значение, использует `globalRendering->msaaLevel` |
+| `border`, `fbo`, `fboDepth`, `compareFunc` | — | Граница/FBO/сравнение для depth-текстур |
+
+Имя возвращается как `"!N"` (локально для Lua handle).
 
 ### Атласы
 
@@ -30,11 +44,13 @@
 
 `gl.CreateShader(shaderParams)`, `gl.DeleteShader(id)`, `gl.UseShader(id)` (0 — отключить), `gl.ActiveShader(id, func, ...)`, `gl.GetShaderLog()`, `gl.GetActiveUniforms(id)`, `gl.GetUniformLocation(id, name)`, `gl.Uniform(loc, f1..f4)`, `gl.UniformFloat`, `gl.UniformInt`, `gl.UniformArray(loc, type, values)`, `gl.UniformMatrix(loc, matrixName|values)`, `gl.GetSubroutineIndex(id, shaderType, name)`, `gl.UniformSubroutine(shaderType, index)`, `gl.SetGeometryShaderParameter(id, key, value)`, `gl.SetTesselationShaderParameter(param, value)`, `gl.GetEngineUniformBufferDef(index)`, `gl.GetEngineModelUniformDataDef()`, `gl.GetEngineModelUniformDataSize()`, `gl.SetUnitBufferUniforms(unitID, values, offset?)`, `gl.SetFeatureBufferUniforms(...)`.
 
-Детали и GLSL-примеры: [shaders/index.md](../shaders/index.md), [shaders/glsl-ubo.md](../shaders/glsl-ubo.md), [shaders/lua-shader-examples.md](../shaders/lua-shader-examples.md). Кратко:
+Кратко:
 
-- `shaderParams`: строки/таблицы строк для `vertex` (обязательно для графического шейдера), `fragment`, `geometry`, `tcs`, `tes`, `compute`; `definitions`/`defines` — строки `#define` (препендятся до исходника, см. ограничение с `#version` в [shaders/index.md](../shaders/index.md)); `uniform`/`uniformInt`/`uniformFloat`/`uniformMatrix` — начальные значения; `geoInputType`, `geoOutputType`, `geoOutputVerts` для geometry shader.
-- `gl.CreateShader` возвращает внутренний индекс (целое) и **вторым значением** сырой GL program ID ([LuaShaders.cpp:748-770](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaShaders.cpp#L748-L770)); в `gl.UseShader`/`Uniform*`/`GetUniformLocation` передаётся именно первый (индекс), не сырой GL ID.
+- `shaderParams`: строки/таблицы строк для `vertex`, `fragment`, `geometry`, `tcs`, `tes`, `compute`; `definitions`/`defines` — строки `#define` (препендятся до исходника, см. ограничение с `#version` в [shaders/index.md](../shaders/index.md)); `uniform`/`uniformInt`/`uniformFloat`/`uniformMatrix` — начальные значения; `geoInputType`, `geoOutputType`, `geoOutputVerts` для geometry shader.
+- `gl.CreateShader` возвращает внутренний индекс (целое) и **вторым значением** сырой GL program ID; в `gl.UseShader`/`Uniform*`/`GetUniformLocation` передаётся именно первый (индекс), не сырой GL ID.
 - При ошибке компиляции/линковки/валидации возвращается `nil`, текст ошибки — `gl.GetShaderLog()` (лог очищается при каждом `gl.CreateShader`).
+
+Подробности: [shaders/index.md](../shaders/index.md), [shaders/glsl-ubo.md](../shaders/glsl-ubo.md), [shaders/lua-shader-examples.md](../shaders/lua-shader-examples.md).
 
 ### FBO, RBO, рендер в текстуру
 
@@ -59,7 +75,7 @@ Immediate mode: `gl.BeginEnd(mode, func, ...)`, `gl.Vertex`, `gl.Normal`, `gl.Te
 
 - Display lists: `gl.CreateList(func, ...)`, `gl.CallList(id)`, `gl.DeleteList(id)`, `gl.Flush()`, `gl.Finish()`.
 - Чтение/сохранение: `gl.ReadPixels(x,y,w,h,format?)`, `gl.SaveImage(x,y,w,h,filename, options?)`.
-- Запросы: `gl.CreateQuery(target?)`, `gl.DeleteQuery(q)`, `gl.RunQuery(q, func, ...)`, `gl.QueryCounter(q)` (запись `GL.TIMESTAMP`), `gl.GetQuery(q, blocking?)`, `gl.GetQueryDelta(startQ, endQ, blocking?)`; targets: `GL.SAMPLES_PASSED` (default), `GL.ANY_SAMPLES_PASSED`, `GL.ANY_SAMPLES_PASSED_CONSERVATIVE`, `GL.PRIMITIVES_GENERATED`, `GL.TIME_ELAPSED`, `GL.TIMESTAMP` (если поддерживаются) — [LuaOpenGL.cpp:522-532](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaOpenGL.cpp#L522-L532).
+- Запросы: `gl.CreateQuery(target?)`, `gl.DeleteQuery(q)`, `gl.RunQuery(q, func, ...)`, `gl.QueryCounter(q)` (запись `GL.TIMESTAMP`), `gl.GetQuery(q, blocking?)`, `gl.GetQueryDelta(startQ, endQ, blocking?)`; targets: `GL.SAMPLES_PASSED` (default), `GL.ANY_SAMPLES_PASSED`, `GL.ANY_SAMPLES_PASSED_CONSERVATIVE`, `GL.PRIMITIVES_GENERATED`, `GL.TIME_ELAPSED`, `GL.TIMESTAMP` (если поддерживаются).
 - Compute: `gl.DispatchCompute(nx, ny, nz, barriers?)`, `gl.MemoryBarrier(barriers?)` (компьютные шейдеры через `gl.CreateShader({compute=...})`).
 - Debug: `gl.ObjectLabel(type, id, label)`, `gl.PushDebugGroup(id, message, sourceIsThirdParty?)`, `gl.PopDebugGroup()` (при `KHR_debug`).
 - Информация о сцене: `gl.GetShadowMapParams()`, `gl.GetAtmosphere(...)`, `gl.GetSun(...)`, `gl.GetWaterRendering(key)`, `gl.GetMapRendering(key)` — см. [lights-shadows.md](lights-shadows.md), [water-sky-fog.md](water-sky-fog.md).
@@ -110,9 +126,9 @@ vao:DrawArrays(GL.TRIANGLES, 3)
 gl.UseShader(0)
 ```
 
-Примечания: именованные матрицы (`"view"`, `"projection"`, `"viewprojection"`, `"viewinverse"`, `"projectioninverse"`, `"viewprojectioninverse"`, `"billboard"`, `"shadow"`, устаревшие `"camera"`, `"camprj"`, `"caminv"`, `"camprjinv"`) принимаются `gl.UniformMatrix` ([LuaOpenGLUtils.cpp:144-190](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaOpenGLUtils.cpp#L144-L190)); `viewProjection` можно также взять из UBO (`gl.GetEngineUniformBufferDef(0)` → `cameraViewProj`) — см. [shaders/lua-shader-examples.md](../shaders/lua-shader-examples.md).
+Примечания: именованные матрицы (`"view"`, `"projection"`, `"viewprojection"`, `"viewinverse"`, `"projectioninverse"`, `"viewprojectioninverse"`, `"billboard"`, `"shadow"`, устаревшие `"camera"`, `"camprj"`, `"caminv"`, `"camprjinv"`) принимаются `gl.UniformMatrix`; `viewProjection` можно также взять из UBO (`gl.GetEngineUniformBufferDef(0)` → `cameraViewProj`) — см. [shaders/lua-shader-examples.md](../shaders/lua-shader-examples.md).
 
-## Ограничения и частые ошибки
+## Ограничения и типичные ошибки
 
 | Проблема | Причина/решение |
 | --- | --- |
@@ -122,7 +138,7 @@ gl.UseShader(0)
 | `gl.Uniform*` не действует | shader не активен (`gl.UseShader`), неверный location, или вызов вне draw; проверяйте `gl.GetUniformLocation >= 0` |
 | Текстура не видна в шейдере | не задан sampler uniform (`uniformInt = {tex = 0}` / `gl.GetUniformLocation` + `gl.UniformInt`), либо текстура не привязана к нужному unit (`gl.Texture(tex, unit)`) |
 | После Lua-отрисовки пропал UI/мир | не восстановлены shader=0, blending/depth/cull/FBO/VAO; используйте `gl.ActiveFBO`, `gl.PushPopMatrix`, `gl.UseShader(0)` |
-| `gl.CreateQuery`/GL4-функции недоступны | нет расширения/контекста; проверяйте `Platform.glHaveGL4`/`gl.HasExtension`; часть функций регистрируется условно в `LuaOpenGL::PushEntries` ([LuaOpenGL.cpp:340-562](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaOpenGL.cpp#L340-L562)) |
+| `gl.CreateQuery`/GL4-функции недоступны | нет расширения/контекста; проверяйте `Platform.glHaveGL4`/`gl.HasExtension`; часть функций регистрируется условно в `LuaOpenGL::PushEntries` |
 
 ## Связанные разделы
 
@@ -132,3 +148,18 @@ gl.UseShader(0)
 - [Шейдеры](../shaders/index.md)
 - [Lua-shader примеры](../shaders/lua-shader-examples.md)
 - [Сгенерированный справочник gl](../lua-api/namespaces/gl-01.md)
+
+## Следующий шаг
+
+Освойте VBO/VAO и модели движка: [Lua VBO/VAO](lua-vbo-vao.md).
+
+??? info "Источники и проверка достоверности"
+    - [LuaOpenGL.cpp](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaOpenGL.cpp) — регистрация функций, `CheckDrawingEnabled`, `LuaOpenGL::PushEntries` (`LuaOpenGL.cpp:340-562`), `CreateTexture` (`LuaOpenGL.cpp:4352-4433`), `GetSun`/`GetAtmosphere`/`GetWaterRendering` (`LuaOpenGL.cpp:7392-7714`), `RenderEnvironmentFace` (`LuaOpenGL.cpp:4805-4870`), `GetAtlasTexture` (`LuaOpenGL.cpp:5407-5606`).
+    - [LuaShaders.cpp:748-770](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaShaders.cpp#L748-L770), [LuaOpenGLUtils.cpp:144-190](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaOpenGLUtils.cpp#L144-L190).
+    - Полный сгенерированный справочник: [gl-01.md](../lua-api/namespaces/gl-01.md), [gl-02.md](../lua-api/namespaces/gl-02.md), [gl-03.md](../lua-api/namespaces/gl-03.md), [vao.md](../lua-api/namespaces/vao.md), [vbo.md](../lua-api/namespaces/vbo.md), [luafont.md](../lua-api/namespaces/luafont.md).
+    - Статус `VERIFIED_SOURCE`.
+
+    - Дополнительные ссылки на исходники (pinned):
+      - [rts/Lua/LuaOpenGL.cpp#L340-L562](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaOpenGL.cpp#L340-L562)
+      - [rts/Lua/LuaOpenGL.cpp#L4352-L4433](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaOpenGL.cpp#L4352-L4433)
+      - [rts/Lua/LuaOpenGL.cpp#L522-L532](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaOpenGL.cpp#L522-L532)

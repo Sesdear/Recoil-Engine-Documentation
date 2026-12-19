@@ -1,10 +1,11 @@
 # Модель безопасности и античит
 
+Эта страница объясняет, кому и что доверяет Recoil Engine `2026.11.11` в сетевом матче: клиенту, серверу, лобби и autohost. Вы увидите, какие проверки выполняет сервер, что он принципиально проверить не может, и какие практические меры стоит принять хостингу и разработчику мода. Утверждения сверены с pinned-коммитом `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`.
+
 > **Главный вывод:** Recoil не предоставляет полноценного античита и конфиденциальности состояния в
 > мультиплеере. Клиент считается доверенным исполнителем симуляции; сервер — это relay/координатор с
 > ограниченной проверкой пакетов. Модифицированный клиент может видеть всё состояние игры и влиять на
-> собственную симуляцию. Ниже — что именно проверяется движком, а что нет; источники — pinned-коммит
-> `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`.
+> собственную симуляцию. Ниже — что именно проверяется движком, а что нет.
 
 ## 1. Модель доверия
 
@@ -80,26 +81,15 @@
 
 ## 4. `CallAsTeam`, permissions и `fullRead`/`fullCtrl`
 
-`luaContextData` хранит права: `fullCtrl`, `fullRead`, `ctrlTeam`, `readTeam`, `readAllyTeam`,
-`selectTeam`, `running`, `synced`, `gcCtrl` ([LuaContextData.h:31](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaContextData.h#L31) — `VERIFIED_SOURCE`).
-- В `CSplitLuaHandle::Init()` synced и unsynced handles получают `fullCtrl=true`, `fullRead=true`,
-  `ctrlTeam/readTeam/readAllyTeam = AllAccessTeam` для LuaRules/LuaGaia (selectTeam — из
-  `GetInitSelectTeam()`, у LuaRules `AllAccessTeam`, у LuaGaia — `GaiaTeamID()`). LuaUI создаётся как unsynced
-  (`CLuaHandle("LuaUI", ..., userMode=true, synced=false)`) и получает права через `UpdateTeams()`/`CallAsTeam`
-  ([LuaHandleSynced.cpp:2462](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandleSynced.cpp#L2462), [LuaRules.cpp:67](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaRules.cpp#L67), [LuaUI.cpp:73](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUI.cpp#L73) — `VERIFIED_SOURCE`).
-- `Spring.CallAsTeam(teamID|options, func, ...)` временно меняет `ctrl/read/select` права, вызывает функцию через
-  `lua_pcall` и восстанавливает права даже при ошибке. Это **не** повышает права: он лишь переключает
-  контекст чтения/управления в пределах уже разрешённых движком возможностей и используется для корректного
-  поведения API от лица команды;synced-код и так обычно имеет `AllAccessTeam`. Для unsynced-виджетов
-  ограничения LOS применяются в `LuaSyncedRead`/`LuaUnsyncedRead` при `GetFullRead()==false`
-  ([LuaHandleSynced.cpp:2563](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandleSynced.cpp#L2563), [LuaSyncedRead.cpp:3362](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedRead.cpp#L3362) — `VERIFIED_SOURCE`).
-- Удалённые/опасные глобалы в synced Lua отключены (`dofile`, `loadfile`, `require`, `rawget/rawset`, `collectgarbage`
-  и т.п.), но это защита от случайных ошибок/недетерминизма, а не от вредоносного мода, который может
-  использовать разрешённые `Spring.*` функции ([LuaHandleSynced.cpp:444](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandleSynced.cpp#L444) — `VERIFIED_SOURCE`).
-- `Spring.SendLuaRulesMsg`/`SendLuaUIMsg`/`SendLuaGaiaMsg` отправляют `NETMSG_LUAMSG`; сервер пересылает его
-  всем (кроме демо), а клиент вызывает `CLuaHandle::HandleLuaMsg(playerID, script, mode, data)`. Мод должен
-  валидировать `playerID` и `data` в `RecvLuaMsg`; движок не ограничивает содержимое
-  ([LuaUnsyncedCtrl.cpp:3834](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedCtrl.cpp#L3834), [LuaHandle.cpp:2517](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandle.cpp#L2517) — `VERIFIED_SOURCE`).
+`luaContextData` хранит права: `fullCtrl`, `fullRead`, `ctrlTeam`, `readTeam`, `readAllyTeam`, `selectTeam`, `running`, `synced`, `gcCtrl` ([LuaContextData.h:31](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaContextData.h#L31) — `VERIFIED_SOURCE`).
+
+- **Права по умолчанию.** В `CSplitLuaHandle::Init()` synced и unsynced handles получают `fullCtrl=true`, `fullRead=true`, `ctrlTeam/readTeam/readAllyTeam = AllAccessTeam` для LuaRules/LuaGaia (selectTeam — из `GetInitSelectTeam()`: у LuaRules `AllAccessTeam`, у LuaGaia — `GaiaTeamID()`).
+  LuaUI создаётся как unsynced (`CLuaHandle("LuaUI", ..., userMode=true, synced=false)`) и получает права через `UpdateTeams()`/`CallAsTeam` ([LuaHandleSynced.cpp:2462](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandleSynced.cpp#L2462), [LuaRules.cpp:67](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaRules.cpp#L67), [LuaUI.cpp:73](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUI.cpp#L73) — `VERIFIED_SOURCE`).
+- **`CallAsTeam`.** Глобальная функция `CallAsTeam(teamID|options, func, ...)` (не `Spring.CallAsTeam`; в LuaUI отсутствует) временно меняет `ctrl/read/select` права, вызывает функцию через `lua_pcall` и восстанавливает права даже при ошибке.
+  Это **не** повышает права: вызов лишь переключает контекст чтения/управления в пределах уже разрешённых движком возможностей и помогает корректно работать API от лица команды (synced-код и так обычно имеет `AllAccessTeam`). Для unsynced-виджетов ограничения LOS применяются в `LuaSyncedRead`/`LuaUnsyncedRead` при `GetFullRead()==false` ([LuaHandleSynced.cpp:2563](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandleSynced.cpp#L2563), [LuaSyncedRead.cpp:3362](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedRead.cpp#L3362) — `VERIFIED_SOURCE`).
+- **Удалённые глобалы.** Удалённые/опасные глобалы в synced Lua отключены (`dofile`, `loadfile`, `require`, `rawget/rawset`, `collectgarbage` и т.п.), но это защита от случайных ошибок/недетерминизма, а не от вредоносного мода, который может использовать разрешённые `Spring.*` функции ([LuaHandleSynced.cpp:444](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandleSynced.cpp#L444) — `VERIFIED_SOURCE`).
+- **Межскриптовые сообщения.** `Spring.SendLuaRulesMsg`/`SendLuaUIMsg`/`SendLuaGaiaMsg` отправляют `NETMSG_LUAMSG`; сервер пересылает его всем (кроме демо), а клиент вызывает `CLuaHandle::HandleLuaMsg(playerID, script, mode, data)`.
+  Мод должен валидировать `playerID` и `data` в `RecvLuaMsg` — движок не ограничивает содержимое ([LuaUnsyncedCtrl.cpp:3834](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedCtrl.cpp#L3834), [LuaHandle.cpp:2517](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandle.cpp#L2517) — `VERIFIED_SOURCE`).
 
 ## 5. Риски `godmode`, `cheat`, `SetGlobalLos`, `GiveMe`/`Give`
 
@@ -128,31 +118,55 @@
 
 ## 6. Практические рекомендации
 
-Для хостинга:
-1. Запускайте только доверенный мод и карту; проверяйте SHA-512 хэши (логи `[PreGame] map-checksums/mod-checksums`)
-   — движок их сравнивает, но при mismatch лишь логирует предупреждение (`CheckArchive` вызывается в `try/catch`)
-   ([PreGame.cpp:562](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/PreGame.cpp#L562) — `VERIFIED_SOURCE`).
-2. Для соревновательных матчей используйте `spring-dedicated` с `AllowSpectatorJoin=0` (dedicated default) и
-   `ReconnectTimeout` по политике; задайте пароли игрокам, не публикуйте start script с паролями.
-3. Не открывайте `AutohostPort` в интернет без фильтрации: autohost-канал не аутентифицирован, команды от него
-   исполняются как серверные (`PushAction`).
-4. Используйте внешний контроль версий/клиента (например, обязательный лаунчер/проверка подписи бинарника),
-   если нужна защита от модифицированных клиентов; внутри движка такой проверки нет.
-5. Не полагайтесь на `fullRead=false`/LOS как на защиту от maphack: клиентская симуляция получает полное
-   состояние.
+### Хостинг
 
-Для мод-разработчиков:
-- Проверяйте `playerID` и аргументы во всех `RecvLuaMsg`/`RecvFromSynced`/чатовых API, не доверяйте данным от
-  клиента.
-- Не используйте synced Lua для «секретных» данных, которые не должны быть видны клиенту: любой synced-код
-  исполняется на всех клиентах.
-- Ограничивайте выдачу информации в своих API в зависимости от `Script.GetReadAllyTeam()`/`GetFullRead()`,
-  если хотите затруднить maphack на уровне мода (но это не криптографическая защита).
-- Учитывайте, что `/godmode`, `/cheat`, `/globallos`, `/desync` и `Spring.SetGlobalLos`/`SetGodMode` меняют
-  synced-состояние и должны быть запрещены/ограничены в правилах игры для рейтинговых матчей.
+1. Запускайте только доверенный мод и карту; проверяйте SHA-512 хэши (логи `[PreGame] map-checksums/mod-checksums`) — движок их сравнивает, но при mismatch лишь логирует предупреждение (`CheckArchive` вызывается в `try/catch`) ([PreGame.cpp:562](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/PreGame.cpp#L562) — `VERIFIED_SOURCE`).
+2. Для соревновательных матчей используйте `spring-dedicated` с `AllowSpectatorJoin=0` (dedicated default) и `ReconnectTimeout` по политике; задайте пароли игрокам, не публикуйте start script с паролями.
+3. Не открывайте `AutohostPort` в интернет без фильтрации: autohost-канал не аутентифицирован, команды от него исполняются как серверные (`PushAction`).
+4. Используйте внешний контроль версий/клиента (например, обязательный лаунчер/проверка подписи бинарника), если нужна защита от модифицированных клиентов; внутри движка такой проверки нет.
+5. Не полагайтесь на `fullRead=false`/LOS как на защиту от maphack: клиентская симуляция получает полное состояние.
 
-## 7. Проверка статусов
+### Разработка мода
 
-- Все утверждения выше сверены с исходниками pinned-коммита (`VERIFIED_SOURCE`), кроме явно отмеченных
-  `DOCUMENTED` (netcode-overview). Runtime-тесты безопасности (fuzzing пакетов, попытки эксплойтов) не
-  проводились; статус таких утверждений — `PARTIAL`/`UNVERIFIED`, если они не подтверждены кодом.
+- Проверяйте `playerID` и аргументы во всех `RecvLuaMsg`/`RecvFromSynced`/чатовых API, не доверяйте данным от клиента.
+- Не используйте synced Lua для «секретных» данных, которые не должны быть видны клиенту: любой synced-код исполняется на всех клиентах.
+- Ограничивайте выдачу информации в своих API в зависимости от `Script.GetReadAllyTeam()`/`GetFullRead()`, если хотите затруднить maphack на уровне мода (но это не криптографическая защита).
+- Учитывайте, что `/godmode`, `/cheat`, `/globallos`, `/desync` и `Spring.SetGlobalLos`/`SetGodMode` меняют synced-состояние и должны быть запрещены/ограничены в правилах игры для рейтинговых матчей.
+
+## 7. Типичные ошибки
+
+| Ошибка | Последствия | Как правильно |
+|---|---|---|
+| Полагаться на `fullRead=false`/LOS как на защиту информации | Клиент всё равно симулирует полный мир и может читать память | Ограничения API — только удобство/анти-maphack на уровне мода, не безопасность |
+| Считать `SYNCCHECK` античитом | Клиент может подменить бинарник/память и присылать любые checksum'ы | Внешний контроль сборки/лаунчер; см. [../networking/desync.md](../networking/desync.md) |
+| Передавать пароли в открытом канале и считать их защищёнными | `ATTEMPTCONNECT` идёт по UDP без шифрования | Не используйте важные пароли; ограничивайте доступ к сети |
+| Открывать `AutohostPort` в интернет | Любой может слать команды, исполняемые как серверные | Держите autohost-канал на loopback/защищённой сети |
+| Доверять `playerID`/`data` в `RecvLuaMsg` без проверки | Мод может исполнять чужие данные | Валидируйте отправителя и формат |
+| Оставлять `/cheat`/`/godmode`/`/globallos` доступными в рейтинговой игре | Меняется synced-состояние, ломаются правила и реплеи | Ограничивайте правами/правилами матча |
+
+## Связанные материалы
+
+- [Multiplayer: обзор и проверка матча](index.md)
+- [Архитектура multiplayer-матча](architecture.md)
+- [Подключение и переподключение](joining-reconnecting.md)
+- [Протокол и сообщения](protocol.md)
+- [Детерминизм и отладка desync](../networking/desync.md)
+- [Сеть и синхронизация](../networking/index.md)
+
+## Следующий шаг
+
+Изучите, как устроены реплеи и почему они тоже зависят от детерминизма: [Реплеи и сохранения](replays.md).
+
+??? info "Источники и проверка достоверности"
+
+    Все утверждения о коде сверены с исходниками pinned-коммита `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`
+    (`VERIFIED_SOURCE`), кроме явно отмеченных `DOCUMENTED` (netcode-overview). Runtime-тесты безопасности (fuzzing
+    пакетов, попытки эксплойтов) не проводились; статус таких утверждений — `PARTIAL`/`UNVERIFIED`, если они не
+    подтверждены кодом.
+
+    Основные исходники: `rts/Net/GameServer.cpp`, `rts/Net/Protocol/BaseNetProtocol.cpp`,
+    `rts/Net/Protocol/NetMessageTypes.h`, `rts/System/Net/UnpackPacket.h`, `rts/System/Net/ProtocolDef.cpp`,
+    `rts/System/Net/UDPConnection.cpp`, `rts/Lua/LuaSyncedCtrl.cpp`, `rts/Lua/LuaHandleSynced.cpp`,
+    `rts/Lua/LuaContextData.h`, `rts/Lua/LuaUnsyncedCtrl.cpp`, `rts/Game/SyncedGameCommands.cpp`,
+    `rts/Game/UnsyncedGameCommands.cpp`, `rts/Game/SelectedUnitsHandler.cpp`, `rts/Game/Players/Player.cpp`,
+    `rts/Game/IActionExecutor.h`, `rts/Game/PreGame.cpp`, `doc/site/content/articles/netcode-overview.markdown`.

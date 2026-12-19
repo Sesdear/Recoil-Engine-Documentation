@@ -5,21 +5,70 @@ hide:
 
 # Урок 07. Своя экономика
 
-**Цели:** сделать «исследовательские очки» (произвольный ресурс) в synced-гаджете, начислять их за уничтожение врагов, публиковать через `RulesParam` и показывать в HUD; добавить трату очков на бонус металла.  
+**Результат:** вы сделаете собственный ресурс «исследовательские очки» в synced-гаджете, будете начислять его за уничтожение врагов, передавать в HUD через `RulesParam` и тратить на бонус металла.
+
+Продолжайте работать с `minimal-game.sdd` после [урока 04](04-first-gadget.md) и [урока 06](06-hud-and-commands.md).
+
 **Статус:** API сверены с `LuaSyncedCtrl.cpp`, `LuaSyncedRead.cpp`, `LuaRulesParams.h`; **в движке не запускалось** (`PARTIAL`).
 
-## Предварительные знания
+## Что это такое
 
-- Уроки [04-first-gadget.md](04-first-gadget.md), [06-hud-and-commands.md](06-hud-and-commands.md).
-- [../gadgets/communication.md](../gadgets/communication.md), [../gadgets/synced-vs-unsynced.md](../gadgets/synced-vs-unsynced.md).
+В Recoil **нативно есть только metal и energy** (плюс storage). Доступ к ним дают `Spring.GetTeamResources`, `Spring.AddTeamResource`, `Spring.SetTeamResource`.
 
-## Важно о ресурсах движка
+Любая «третья валюта» — это соглашение вашей игры. Её хранят в Lua-таблице synced-гаджета и публикуют в `RulesParam`, чтобы интерфейс мог прочитать значение. Движок не покажет такой ресурс в своём Resource Bar и не учтёт его в storage.
 
-В Recoil **нативно есть только metal и energy** (плюс storage), доступные через `Spring.GetTeamResources`, `Spring.AddTeamResource`, `Spring.SetTeamResource` ([`LuaSyncedRead.cpp#L1831`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedRead.cpp#L1831), [`LuaSyncedCtrl.cpp#L1190`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L1190)). Любая «третья валюта» — это соглашение игры: храните её в `RulesParam` (и/или `GG`/таблицах Lua) и реализуйте расход/начисление сами. Движок не покажет её в своём Resource Bar и не учтёт в storage.
+## Зачем это нужно
 
-## Шаги
+Собственный ресурс добавляет стратегическую глубину:
 
-### 1. Гаджет экономики `LuaRules/Gadgets/research_economy.lua`
+- исследования открывают новые технологии;
+- очки копятся за бои и тратятся на бонусы;
+- игрок видит прогресс в HUD.
+
+В этом уроке research начисляется автоматически раз в секунду, даётся за уничтожение вражеского юнита и тратится командой `/luarules spend` на металл. Такой пример легко заменить на технологии, топливо или очки опыта.
+
+## Как это работает
+
+1. Synced-гаджет `research_economy.lua` создаёт таблицу `research[teamID]` и при инициализации обнуляет `RulesParam` для всех команд, кроме Gaia.
+2. Каждые 30 кадров (1 секунда симуляции) `GameFrame` добавляет `RESEARCH_PER_TICK` к значению каждой команды.
+3. `UnitDestroyed` проверяет, что атакующая команда существует, отличается от уничтоженной и не является союзником. Тогда атакующая команда получает `KILL_REWARD`.
+4. `SetResearch` одновременно обновляет локальную таблицу и вызывает `Spring.SetTeamRulesParam(teamID, "research", value, { public = true })`.
+5. Таблица `{ public = true }` разрешает LuaUI читать значение через `Spring.GetTeamRulesParam`. Для команд по умолчанию используются более строгие маски (`private`/`allied`).
+6. Чат-команда `/luarules spend` находит команду игрока, проверяет баланс, списывает `SPEND_COST` и добавляет `SPEND_METAL` металла через `Spring.AddTeamResource`.
+7. HUD-виджет из урока 05/06 читает `RulesParam` и рисует текущее значение.
+
+??? note "Внутреннее устройство движка (C++)"
+    - [`LuaSyncedRead.cpp` L1831](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedRead.cpp#L1831) и [`LuaSyncedCtrl.cpp` L1190](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L1190) — нативные ресурсы metal/energy и функции чтения/изменения.
+    - [`LuaSyncedCtrl.cpp` L1628](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L1628) и [`LuaSyncedRead.cpp` L1178](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedRead.cpp#L1178) — запись и чтение `RulesParam` команды.
+    - [`LuaHandle.cpp` L1253](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandle.cpp#L1253) — сигнатура `UnitDestroyed`: `unitID, unitDefID, unitTeam, attackerID, attackerDefID, attackerTeam, weaponDefID`; шестой аргумент в примере назван `attackerTeamID`.
+    - [`LuaSyncedRead.cpp` L2373](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedRead.cpp#L2373) — `Spring.AreTeamsAllied`.
+    - [`LuaUI.cpp` L128](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUI.cpp#L128) — `GetTeamRulesParam` из `LuaSyncedRead` доступна в LuaUI.
+    - [`LuaRulesParams.h` L14](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaRulesParams.h#L14) — маски доступа к `RulesParam`.
+    - [`LuaSyncedCtrl.cpp` L1190](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L1190) и [L1322](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L1322) — `AddTeamResource` влияет на статистику дохода, `SetTeamResource` устанавливает значение «тихо».
+
+## Практическая реализация
+
+1. Создайте synced-гаджет `LuaRules/Gadgets/research_economy.lua` с кодом из [«Примера кода»](#пример-кода).
+2. Добавьте вывод `research` в свой HUD-виджет из урока 05/06 (второй блок кода).
+3. Запустите игру и подождите несколько секунд: `/luarules spend` сначала должен сообщать `not enough research`, затем списывать очки и начислять металл.
+4. Уничтожьте вражеский юнит (например, включите `/cheat`, создайте врага и атакуйте) — счётчик вырастет на 5.
+5. Убедитесь, что HUD показывает `Research: N`.
+
+### Как проверить без движка
+
+```bash
+luac -p LuaRules/Gadgets/research_economy.lua
+```
+
+### Ожидаемый результат
+
+- В `infolog.txt` видны сообщения об инициализации гаджета и результат `/luarules spend`.
+- `Spring.GetTeamRulesParam(team, "research")` возвращает число, растущее на 1 в секунду и увеличивающееся на 5 за уничтожение врага.
+- Металл команды увеличивается на 100 при трате 10 research.
+
+## Пример кода
+
+### 1. Synced-гаджет `LuaRules/Gadgets/research_economy.lua`
 
 ```lua
 -- LuaRules/Gadgets/research_economy.lua
@@ -125,14 +174,9 @@ function gadget:Shutdown()
 end
 ```
 
-- `Spring.SetTeamRulesParam(teamID, name, value, losAccess)` / `GetTeamRulesParam` — штатный способ передать произвольное число в LuaUI ([`LuaSyncedCtrl.cpp#L1628`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L1628), [`LuaSyncedRead.cpp#L1178`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedRead.cpp#L1178)); таблица `{ public = true }` разрешает чтение из LuaUI.
-- Сигнатура `UnitDestroyed` в `LuaHandle.cpp`: `unitID, unitDefID, unitTeam, attackerID, attackerDefID, attackerTeam, weaponDefID` — шестой аргумент в примере назван `attackerTeamID` ([`LuaHandle.cpp#L1253`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandle.cpp#L1253)).
-- `Spring.AreTeamsAllied` есть в `LuaSyncedRead` ([`LuaSyncedRead.cpp#L2373`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedRead.cpp#L2373)).
-- Храните `research` в synced-таблице и обновляйте RulesParam при изменении; не читайте RulesParam каждый кадр без нужды.
+### 2. Вывод ресурса в HUD
 
-### 2. Отображение в HUD
-
-Добавьте в свой HUD-виджет (урок 05/06):
+Добавьте этот код в свой HUD-виджет (урок 05/06):
 
 ```lua
 function widget:DrawScreen()
@@ -145,37 +189,48 @@ function widget:DrawScreen()
 end
 ```
 
-`GetTeamRulesParam` — функция `LuaSyncedRead`, доступная в LuaUI ([`LuaUI.cpp#L128`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUI.cpp#L128)). Для более сложного UI можно передавать значение в RmlUi data model (`dm.research = ...`).
+`GetTeamRulesParam` — функция `LuaSyncedRead`, доступная в LuaUI. Храните `research` в synced-таблице и обновляйте `RulesParam` при изменении; не читайте `RulesParam` каждый кадр без необходимости. Для более сложного UI можно передавать значение в RmlUi data model (`dm.research = ...`).
 
-### 3. Проверьте
+## Описание параметров
 
-1. Запустите игру, подождите несколько секунд: `/luarules spend` должен сообщать `not enough research`, затем списывать очки и начислять металл.
-2. Уничтожьте вражеский юнит (например, `/cheat`, создайте врага и атакуйте) — счётчик вырастет на 5.
-3. HUD показывает `Research: N`.
-
-## Ожидаемый результат
-
-- В `infolog.txt` видны сообщения об инициализации гаджета и результат `/luarules spend`.
-- `GetTeamRulesParam(team, "research")` возвращает число, растущее на 1/с и +5 за уничтожение врага.
-- Металл команды увеличивается на 100 при трате 10 research.
-
-## Как проверить статически
-
-```bash
-luac -p LuaRules/Gadgets/research_economy.lua
-```
+| Параметр | Тип | По умолчанию | Назначение | Пример использования |
+|---|---|---|---|---|
+| `TICK_FRAMES` | number | — | Интервал начисления в кадрах (30 кадров = 1 секунда) | `30` |
+| `RESEARCH_PER_TICK` | number | — | Базовый доход research за тик | `1` |
+| `KILL_REWARD` | number | — | Награда за уничтожение вражеского юнита | `5` |
+| `SPEND_COST` | number | — | Стоимость бонуса в research | `10` |
+| `SPEND_METAL` | number | — | Сколько металла даёт трата очков | `100` |
+| `Spring.SetTeamRulesParam` | `teamID, name, value, losAccess` | — | Публикация значения для LuaUI | `SetTeamRulesParam(teamID, "research", value, { public = true })` |
+| `Spring.AddTeamResource` | `teamID, "m", amount` | — | Добавляет металл и учитывает доход | `Spring.AddTeamResource(teamID, "m", SPEND_METAL)` |
 
 ## Типичные ошибки
 
-- Забыли `return false` для unsynced: файл пытается вызвать `Spring.SetTeamRulesParam` в `draw.lua`, где этих функций нет.
-- `losAccess` не `{ public = true }` — LuaUI не увидит значение (для команд по умолчанию `private`/`allied` маски, см. [`LuaRulesParams.h#L14`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaRulesParams.h#L14)).
-- `UnitDestroyed` считает союзные или свои юниты — проверяйте `attackerTeamID ~= unitTeam` и `AreTeamsAllied`.
-- `Spring.AddTeamResource` влияет на статистику дохода (income); для «тихой» установки используйте `Spring.SetTeamResource` ([`LuaSyncedCtrl.cpp#L1190`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L1190), [`LuaSyncedCtrl.cpp#L1322`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L1322)).
-- После `/luarules reload` таблица `research` создаётся заново и `Initialize` обнуляет RulesParam; если нужна устойчивость к reload, читайте существующее значение перед обнулением.
+| Симптом | Причина | Как проверить и исправить |
+|---|---|---|
+| Ошибка вызова `SetTeamRulesParam` в `draw.lua` | забыли `return false` для unsynced-части | добавьте `if not gadgetHandler:IsSyncedCode() then return false end` |
+| LuaUI не видит значение | `losAccess` не `{ public = true }` | для команд по умолчанию используются `private`/`allied` маски; передайте `{ public = true }` |
+| `UnitDestroyed` начисляет награду союзникам или самому себе | не проверены `attackerTeamID ~= unitTeam` и `AreTeamsAllied` | добавьте обе проверки, как в примере |
+| Искажается статистика дохода | используется `Spring.AddTeamResource` вместо тихой установки | для «тихой» установки применяйте `Spring.SetTeamResource` |
+| После `/luarules reload` счётчики обнуляются | таблица `research` создаётся заново, а `Initialize` обнуляет `RulesParam` | если нужна устойчивость к reload, читайте существующее значение перед обнулением |
 
-## Ссылки
+## Технические подробности
 
-- [../cookbook/custom-resource.md](../cookbook/custom-resource.md) · [../cookbook/read-rules-params.md](../cookbook/read-rules-params.md) · [../gadgets/communication.md](../gadgets/communication.md)
+??? info "Источники и проверка достоверности"
+    - API сверены с `LuaSyncedCtrl.cpp`, `LuaSyncedRead.cpp`, `LuaRulesParams.h`.
+    - Запуск в движке не выполнялся (`PARTIAL`).
+    - Дополнительно: [Связь между synced и unsynced](../gadgets/communication.md), [Synced и unsynced](../gadgets/synced-vs-unsynced.md), [Пользовательский ресурс](../cookbook/custom-resource.md).
+
+## Связанные материалы
+
+- [Пользовательский ресурс (cookbook)](../cookbook/custom-resource.md)
+- [Читать и записывать RulesParams](../cookbook/read-rules-params.md)
+- [Обмен данными между окружениями](../gadgets/communication.md)
+- [Synced и unsynced](../gadgets/synced-vs-unsynced.md)
+- [Экономика: ресурсы metal и energy](../economy/resources-metal-energy.md)
+
+## Следующий шаг
+
+Добавьте в игру автоматического противника: переходите к [уроку 08 «Простой AI-противник»](08-ai-opponent.md).
 
 <div class="lesson-nav" markdown>
 

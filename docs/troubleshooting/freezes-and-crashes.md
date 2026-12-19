@@ -1,40 +1,36 @@
 # Зависания и падения
 
 Симптомы: игра перестаёт реагировать (окно «Not Responding»/зависший процесс),
-аварийно завершается, появляется диалог ошибки.
+аварийно завершается, появляется диалог ошибки. Страница помогает отличить
+зависание от падения и собрать данные для диагностики Recoil Engine
+**2026.11.11** (commit `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`). Проверки
+основаны на pinned-исходниках (`VERIFIED_SOURCE`); проблемные запуски в этом
+окружении не воспроизводились (`PARTIAL`).
 
-## Разделите: зависание или падение
+## Зависание или падение
 
-- **Зависание (hang):** процесс жив, но не отвечает. `Watchdog` (`HangTimeout`,
-  default 60 секунд) печатает в лог
-  `[Watchdog] Hang detection triggered for Spring <version>` и stack traces
-  потоков main/load/audio/vfsi
-  ([`Watchdog.cpp`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/Platform/Watchdog.cpp#L15-L175)).
-  Установите `HangTimeout=-1`, чтобы отключить, или уменьшите для диагностики.
-- **Падение (crash):** процесс завершился (SIGSEGV/SIGABRT/исключение).
-  `CrashHandler` печатает `Halted Stacktrace ...` в лог (Linux: libunwind +
-  `addr2line`), сообщение об аварии указывает путь к `infolog.txt`
-  ([`Linux/CrashHandler.cpp`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/Platform/Linux/CrashHandler.cpp#L780-L1020)).
-- **Диалог ошибки:** `ErrorMessageBox` для `content_error`/`user_error`/
-  `unsupported_error` показывает сообщение (в обычной сборке) и завершает
-  процесс; в `headless`/`dedicated` — только лог
-  ([`errorhandler.cpp`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/Platform/errorhandler.cpp#L85-L99)).
+| Симптом | Что происходит | Что смотреть |
+|---|---|---|
+| **Зависание (hang)** | Процесс жив, но не отвечает | `Watchdog` (`HangTimeout`, default 60 с) пишет `[Watchdog] Hang detection triggered for Spring <version>` и stack traces потоков main/load/audio/vfsi. Можно отключить `HangTimeout=-1` или уменьшить для диагностики |
+| **Падение (crash)** | Процесс завершился (SIGSEGV/SIGABRT/исключение) | `CrashHandler` печатает `Halted Stacktrace ...` в лог (Linux: libunwind + `addr2line`), сообщение об аварии указывает путь к `infolog.txt` |
+| **Диалог ошибки** | `ErrorMessageBox` для `content_error`/`user_error`/`unsupported_error` показывает сообщение (в обычной сборке) и завершает процесс; в `headless`/`dedicated` — только лог | `infolog.txt`, `[ErrorMessageBox] errorMsg=...` |
 
 ## Типичные причины
 
 ### Зависания
 
 - Бесконечный цикл/очень тяжёлая операция в Lua-callin (synced или unsynced):
-  проверьте `infolog.txt` и последний активный обработчик; `HangTimeout` stack
-  trace укажет поток.
+  проверьте `infolog.txt` и последний активный обработчик; `HangTimeout`
+  stacktrace укажет поток.
 - Дедлоки загрузки/потоков: `LoadingMT=1` — экспериментальная загрузка в
   потоке (описание предупреждает о deadlock/crash) → установите `LoadingMT=0`.
-- Ожидание сети/таймаут: `NetworkTimeout`, `InitialNetworkTimeout`,
-  потеря соединения (см. [../configuration/springsettings.md](../configuration/springsettings.md));
+- Ожидание сети/таймаут: `NetworkTimeout`, `InitialNetworkTimeout`, потеря
+  соединения (см. [../configuration/springsettings.md](../configuration/springsettings.md));
   `GameEndOnConnectionLoss` (default true) завершает игру при потере
   соединения.
 - Зависание при загрузке архива/модели/шейдера: смотрите последнюю строку
-  `infolog.txt` и таймеры `Watchdog`; включайте `LogSections=ArchiveScanner,VFS,Model,Shader`.
+  `infolog.txt` и таймеры `Watchdog`; включайте
+  `LogSections=ArchiveScanner,VFS,Model,Shader`.
 - `LoadingMT`/огромные модели/текстуры/карта могут привести к долгой
   загрузке — это не обязательно бесконечный цикл.
 
@@ -79,6 +75,34 @@
 5. Для ошибок Lua включите `LogSections`/`LogFlushLevel=40`; см.
    [../debugging/lua-errors.md](../debugging/lua-errors.md).
 
+## Типичные ошибки
+
+| Симптом | Причина | Решение |
+|---|---|---|
+| Зависание при загрузке | Включён экспериментальный `LoadingMT=1` | Установите `LoadingMT=0` |
+| `infolog.txt` обрывается перед падением | Warning'и не сброшены на диск (`LogFlushLevel=50`) | Установите `LogFlushLevel=40`; сохраняйте stdout/stderr |
+| Не удаётся получить stack trace | Нет debug-символов или сборка без отладки | Используйте DEBUG/RELWITHDEBINFO или `.dbg`-файлы рядом с бинарником |
+| Игра зависла, лог пустой | Долгая загрузка/сеть/дедлок; Watchdog не сработал/отключён | Проверьте `HangTimeout` (default 60), последнюю строку лога, сетевые таймауты |
+| Exit 139 при `--list-ceg-classes` | Известный дефект бинарника 2026.11.11 | Не используйте команду |
+| Падение на старом реплее/сохранении | Несовместимая версия/повреждённый файл; в 2026.09 часть исправлена | Проверяйте версию; для реплеев не используйте `DisableDemoVersionCheck` в мультиплеере; обновитесь |
+| Ошибка драйвера в stacktrace (`libGL`/`*_dri.so`) | Проблема GPU-драйвера | Обновите/переустановите драйвер, попробуйте `--safemode`/`--window` |
+| Процесс упал без сообщения | Возможно повреждение памяти/гонка | Соберите ASan/Valgrind/DEBUG-сборку и воспроизведите |
+
+??? note "Внутреннее устройство движка (C++)"
+    - Watchdog:
+      [`Watchdog.cpp`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/Platform/Watchdog.cpp#L15-L175).
+    - CrashHandler:
+      [`Linux/CrashHandler.cpp`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/Platform/Linux/CrashHandler.cpp#L780-L1020).
+    - Диалог ошибки:
+      [`errorhandler.cpp`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/Platform/errorhandler.cpp#L85-L99).
+    - Проверка версии реплея: `rts/System/LoadSave/DemoReader.cpp`.
+
+## Ограничения
+
+- Точную причину падения/зависания без вашего железа, логов и воспроизведения
+  установить нельзя (`PARTIAL`).
+- В этом окружении проблемные сценарии не запускались.
+
 ## Связанные разделы
 
 - [../debugging/cpp-crash.md](../debugging/cpp-crash.md),
@@ -88,9 +112,17 @@
   [low-fps.md](low-fps.md)
 - [../performance/profiling.md](../performance/profiling.md)
 
-## Источники
+??? info "Источники и проверка достоверности"
+    - `rts/System/Platform/Watchdog.cpp`,
+      `rts/System/Platform/Linux/CrashHandler.cpp`,
+      `rts/System/Platform/errorhandler.cpp`, `rts/Game/LoadScreen.cpp`,
+      `rts/System/LoadSave/DemoReader.cpp`, `rts/System/GlobalConfig.cpp`,
+      `doc/site/content/changelogs/changelog-2026-09.markdown`.
+    - Сообщения и поведение подтверждены по pinned-исходникам
+      (`VERIFIED_SOURCE`); дефект `--list-ceg-classes` — `VERIFIED_RUNTIME`;
+      воспроизведение в runtime не выполнялось (`PARTIAL`).
 
-`rts/System/Platform/Watchdog.cpp`, `rts/System/Platform/Linux/CrashHandler.cpp`,
-`rts/System/Platform/errorhandler.cpp`, `rts/Game/LoadScreen.cpp`,
-`rts/System/LoadSave/DemoReader.cpp`, `rts/System/GlobalConfig.cpp`,
-`doc/site/content/changelogs/changelog-2026-09.markdown`.
+## Следующий шаг
+
+Если проблема проявляется как расхождение между клиентами, а не падение,
+переходите к [desync.md](desync.md).

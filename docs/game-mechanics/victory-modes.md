@@ -1,5 +1,7 @@
 # Условия победы и завершение игры
 
+Страница объясняет, как в Recoil Engine `2026.11.11` завершается матч: какие API и call-in'ы есть (`Spring.GameOver`, `Callins:GameOver`, `Spring.KillTeam`), как работает базовый гаджет `game_end.lua` и его ModOptions, и как написать собственные условия победы (последний выживший альянс, таймер, ничья). Практические рецепты идут первыми, внутреннее устройство и источники — в закрытых блоках.
+
 **Статус:** `VERIFIED_SOURCE` (Recoil Engine `2026.11.11`, commit `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`). В движке есть только примитив завершения игры (`Spring.GameOver` → `CGame::GameEnd` → `Callins:GameOver`) и базовый гаджет `game_end.lua`. Нативных win conditions (захват флага, юниты-цели, таймер, очки, триггеры) **нет** — `UNSUPPORTED`; они пишутся в `LuaRules`.
 
 ## Поток завершения игры
@@ -36,6 +38,7 @@ sequenceDiagram
 - Пустая таблица `{}` означает ничью/неопределённый результат; так же вызывается таймаут соединения (`CGame::GameEnd({}, true)`). Число победителей в демо/статистике передаётся как есть.
 - `CGame::GameEnd` идемпотентен: при повторном вызове после `gameOver = true` немедленно возвращается ([`Game.cpp#L1890-L1897`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/Game.cpp#L1890-L1897), `VERIFIED_SOURCE`).
 - При обрыве связи клиент завершает игру, только если конфиг `GameEndOnConnectionLoss` (default `true`) включён; иначе логирует предупреждение, переинициализирует локальный клиент и продолжает ([`Game.cpp#L145`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/Game.cpp#L145), [`Game.cpp#L1901-L1916`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/Game.cpp#L1901-L1916), `VERIFIED_SOURCE`).
+- `Spring.IsGameOver()` возвращает `game->IsGameOver()` (или ничего, если `game == nullptr`) ([`LuaSyncedRead.cpp#L895-L905`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedRead.cpp#L895-L905), `VERIFIED_SOURCE`).
 
 ### `Callins:GameOver(winningAllyTeams)`
 
@@ -45,7 +48,6 @@ sequenceDiagram
 
 - `Spring.KillTeam(teamID)` вызывает `CTeam::Died()`; Gaia-команду убить нельзя (`if (teamID == teamHandler.GaiaTeamID()) return 0;`) ([`LuaSyncedCtrl.cpp#L1088-L1108`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L1088-L1108), `VERIFIED_SOURCE`).
 - `CTeam::Died` отправляет `SendTeamDied` (сервер), убивает AI команды, переводит её игроков в наблюдатели, вызывает `Callins:TeamDied(teamID)`, перераспределяет лимиты юнитов (`UpdateTeamUnitLimitsOnDeath`) и выставляет `isDead = true` ([`Team.cpp#L192-L221`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Misc/Team.cpp#L192-L221), `VERIFIED_SOURCE`).
-- `Spring.IsGameOver()` возвращает `game->IsGameOver()` (или ничего, если `game == nullptr`) ([`LuaSyncedRead.cpp#L895-L905`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedRead.cpp#L895-L905), `VERIFIED_SOURCE`).
 
 ## Базовый гаджет `game_end.lua`
 
@@ -161,6 +163,29 @@ end
 
 `Game.gameSpeed` равен 30 ([`LuaConstGame.cpp#L43-L46`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaConstGame.cpp#L43-L46), `VERIFIED_SOURCE`); `frame` — номер симулированного кадра (для больших значений `Spring.GetGameFrame()` возвращает два числа — остаток и частное от деления на число кадров в сутках, см. [`LuaSyncedRead.cpp#L907-L925`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedRead.cpp#L907-L925); в `GameFrame(frame)` приходит полный номер кадра).
 
+## Описание параметров
+
+| Параметр | Тип | По умолчанию | Назначение | Пример использования |
+|---|---|---|---|---|
+| `Spring.GameOver(winningAllyTeams)` | table | — | Таблица `AllyTeamID`; `{}` — ничья | `Spring.GameOver({0, 1})` |
+| `Spring.KillTeam(teamID)` | TeamID | — | Убить команду; Gaia нельзя | `Spring.KillTeam(1)` |
+| `Spring.IsGameOver()` | возврат | `false`/`nil` | Проверка флага завершения | `if Spring.IsGameOver() then return end` |
+| `Game.gameSpeed` | int | `30` | Кадров симуляции в секунду | `END_FRAME = seconds * Game.gameSpeed` |
+| `teamdeathmode` | string | `"allyzerounits"` | `"none"` отключает `game_end.lua`; остальные значения в гаджете не различаются | `teamdeathmode = "none"` |
+| `shareddynamicalliancevictory` | int | `0` | `0` — единственный кандидат; иначе — все двусторонне союзные | `shareddynamicalliancevictory = 1` |
+| `ignoregaiawinner` | int | `1` | Исключать ли Gaia из кандидатов на победу | `ignoregaiawinner = 1` |
+| `GameEndOnConnectionLoss` (конфиг) | bool | `true` | Завершать ли игру при обрыве связи | `GameEndOnConnectionLoss = true` |
+| `Callins:GameOver` аргумент | table | — | `AllyTeamID[]` победителей | `function GameOver(winners) ... end` |
+
+## Проверка в игре
+
+1. Запустите локальный матч с двумя командами и двумя альянсами; оставьте активным стандартный `game_end.lua`.
+2. Убейте все юниты одной команды (или вызовите `Spring.KillTeam(teamID)` из synced-гаджета) и проверьте, что `game_end.lua` вызывает `Spring.GameOver` и появляется экран завершения.
+3. Задайте `teamdeathmode = "none"` в ModOptions/стартовом скрипте и убедитесь, что стандартный гаджет отключается (можно проверить свой собственный гаджет).
+4. Подключите пример 1 или 2: в логе/UI проверьте, что `Spring.GameOver` вызывается ровно один раз, а повторный вызов игнорируется.
+5. Проверьте `Spring.GetGameRulesParam`/`SetGameRulesParam` для отображения счёта и таймера в LuaUI.
+6. Проверьте возврат `Spring.GameOver` с невалидным ID: он вернёт число принятых валидных `AllyTeamID`.
+
 ## Типичные ошибки и ограничения
 
 | Ошибка / ограничение | Последствие / как правильно |
@@ -172,10 +197,33 @@ end
 | Ожидать нативные миссии/триггеры победы | Отсутствуют (`UNSUPPORTED`); стройте на `GameFrame` + `RulesParams` |
 | Пустая таблица `{}` как «никто не победил» | `GameEnd({})` — валидный вызов (ничья/неопределённый результат); `CheckSingleAllyVictoryEnd` может вернуть `{}` при нуле кандидатов |
 | Считать `teamdeathmode="teamzerounits"` отдельным поведением | В `game_end.lua` эта строка не различается с `"allyzerounits"` — проверено по исходнику (`VERIFIED_SOURCE`) |
+| `GameOver` вызван не из synced-кода | Это синхронизированная функция (`LuaSyncedCtrl`); из LuaUI отправьте сообщение в LuaRules |
+| Считать `KillTeam` работающим для Gaia | `KillTeam` возвращает `0` для Gaia-команды |
 
-## Связанные разделы
+## Технические подробности
+
+??? note "Внутреннее устройство движка (C++)"
+
+    **`GameOver` → `GameEnd`.** `LuaSyncedCtrl::GameOver` перебирает переданную таблицу, отбрасывая не-числа и невалидные `AllyTeamID`, и вызывает `game->GameEnd(winningAllyTeams)`; возвращает количество принятых альянсов ([`LuaSyncedCtrl.cpp#L1119-L1160`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L1119-L1160), `VERIFIED_SOURCE`). `CGame::GameEnd` при повторном вызове выходит; иначе рассылает `SendGameOver` (кроме timeout), ставит `gameOver = true`, вызывает `eventHandler.GameOver(winningAllyTeams)`, создаёт `CEndGameBox`, передаёт победителей и статистику в `CDemoRecorder` ([`Game.cpp#L1890-L1950`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/Game.cpp#L1890-L1950), `VERIFIED_SOURCE`). `Callins:GameOver` вызывается через `eventHandler.GameOver` у каждого Lua-обработчика ([`LuaHandle.cpp#L792-L820`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandle.cpp#L792-L820), [`EventHandler.cpp#L547-L551`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/EventHandler.cpp#L547-L551), `VERIFIED_SOURCE`).
+
+    **`CTeam::Died`.** Отправляет `SendTeamDied`, убивает AI команды, переводит игроков в наблюдатели, вызывает `TeamDied`, перераспределяет лимиты юнитов (`UpdateTeamUnitLimitsOnDeath`), выставляет `isDead = true` ([`Team.cpp#L192-L221`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Misc/Team.cpp#L192-L221), `VERIFIED_SOURCE`).
+
+    **`game_end.lua`.** Константы ModOptions читаются в начале ([`game_end.lua#L1-L43`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/cont/base/springcontent/LuaGadgets/Gadgets/game_end.lua#L1-L43), `VERIFIED_SOURCE`); при `teamdeathmode == "none"` вызывается `RemoveGadget()`; при `teamCount < 2` гаджет удаляется; при `teamCount == 2` `playerQuitIsDead = false` ([`game_end.lua#L96-L115`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/cont/base/springcontent/LuaGadgets/Gadgets/game_end.lua#L96-L115), `VERIFIED_SOURCE`). `GameFrame` обновляет `PlayerChanged` и вызывает `KillTeam` для команд без лидера; `CheckSingleAllyVictoryEnd` возвращает `{}` при нуле кандидатов (в Lua это истина, поэтому `GameOver({})` вызывается); `CheckSharedAllyVictoryEnd` требует двусторонней союзности ([`game_end.lua#L150-L278`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/cont/base/springcontent/LuaGadgets/Gadgets/game_end.lua#L150-L278), `VERIFIED_SOURCE`).
+
+??? info "Источники и проверка достоверности"
+
+    - Завершение игры: [`LuaSyncedCtrl.cpp#L1088-L1160`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L1088-L1160), [`Game.cpp#L145`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/Game.cpp#L145), [`Game.cpp#L1890-L1950`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/Game.cpp#L1890-L1950), [`LuaHandle.cpp#L792-L820`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandle.cpp#L792-L820), [`EventHandler.cpp#L547-L551`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/EventHandler.cpp#L547-L551), [`Team.cpp#L192-L221`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Misc/Team.cpp#L192-L221), [`LuaSyncedRead.cpp#L895-L925`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedRead.cpp#L895-L925).
+    - Базовый гаджет: [`game_end.lua#L1-L280`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/cont/base/springcontent/LuaGadgets/Gadgets/game_end.lua#L1-L280).
+    - `VERIFIED_SOURCE`: API, поток `GameEnd` и логика `game_end.lua` подтверждены по pinned-исходникам; `PARTIAL`: примеры пользовательских условий победы иллюстративные и в движке не запускались.
+
+## Связанные материалы
 
 - [index.md](index.md), [teams-allies-diplomacy.md](teams-allies-diplomacy.md) — альянсы и `AreTeamsAllied`.
 - [../artificial-intelligence/lua-ai.md](../artificial-intelligence/lua-ai.md) — `GetTeamLuaAI`, поведение в `game_end.lua`.
 - [missions-campaigns-save.md](missions-campaigns-save.md) — миссии/кампании и сохранение состояния.
+- [../configuration/start-scripts.md](../configuration/start-scripts.md) — ModOptions в стартовом скрипте.
 - [../lua-api/index.md](../lua-api/index.md) — `Spring.GameOver`, `Spring.KillTeam`, `Callins:GameOver`.
+
+## Следующий шаг
+
+[Пользовательские команды и события команд →](custom-commands-and-events.md)

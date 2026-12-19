@@ -5,6 +5,8 @@
 
 [← К справочнику](reference.md)
 
+Сгенерированная справочная таблица; практическое руководство — [к разделу](index.md).
+
 | Поле | Тип | Доступ | Изменяемо (editDefs) | Устарело | C++ доступ | Источник |
 |---|---|---|---|---|---|---|
 | `seismicRadius` | `integer` | поле | да | нет | `ud.seismicRadius` | [rts/Lua/LuaUnitDefs.cpp:655](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnitDefs.cpp#L655) |
@@ -68,3 +70,5 @@
 | `wreckName` | `string` | поле | да | нет | `ud.wreckName` | [rts/Lua/LuaUnitDefs.cpp:643](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnitDefs.cpp#L643) |
 | `xsize` | `integer` | поле | да | нет | `ud.xsize` | [rts/Lua/LuaUnitDefs.cpp:833](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnitDefs.cpp#L833) |
 | `zsize` | `integer` | поле | да | нет | `ud.zsize` | [rts/Lua/LuaUnitDefs.cpp:834](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnitDefs.cpp#L834) |
+
+*Для строк с доступом `getter` тип `function` в таблице означает регистрацию через C++ функцию: при обращении к полю в Lua возвращается значение (boolean, string, number или таблица), а не функция.*

@@ -260,16 +260,20 @@ tracy.ZoneEnd()
   проверяйте точный список в [../lua-api/index.md](../lua-api/index.md) и
   `inventory/lua-api.json`.
 
-## Связанные разделы
+## Связанные материалы
 
 - [../lua/index.md](../lua/index.md), [../lua/memory-gc.md](../lua/memory-gc.md),
   [../lua/modules-errors.md](../lua/modules-errors.md)
 - [level4-architecture.md](level4-architecture.md), [profiling.md](profiling.md)
 - `../../benchmarks/scenarios/lua-events.md`
 
-## Источники
+## Следующий шаг
 
-Исходники pinned commit: `rts/Lua/LuaHandleSynced.cpp`, `rts/Lua/LuaSyncedRead.cpp`,
-`rts/Lua/LuaSyncedCtrl.cpp`, `rts/Lua/LuaUnsyncedRead.cpp`, `rts/Lua/LuaLibs.cpp`,
-`rts/Lua/LuaTracyExtra.cpp`, `rts/Lua/library/tracy.lua`;
-`doc/site/content/docs/guides/wupget.md`.
+Перейдите к настройкам движка и `modrules`: [Уровень 3: настройки движка](level3-engine-settings.md).
+
+??? info "Источники и проверка достоверности"
+
+    Исходники pinned commit: `rts/Lua/LuaHandleSynced.cpp`, `rts/Lua/LuaSyncedRead.cpp`,
+    `rts/Lua/LuaSyncedCtrl.cpp`, `rts/Lua/LuaUnsyncedRead.cpp`, `rts/Lua/LuaLibs.cpp`,
+    `rts/Lua/LuaTracyExtra.cpp`, `rts/Lua/library/tracy.lua`;
+    `doc/site/content/docs/guides/wupget.md`. Примеры иллюстративны, замеры не выполнялись (`PARTIAL`).
