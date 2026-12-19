@@ -1,0 +1,83 @@
+name: Docs CI and GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docs-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  docs-check:
+    name: Validate inventories, docs, examples and build site
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Inventory validation
+        run: python scripts/validate_inventory.py
+
+      - name: Regenerate docs and verify they are committed
+        run: |
+          python scripts/generate_docs.py
+          python scripts/generate_projects_docs.py
+          python scripts/update_nav.py
+          python scripts/check_examples.py
+          python scripts/generate_coverage.py
+          if ! git diff --exit-code -- docs inventory COVERAGE.md mkdocs.yml; then
+            echo "::error::Generated files are out of date. Run scripts locally and commit the result."
+            git diff --stat -- docs inventory COVERAGE.md mkdocs.yml
+            exit 1
+          fi
+
+      - name: Documentation link/anchor/nav checks
+        run: python scripts/check_docs.py
+
+      - name: Unit tests (S3O tools and scripts)
+        run: python -m unittest discover -s tests -v
+
+      - name: Build MkDocs site (strict)
+        run: mkdocs build --strict --site-dir _site
+
+      - name: Upload Pages artifact
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy-pages:
+    name: Deploy to GitHub Pages
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: docs-check
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

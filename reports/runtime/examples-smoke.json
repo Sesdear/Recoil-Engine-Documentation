@@ -1,0 +1,348 @@
+{
+  "engine_version": "2026.11.11",
+  "engine_commit": "bf703434be9d504d48ccbf3d2ca5ee8f37e37d00",
+  "elapsed_seconds": 256.9,
+  "total": 26,
+  "passed": 26,
+  "failed": 0,
+  "results": [
+    {
+      "project": "01-hello-world",
+      "game_type": "Hello World Project 0.1.0",
+      "ok": true,
+      "returncode": 0,
+      "log": "reports/runtime/examples/01-hello-world.log",
+      "errors": [],
+      "output_tail": [
+        "Runtime smoke: project=01-hello-world, elapsed=9.3s, timed_out=False, early_stop=True, markers_ok=1/1",
+        "Saved combined runtime log to /home/sergey/Recoil-Engine-Documentation-/reports/runtime/examples/01-hello-world.log",
+        "RUNTIME SMOKE OK"
+      ]
+    },
+    {
+      "project": "02-minimal-game",
+      "game_type": "Minimal Game Project 0.1.0",
+      "ok": true,
+      "returncode": 0,
+      "log": "reports/runtime/examples/02-minimal-game.log",
+      "errors": [],
+      "output_tail": [
+        "Runtime smoke: project=02-minimal-game, elapsed=9.3s, timed_out=False, early_stop=True, markers_ok=1/1",
+        "Saved combined runtime log to /home/sergey/Recoil-Engine-Documentation-/reports/runtime/examples/02-minimal-game.log",
+        "RUNTIME SMOKE OK"
+      ]
+    },
+    {
+      "project": "03-first-unit",
+      "game_type": "First Unit Project 0.1.0",
+      "ok": true,
+      "returncode": 0,
+      "log": "reports/runtime/examples/03-first-unit.log",
+      "errors": [],
+      "output_tail": [
+        "Runtime smoke: project=03-first-unit, elapsed=9.3s, timed_out=False, early_stop=True, markers_ok=1/1",
+        "Saved combined runtime log to /home/sergey/Recoil-Engine-Documentation-/reports/runtime/examples/03-first-unit.log",
+        "RUNTIME SMOKE OK"
+      ]
+    },
+    {
+      "project": "04-first-unit-model",
+      "game_type": "First Unit Model Project 0.1.0",
+      "ok": true,
+      "returncode": 0,
+      "log": "reports/runtime/examples/04-first-unit-model.log",
+      "errors": [],
+      "output_tail": [
+        "Runtime smoke: project=04-first-unit-model, elapsed=9.2s, timed_out=False, early_stop=True, markers_ok=1/1",
+        "Saved combined runtime log to /home/sergey/Recoil-Engine-Documentation-/reports/runtime/examples/04-first-unit-model.log",
+        "RUNTIME SMOKE OK"
+      ]
+    },
+    {
+      "project": "05-first-weapon-unit",
+      "game_type": "First Weapon Unit Project 0.1.0",
+      "ok": true,
+      "returncode": 0,
+      "log": "reports/runtime/examples/05-first-weapon-unit.log",
+      "errors": [],
+      "output_tail": [
+        "Runtime smoke: project=05-first-weapon-unit, elapsed=9.4s, timed_out=False, early_stop=True, markers_ok=1/1",
+        "Saved combined runtime log to /home/sergey/Recoil-Engine-Documentation-/reports/runtime/examples/05-first-weapon-unit.log",
+        "RUNTIME SMOKE OK"
+      ]
+    },
+    {
+      "project": "06-tank-rotating-turret",
+      "game_type": "Tank Turret Project 0.1.0",
+      "ok": true,
+      "returncode": 0,
+      "log": "reports/runtime/examples/06-tank-rotating-turret.log",
+      "errors": [],
+      "output_tail": [
+        "Runtime smoke: project=06-tank-rotating-turret, elapsed=10.0s, timed_out=False, early_stop=True, markers_ok=1/1",
+        "Saved combined runtime log to /home/sergey/Recoil-Engine-Documentation-/reports/runtime/examples/06-tank-rotating-turret.log",
+        "RUNTIME SMOKE OK"
+      ]
+    },
+    {
+      "project": "07-animated-unit",
+      "game_type": "Animated Unit Project 0.1.0",
+      "ok": true,
+      "returncode": 0,
+      "log": "reports/runtime/examples/07-animated-unit.log",
+      "errors": [],
+      "output_tail": [
+        "Runtime smoke: project=07-animated-unit, elapsed=9.3s, timed_out=False, early_stop=True, markers_ok=1/1",
+        "Saved combined runtime log to /home/sergey/Recoil-Engine-Documentation-/reports/runtime/examples/07-animated-unit.log",
+        "RUNTIME SMOKE OK"
+      ]
+    },
+    {
+      "project": "08-infantry-unit",
+      "game_type": "Infantry Unit Project 0.1.0",
+      "ok": true,
+      "returncode": 0,
+      "log": "reports/runtime/examples/08-infantry-unit.log",
+      "errors": [],
+      "output_tail": [
+        "Runtime smoke: project=08-infantry-unit, elapsed=9.9s, timed_out=False, early_stop=True, markers_ok=1/1",
+        "Saved combined runtime log to /home/sergey/Recoil-Engine-Documentation-/reports/runtime/examples/08-infantry-unit.log",
+        "RUNTIME SMOKE OK"
+      ]
+    },
+    {
+      "project": "09-air-unit",
+      "game_type": "Air Unit Project 0.1.0",
+      "ok": true,
+      "returncode": 0,
+      "log": "reports/runtime/examples/09-air-unit.log",
+      "errors": [],
+      "output_tail": [
+        "Runtime smoke: project=09-air-unit, elapsed=9.3s, timed_out=False, early_stop=True, markers_ok=1/1",
+        "Saved combined runtime log to /home/sergey/Recoil-Engine-Documentation-/reports/runtime/examples/09-air-unit.log",
+        "RUNTIME SMOKE OK"
+      ]
+    },
+    {
+      "project": "10-naval-unit",
+      "game_type": "Naval Unit Project 0.1.0",
+      "ok": true,
+      "returncode": 0,
+      "log": "reports/runtime/examples/10-naval-unit.log",
+      "errors": [],
+      "output_tail": [
+        "Runtime smoke: project=10-naval-unit, elapsed=9.9s, timed_out=False, early_stop=True, markers_ok=1/1",
+        "Saved combined runtime log to /home/sergey/Recoil-Engine-Documentation-/reports/runtime/examples/10-naval-unit.log",
+        "RUNTIME SMOKE OK"
+      ]
+    },
+    {
+      "project": "11-factory",
+      "game_type": "Factory Project 0.1.0",
+      "ok": true,
+      "returncode": 0,
+      "log": "reports/runtime/examples/11-factory.log",
+      "errors": [],
+      "output_tail": [
+        "Runtime smoke: project=11-factory, elapsed=10.7s, timed_out=False, early_stop=True, markers_ok=1/1",
+        "Saved combined runtime log to /home/sergey/Recoil-Engine-Documentation-/reports/runtime/examples/11-factory.log",
+        "RUNTIME SMOKE OK"
+      ]
+    },
+    {
+      "project": "12-resource-extractor",
+      "game_type": "Resource Project 0.1.0",
+      "ok": true,
+      "returncode": 0,
+      "log": "reports/runtime/examples/12-resource-extractor.log",
+      "errors": [],
+      "output_tail": [
+        "Runtime smoke: project=12-resource-extractor, elapsed=9.3s, timed_out=False, early_stop=True, markers_ok=1/1",
+        "Saved combined runtime log to /home/sergey/Recoil-Engine-Documentation-/reports/runtime/examples/12-resource-extractor.log",
+        "RUNTIME SMOKE OK"
+      ]
+    },
+    {
+      "project": "13-custom-economy",
+      "game_type": "Custom Economy Project 0.1.0",
+      "ok": true,
+      "returncode": 0,
+      "log": "reports/runtime/examples/13-custom-economy.log",
+      "errors": [],
+      "output_tail": [
+        "Runtime smoke: project=13-custom-economy, elapsed=9.3s, timed_out=False, early_stop=True, markers_ok=1/1",
+        "Saved combined runtime log to /home/sergey/Recoil-Engine-Documentation-/reports/runtime/examples/13-custom-economy.log",
+        "RUNTIME SMOKE OK"
+      ]
+    },
+    {
+      "project": "14-production-chain",
+      "game_type": "Production Chain 0.1.0",
+      "ok": true,
+      "returncode": 0,
+      "log": "reports/runtime/examples/14-production-chain.log",
+      "errors": [],
+      "output_tail": [
+        "Runtime smoke: project=14-production-chain, elapsed=10.0s, timed_out=False, early_stop=True, markers_ok=1/1",
+        "Saved combined runtime log to /home/sergey/Recoil-Engine-Documentation-/reports/runtime/examples/14-production-chain.log",
+        "RUNTIME SMOKE OK"
+      ]
+    },
+    {
+      "project": "15-game-hud",
+      "game_type": "Rml HUD Demo 0.1.0",
+      "ok": true,
+      "returncode": 0,
+      "log": "reports/runtime/examples/15-game-hud.log",
+      "errors": [],
+      "output_tail": [
+        "Runtime smoke: project=15-game-hud, elapsed=9.9s, timed_out=False, early_stop=True, markers_ok=1/1",
+        "Saved combined runtime log to /home/sergey/Recoil-Engine-Documentation-/reports/runtime/examples/15-game-hud.log",
+        "RUNTIME SMOKE OK"
+      ]
+    },
+    {
+      "project": "16-custom-widget",
+      "game_type": "Widget Overlay Demo 0.1.0",
+      "ok": true,
+      "returncode": 0,
+      "log": "reports/runtime/examples/16-custom-widget.log",
+      "errors": [],
+      "output_tail": [
+        "Runtime smoke: project=16-custom-widget, elapsed=10.0s, timed_out=False, early_stop=True, markers_ok=1/1",
+        "Saved combined runtime log to /home/sergey/Recoil-Engine-Documentation-/reports/runtime/examples/16-custom-widget.log",
+        "RUNTIME SMOKE OK"
+      ]
+    },
+    {
+      "project": "17-custom-gadget",
+      "game_type": "Gadget State Demo 0.1.0",
+      "ok": true,
+      "returncode": 0,
+      "log": "reports/runtime/examples/17-custom-gadget.log",
+      "errors": [],
+      "output_tail": [
+        "Runtime smoke: project=17-custom-gadget, elapsed=10.0s, timed_out=False, early_stop=True, markers_ok=1/1",
+        "Saved combined runtime log to /home/sergey/Recoil-Engine-Documentation-/reports/runtime/examples/17-custom-gadget.log",
+        "RUNTIME SMOKE OK"
+      ]
+    },
+    {
+      "project": "18-detection-system",
+      "game_type": "Detection Demo 0.1.0",
+      "ok": true,
+      "returncode": 0,
+      "log": "reports/runtime/examples/18-detection-system.log",
+      "errors": [],
+      "output_tail": [
+        "Runtime smoke: project=18-detection-system, elapsed=10.0s, timed_out=False, early_stop=True, markers_ok=1/1",
+        "Saved combined runtime log to /home/sergey/Recoil-Engine-Documentation-/reports/runtime/examples/18-detection-system.log",
+        "RUNTIME SMOKE OK"
+      ]
+    },
+    {
+      "project": "19-custom-command",
+      "game_type": "Custom Command Demo 0.1.0",
+      "ok": true,
+      "returncode": 0,
+      "log": "reports/runtime/examples/19-custom-command.log",
+      "errors": [],
+      "output_tail": [
+        "Runtime smoke: project=19-custom-command, elapsed=9.9s, timed_out=False, early_stop=True, markers_ok=1/1",
+        "Saved combined runtime log to /home/sergey/Recoil-Engine-Documentation-/reports/runtime/examples/19-custom-command.log",
+        "RUNTIME SMOKE OK"
+      ]
+    },
+    {
+      "project": "20-factions",
+      "game_type": "Factions Demo 0.1.0",
+      "ok": true,
+      "returncode": 0,
+      "log": "reports/runtime/examples/20-factions.log",
+      "errors": [],
+      "output_tail": [
+        "Runtime smoke: project=20-factions, elapsed=10.0s, timed_out=False, early_stop=True, markers_ok=1/1",
+        "Saved combined runtime log to /home/sergey/Recoil-Engine-Documentation-/reports/runtime/examples/20-factions.log",
+        "RUNTIME SMOKE OK"
+      ]
+    },
+    {
+      "project": "21-tech-tree",
+      "game_type": "Tech Tree Demo 0.1.0",
+      "ok": true,
+      "returncode": 0,
+      "log": "reports/runtime/examples/21-tech-tree.log",
+      "errors": [],
+      "output_tail": [
+        "Runtime smoke: project=21-tech-tree, elapsed=10.1s, timed_out=False, early_stop=True, markers_ok=1/1",
+        "Saved combined runtime log to /home/sergey/Recoil-Engine-Documentation-/reports/runtime/examples/21-tech-tree.log",
+        "RUNTIME SMOKE OK"
+      ]
+    },
+    {
+      "project": "22-custom-shader",
+      "game_type": "Shader Overlay Demo 0.1.0",
+      "ok": true,
+      "returncode": 0,
+      "log": "reports/runtime/examples/22-custom-shader.log",
+      "errors": [],
+      "output_tail": [
+        "Runtime smoke: project=22-custom-shader, elapsed=9.3s, timed_out=False, early_stop=True, markers_ok=1/1",
+        "Saved combined runtime log to /home/sergey/Recoil-Engine-Documentation-/reports/runtime/examples/22-custom-shader.log",
+        "RUNTIME SMOKE OK"
+      ]
+    },
+    {
+      "project": "23-simple-game-ai",
+      "game_type": "Simple Lua AI Demo 0.1.0",
+      "ok": true,
+      "returncode": 0,
+      "log": "reports/runtime/examples/23-simple-game-ai.log",
+      "errors": [],
+      "output_tail": [
+        "Runtime smoke: project=23-simple-game-ai, elapsed=9.9s, timed_out=False, early_stop=True, markers_ok=1/1",
+        "Saved combined runtime log to /home/sergey/Recoil-Engine-Documentation-/reports/runtime/examples/23-simple-game-ai.log",
+        "RUNTIME SMOKE OK"
+      ]
+    },
+    {
+      "project": "24-multiplayer-match",
+      "game_type": "MP Determinism Test 0.1.0",
+      "ok": true,
+      "returncode": 0,
+      "log": "reports/runtime/examples/24-multiplayer-match.log",
+      "errors": [],
+      "output_tail": [
+        "Runtime smoke: project=24-multiplayer-match, elapsed=10.0s, timed_out=False, early_stop=True, markers_ok=1/1",
+        "Saved combined runtime log to /home/sergey/Recoil-Engine-Documentation-/reports/runtime/examples/24-multiplayer-match.log",
+        "RUNTIME SMOKE OK"
+      ]
+    },
+    {
+      "project": "25-benchmark-project",
+      "game_type": "Benchmark Suite 0.1.0",
+      "ok": true,
+      "returncode": 0,
+      "log": "reports/runtime/examples/25-benchmark-project.log",
+      "errors": [],
+      "output_tail": [
+        "Runtime smoke: project=25-benchmark-project, elapsed=10.0s, timed_out=False, early_stop=True, markers_ok=1/1",
+        "Saved combined runtime log to /home/sergey/Recoil-Engine-Documentation-/reports/runtime/examples/25-benchmark-project.log",
+        "RUNTIME SMOKE OK"
+      ]
+    },
+    {
+      "project": "26-minimal-rts",
+      "game_type": "Minimal Recoil RTS 0.1.0",
+      "ok": true,
+      "returncode": 0,
+      "log": "reports/runtime/examples/26-minimal-rts.log",
+      "errors": [],
+      "output_tail": [
+        "Runtime smoke: project=26-minimal-rts, elapsed=9.9s, timed_out=False, early_stop=True, markers_ok=1/1",
+        "Saved combined runtime log to /home/sergey/Recoil-Engine-Documentation-/reports/runtime/examples/26-minimal-rts.log",
+        "RUNTIME SMOKE OK"
+      ]
+    }
+  ]
+}

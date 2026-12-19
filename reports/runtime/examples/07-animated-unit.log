@@ -1,0 +1,993 @@
+[t=00:00:00.000000] [DataDirLocater::FindWriteableDataDir] using writeable data-directory "/tmp/opencode/recoil-smoke-hrjm2nqo/write-dir/"
+[t=00:00:00.000027] Using writeable configuration source: "/tmp/opencode/recoil-smoke-hrjm2nqo/springsettings.cfg"
+[t=00:00:00.000505] LogOutput initialized. Logging to /tmp/opencode/recoil-smoke-hrjm2nqo/write-dir/infolog.txt
+[t=00:00:00.000528] ============== <Log Sections ([A]vailable, [E]nabled)> ==============
+[t=00:00:00.000532]   
+    [A] ArchiveScanner
+    [A] AutohostInterface
+    [A] BumpWater
+    [A] CSMFGroundTextures
+    [A] CrashHandler
+    [A] CregSerializer
+    [A] DynWater
+    [A] Font
+    [A] GameServer
+    [A] GroundMoveType
+    [A] KeyBindings
+    [A] LuaSocket
+    [A] Model
+    [A] Net
+    [A] Path
+    [A] Piece
+    [A] RoamMeshDrawer
+    [A] Shader
+    [A] SkyBox
+    [A] Sound
+    [A] Texture
+    [A] VFS
+    [E] Sound (Notice)
+    [E] VFS (Info)
+[t=00:00:00.000534]   
+[t=00:00:00.000540]   Enable or disable log sections using the LogSections configuration key
+[t=00:00:00.000542]   or the SPRING_LOG_SECTIONS environment variable (both comma separated).
+[t=00:00:00.000544]   Use "none" to disable the default log sections.
+[t=00:00:00.000545] ============== </Log Sections> ==============
+[t=00:00:00.000548] ============== <User Config> ==============
+[t=00:00:00.000565] ============== </User Config> ==============
+[t=00:00:00.000567] ============== <User System> ==============
+[t=00:00:00.000569]   Spring Engine Version: 2026.11.11 (Headless)
+[t=00:00:00.000571]       Build Environment: gcc libstdc++ version 20230711
+[t=00:00:00.000573]        Compiler Version: gcc-13.1.0
+[t=00:00:00.000579]        Operating System: Linux 7.2.13-200.fc44.x86_64 #1 SMP PREEMPT_DYNAMIC Mon Oct 26 18:54:52 UTC 2026 (x86_64)
+[t=00:00:00.000644]         Hardware Config: AMD Ryzen 5 5600G with Radeon Graphics; 23810MB RAM
+[t=00:00:00.000648]        Binary Word Size: 64-bit (native)
+[t=00:00:00.000650]           Process Clock: std::chrono::high_resolution_clock
+[t=00:00:00.000660]      Physical CPU Cores: 6
+[t=00:00:00.000663]       Logical CPU Cores: 12
+[t=00:00:00.000665] ============== </User System> ==============
+[t=00:00:00.000668] Run: thread affinity fff
+[t=00:00:00.000672] [CrashHandler] Core dumps enabled, not installing signal handler
+[t=00:00:00.000674] [CrashHandler] see /proc/sys/kernel/core_pattern where it gets written
+[t=00:00:00.000677] [good_fpu_init][STREFLOP_SSE]
+[t=00:00:00.000679] 	SSE 1.0 : 1,  SSE 2.0 : 1
+[t=00:00:00.000681] 	SSE 3.0 : 1, SSSE 3.0 : 1
+[t=00:00:00.000683] 	SSE 4.1 : 1,  SSE 4.2 : 1
+[t=00:00:00.000685] 	SSE 4.0A: 1,  SSE 5.0A: 0
+[t=00:00:00.061129] [WatchDog::Install] installed (hang-timeout: 60s)
+[t=00:00:00.061138] [WatchDog::RegisterThread] registering controls for thread [main]
+[t=00:00:00.061151] [GL::CheckAvailableVideoModes] desktop={640x480x24bpp@100Hz} current={640x480x24bpp@100Hz}
+[t=00:00:00.061166] [GR::CreateSDLWindow] using 0x anti-aliasing and 24-bit depth-buffer (PF="") for main window
+[t=00:00:00.061173] [GR::SetWindowAttributes][1] cfgFullScreen=0 numDisplays=0 winPos=<0,32> newRes=<8,8>
+[t=00:00:00.061175] [GR::SetWindowAttributes][2] cfgFullScreen=0 numDisplays=0 winPos=<0,32> newRes=<400,400>
+[t=00:00:00.061192] [GR::LogVersionInfo]
+[t=00:00:00.061194] 	SDL version : 0.0.0 (linked) / 2.0.8 (compiled)
+[t=00:00:00.061196] 	GL version  : 
+[t=00:00:00.061198] 	GL vendor   : 
+[t=00:00:00.061200] 	GL renderer : 
+[t=00:00:00.061202] 	GLSL version: 
+[t=00:00:00.061204] 	GLAD version: headless stub
+[t=00:00:00.061206] 	GPU memory  : unknown
+[t=00:00:00.061209] 	SDL swap-int: 0
+[t=00:00:00.061211] 	SDL driver  : headless stub
+[t=00:00:00.061213] 	
+[t=00:00:00.061215] 	Initialized OpenGL Context: 0.0 (Compat)
+[t=00:00:00.061217] 	GLSL shader support       : 1
+[t=00:00:00.061219] 	GL4 support               : 0
+[t=00:00:00.061221] 	FBO extension support     : 0
+[t=00:00:00.061237] 	NVX GPU mem-info support  : 0
+[t=00:00:00.061240] 	ATI GPU mem-info support  : 0
+[t=00:00:00.061242] 	Texture clamping to edge  : 0
+[t=00:00:00.061244] 	S3TC/DXT1 texture support : 0/0
+[t=00:00:00.061246] 	texture query-LOD support : 0 (0)
+[t=00:00:00.061248] 	MSAA frame-buffer support : 0 (0)
+[t=00:00:00.061250] 	Z-buffer depth            : 16 (-)
+[t=00:00:00.061253] 	primitive-restart support : 0 (0)
+[t=00:00:00.061255] 	clip-space control support: 0 (0)
+[t=00:00:00.061257] 	seamless cube-map support : 0 (0)
+[t=00:00:00.061259] 	frag-depth layout support : 0 (0)
+[t=00:00:00.061261] 	persistent maps support   : 0 (0)
+[t=00:00:00.061263] 	explicit attribs location : 0 (0)
+[t=00:00:00.061266] 	multi draw indirect       : 0 (-)
+[t=00:00:00.061268] 	array textures            : 0 (-)
+[t=00:00:00.061270] 	buffer copy support       : 0 (-)
+[t=00:00:00.061272] 	indirect draw             : 0 (-)
+[t=00:00:00.061274] 	base instance             : 0 (-)
+[t=00:00:00.061276] 	
+[t=00:00:00.061279] 	max. FBO samples              : 1
+[t=00:00:00.061281] 	max. texture slots            : 2
+[t=00:00:00.061283] 	max. FS/program texture slots : 8/8
+[t=00:00:00.061285] 	max. texture size             : 2048
+[t=00:00:00.061287] 	max. texture anisotropy level : 0.000000
+[t=00:00:00.061289] 	max. vec4 varyings/attributes : 0/0
+[t=00:00:00.061291] 	max. draw-buffers             : 0
+[t=00:00:00.061293] 	max. rec. indices/vertices    : 0/0
+[t=00:00:00.061295] 	max. uniform buffer-bindings  : 0
+[t=00:00:00.061297] 	max. uniform block-size       : 0KB
+[t=00:00:00.061299] 	max. storage buffer-bindings  : 0
+[t=00:00:00.061301] 	max. storage block-size       : 0MB
+[t=00:00:00.061303] 	
+[t=00:00:00.061305] 	enable AMD-hacks : 0
+[t=00:00:00.061307] 	compress MIP-maps: 0
+[t=00:00:00.061321] 	Number of compressed texture formats: 0
+[t=00:00:00.061323] 	Compressed texture formats: 
+[t=00:00:00.061466] [GR::UpdateGLConfigs]
+[t=00:00:00.061480] [GR::UpdateGLGeometry][1] winSize=<1,1>
+[t=00:00:00.061486] [GR::UpdateScreenMatrices] vpx=0.000000, vpy=0.000000, vsx=8.000000, vsy=8.000000, ssx=8.000000, ssy=8.000000, screenPosX=0, screenPosY=0
+[t=00:00:00.061489] [GR::UpdateGLGeometry][2] winSize=<8,8>
+[t=00:00:00.061491] [GR::InitGLState]
+[t=00:00:00.061494] [GR::LogDisplayMode] display-mode set to 8x8x24bpp@100Hz (windowed::decorated)
+[t=00:00:00.297959] [TexMemPool::Resize] poolSize=536870912u allocSize=0u texCount=0u
+[t=00:00:00.298731] [WatchDog::RegisterThread] registering controls for thread [vfsi]
+[t=00:00:00.298970] [DataDirLocater::FindWriteableDataDir] using writeable data-directory "/tmp/opencode/recoil-smoke-hrjm2nqo/write-dir/"
+[t=00:00:00.298999] [DataDirLocater::Check] Portable Mode!
+[t=00:00:00.299024] [DataDirLocater::FilterUsableDataDirs] using read-write data directory: /tmp/opencode/recoil-smoke-hrjm2nqo/write-dir/
+[t=00:00:00.299031] [DataDirLocater::FilterUsableDataDirs] using read-only data directory: /tmp/opencode/recoil-smoke-hrjm2nqo/engine/
+[t=00:00:00.299040] [DataDirLocater::FilterUsableDataDirs] using read-only data directory: /home/sergey/.spring/
+[t=00:00:00.299232] [AS::ReadCacheData] ArchiveCache cache/ArchiveCache21.lua doesn't exist
+[t=00:00:00.299240] [AS::ReadCacheData] ArchiveCache cache/ArchiveCache20.lua doesn't exist
+[t=00:00:00.299247] [AS::ReadCacheData] ArchiveCache cache/ArchiveCache19.lua doesn't exist
+[t=00:00:00.299252] [AS::ReadCacheData] ArchiveCache cache/ArchiveCache22.lua doesn't exist
+[t=00:00:00.299274] Scanning: /tmp/opencode/recoil-smoke-hrjm2nqo/engine/base
+[t=00:00:00.299409] Scanning: /tmp/opencode/recoil-smoke-hrjm2nqo/engine/maps
+[t=00:00:00.299429] Scanning: /tmp/opencode/recoil-smoke-hrjm2nqo/engine/games
+[t=00:00:00.299481] Warning: [IsPathOnSpinningDisk] Error 'No such file or directory' getting readlink() for file '/tmp/opencode/recoil-smoke-hrjm2nqo/engine/games/runtime-smoke-game.sdd'
+[t=00:00:00.359988] [~CBufferedArchive][name=/tmp/opencode/recoil-smoke-hrjm2nqo/engine/base/spring/bitmaps.sdz] 0 bytes cached in 0 files, 0 bytes cached in 133 files
+[t=00:00:00.361425] [~CBufferedArchive][name=/tmp/opencode/recoil-smoke-hrjm2nqo/engine/base/springcontent.sdz] 0 bytes cached in 0 files, 0 bytes cached in 206 files
+[t=00:00:00.361643] [~CBufferedArchive][name=/tmp/opencode/recoil-smoke-hrjm2nqo/engine/base/maphelper.sdz] 0 bytes cached in 0 files, 0 bytes cached in 9 files
+[t=00:00:00.362454] [~CBufferedArchive][name=/tmp/opencode/recoil-smoke-hrjm2nqo/engine/base/cursors.sdz] 0 bytes cached in 0 files, 0 bytes cached in 111 files
+[t=00:00:00.362622] [~ScopedOnceTimer][CArchiveScanner::ScanAllDirs] 63ms
+[t=00:00:00.362639] [VFS] [SpringVFS::ReserveArchives<this=0x7fe0f68f0080>]
+[t=00:00:00.362669] [VFS] [SpringVFS::AddArchive<this=0x7fe0f68f0080>(arName="Spring content v1", overwrite=false)] section=2 cached=0
+[t=00:00:00.363989] [VFS] [VFSHandler::SetGlobalInstanceRaw] handler=0x7fe0f68f0080 (SpringVFS) global=(nil) (null)
+[t=00:00:00.363995] [WatchDog::DeregisterThread] deregistering controls for thread [vfsi]
+[t=00:00:00.364169] [Threading] Optimal thread count is 6
+[t=00:00:00.364183] [ThreadPool::SetThreadCount][1] wanted=6 current=1 maximum=12 (init=1)
+[t=00:00:00.365007] [ThreadPool::SetThreadCount][2] workers=5
+[t=00:00:00.365015] CPU Affinity Mask Details detected:
+[t=00:00:00.365018] -- Performance Core Mask:      0x00000fff
+[t=00:00:00.365020] -- Efficiency  Core Mask:      0x00000000
+[t=00:00:00.365022] -- Hyper Thread/SMT Low Mask:  0x0000003f
+[t=00:00:00.365024] -- Hyper Thread/SMT High Mask: 0x00000fc0
+[t=00:00:00.365026] -- Optimal Cache Mask:         0x00000fff
+[t=00:00:00.365043] [ThreadPool] Main thread affinity requested as 0x00000000
+[t=00:00:00.365065] [Threading] Worker 1 thread CPU affinity mask set: 0xfff
+[t=00:00:00.365093] [Threading] Worker 5 thread CPU affinity mask set: 0xfff
+[t=00:00:00.365137] [Threading] Worker 4 thread CPU affinity mask set: 0xfff
+[t=00:00:00.365152] [Threading] Worker 2 thread CPU affinity mask set: 0xfff
+[t=00:00:00.365155] [Threading] Worker 3 thread CPU affinity mask set: 0xfff
+[t=00:00:00.365167] [Threading] Main thread CPU affinity mask set: 0xfff
+[Info] /build/src/tools/pr-downloader/src/Downloader/CurlWrapper.cpp:32:DumpVersion():libcurl 8.15.0 OpenSSL/3.5.2
+[Info] /build/src/tools/pr-downloader/src/Downloader/CurlWrapper.cpp:80:ConfigureCertificates():CURLOPT_CAINFO is /etc/ssl/certs/ca-certificates.crt (can be overriden by PRD_SSL_CERT_FILE env variable)
+[Info] /build/src/tools/pr-downloader/src/Downloader/CurlWrapper.cpp:82:ConfigureCertificates():CURLOPT_CAPATH is /etc/ssl/certs (can be overriden by PRD_SSL_CERT_DIR env variable)
+[Info] /build/src/tools/pr-downloader/src/FileSystem/FileSystem.cpp:203:setWritePath():Using filesystem-writepath: /tmp/opencode/recoil-smoke-hrjm2nqo/write-dir
+[Info] /build/src/tools/pr-downloader/src/pr-downloader.cpp:202:DownloadSetConfig():Free disk space: 10153 MB
+[t=00:00:00.365985][f=-000001] [StartScript] Loading StartScript from: /tmp/opencode/recoil-smoke-hrjm2nqo/start.txt
+[t=00:00:00.366531][f=-000001] [CPreGame] using server IP localhost and port 8606
+[t=00:00:00.366538][f=-000001] [NetProto::InitLocalClient] connecting to local server
+[t=00:00:00.367372][f=-000001] [MapGen::CBlankMapGenerator] mapOpt<blank_map_x,64>
+[t=00:00:00.367379][f=-000001] [MapGen::CBlankMapGenerator] mapOpt<blank_map_y,64>
+[t=00:00:00.367384][f=-000001] [MapGen::CBlankMapGenerator] mapOpt<blank_map_height,50>
+[t=00:00:00.367388][f=-000001] [MapGen::CBlankMapGenerator] modOpt<luagaia,0>
+[t=00:00:00.367392][f=-000001] [MapGen::CBlankMapGenerator] modOpt<maxunits,500>
+[t=00:00:00.367396][f=-000001] [MapGen::CBlankMapGenerator] modOpt<luarules,1>
+[t=00:00:00.367400][f=-000001] [MapGen::CBlankMapGenerator] modOpt<ghostedbuildings,1>
+[t=00:00:00.367404][f=-000001] [MapGen::CBlankMapGenerator] modOpt<disablemapdamage,0>
+[t=00:00:00.367408][f=-000001] [MapGen::CBlankMapGenerator] modOpt<nohelperais,0>
+[t=00:00:00.474897][f=-000001] [PreGame::AddMapArchivesToVFS][server=(nil)] using map "BlankTest" (loaded=0 cached=0)
+[t=00:00:00.474933][f=-000001] [VFS] [SpringVFS::AddArchive<this=0x7fe0f68f0080>(arName="BlankTest", overwrite=false)] section=1 cached=0
+[t=00:00:00.474960][f=-000001] [VFS] [SpringVFS::AddArchive<this=0x7fe0f68f0080>(arName="Map Helper v1", overwrite=false)] section=2 cached=0
+[t=00:00:00.575174][f=-000001] [CAS::GASCB] Archive file="blanktest.sva" cs="00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+[t=00:00:00.575757][f=-000001] [~CBufferedArchive][name=/tmp/opencode/recoil-smoke-hrjm2nqo/engine/base/maphelper.sdz] 0 bytes cached in 0 files, 0 bytes cached in 9 files
+[t=00:00:00.575770][f=-000001] [CAS::GASCB] Archive file="maphelper.sdz" cs="6ecfd8e47b2c0bde27517e92bd171d1d036e0482cbfc929a1925b5239e4d5947ed335df18ba4775b16843a9affe42b5fcd2aad9957bacb63a48ae005c799524e"
+[t=00:00:00.575841][f=-000001] Warning: [IsPathOnSpinningDisk] Error 'No such file or directory' getting readlink() for file '/tmp/opencode/recoil-smoke-hrjm2nqo/engine/games/runtime-smoke-game.sdd'
+[t=00:00:00.576242][f=-000001] [CAS::GASCB] Archive file="runtime-smoke-game.sdd" cs="1264cff95e48b66fc96281e8265cc10bd797f69ff12511563b8e57f97e8f96d22e65f8c540d67cd84353ce3892397c0e2dde0d6dbb0b46c12223239eb067f098"
+[t=00:00:00.582092][f=-000001] [~CBufferedArchive][name=/tmp/opencode/recoil-smoke-hrjm2nqo/engine/base/springcontent.sdz] 0 bytes cached in 0 files, 0 bytes cached in 206 files
+[t=00:00:00.582113][f=-000001] [CAS::GASCB] Archive file="springcontent.sdz" cs="334e0eefb3e3e83a288ee635c89a23c068f7a42be288fc38b729e5b126be53c52561c43899a9cce521f202466bd7a34b3e4001a3346be2240fd717346e0d3fbd"
+[t=00:00:00.609191][f=-000001] [~CBufferedArchive][name=/tmp/opencode/recoil-smoke-hrjm2nqo/engine/base/spring/bitmaps.sdz] 0 bytes cached in 0 files, 0 bytes cached in 133 files
+[t=00:00:00.609210][f=-000001] [CAS::GASCB] Archive file="bitmaps.sdz" cs="13e1d0e6c3383afef7cda84eff1342271b1c82d13c66b376918ee61a25f77d5c662f6160ec74a121d59dbd8f29d9f10a00ab316cd1b3204a8be2c958c84a38eb"
+[t=00:00:00.611631][f=-000001] [~CBufferedArchive][name=/tmp/opencode/recoil-smoke-hrjm2nqo/engine/base/cursors.sdz] 0 bytes cached in 0 files, 0 bytes cached in 111 files
+[t=00:00:00.611641][f=-000001] [CAS::GASCB] Archive file="cursors.sdz" cs="f97ffe671edbf35658b34557f6f3bcdaf450da384f3f9463dc2b52f4d02a6ea71d6622764d844ca167dd02c71d2a3df52d57cab595da0b584e180ab1bd9929f6"
+[t=00:00:00.611793][f=-000001] [PreGame::StartServer]
+	mod-checksum=cbb4ef97304897fd4e928ac4e7261c36502c0a5d60f4ca7bc10206a6adecd6ec704d7feb788f5dbdd0e17336cd1d13ba3e62f717cb098ff7e80ef743abb9de38
+	map-checksum=6ecfd8e47b2c0bde27517e92bd171d1d036e0482cbfc929a1925b5239e4d5947ed335df18ba4775b16843a9affe42b5fcd2aad9957bacb63a48ae005c799524e
+[t=00:00:00.611797][f=-000001] [PreGame::StartServer] Game/Map archives checksum acquisition took = 245 microseconds
+[t=00:00:00.612095][f=-000001] Warning: [UDPListener::TryBindSocket] opening socket on loopback address, other users will not be able to connect!
+[t=00:00:00.612105][f=-000001] [UDPListener::TryBindSocket] binding UDP socket to IPv6-address ::1 (localhost) on port 8606
+[t=00:00:00.612110][f=-000001] [UDPListener] successfully bound socket on port 8606
+[t=00:00:00.613024][f=-000001] [GameServer] Initialize: thread affinity fff
+[t=00:00:00.613072][f=-000001] [~ScopedOnceTimer][PreGame::StartServer] 246ms
+[t=00:00:00.614467][f=-000001] [PreGame::AddMapArchivesToVFS][server=0x7fe12aac5000] using map "BlankTest" (loaded=1 cached=0)
+[t=00:00:00.614497][f=-000001] [VFS] [SpringVFS::AddArchive<this=0x7fe0f68f0080>(arName="BlankTest", overwrite=false)] section=1 cached=0
+[t=00:00:00.614507][f=-000001] [VFS] [SpringVFS::AddArchive<this=0x7fe0f68f0080>(arName="Map Helper v1", overwrite=false)] section=2 cached=0
+[t=00:00:00.614535][f=-000001] [PreGame::AddModArchivesToVFS][server=0x7fe12aac5000] using game "Animated Unit Project 0.1.0" (loaded=0 cached=0)
+[t=00:00:00.614560][f=-000001] [VFS] [SpringVFS::AddArchive<this=0x7fe0f68f0080>(arName="Animated Unit Project 0.1.0", overwrite=false)] section=0 cached=0
+[t=00:00:00.614620][f=-000001] Warning: [IsPathOnSpinningDisk] Error 'No such file or directory' getting readlink() for file '/tmp/opencode/recoil-smoke-hrjm2nqo/engine/games/runtime-smoke-game.sdd'
+[t=00:00:00.615043][f=-000001] [VFS] [SpringVFS::AddArchive<this=0x7fe0f68f0080>(arName="Spring content v1", overwrite=false)] section=2 cached=0
+[t=00:00:00.615126][f=-000001] [VFS] [SpringVFS::AddArchive<this=0x7fe0f68f0080>(arName="Spring Bitmaps", overwrite=false)] section=2 cached=0
+[t=00:00:00.616044][f=-000001] [VFS] [SpringVFS::AddArchive<this=0x7fe0f68f0080>(arName="Spring Cursors", overwrite=false)] section=2 cached=0
+[t=00:00:00.737289][f=-000001] [CAS::GASCB] Archive file="blanktest.sva" cs="00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+[t=00:00:00.737340][f=-000001] [CAS::GASCB] Archive file="maphelper.sdz" cs="6ecfd8e47b2c0bde27517e92bd171d1d036e0482cbfc929a1925b5239e4d5947ed335df18ba4775b16843a9affe42b5fcd2aad9957bacb63a48ae005c799524e"
+[t=00:00:00.737385][f=-000001] [CAS::GASCB] Archive file="runtime-smoke-game.sdd" cs="1264cff95e48b66fc96281e8265cc10bd797f69ff12511563b8e57f97e8f96d22e65f8c540d67cd84353ce3892397c0e2dde0d6dbb0b46c12223239eb067f098"
+[t=00:00:00.737396][f=-000001] [CAS::GASCB] Archive file="springcontent.sdz" cs="334e0eefb3e3e83a288ee635c89a23c068f7a42be288fc38b729e5b126be53c52561c43899a9cce521f202466bd7a34b3e4001a3346be2240fd717346e0d3fbd"
+[t=00:00:00.737406][f=-000001] [CAS::GASCB] Archive file="bitmaps.sdz" cs="13e1d0e6c3383afef7cda84eff1342271b1c82d13c66b376918ee61a25f77d5c662f6160ec74a121d59dbd8f29d9f10a00ab316cd1b3204a8be2c958c84a38eb"
+[t=00:00:00.737415][f=-000001] [CAS::GASCB] Archive file="cursors.sdz" cs="f97ffe671edbf35658b34557f6f3bcdaf450da384f3f9463dc2b52f4d02a6ea71d6622764d844ca167dd02c71d2a3df52d57cab595da0b584e180ab1bd9929f6"
+[t=00:00:00.737427][f=-000001] [~ScopedOnceTimer][PreGame::GameDataReceived] 124ms
+[t=00:00:00.737638][f=-000001] [PreGame::UpdateClientNet] received local player number 0 (team 0, allyteam 0), creating LoadScreen
+[t=00:00:00.800886][f=-000001] Deprecated: [CMapInfo::ReadAtmosphere] atmosphere.skyDir in mapinfo.lua was never used and now deprecated, use atmosphere.skyAxisAngle instead
+[t=00:00:00.961857][f=-000001] [CAS::GASCB] Archive file="blanktest.sva" cs="00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+[t=00:00:00.961899][f=-000001] [CAS::GASCB] Archive file="maphelper.sdz" cs="6ecfd8e47b2c0bde27517e92bd171d1d036e0482cbfc929a1925b5239e4d5947ed335df18ba4775b16843a9affe42b5fcd2aad9957bacb63a48ae005c799524e"
+[t=00:00:00.961969][f=-000001] [CAS::GASCB] Archive file="runtime-smoke-game.sdd" cs="1264cff95e48b66fc96281e8265cc10bd797f69ff12511563b8e57f97e8f96d22e65f8c540d67cd84353ce3892397c0e2dde0d6dbb0b46c12223239eb067f098"
+[t=00:00:00.961993][f=-000001] [CAS::GASCB] Archive file="springcontent.sdz" cs="334e0eefb3e3e83a288ee635c89a23c068f7a42be288fc38b729e5b126be53c52561c43899a9cce521f202466bd7a34b3e4001a3346be2240fd717346e0d3fbd"
+[t=00:00:00.962009][f=-000001] [CAS::GASCB] Archive file="bitmaps.sdz" cs="13e1d0e6c3383afef7cda84eff1342271b1c82d13c66b376918ee61a25f77d5c662f6160ec74a121d59dbd8f29d9f10a00ab316cd1b3204a8be2c958c84a38eb"
+[t=00:00:00.962030][f=-000001] [CAS::GASCB] Archive file="cursors.sdz" cs="f97ffe671edbf35658b34557f6f3bcdaf450da384f3f9463dc2b52f4d02a6ea71d6622764d844ca167dd02c71d2a3df52d57cab595da0b584e180ab1bd9929f6"
+[t=00:00:00.966267][f=-000001] [LuaIntro] Searching for new Widgets
+[t=00:00:00.966280][f=-000001] [LuaIntro] Scanning: LuaIntro/Addons/
+[t=00:00:00.966339][f=-000001] [LuaIntro] Scanning: LuaIntro/Widgets/
+[t=00:00:00.966369][f=-000001] [LuaIntro] Scanning: LuaIntro/SystemAddons/
+[t=00:00:00.966403][f=-000001] [LuaIntro] Scanning: LuaIntro/SystemWidgets/
+[t=00:00:00.966438][f=-000001] [LuaIntro] Scanning: LuaIntro/chili/
+[t=00:00:00.966883][f=-000001] [LuaIntro] Found new widget "SpringLogo"
+[t=00:00:00.967030][f=-000001] [LuaIntro] Found new widget "LoadTexture"
+[t=00:00:00.967155][f=-000001] [LuaIntro] Found new widget "LoadProgress"
+[t=00:00:00.967367][f=-000001] [LuaIntro] Found new widget "Main"
+[t=00:00:00.967480][f=-000001] [LuaIntro] Found new widget "Music"
+[t=00:00:00.967491][f=-000001] [LuaIntro] Loading widgets   <>=vfs  **=raw  ()=unknown
+[t=00:00:00.967702][f=-000001] [LuaIntro] Loading widget:      LoadProgress           <loadprogress.lua>
+[t=00:00:00.968487][f=-000001] [LuaIntro] Loading widget:      Main                   <main.lua>
+[t=00:00:00.968871][f=-000001] [LuaIntro] Loading widget:      Music                  <music.lua>
+[t=00:00:00.969307][f=-000001] [LuaIntro] Loading widget:      LoadTexture            <bg_texture.lua>
+[t=00:00:00.969445][f=-000001] [LuaIntro] LuaIntro v1.0 (Lua 5.1 with Recoil-specific changes)
+[t=00:00:00.969766][f=-000001] [LoadScreen::Init] single-threaded
+[t=00:00:00.969794][f=-000001] [WatchDog::RegisterThread] registering controls for thread [load]
+[t=00:00:01.029500][f=-000001] [Game::Load][1] globalQuit=0 threaded=0
+[t=00:00:01.029522][f=-000001] [LoadScreen::SetLoadMessage] text="Parsing Map Information"
+[t=00:00:01.029822][f=-000001] [LoadScreen::SetLoadMessage] text="Loading SMF"
+[t=00:00:01.230994][f=-000001] [LoadScreen::SetLoadMessage] text="Loading Map (1725 MB)"
+[t=00:00:02.847796][f=-000001] [~ScopedOnceTimer][Game::LoadMap] 1818ms
+[t=00:00:02.847818][f=-000001] [LoadScreen::SetLoadMessage] text="Loading GameData Definitions"
+[t=00:00:03.026019][f=-000001] [CAS::GASCB] Archive file="blanktest.sva" cs="00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+[t=00:00:03.026059][f=-000001] [CAS::GASCB] Archive file="maphelper.sdz" cs="6ecfd8e47b2c0bde27517e92bd171d1d036e0482cbfc929a1925b5239e4d5947ed335df18ba4775b16843a9affe42b5fcd2aad9957bacb63a48ae005c799524e"
+[t=00:00:03.026120][f=-000001] [CAS::GASCB] Archive file="runtime-smoke-game.sdd" cs="1264cff95e48b66fc96281e8265cc10bd797f69ff12511563b8e57f97e8f96d22e65f8c540d67cd84353ce3892397c0e2dde0d6dbb0b46c12223239eb067f098"
+[t=00:00:03.026130][f=-000001] [CAS::GASCB] Archive file="springcontent.sdz" cs="334e0eefb3e3e83a288ee635c89a23c068f7a42be288fc38b729e5b126be53c52561c43899a9cce521f202466bd7a34b3e4001a3346be2240fd717346e0d3fbd"
+[t=00:00:03.026141][f=-000001] [CAS::GASCB] Archive file="bitmaps.sdz" cs="13e1d0e6c3383afef7cda84eff1342271b1c82d13c66b376918ee61a25f77d5c662f6160ec74a121d59dbd8f29d9f10a00ab316cd1b3204a8be2c958c84a38eb"
+[t=00:00:03.026151][f=-000001] [CAS::GASCB] Archive file="cursors.sdz" cs="f97ffe671edbf35658b34557f6f3bcdaf450da384f3f9463dc2b52f4d02a6ea71d6622764d844ca167dd02c71d2a3df52d57cab595da0b584e180ab1bd9929f6"
+[t=00:00:03.028592][f=-000001] [~ScopedOnceTimer][[defs.lua] loading all *Defs tables:] 2ms
+[t=00:00:03.028667][f=-000001] [~ScopedOnceTimer][Game::LoadDefs (GameData)] 180ms
+[t=00:00:03.028673][f=-000001] [LoadScreen::SetLoadMessage] text="Loading Radar Icons"
+[t=00:00:03.028879][f=-000001] [LoadScreen::SetLoadMessage] text="Loading Sound Definitions"
+[t=00:00:03.028948][f=-000001] [~ScopedOnceTimer][Game::LoadDefs (Sound)] 0ms
+[t=00:00:03.028953][f=-000001] [Game::Load][2] globalQuit=0 forcedQuit=0
+[t=00:00:03.028956][f=-000001] [LoadScreen::SetLoadMessage] text="Creating Smooth Height Mesh"
+[t=00:00:03.145216][f=-000001] [~ScopedOnceTimer][SmoothHeightMesh::MakeSmoothMesh] 94ms
+[t=00:00:03.145231][f=-000001] [LoadScreen::SetLoadMessage] text="Creating QuadField & CEGs"
+[t=00:00:03.150965][f=-000001] [Init] number of ArmorDefs: 1
+[t=00:00:03.213750][f=-000001] [RegisterModelFormats] supported (Assimp) model formats: *.3ds;*.blend;*.dae;*.lwo;*.obj;
+[t=00:00:03.228224][f=-000001] [LoadScreen::SetLoadMessage] text="Creating Unit Textures"
+[t=00:00:03.228719][f=-000001] [LoadScreen::SetLoadMessage] text="Creating Sky"
+[t=00:00:03.230958][f=-000001] [Game::Load][3] globalQuit=0 forcedQuit=0
+[t=00:00:03.230965][f=-000001] [LoadScreen::SetLoadMessage] text="Loading Weapon Definitions"
+[t=00:00:03.231176][f=-000001] [~ScopedOnceTimer][Game::PostLoadSim (WeaponDefs)] 0ms
+[t=00:00:03.231180][f=-000001] [LoadScreen::SetLoadMessage] text="Loading Unit Definitions"
+[t=00:00:03.231440][f=-000001] [~ScopedOnceTimer][Game::PostLoadSim (UnitDefs)] 0ms
+[t=00:00:03.231446][f=-000001] [LoadScreen::SetLoadMessage] text="Loading Feature Definitions"
+[t=00:00:03.231675][f=-000001] [~ScopedOnceTimer][Game::PostLoadSim (FeatureDefs)] 0ms
+[t=00:00:03.273237][f=-000001] [Path] TK CPathManager::InitStatic: 6 threads available
+[t=00:00:03.305338][f=-000001] [IPathManager::GetInstance] using HAPFS
+[t=00:00:03.305361][f=-000001] [LoadScreen::SetLoadMessage] text="Initializing Map Features"
+[t=00:00:03.316546][f=-000001] [LoadScreen::SetLoadMessage] text="Loading Models"
+[t=00:00:03.316642][f=-000001] [LoadScreen::SetLoadMessage] text="Creating ShadowHandler"
+[t=00:00:03.316674][f=-000001] [Init] shadow rendering is disabled (config-value -1)
+[t=00:00:03.316678][f=-000001] [LoadScreen::SetLoadMessage] text="Creating InfoTextureHandler"
+[t=00:00:03.316700][f=-000001] InfoTexture: shaders
+[t=00:00:03.316703][f=-000001] [LoadScreen::SetLoadMessage] text="Creating GroundDrawer"
+[t=00:00:03.316755][f=-000001] [LoadScreen::SetLoadMessage] text="Loading Map Tiles"
+[t=00:00:03.319357][f=-000001] [LoadScreen::SetLoadMessage] text="Loading Square Textures"
+[t=00:00:03.370591][f=-000001] Switching to ROAM Mesh Rendering
+[t=00:00:03.370608][f=-000001] [TriNodePool::Resize] to 2097152
+[t=00:00:03.413688][f=-000001] [TriNodePool::InitPools] newPoolSize=2097152 PoolSize=2097152 (shadowPass=0)
+[t=00:00:03.413702][f=-000001] [TriNodePool::Resize] to 2097152
+[t=00:00:03.458818][f=-000001] [TriNodePool::InitPools] newPoolSize=2097152 PoolSize=2097152 (shadowPass=1)
+[t=00:00:04.364180][f=-000001] [LoadScreen::SetLoadMessage] text="Creating GrassDrawer"
+[t=00:00:04.365313][f=-000001] Loaded DecalsDrawer: null
+[t=00:00:04.365327][f=-000001] [LoadScreen::SetLoadMessage] text="Creating ProjectileDrawer & UnitDrawer"
+[t=00:00:04.365398][f=-000001] [LoadScreen::SetLoadMessage] text="Creating Projectile Textures"
+[t=00:00:04.499660][f=-000001] Error: Could not finalize groundFX texture atlas. Use fewer/smaller textures.
+[t=00:00:04.499889][f=-000001] [LoadScreen::SetLoadMessage] text="Creating Water"
+[t=00:00:04.503097][f=-000001] [LoadScreen::SetLoadMessage] text="Finalizing Models"
+[t=00:00:04.503184][f=-000001] [Game::Load][4] globalQuit=0 forcedQuit=0
+[t=00:00:04.515300][f=-000001] [~ScopedOnceTimer][Game::LoadInterface (Console)] 1ms
+[t=00:00:04.515432][f=-000001] [RmlUi::Initialize] Beginning RmlUi Initialization
+[t=00:00:04.516095][f=-000001] [RmlUi] Loaded font face 'FreeSans' [bold] from 'fonts/FreeSansBold.otf'.
+[t=00:00:04.516107][f=-000001] [RmlUi] SVG plugin initialised.
+[t=00:00:04.516109][f=-000001] [RmlUi] SVG plugin initialised.
+[t=00:00:04.516113][f=-000001] [Game::Load][5] globalQuit=0 forcedQuit=0
+[t=00:00:04.516118][f=-000001] [LoadScreen::SetLoadMessage] text="[LoadFinalize] finalizing PFS"
+[t=00:00:04.770198][f=-000001] [Path] [PathEstimator::CalcHash][Init] BLOCK_SIZE=16
+[t=00:00:04.770214][f=-000001] [Path] [PathEstimator::CalcHash][Init] PATHESTIMATOR_VERSION=109
+[t=00:00:04.770217][f=-000001] [Path] [PathEstimator::CalcHash][Init] heightMapChecksum=f00adc37
+[t=00:00:04.770220][f=-000001] [Path] [PathEstimator::CalcHash][Init] typeMapChecksum=c171dc06
+[t=00:00:04.770222][f=-000001] [Path] [PathEstimator::CalcHash][Init] moveDefChecksum=e021988f
+[t=00:00:04.770225][f=-000001] [Path] [PathEstimator::CalcHash][Init] blockMapChecksum=29a
+[t=00:00:04.770227][f=-000001] [Path] [PathEstimator::CalcHash][Init] estimatorHashCode=919e53e3
+[t=00:00:04.942391][f=-000001] [Path] [PathEstimator::CalcHash][Init] BLOCK_SIZE=32
+[t=00:00:04.942414][f=-000001] [Path] [PathEstimator::CalcHash][Init] PATHESTIMATOR_VERSION=109
+[t=00:00:04.942419][f=-000001] [Path] [PathEstimator::CalcHash][Init] heightMapChecksum=f00adc37
+[t=00:00:04.942423][f=-000001] [Path] [PathEstimator::CalcHash][Init] typeMapChecksum=c171dc06
+[t=00:00:04.942426][f=-000001] [Path] [PathEstimator::CalcHash][Init] moveDefChecksum=e021988f
+[t=00:00:04.942430][f=-000001] [Path] [PathEstimator::CalcHash][Init] blockMapChecksum=29a
+[t=00:00:04.942434][f=-000001] [Path] [PathEstimator::CalcHash][Init] estimatorHashCode=919e53f3
+[t=00:00:04.942438][f=-000001] [Path] TK CPathManager::Finalize PathFinder 0x0x7fdff94e2800 has BLOCKSIZE 1
+[t=00:00:05.182132][f=-000001] [Path] [PathEstimator::CalcHash][Init] BLOCK_SIZE=16
+[t=00:00:05.182146][f=-000001] [Path] [PathEstimator::CalcHash][Init] PATHESTIMATOR_VERSION=109
+[t=00:00:05.182150][f=-000001] [Path] [PathEstimator::CalcHash][Init] heightMapChecksum=f00adc37
+[t=00:00:05.182152][f=-000001] [Path] [PathEstimator::CalcHash][Init] typeMapChecksum=c171dc06
+[t=00:00:05.182155][f=-000001] [Path] [PathEstimator::CalcHash][Init] moveDefChecksum=e021988f
+[t=00:00:05.182158][f=-000001] [Path] [PathEstimator::CalcHash][Init] blockMapChecksum=29a
+[t=00:00:05.182160][f=-000001] [Path] [PathEstimator::CalcHash][Init] estimatorHashCode=919e53e3
+[t=00:00:05.345203][f=-000001] [Path] [PathEstimator::CalcHash][Init] BLOCK_SIZE=32
+[t=00:00:05.345230][f=-000001] [Path] [PathEstimator::CalcHash][Init] PATHESTIMATOR_VERSION=109
+[t=00:00:05.345237][f=-000001] [Path] [PathEstimator::CalcHash][Init] heightMapChecksum=f00adc37
+[t=00:00:05.345241][f=-000001] [Path] [PathEstimator::CalcHash][Init] typeMapChecksum=c171dc06
+[t=00:00:05.345244][f=-000001] [Path] [PathEstimator::CalcHash][Init] moveDefChecksum=e021988f
+[t=00:00:05.345248][f=-000001] [Path] [PathEstimator::CalcHash][Init] blockMapChecksum=29a
+[t=00:00:05.345250][f=-000001] [Path] [PathEstimator::CalcHash][Init] estimatorHashCode=919e53f3
+[t=00:00:05.345255][f=-000001] [Path] TK CPathManager::Finalize PathFinder 0x0x7fdff96a29d0 has BLOCKSIZE 1
+[t=00:00:05.585102][f=-000001] [Path] [PathEstimator::CalcHash][Init] BLOCK_SIZE=16
+[t=00:00:05.585129][f=-000001] [Path] [PathEstimator::CalcHash][Init] PATHESTIMATOR_VERSION=109
+[t=00:00:05.585135][f=-000001] [Path] [PathEstimator::CalcHash][Init] heightMapChecksum=f00adc37
+[t=00:00:05.585139][f=-000001] [Path] [PathEstimator::CalcHash][Init] typeMapChecksum=c171dc06
+[t=00:00:05.585143][f=-000001] [Path] [PathEstimator::CalcHash][Init] moveDefChecksum=e021988f
+[t=00:00:05.585147][f=-000001] [Path] [PathEstimator::CalcHash][Init] blockMapChecksum=29a
+[t=00:00:05.585152][f=-000001] [Path] [PathEstimator::CalcHash][Init] estimatorHashCode=919e53e3
+[t=00:00:05.748024][f=-000001] [Path] [PathEstimator::CalcHash][Init] BLOCK_SIZE=32
+[t=00:00:05.748036][f=-000001] [Path] [PathEstimator::CalcHash][Init] PATHESTIMATOR_VERSION=109
+[t=00:00:05.748052][f=-000001] [Path] [PathEstimator::CalcHash][Init] heightMapChecksum=f00adc37
+[t=00:00:05.748055][f=-000001] [Path] [PathEstimator::CalcHash][Init] typeMapChecksum=c171dc06
+[t=00:00:05.748057][f=-000001] [Path] [PathEstimator::CalcHash][Init] moveDefChecksum=e021988f
+[t=00:00:05.748060][f=-000001] [Path] [PathEstimator::CalcHash][Init] blockMapChecksum=29a
+[t=00:00:05.748072][f=-000001] [Path] [PathEstimator::CalcHash][Init] estimatorHashCode=919e53f3
+[t=00:00:05.748077][f=-000001] [Path] TK CPathManager::Finalize PathFinder 0x0x7fdff9862ba0 has BLOCKSIZE 1
+[t=00:00:06.005020][f=-000001] [Path] [PathEstimator::CalcHash][Init] BLOCK_SIZE=16
+[t=00:00:06.005035][f=-000001] [Path] [PathEstimator::CalcHash][Init] PATHESTIMATOR_VERSION=109
+[t=00:00:06.005039][f=-000001] [Path] [PathEstimator::CalcHash][Init] heightMapChecksum=f00adc37
+[t=00:00:06.005042][f=-000001] [Path] [PathEstimator::CalcHash][Init] typeMapChecksum=c171dc06
+[t=00:00:06.005045][f=-000001] [Path] [PathEstimator::CalcHash][Init] moveDefChecksum=e021988f
+[t=00:00:06.005048][f=-000001] [Path] [PathEstimator::CalcHash][Init] blockMapChecksum=29a
+[t=00:00:06.005051][f=-000001] [Path] [PathEstimator::CalcHash][Init] estimatorHashCode=919e53e3
+[t=00:00:06.167842][f=-000001] [Path] [PathEstimator::CalcHash][Init] BLOCK_SIZE=32
+[t=00:00:06.167855][f=-000001] [Path] [PathEstimator::CalcHash][Init] PATHESTIMATOR_VERSION=109
+[t=00:00:06.167859][f=-000001] [Path] [PathEstimator::CalcHash][Init] heightMapChecksum=f00adc37
+[t=00:00:06.167861][f=-000001] [Path] [PathEstimator::CalcHash][Init] typeMapChecksum=c171dc06
+[t=00:00:06.167864][f=-000001] [Path] [PathEstimator::CalcHash][Init] moveDefChecksum=e021988f
+[t=00:00:06.167867][f=-000001] [Path] [PathEstimator::CalcHash][Init] blockMapChecksum=29a
+[t=00:00:06.167869][f=-000001] [Path] [PathEstimator::CalcHash][Init] estimatorHashCode=919e53f3
+[t=00:00:06.167872][f=-000001] [Path] TK CPathManager::Finalize PathFinder 0x0x7fdff9a22d70 has BLOCKSIZE 1
+[t=00:00:06.420699][f=-000001] [Path] [PathEstimator::CalcHash][Init] BLOCK_SIZE=16
+[t=00:00:06.420712][f=-000001] [Path] [PathEstimator::CalcHash][Init] PATHESTIMATOR_VERSION=109
+[t=00:00:06.420716][f=-000001] [Path] [PathEstimator::CalcHash][Init] heightMapChecksum=f00adc37
+[t=00:00:06.420719][f=-000001] [Path] [PathEstimator::CalcHash][Init] typeMapChecksum=c171dc06
+[t=00:00:06.420722][f=-000001] [Path] [PathEstimator::CalcHash][Init] moveDefChecksum=e021988f
+[t=00:00:06.420724][f=-000001] [Path] [PathEstimator::CalcHash][Init] blockMapChecksum=29a
+[t=00:00:06.420727][f=-000001] [Path] [PathEstimator::CalcHash][Init] estimatorHashCode=919e53e3
+[t=00:00:06.585101][f=-000001] [Path] [PathEstimator::CalcHash][Init] BLOCK_SIZE=32
+[t=00:00:06.585123][f=-000001] [Path] [PathEstimator::CalcHash][Init] PATHESTIMATOR_VERSION=109
+[t=00:00:06.585127][f=-000001] [Path] [PathEstimator::CalcHash][Init] heightMapChecksum=f00adc37
+[t=00:00:06.585130][f=-000001] [Path] [PathEstimator::CalcHash][Init] typeMapChecksum=c171dc06
+[t=00:00:06.585133][f=-000001] [Path] [PathEstimator::CalcHash][Init] moveDefChecksum=e021988f
+[t=00:00:06.585136][f=-000001] [Path] [PathEstimator::CalcHash][Init] blockMapChecksum=29a
+[t=00:00:06.585138][f=-000001] [Path] [PathEstimator::CalcHash][Init] estimatorHashCode=919e53f3
+[t=00:00:06.585143][f=-000001] [Path] TK CPathManager::Finalize PathFinder 0x0x7fdff9be2f40 has BLOCKSIZE 1
+[t=00:00:06.835638][f=-000001] [Path] [PathEstimator::CalcHash][Init] BLOCK_SIZE=16
+[t=00:00:06.835660][f=-000001] [Path] [PathEstimator::CalcHash][Init] PATHESTIMATOR_VERSION=109
+[t=00:00:06.835664][f=-000001] [Path] [PathEstimator::CalcHash][Init] heightMapChecksum=f00adc37
+[t=00:00:06.835667][f=-000001] [Path] [PathEstimator::CalcHash][Init] typeMapChecksum=c171dc06
+[t=00:00:06.835670][f=-000001] [Path] [PathEstimator::CalcHash][Init] moveDefChecksum=e021988f
+[t=00:00:06.835672][f=-000001] [Path] [PathEstimator::CalcHash][Init] blockMapChecksum=29a
+[t=00:00:06.835674][f=-000001] [Path] [PathEstimator::CalcHash][Init] estimatorHashCode=919e53e3
+[t=00:00:06.999995][f=-000001] [Path] [PathEstimator::CalcHash][Init] BLOCK_SIZE=32
+[t=00:00:07.000010][f=-000001] [Path] [PathEstimator::CalcHash][Init] PATHESTIMATOR_VERSION=109
+[t=00:00:07.000014][f=-000001] [Path] [PathEstimator::CalcHash][Init] heightMapChecksum=f00adc37
+[t=00:00:07.000019][f=-000001] [Path] [PathEstimator::CalcHash][Init] typeMapChecksum=c171dc06
+[t=00:00:07.000040][f=-000001] [Path] [PathEstimator::CalcHash][Init] moveDefChecksum=e021988f
+[t=00:00:07.000044][f=-000001] [Path] [PathEstimator::CalcHash][Init] blockMapChecksum=29a
+[t=00:00:07.000047][f=-000001] [Path] [PathEstimator::CalcHash][Init] estimatorHashCode=919e53f3
+[t=00:00:07.000052][f=-000001] [Path] TK CPathManager::Finalize PathFinder 0x0x7fdff9da3110 has BLOCKSIZE 1
+[t=00:00:07.074238][f=-000001] [Path] [PathingState::CalcHash][Init] BLOCK_SIZE=16
+[t=00:00:07.074251][f=-000001] [Path] [PathingState::CalcHash][Init] PATHESTIMATOR_VERSION=109
+[t=00:00:07.074255][f=-000001] [Path] [PathingState::CalcHash][Init] heightMapChecksum=f00adc37
+[t=00:00:07.074258][f=-000001] [Path] [PathingState::CalcHash][Init] typeMapChecksum=c171dc06
+[t=00:00:07.074260][f=-000001] [Path] [PathingState::CalcHash][Init] moveDefChecksum=e021988f
+[t=00:00:07.074263][f=-000001] [Path] [PathingState::CalcHash][Init] estimatorHashCode=919e5149
+[t=00:00:07.074367][f=-000001] [Path] [PathEstimator::ReadFile] hash=919e5149 file="cache/paths/BlankTest.pe-919e5149.zip" (exists=0)
+[t=00:00:07.074377][f=-000001] [LoadScreen::SetLoadMessage] text="[InitEstimator] creating PE16 cache with 6 PF threads"
+[t=00:00:07.075410][f=-000001] [LoadScreen::SetLoadMessage] text="[EstimatePathCosts] precached 1364 of 65536 blocks"
+[t=00:00:07.075458][f=-000001] [LoadScreen::SetLoadMessage] text="[EstimatePathCosts] precached 5462 of 65536 blocks"
+[t=00:00:07.075508][f=-000001] [LoadScreen::SetLoadMessage] text="[EstimatePathCosts] precached 9574 of 65536 blocks"
+[t=00:00:07.075559][f=-000001] [LoadScreen::SetLoadMessage] text="[EstimatePathCosts] precached 13671 of 65536 blocks"
+[t=00:00:07.075610][f=-000001] [LoadScreen::SetLoadMessage] text="[EstimatePathCosts] precached 17785 of 65536 blocks"
+[t=00:00:07.075664][f=-000001] [LoadScreen::SetLoadMessage] text="[EstimatePathCosts] precached 21888 of 65536 blocks"
+[t=00:00:07.075715][f=-000001] [LoadScreen::SetLoadMessage] text="[EstimatePathCosts] precached 25996 of 65536 blocks"
+[t=00:00:07.075765][f=-000001] [LoadScreen::SetLoadMessage] text="[EstimatePathCosts] precached 30096 of 65536 blocks"
+[t=00:00:07.075816][f=-000001] [LoadScreen::SetLoadMessage] text="[EstimatePathCosts] precached 34200 of 65536 blocks"
+[t=00:00:07.075866][f=-000001] [LoadScreen::SetLoadMessage] text="[EstimatePathCosts] precached 38297 of 65536 blocks"
+[t=00:00:07.075916][f=-000001] [LoadScreen::SetLoadMessage] text="[EstimatePathCosts] precached 42408 of 65536 blocks"
+[t=00:00:07.075966][f=-000001] [LoadScreen::SetLoadMessage] text="[EstimatePathCosts] precached 46506 of 65536 blocks"
+[t=00:00:07.076016][f=-000001] [LoadScreen::SetLoadMessage] text="[EstimatePathCosts] precached 50606 of 65536 blocks"
+[t=00:00:07.076065][f=-000001] [LoadScreen::SetLoadMessage] text="[EstimatePathCosts] precached 54707 of 65536 blocks"
+[t=00:00:07.076116][f=-000001] [LoadScreen::SetLoadMessage] text="[EstimatePathCosts] precached 58805 of 65536 blocks"
+[t=00:00:07.076168][f=-000001] [LoadScreen::SetLoadMessage] text="[EstimatePathCosts] precached 62914 of 65536 blocks"
+[t=00:00:07.076203][f=-000001] [LoadScreen::SetLoadMessage] text="[InitEstimator] writing PE16 cache-file pe-919e5149"
+[t=00:00:07.076274][f=-000001] [Path] [PathEstimator::WriteFile] hash=919e5149 file="cache/paths/BlankTest.pe-919e5149.zip" (exists=0)
+[t=00:00:07.076395][f=-000001] [~CBufferedArchive][name=/tmp/opencode/recoil-smoke-hrjm2nqo/write-dir/cache/paths/BlankTest.pe-919e5149.zip] 0 bytes cached in 0 files, 0 bytes cached in 0 files
+[t=00:00:07.076400][f=-000001] [LoadScreen::SetLoadMessage] text="[InitEstimator] written PE16 cache-file pe-919e5149"
+[t=00:00:07.076439][f=-000001] Path cache (256, 256) initialized.
+[t=00:00:07.076447][f=-000001] Path cache (256, 256) initialized.
+[t=00:00:07.150229][f=-000001] [Path] [PathingState::CalcHash][Init] BLOCK_SIZE=32
+[t=00:00:07.150241][f=-000001] [Path] [PathingState::CalcHash][Init] PATHESTIMATOR_VERSION=109
+[t=00:00:07.150244][f=-000001] [Path] [PathingState::CalcHash][Init] heightMapChecksum=f00adc37
+[t=00:00:07.150247][f=-000001] [Path] [PathingState::CalcHash][Init] typeMapChecksum=c171dc06
+[t=00:00:07.150250][f=-000001] [Path] [PathingState::CalcHash][Init] moveDefChecksum=e021988f
+[t=00:00:07.150252][f=-000001] [Path] [PathingState::CalcHash][Init] estimatorHashCode=919e5159
+[t=00:00:07.150310][f=-000001] [Path] [PathEstimator::ReadFile] hash=919e5159 file="cache/paths/BlankTest.pe2-919e5159.zip" (exists=0)
+[t=00:00:07.150322][f=-000001] [LoadScreen::SetLoadMessage] text="[InitEstimator] creating PE32 cache with 6 PF threads"
+[t=00:00:07.150943][f=-000001] [LoadScreen::SetLoadMessage] text="[EstimatePathCosts] precached 867 of 16384 blocks"
+[t=00:00:07.150977][f=-000001] [LoadScreen::SetLoadMessage] text="[EstimatePathCosts] precached 1896 of 16384 blocks"
+[t=00:00:07.151011][f=-000001] [LoadScreen::SetLoadMessage] text="[EstimatePathCosts] precached 2921 of 16384 blocks"
+[t=00:00:07.151074][f=-000001] [LoadScreen::SetLoadMessage] text="[EstimatePathCosts] precached 4781 of 16384 blocks"
+[t=00:00:07.151108][f=-000001] [LoadScreen::SetLoadMessage] text="[EstimatePathCosts] precached 5806 of 16384 blocks"
+[t=00:00:07.151142][f=-000001] [LoadScreen::SetLoadMessage] text="[EstimatePathCosts] precached 6833 of 16384 blocks"
+[t=00:00:07.151222][f=-000001] [LoadScreen::SetLoadMessage] text="[EstimatePathCosts] precached 8941 of 16384 blocks"
+[t=00:00:07.151260][f=-000001] [LoadScreen::SetLoadMessage] text="[EstimatePathCosts] precached 9968 of 16384 blocks"
+[t=00:00:07.151301][f=-000001] [LoadScreen::SetLoadMessage] text="[EstimatePathCosts] precached 10994 of 16384 blocks"
+[t=00:00:07.151342][f=-000001] [LoadScreen::SetLoadMessage] text="[EstimatePathCosts] precached 12018 of 16384 blocks"
+[t=00:00:07.151384][f=-000001] [LoadScreen::SetLoadMessage] text="[EstimatePathCosts] precached 13045 of 16384 blocks"
+[t=00:00:07.151418][f=-000001] [LoadScreen::SetLoadMessage] text="[EstimatePathCosts] precached 14077 of 16384 blocks"
+[t=00:00:07.151452][f=-000001] [LoadScreen::SetLoadMessage] text="[EstimatePathCosts] precached 15106 of 16384 blocks"
+[t=00:00:07.151488][f=-000001] [LoadScreen::SetLoadMessage] text="[EstimatePathCosts] precached 16133 of 16384 blocks"
+[t=00:00:07.151507][f=-000001] [LoadScreen::SetLoadMessage] text="[InitEstimator] writing PE32 cache-file pe2-919e5159"
+[t=00:00:07.151531][f=-000001] [Path] [PathEstimator::WriteFile] hash=919e5159 file="cache/paths/BlankTest.pe2-919e5159.zip" (exists=0)
+[t=00:00:07.151674][f=-000001] [~CBufferedArchive][name=/tmp/opencode/recoil-smoke-hrjm2nqo/write-dir/cache/paths/BlankTest.pe2-919e5159.zip] 0 bytes cached in 0 files, 0 bytes cached in 0 files
+[t=00:00:07.151679][f=-000001] [LoadScreen::SetLoadMessage] text="[InitEstimator] written PE32 cache-file pe2-919e5159"
+[t=00:00:07.151703][f=-000001] Path cache (128, 128) initialized.
+[t=00:00:07.151711][f=-000001] Path cache (128, 128) initialized.
+[t=00:00:07.151717][f=-000001] [LoadScreen::SetLoadMessage] text="[LoadFinalize] finalized PFS (2635ms, checksum 9f07c26a)"
+[t=00:00:07.151731][f=-000001] [Game::Load][6] globalQuit=0 forcedQuit=0
+[t=00:00:07.151734][f=-000001] [Game::LoadLua] Lua developer mode disabled
+[t=00:00:07.151737][f=-000001] [LoadScreen::SetLoadMessage] text="Loading LuaRules"
+[t=00:00:07.274805][f=-000001] [CAS::GASCB] Archive file="blanktest.sva" cs="00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+[t=00:00:07.274841][f=-000001] [CAS::GASCB] Archive file="maphelper.sdz" cs="6ecfd8e47b2c0bde27517e92bd171d1d036e0482cbfc929a1925b5239e4d5947ed335df18ba4775b16843a9affe42b5fcd2aad9957bacb63a48ae005c799524e"
+[t=00:00:07.274906][f=-000001] [CAS::GASCB] Archive file="runtime-smoke-game.sdd" cs="1264cff95e48b66fc96281e8265cc10bd797f69ff12511563b8e57f97e8f96d22e65f8c540d67cd84353ce3892397c0e2dde0d6dbb0b46c12223239eb067f098"
+[t=00:00:07.274916][f=-000001] [CAS::GASCB] Archive file="springcontent.sdz" cs="334e0eefb3e3e83a288ee635c89a23c068f7a42be288fc38b729e5b126be53c52561c43899a9cce521f202466bd7a34b3e4001a3346be2240fd717346e0d3fbd"
+[t=00:00:07.274927][f=-000001] [CAS::GASCB] Archive file="bitmaps.sdz" cs="13e1d0e6c3383afef7cda84eff1342271b1c82d13c66b376918ee61a25f77d5c662f6160ec74a121d59dbd8f29d9f10a00ab316cd1b3204a8be2c958c84a38eb"
+[t=00:00:07.274936][f=-000001] [CAS::GASCB] Archive file="cursors.sdz" cs="f97ffe671edbf35658b34557f6f3bcdaf450da384f3f9463dc2b52f4d02a6ea71d6622764d844ca167dd02c71d2a3df52d57cab595da0b584e180ab1bd9929f6"
+[t=00:00:07.277512][f=-000001] [~ScopedOnceTimer][creg::AutoRegisterCFunctions(LuaRules)] 2ms
+[t=00:00:07.281074][f=-000001] [07-animated-unit], gadget initialized; chat action: /spawnbeacon
+[t=00:00:07.281169][f=-000001] Loaded SYNCED gadget:  Animated Beacon Demo  <animated_demo.lua>
+[t=00:00:07.281463][f=-000001] Loaded SYNCED gadget:  Lua unit script framework  <unit_script.lua>
+[t=00:00:07.378038][f=-000001] [CAS::GASCB] Archive file="blanktest.sva" cs="00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+[t=00:00:07.378078][f=-000001] [CAS::GASCB] Archive file="maphelper.sdz" cs="6ecfd8e47b2c0bde27517e92bd171d1d036e0482cbfc929a1925b5239e4d5947ed335df18ba4775b16843a9affe42b5fcd2aad9957bacb63a48ae005c799524e"
+[t=00:00:07.378142][f=-000001] [CAS::GASCB] Archive file="runtime-smoke-game.sdd" cs="1264cff95e48b66fc96281e8265cc10bd797f69ff12511563b8e57f97e8f96d22e65f8c540d67cd84353ce3892397c0e2dde0d6dbb0b46c12223239eb067f098"
+[t=00:00:07.378153][f=-000001] [CAS::GASCB] Archive file="springcontent.sdz" cs="334e0eefb3e3e83a288ee635c89a23c068f7a42be288fc38b729e5b126be53c52561c43899a9cce521f202466bd7a34b3e4001a3346be2240fd717346e0d3fbd"
+[t=00:00:07.378164][f=-000001] [CAS::GASCB] Archive file="bitmaps.sdz" cs="13e1d0e6c3383afef7cda84eff1342271b1c82d13c66b376918ee61a25f77d5c662f6160ec74a121d59dbd8f29d9f10a00ab316cd1b3204a8be2c958c84a38eb"
+[t=00:00:07.378173][f=-000001] [CAS::GASCB] Archive file="cursors.sdz" cs="f97ffe671edbf35658b34557f6f3bcdaf450da384f3f9463dc2b52f4d02a6ea71d6622764d844ca167dd02c71d2a3df52d57cab595da0b584e180ab1bd9929f6"
+[t=00:00:07.381954][f=-000001] [LoadScreen::SetLoadMessage] text="Loading LuaGaia"
+[t=00:00:07.382025][f=-000001] [LoadScreen::SetLoadMessage] text="Loading LuaUI"
+[t=00:00:07.382105][f=-000001] LuaUI Entry Point: "LuaUI/main.lua"
+[t=00:00:07.382109][f=-000001] LuaSocket Support: enabled
+[t=00:00:07.479677][f=-000001] [CAS::GASCB] Archive file="blanktest.sva" cs="00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+[t=00:00:07.479715][f=-000001] [CAS::GASCB] Archive file="maphelper.sdz" cs="6ecfd8e47b2c0bde27517e92bd171d1d036e0482cbfc929a1925b5239e4d5947ed335df18ba4775b16843a9affe42b5fcd2aad9957bacb63a48ae005c799524e"
+[t=00:00:07.479768][f=-000001] [CAS::GASCB] Archive file="runtime-smoke-game.sdd" cs="1264cff95e48b66fc96281e8265cc10bd797f69ff12511563b8e57f97e8f96d22e65f8c540d67cd84353ce3892397c0e2dde0d6dbb0b46c12223239eb067f098"
+[t=00:00:07.479778][f=-000001] [CAS::GASCB] Archive file="springcontent.sdz" cs="334e0eefb3e3e83a288ee635c89a23c068f7a42be288fc38b729e5b126be53c52561c43899a9cce521f202466bd7a34b3e4001a3346be2240fd717346e0d3fbd"
+[t=00:00:07.479789][f=-000001] [CAS::GASCB] Archive file="bitmaps.sdz" cs="13e1d0e6c3383afef7cda84eff1342271b1c82d13c66b376918ee61a25f77d5c662f6160ec74a121d59dbd8f29d9f10a00ab316cd1b3204a8be2c958c84a38eb"
+[t=00:00:07.479798][f=-000001] [CAS::GASCB] Archive file="cursors.sdz" cs="f97ffe671edbf35658b34557f6f3bcdaf450da384f3f9463dc2b52f4d02a6ea71d6622764d844ca167dd02c71d2a3df52d57cab595da0b584e180ab1bd9929f6"
+[t=00:00:07.479886][f=-000001] [RmlGui::InitializeLua] Initializing RmlUi Lua Bindings
+[t=00:00:07.484393][f=-000001] [LuaUI] Error: Failed to load: BlockUserWidgets.lua  ([LuaVFS::Include(synced=false)][loadvfs] file=LuaUI/SystemWidgets/BlockUserWidgets.lua status=-1 cenv=true vfsmode=rMmeb File not seen by VFS (missing or in different VFS mode))
+[t=00:00:07.484475][f=-000001] [LuaUI] Searching for new Widgets
+[t=00:00:07.484480][f=-000001] [LuaUI] Scanning: LuaUI/Addons/
+[t=00:00:07.484505][f=-000001] [LuaUI] Scanning: LuaUI/Widgets/
+[t=00:00:07.484529][f=-000001] [LuaUI] Scanning: LuaUI/SystemAddons/
+[t=00:00:07.484550][f=-000001] [LuaUI] Scanning: LuaUI/SystemWidgets/
+[t=00:00:07.484568][f=-000001] [LuaUI] Scanning: LuaUI/chili/
+[t=00:00:07.484829][f=-000001] [LuaUI] Loading widgets   <>=vfs  **=raw  ()=unknown
+[t=00:00:07.485083][f=-000001] [LuaUI] Loading widget:      Animated Unit HUD      <animated_hud.lua>
+[t=00:00:07.485478][f=-000001] [07-animated-unit] HUD widget initialized
+[t=00:00:07.485741][f=-000001] [LuaUI] LuaUI v1.0 (Lua 5.1 with Recoil-specific changes)
+[t=00:00:07.486429][f=-000001] [Game::Load][7] globalQuit=0 forcedQuit=0
+[t=00:00:07.493949][f=-000001] [Game::Load][8] globalQuit=0 forcedQuit=0
+[t=00:00:07.494576][f=-000001] [LuaMemPool::LogStats][handle=LuaIntro (unsynced)] index=1 numAllocs{int+, int-, ext, int_p}={13021, 0, 755, 94.5} allocedSize{int+, int-, ext}={1041713, 0, 1219512}, avgAllocTime{int+, int-, ext}={0.0000, 0.0000, 0.0000}, cumAllocTime={int+, int-, ext}={0, 0, 0}
+[t=00:00:07.700583][f=-000001] GameID: 9bda256bd90cba5b17052066d7e8c66a
+[t=00:00:07.700596][f=-000001] Connection attempt from TestPlayer
+[t=00:00:07.700599][f=-000001]  -> Version: 2026.11.11 [Linux 64-bit (native)]
+[t=00:00:07.700602][f=-000001]  -> Connection established (given id 0)
+[t=00:00:07.700610][f=-000001] [Game::ClientReadNet][LOGMSG] sender="TestPlayer" string="[PreGame::GameDataReceived][map-checksums]
+	server=6ecfd8e47b2c0bde27517e92bd171d1d036e0482cbfc929a1925b5239e4d5947ed335df18ba4775b16843a9affe42b5fcd2aad9957bacb63a48ae005c799524e
+	client=6ecfd8e47b2c0bde27517e92bd171d1d036e0482cbfc929a1925b5239e4d5947ed335df18ba4775b16843a9affe42b5fcd2aad9957bacb63a48ae005c799524e"
+[t=00:00:07.700614][f=-000001] [Game::ClientReadNet][LOGMSG] sender="TestPlayer" string="[PreGame::GameDataReceived][mod-checksums]
+	server=cbb4ef97304897fd4e928ac4e7261c36502c0a5d60f4ca7bc10206a6adecd6ec704d7feb788f5dbdd0e17336cd1d13ba3e62f717cb098ff7e80ef743abb9de38
+	client=cbb4ef97304897fd4e928ac4e7261c36502c0a5d60f4ca7bc10206a6adecd6ec704d7feb788f5dbdd0e17336cd1d13ba3e62f717cb098ff7e80ef743abb9de38"
+[t=00:00:07.700617][f=-000001] [Game::ClientReadNet][LOGMSG] sender="TestPlayer" string="[PE::CalcChecksum][BLK_SIZE=16][SHA_DATA=cf83e1357eefb8bdf1542850d66d8007d620e4050b5715dc83f4a921d36ce9ce47d0d13c5d85f2b0ff8318d2877eec2f63b931bd47417a81a538327af927da3e]"
+[t=00:00:07.700620][f=-000001] [Game::ClientReadNet][LOGMSG] sender="TestPlayer" string="[PE::CalcChecksum][BLK_SIZE=32][SHA_DATA=cf83e1357eefb8bdf1542850d66d8007d620e4050b5715dc83f4a921d36ce9ce47d0d13c5d85f2b0ff8318d2877eec2f63b931bd47417a81a538327af927da3e]"
+[t=00:00:07.700623][f=-000001] [Game::ClientReadNet][LOGMSG] sender="TestPlayer" string="[Game::Load][lua{Rules,Gaia}={0x7fe135477000,(nil)}][locale="C"]"
+[t=00:00:07.700626][f=-000001] Player TestPlayer finished loading and is now ingame
+﻿[t=00:00:00.000503] Detected AMD CPU.
+[t=00:00:00.000504] Found logical processors (mask 0x00000fff) using L3 cache (sized 16KB) 
+[t=00:00:00.000504] Run: thread affinity fff
+[t=00:00:00.000504] [DataDirLocater::FindWriteableDataDir] using writeable data-directory "/tmp/opencode/recoil-smoke-hrjm2nqo/write-dir/"
+[t=00:00:00.000505] Using writeable configuration source: "/tmp/opencode/recoil-smoke-hrjm2nqo/springsettings.cfg"
+[t=00:00:00.000505] LogOutput initialized. Logging to /tmp/opencode/recoil-smoke-hrjm2nqo/write-dir/infolog.txt
+[t=00:00:00.000528] ============== <Log Sections ([A]vailable, [E]nabled)> ==============
+[t=00:00:00.000531]   
+    [A] ArchiveScanner
+    [A] AutohostInterface
+    [A] BumpWater
+    [A] CSMFGroundTextures
+    [A] CrashHandler
+    [A] CregSerializer
+    [A] DynWater
+    [A] Font
+    [A] GameServer
+    [A] GroundMoveType
+    [A] KeyBindings
+    [A] LuaSocket
+    [A] Model
+    [A] Net
+    [A] Path
+    [A] Piece
+    [A] RoamMeshDrawer
+    [A] Shader
+    [A] SkyBox
+    [A] Sound
+    [A] Texture
+    [A] VFS
+    [E] Sound (Notice)
+    [E] VFS (Info)
+[t=00:00:00.000534]   
+[t=00:00:00.000539]   Enable or disable log sections using the LogSections configuration key
+[t=00:00:00.000541]   or the SPRING_LOG_SECTIONS environment variable (both comma separated).
+[t=00:00:00.000543]   Use "none" to disable the default log sections.
+[t=00:00:00.000545] ============== </Log Sections> ==============
+[t=00:00:00.000547] ============== <User Config> ==============
+[t=00:00:00.000564] ============== </User Config> ==============
+[t=00:00:00.000567] ============== <User System> ==============
+[t=00:00:00.000569]   Spring Engine Version: 2026.11.11 (Headless)
+[t=00:00:00.000571]       Build Environment: gcc libstdc++ version 20230711
+[t=00:00:00.000573]        Compiler Version: gcc-13.1.0
+[t=00:00:00.000578]        Operating System: Linux 7.2.13-200.fc44.x86_64 #1 SMP PREEMPT_DYNAMIC Mon Oct 26 18:54:52 UTC 2026 (x86_64)
+[t=00:00:00.000644]         Hardware Config: AMD Ryzen 5 5600G with Radeon Graphics; 23810MB RAM
+[t=00:00:00.000647]        Binary Word Size: 64-bit (native)
+[t=00:00:00.000650]           Process Clock: std::chrono::high_resolution_clock
+[t=00:00:00.000660]      Physical CPU Cores: 6
+[t=00:00:00.000663]       Logical CPU Cores: 12
+[t=00:00:00.000664] ============== </User System> ==============
+[t=00:00:00.000668] Run: thread affinity fff
+[t=00:00:00.000672] [CrashHandler] Core dumps enabled, not installing signal handler
+[t=00:00:00.000674] [CrashHandler] see /proc/sys/kernel/core_pattern where it gets written
+[t=00:00:00.000677] [good_fpu_init][STREFLOP_SSE]
+[t=00:00:00.000679] 	SSE 1.0 : 1,  SSE 2.0 : 1
+[t=00:00:00.000681] 	SSE 3.0 : 1, SSSE 3.0 : 1
+[t=00:00:00.000683] 	SSE 4.1 : 1,  SSE 4.2 : 1
+[t=00:00:00.000685] 	SSE 4.0A: 1,  SSE 5.0A: 0
+[t=00:00:00.061127] [WatchDog::Install] installed (hang-timeout: 60s)
+[t=00:00:00.061138] [WatchDog::RegisterThread] registering controls for thread [main]
+[t=00:00:00.061151] [GL::CheckAvailableVideoModes] desktop={640x480x24bpp@100Hz} current={640x480x24bpp@100Hz}
+[t=00:00:00.061165] [GR::CreateSDLWindow] using 0x anti-aliasing and 24-bit depth-buffer (PF="") for main window
+[t=00:00:00.061173] [GR::SetWindowAttributes][1] cfgFullScreen=0 numDisplays=0 winPos=<0,32> newRes=<8,8>
+[t=00:00:00.061175] [GR::SetWindowAttributes][2] cfgFullScreen=0 numDisplays=0 winPos=<0,32> newRes=<400,400>
+[t=00:00:00.061191] [GR::LogVersionInfo]
+[t=00:00:00.061194] 	SDL version : 0.0.0 (linked) / 2.0.8 (compiled)
+[t=00:00:00.061196] 	GL version  : 
+[t=00:00:00.061198] 	GL vendor   : 
+[t=00:00:00.061200] 	GL renderer : 
+[t=00:00:00.061202] 	GLSL version: 
+[t=00:00:00.061204] 	GLAD version: headless stub
+[t=00:00:00.061206] 	GPU memory  : unknown
+[t=00:00:00.061208] 	SDL swap-int: 0
+[t=00:00:00.061210] 	SDL driver  : headless stub
+[t=00:00:00.061213] 	
+[t=00:00:00.061215] 	Initialized OpenGL Context: 0.0 (Compat)
+[t=00:00:00.061217] 	GLSL shader support       : 1
+[t=00:00:00.061219] 	GL4 support               : 0
+[t=00:00:00.061221] 	FBO extension support     : 0
+[t=00:00:00.061223] 	NVX GPU mem-info support  : 0
+[t=00:00:00.061239] 	ATI GPU mem-info support  : 0
+[t=00:00:00.061242] 	Texture clamping to edge  : 0
+[t=00:00:00.061244] 	S3TC/DXT1 texture support : 0/0
+[t=00:00:00.061246] 	texture query-LOD support : 0 (0)
+[t=00:00:00.061248] 	MSAA frame-buffer support : 0 (0)
+[t=00:00:00.061250] 	Z-buffer depth            : 16 (-)
+[t=00:00:00.061252] 	primitive-restart support : 0 (0)
+[t=00:00:00.061254] 	clip-space control support: 0 (0)
+[t=00:00:00.061257] 	seamless cube-map support : 0 (0)
+[t=00:00:00.061259] 	frag-depth layout support : 0 (0)
+[t=00:00:00.061261] 	persistent maps support   : 0 (0)
+[t=00:00:00.061263] 	explicit attribs location : 0 (0)
+[t=00:00:00.061266] 	multi draw indirect       : 0 (-)
+[t=00:00:00.061268] 	array textures            : 0 (-)
+[t=00:00:00.061270] 	buffer copy support       : 0 (-)
+[t=00:00:00.061272] 	indirect draw             : 0 (-)
+[t=00:00:00.061274] 	base instance             : 0 (-)
+[t=00:00:00.061276] 	
+[t=00:00:00.061278] 	max. FBO samples              : 1
+[t=00:00:00.061280] 	max. texture slots            : 2
+[t=00:00:00.061282] 	max. FS/program texture slots : 8/8
+[t=00:00:00.061284] 	max. texture size             : 2048
+[t=00:00:00.061287] 	max. texture anisotropy level : 0.000000
+[t=00:00:00.061289] 	max. vec4 varyings/attributes : 0/0
+[t=00:00:00.061291] 	max. draw-buffers             : 0
+[t=00:00:00.061293] 	max. rec. indices/vertices    : 0/0
+[t=00:00:00.061295] 	max. uniform buffer-bindings  : 0
+[t=00:00:00.061297] 	max. uniform block-size       : 0KB
+[t=00:00:00.061299] 	max. storage buffer-bindings  : 0
+[t=00:00:00.061301] 	max. storage block-size       : 0MB
+[t=00:00:00.061303] 	
+[t=00:00:00.061305] 	enable AMD-hacks : 0
+[t=00:00:00.061307] 	compress MIP-maps: 0
+[t=00:00:00.061320] 	Number of compressed texture formats: 0
+[t=00:00:00.061323] 	Compressed texture formats: 
+[t=00:00:00.061465] [GR::UpdateGLConfigs]
+[t=00:00:00.061479] [GR::UpdateGLGeometry][1] winSize=<1,1>
+[t=00:00:00.061486] [GR::UpdateScreenMatrices] vpx=0.000000, vpy=0.000000, vsx=8.000000, vsy=8.000000, ssx=8.000000, ssy=8.000000, screenPosX=0, screenPosY=0
+[t=00:00:00.061489] [GR::UpdateGLGeometry][2] winSize=<8,8>
+[t=00:00:00.061491] [GR::InitGLState]
+[t=00:00:00.061494] [GR::LogDisplayMode] display-mode set to 8x8x24bpp@100Hz (windowed::decorated)
+[t=00:00:00.297956] [TexMemPool::Resize] poolSize=536870912u allocSize=0u texCount=0u
+[t=00:00:00.298729] [WatchDog::RegisterThread] registering controls for thread [vfsi]
+[t=00:00:00.298968] [DataDirLocater::FindWriteableDataDir] using writeable data-directory "/tmp/opencode/recoil-smoke-hrjm2nqo/write-dir/"
+[t=00:00:00.298999] [DataDirLocater::Check] Portable Mode!
+[t=00:00:00.299023] [DataDirLocater::FilterUsableDataDirs] using read-write data directory: /tmp/opencode/recoil-smoke-hrjm2nqo/write-dir/
+[t=00:00:00.299031] [DataDirLocater::FilterUsableDataDirs] using read-only data directory: /tmp/opencode/recoil-smoke-hrjm2nqo/engine/
+[t=00:00:00.299040] [DataDirLocater::FilterUsableDataDirs] using read-only data directory: /home/sergey/.spring/
+[t=00:00:00.299231] [AS::ReadCacheData] ArchiveCache cache/ArchiveCache21.lua doesn't exist
+[t=00:00:00.299240] [AS::ReadCacheData] ArchiveCache cache/ArchiveCache20.lua doesn't exist
+[t=00:00:00.299246] [AS::ReadCacheData] ArchiveCache cache/ArchiveCache19.lua doesn't exist
+[t=00:00:00.299252] [AS::ReadCacheData] ArchiveCache cache/ArchiveCache22.lua doesn't exist
+[t=00:00:00.299274] Scanning: /tmp/opencode/recoil-smoke-hrjm2nqo/engine/base
+[t=00:00:00.299408] Scanning: /tmp/opencode/recoil-smoke-hrjm2nqo/engine/maps
+[t=00:00:00.299429] Scanning: /tmp/opencode/recoil-smoke-hrjm2nqo/engine/games
+[t=00:00:00.299481] Warning: [IsPathOnSpinningDisk] Error 'No such file or directory' getting readlink() for file '/tmp/opencode/recoil-smoke-hrjm2nqo/engine/games/runtime-smoke-game.sdd'
+[t=00:00:00.359986] [~CBufferedArchive][name=/tmp/opencode/recoil-smoke-hrjm2nqo/engine/base/spring/bitmaps.sdz] 0 bytes cached in 0 files, 0 bytes cached in 133 files
+[t=00:00:00.361409] [~CBufferedArchive][name=/tmp/opencode/recoil-smoke-hrjm2nqo/engine/base/springcontent.sdz] 0 bytes cached in 0 files, 0 bytes cached in 206 files
+[t=00:00:00.361641] [~CBufferedArchive][name=/tmp/opencode/recoil-smoke-hrjm2nqo/engine/base/maphelper.sdz] 0 bytes cached in 0 files, 0 bytes cached in 9 files
+[t=00:00:00.362452] [~CBufferedArchive][name=/tmp/opencode/recoil-smoke-hrjm2nqo/engine/base/cursors.sdz] 0 bytes cached in 0 files, 0 bytes cached in 111 files
+[t=00:00:00.362621] [~ScopedOnceTimer][CArchiveScanner::ScanAllDirs] 63ms
+[t=00:00:00.362639] [VFS] [SpringVFS::ReserveArchives<this=0x7fe0f68f0080>]
+[t=00:00:00.362669] [VFS] [SpringVFS::AddArchive<this=0x7fe0f68f0080>(arName="Spring content v1", overwrite=false)] section=2 cached=0
+[t=00:00:00.363989] [VFS] [VFSHandler::SetGlobalInstanceRaw] handler=0x7fe0f68f0080 (SpringVFS) global=(nil) (null)
+[t=00:00:00.363994] [WatchDog::DeregisterThread] deregistering controls for thread [vfsi]
+[t=00:00:00.364167] [Threading] Optimal thread count is 6
+[t=00:00:00.364183] [ThreadPool::SetThreadCount][1] wanted=6 current=1 maximum=12 (init=1)
+[t=00:00:00.365006] [ThreadPool::SetThreadCount][2] workers=5
+[t=00:00:00.365014] CPU Affinity Mask Details detected:
+[t=00:00:00.365017] -- Performance Core Mask:      0x00000fff
+[t=00:00:00.365020] -- Efficiency  Core Mask:      0x00000000
+[t=00:00:00.365022] -- Hyper Thread/SMT Low Mask:  0x0000003f
+[t=00:00:00.365024] -- Hyper Thread/SMT High Mask: 0x00000fc0
+[t=00:00:00.365026] -- Optimal Cache Mask:         0x00000fff
+[t=00:00:00.365042] [ThreadPool] Main thread affinity requested as 0x00000000
+[t=00:00:00.365064] [Threading] Worker 1 thread CPU affinity mask set: 0xfff
+[t=00:00:00.365089] [Threading] Worker 5 thread CPU affinity mask set: 0xfff
+[t=00:00:00.365126] [Threading] Worker 4 thread CPU affinity mask set: 0xfff
+[t=00:00:00.365134] [Threading] Worker 2 thread CPU affinity mask set: 0xfff
+[t=00:00:00.365131] [Threading] Worker 3 thread CPU affinity mask set: 0xfff
+[t=00:00:00.365166] [Threading] Main thread CPU affinity mask set: 0xfff
+[t=00:00:00.365984][f=-000001] [StartScript] Loading StartScript from: /tmp/opencode/recoil-smoke-hrjm2nqo/start.txt
+[t=00:00:00.366530][f=-000001] [CPreGame] using server IP localhost and port 8606
+[t=00:00:00.366537][f=-000001] [NetProto::InitLocalClient] connecting to local server
+[t=00:00:00.367371][f=-000001] [MapGen::CBlankMapGenerator] mapOpt<blank_map_x,64>
+[t=00:00:00.367379][f=-000001] [MapGen::CBlankMapGenerator] mapOpt<blank_map_y,64>
+[t=00:00:00.367383][f=-000001] [MapGen::CBlankMapGenerator] mapOpt<blank_map_height,50>
+[t=00:00:00.367387][f=-000001] [MapGen::CBlankMapGenerator] modOpt<luagaia,0>
+[t=00:00:00.367392][f=-000001] [MapGen::CBlankMapGenerator] modOpt<maxunits,500>
+[t=00:00:00.367396][f=-000001] [MapGen::CBlankMapGenerator] modOpt<luarules,1>
+[t=00:00:00.367399][f=-000001] [MapGen::CBlankMapGenerator] modOpt<ghostedbuildings,1>
+[t=00:00:00.367403][f=-000001] [MapGen::CBlankMapGenerator] modOpt<disablemapdamage,0>
+[t=00:00:00.367407][f=-000001] [MapGen::CBlankMapGenerator] modOpt<nohelperais,0>
+[t=00:00:00.474894][f=-000001] [PreGame::AddMapArchivesToVFS][server=(nil)] using map "BlankTest" (loaded=0 cached=0)
+[t=00:00:00.474932][f=-000001] [VFS] [SpringVFS::AddArchive<this=0x7fe0f68f0080>(arName="BlankTest", overwrite=false)] section=1 cached=0
+[t=00:00:00.474960][f=-000001] [VFS] [SpringVFS::AddArchive<this=0x7fe0f68f0080>(arName="Map Helper v1", overwrite=false)] section=2 cached=0
+[t=00:00:00.575172][f=-000001] [CAS::GASCB] Archive file="blanktest.sva" cs="00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+[t=00:00:00.575756][f=-000001] [~CBufferedArchive][name=/tmp/opencode/recoil-smoke-hrjm2nqo/engine/base/maphelper.sdz] 0 bytes cached in 0 files, 0 bytes cached in 9 files
+[t=00:00:00.575770][f=-000001] [CAS::GASCB] Archive file="maphelper.sdz" cs="6ecfd8e47b2c0bde27517e92bd171d1d036e0482cbfc929a1925b5239e4d5947ed335df18ba4775b16843a9affe42b5fcd2aad9957bacb63a48ae005c799524e"
+[t=00:00:00.575832][f=-000001] Warning: [IsPathOnSpinningDisk] Error 'No such file or directory' getting readlink() for file '/tmp/opencode/recoil-smoke-hrjm2nqo/engine/games/runtime-smoke-game.sdd'
+[t=00:00:00.576242][f=-000001] [CAS::GASCB] Archive file="runtime-smoke-game.sdd" cs="1264cff95e48b66fc96281e8265cc10bd797f69ff12511563b8e57f97e8f96d22e65f8c540d67cd84353ce3892397c0e2dde0d6dbb0b46c12223239eb067f098"
+[t=00:00:00.582090][f=-000001] [~CBufferedArchive][name=/tmp/opencode/recoil-smoke-hrjm2nqo/engine/base/springcontent.sdz] 0 bytes cached in 0 files, 0 bytes cached in 206 files
+[t=00:00:00.582113][f=-000001] [CAS::GASCB] Archive file="springcontent.sdz" cs="334e0eefb3e3e83a288ee635c89a23c068f7a42be288fc38b729e5b126be53c52561c43899a9cce521f202466bd7a34b3e4001a3346be2240fd717346e0d3fbd"
+[t=00:00:00.609189][f=-000001] [~CBufferedArchive][name=/tmp/opencode/recoil-smoke-hrjm2nqo/engine/base/spring/bitmaps.sdz] 0 bytes cached in 0 files, 0 bytes cached in 133 files
+[t=00:00:00.609210][f=-000001] [CAS::GASCB] Archive file="bitmaps.sdz" cs="13e1d0e6c3383afef7cda84eff1342271b1c82d13c66b376918ee61a25f77d5c662f6160ec74a121d59dbd8f29d9f10a00ab316cd1b3204a8be2c958c84a38eb"
+[t=00:00:00.611630][f=-000001] [~CBufferedArchive][name=/tmp/opencode/recoil-smoke-hrjm2nqo/engine/base/cursors.sdz] 0 bytes cached in 0 files, 0 bytes cached in 111 files
+[t=00:00:00.611641][f=-000001] [CAS::GASCB] Archive file="cursors.sdz" cs="f97ffe671edbf35658b34557f6f3bcdaf450da384f3f9463dc2b52f4d02a6ea71d6622764d844ca167dd02c71d2a3df52d57cab595da0b584e180ab1bd9929f6"
+[t=00:00:00.611792][f=-000001] [PreGame::StartServer]
+	mod-checksum=cbb4ef97304897fd4e928ac4e7261c36502c0a5d60f4ca7bc10206a6adecd6ec704d7feb788f5dbdd0e17336cd1d13ba3e62f717cb098ff7e80ef743abb9de38
+	map-checksum=6ecfd8e47b2c0bde27517e92bd171d1d036e0482cbfc929a1925b5239e4d5947ed335df18ba4775b16843a9affe42b5fcd2aad9957bacb63a48ae005c799524e
+[t=00:00:00.611797][f=-000001] [PreGame::StartServer] Game/Map archives checksum acquisition took = 245 microseconds
+[t=00:00:00.612094][f=-000001] Warning: [UDPListener::TryBindSocket] opening socket on loopback address, other users will not be able to connect!
+[t=00:00:00.612104][f=-000001] [UDPListener::TryBindSocket] binding UDP socket to IPv6-address ::1 (localhost) on port 8606
+[t=00:00:00.612109][f=-000001] [UDPListener] successfully bound socket on port 8606
+[t=00:00:00.613021][f=-000001] [GameServer] Initialize: thread affinity fff
+[t=00:00:00.613071][f=-000001] [~ScopedOnceTimer][PreGame::StartServer] 246ms
+[t=00:00:00.614466][f=-000001] [PreGame::AddMapArchivesToVFS][server=0x7fe12aac5000] using map "BlankTest" (loaded=1 cached=0)
+[t=00:00:00.614497][f=-000001] [VFS] [SpringVFS::AddArchive<this=0x7fe0f68f0080>(arName="BlankTest", overwrite=false)] section=1 cached=0
+[t=00:00:00.614507][f=-000001] [VFS] [SpringVFS::AddArchive<this=0x7fe0f68f0080>(arName="Map Helper v1", overwrite=false)] section=2 cached=0
+[t=00:00:00.614534][f=-000001] [PreGame::AddModArchivesToVFS][server=0x7fe12aac5000] using game "Animated Unit Project 0.1.0" (loaded=0 cached=0)
+[t=00:00:00.614560][f=-000001] [VFS] [SpringVFS::AddArchive<this=0x7fe0f68f0080>(arName="Animated Unit Project 0.1.0", overwrite=false)] section=0 cached=0
+[t=00:00:00.614619][f=-000001] Warning: [IsPathOnSpinningDisk] Error 'No such file or directory' getting readlink() for file '/tmp/opencode/recoil-smoke-hrjm2nqo/engine/games/runtime-smoke-game.sdd'
+[t=00:00:00.615042][f=-000001] [VFS] [SpringVFS::AddArchive<this=0x7fe0f68f0080>(arName="Spring content v1", overwrite=false)] section=2 cached=0
+[t=00:00:00.615125][f=-000001] [VFS] [SpringVFS::AddArchive<this=0x7fe0f68f0080>(arName="Spring Bitmaps", overwrite=false)] section=2 cached=0
+[t=00:00:00.616044][f=-000001] [VFS] [SpringVFS::AddArchive<this=0x7fe0f68f0080>(arName="Spring Cursors", overwrite=false)] section=2 cached=0
+[t=00:00:00.737287][f=-000001] [CAS::GASCB] Archive file="blanktest.sva" cs="00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+[t=00:00:00.737325][f=-000001] [CAS::GASCB] Archive file="maphelper.sdz" cs="6ecfd8e47b2c0bde27517e92bd171d1d036e0482cbfc929a1925b5239e4d5947ed335df18ba4775b16843a9affe42b5fcd2aad9957bacb63a48ae005c799524e"
+[t=00:00:00.737384][f=-000001] [CAS::GASCB] Archive file="runtime-smoke-game.sdd" cs="1264cff95e48b66fc96281e8265cc10bd797f69ff12511563b8e57f97e8f96d22e65f8c540d67cd84353ce3892397c0e2dde0d6dbb0b46c12223239eb067f098"
+[t=00:00:00.737395][f=-000001] [CAS::GASCB] Archive file="springcontent.sdz" cs="334e0eefb3e3e83a288ee635c89a23c068f7a42be288fc38b729e5b126be53c52561c43899a9cce521f202466bd7a34b3e4001a3346be2240fd717346e0d3fbd"
+[t=00:00:00.737406][f=-000001] [CAS::GASCB] Archive file="bitmaps.sdz" cs="13e1d0e6c3383afef7cda84eff1342271b1c82d13c66b376918ee61a25f77d5c662f6160ec74a121d59dbd8f29d9f10a00ab316cd1b3204a8be2c958c84a38eb"
+[t=00:00:00.737415][f=-000001] [CAS::GASCB] Archive file="cursors.sdz" cs="f97ffe671edbf35658b34557f6f3bcdaf450da384f3f9463dc2b52f4d02a6ea71d6622764d844ca167dd02c71d2a3df52d57cab595da0b584e180ab1bd9929f6"
+[t=00:00:00.737427][f=-000001] [~ScopedOnceTimer][PreGame::GameDataReceived] 124ms
+[t=00:00:00.737637][f=-000001] [PreGame::UpdateClientNet] received local player number 0 (team 0, allyteam 0), creating LoadScreen
+[t=00:00:00.800882][f=-000001] Deprecated: [CMapInfo::ReadAtmosphere] atmosphere.skyDir in mapinfo.lua was never used and now deprecated, use atmosphere.skyAxisAngle instead
+[t=00:00:00.961855][f=-000001] [CAS::GASCB] Archive file="blanktest.sva" cs="00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+[t=00:00:00.961899][f=-000001] [CAS::GASCB] Archive file="maphelper.sdz" cs="6ecfd8e47b2c0bde27517e92bd171d1d036e0482cbfc929a1925b5239e4d5947ed335df18ba4775b16843a9affe42b5fcd2aad9957bacb63a48ae005c799524e"
+[t=00:00:00.961968][f=-000001] [CAS::GASCB] Archive file="runtime-smoke-game.sdd" cs="1264cff95e48b66fc96281e8265cc10bd797f69ff12511563b8e57f97e8f96d22e65f8c540d67cd84353ce3892397c0e2dde0d6dbb0b46c12223239eb067f098"
+[t=00:00:00.961992][f=-000001] [CAS::GASCB] Archive file="springcontent.sdz" cs="334e0eefb3e3e83a288ee635c89a23c068f7a42be288fc38b729e5b126be53c52561c43899a9cce521f202466bd7a34b3e4001a3346be2240fd717346e0d3fbd"
+[t=00:00:00.962009][f=-000001] [CAS::GASCB] Archive file="bitmaps.sdz" cs="13e1d0e6c3383afef7cda84eff1342271b1c82d13c66b376918ee61a25f77d5c662f6160ec74a121d59dbd8f29d9f10a00ab316cd1b3204a8be2c958c84a38eb"
+[t=00:00:00.962029][f=-000001] [CAS::GASCB] Archive file="cursors.sdz" cs="f97ffe671edbf35658b34557f6f3bcdaf450da384f3f9463dc2b52f4d02a6ea71d6622764d844ca167dd02c71d2a3df52d57cab595da0b584e180ab1bd9929f6"
+[t=00:00:00.966264][f=-000001] [LuaIntro] Searching for new Widgets
+[t=00:00:00.966280][f=-000001] [LuaIntro] Scanning: LuaIntro/Addons/
+[t=00:00:00.966338][f=-000001] [LuaIntro] Scanning: LuaIntro/Widgets/
+[t=00:00:00.966369][f=-000001] [LuaIntro] Scanning: LuaIntro/SystemAddons/
+[t=00:00:00.966403][f=-000001] [LuaIntro] Scanning: LuaIntro/SystemWidgets/
+[t=00:00:00.966437][f=-000001] [LuaIntro] Scanning: LuaIntro/chili/
+[t=00:00:00.966881][f=-000001] [LuaIntro] Found new widget "SpringLogo"
+[t=00:00:00.967029][f=-000001] [LuaIntro] Found new widget "LoadTexture"
+[t=00:00:00.967154][f=-000001] [LuaIntro] Found new widget "LoadProgress"
+[t=00:00:00.967367][f=-000001] [LuaIntro] Found new widget "Main"
+[t=00:00:00.967479][f=-000001] [LuaIntro] Found new widget "Music"
+[t=00:00:00.967490][f=-000001] [LuaIntro] Loading widgets   <>=vfs  **=raw  ()=unknown
+[t=00:00:00.967701][f=-000001] [LuaIntro] Loading widget:      LoadProgress           <loadprogress.lua>
+[t=00:00:00.968486][f=-000001] [LuaIntro] Loading widget:      Main                   <main.lua>
+[t=00:00:00.968870][f=-000001] [LuaIntro] Loading widget:      Music                  <music.lua>
+[t=00:00:00.969306][f=-000001] [LuaIntro] Loading widget:      LoadTexture            <bg_texture.lua>
+[t=00:00:00.969444][f=-000001] [LuaIntro] LuaIntro v1.0 (Lua 5.1 with Recoil-specific changes)
+[t=00:00:00.969765][f=-000001] [LoadScreen::Init] single-threaded
+[t=00:00:00.969774][f=-000001] [WatchDog::RegisterThread] registering controls for thread [load]
+[t=00:00:01.029497][f=-000001] [Game::Load][1] globalQuit=0 threaded=0
+[t=00:00:01.029521][f=-000001] [LoadScreen::SetLoadMessage] text="Parsing Map Information"
+[t=00:00:01.029821][f=-000001] [LoadScreen::SetLoadMessage] text="Loading SMF"
+[t=00:00:01.230992][f=-000001] [LoadScreen::SetLoadMessage] text="Loading Map (1725 MB)"
+[t=00:00:02.847793][f=-000001] [~ScopedOnceTimer][Game::LoadMap] 1818ms
+[t=00:00:02.847817][f=-000001] [LoadScreen::SetLoadMessage] text="Loading GameData Definitions"
+[t=00:00:03.026018][f=-000001] [CAS::GASCB] Archive file="blanktest.sva" cs="00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+[t=00:00:03.026058][f=-000001] [CAS::GASCB] Archive file="maphelper.sdz" cs="6ecfd8e47b2c0bde27517e92bd171d1d036e0482cbfc929a1925b5239e4d5947ed335df18ba4775b16843a9affe42b5fcd2aad9957bacb63a48ae005c799524e"
+[t=00:00:03.026119][f=-000001] [CAS::GASCB] Archive file="runtime-smoke-game.sdd" cs="1264cff95e48b66fc96281e8265cc10bd797f69ff12511563b8e57f97e8f96d22e65f8c540d67cd84353ce3892397c0e2dde0d6dbb0b46c12223239eb067f098"
+[t=00:00:03.026129][f=-000001] [CAS::GASCB] Archive file="springcontent.sdz" cs="334e0eefb3e3e83a288ee635c89a23c068f7a42be288fc38b729e5b126be53c52561c43899a9cce521f202466bd7a34b3e4001a3346be2240fd717346e0d3fbd"
+[t=00:00:03.026141][f=-000001] [CAS::GASCB] Archive file="bitmaps.sdz" cs="13e1d0e6c3383afef7cda84eff1342271b1c82d13c66b376918ee61a25f77d5c662f6160ec74a121d59dbd8f29d9f10a00ab316cd1b3204a8be2c958c84a38eb"
+[t=00:00:03.026151][f=-000001] [CAS::GASCB] Archive file="cursors.sdz" cs="f97ffe671edbf35658b34557f6f3bcdaf450da384f3f9463dc2b52f4d02a6ea71d6622764d844ca167dd02c71d2a3df52d57cab595da0b584e180ab1bd9929f6"
+[t=00:00:03.028591][f=-000001] [~ScopedOnceTimer][[defs.lua] loading all *Defs tables:] 2ms
+[t=00:00:03.028667][f=-000001] [~ScopedOnceTimer][Game::LoadDefs (GameData)] 180ms
+[t=00:00:03.028672][f=-000001] [LoadScreen::SetLoadMessage] text="Loading Radar Icons"
+[t=00:00:03.028878][f=-000001] [LoadScreen::SetLoadMessage] text="Loading Sound Definitions"
+[t=00:00:03.028948][f=-000001] [~ScopedOnceTimer][Game::LoadDefs (Sound)] 0ms
+[t=00:00:03.028952][f=-000001] [Game::Load][2] globalQuit=0 forcedQuit=0
+[t=00:00:03.028955][f=-000001] [LoadScreen::SetLoadMessage] text="Creating Smooth Height Mesh"
+[t=00:00:03.145213][f=-000001] [~ScopedOnceTimer][SmoothHeightMesh::MakeSmoothMesh] 94ms
+[t=00:00:03.145231][f=-000001] [LoadScreen::SetLoadMessage] text="Creating QuadField & CEGs"
+[t=00:00:03.150963][f=-000001] [Init] number of ArmorDefs: 1
+[t=00:00:03.213746][f=-000001] [RegisterModelFormats] supported (Assimp) model formats: *.3ds;*.blend;*.dae;*.lwo;*.obj;
+[t=00:00:03.228221][f=-000001] [LoadScreen::SetLoadMessage] text="Creating Unit Textures"
+[t=00:00:03.228718][f=-000001] [LoadScreen::SetLoadMessage] text="Creating Sky"
+[t=00:00:03.230957][f=-000001] [Game::Load][3] globalQuit=0 forcedQuit=0
+[t=00:00:03.230965][f=-000001] [LoadScreen::SetLoadMessage] text="Loading Weapon Definitions"
+[t=00:00:03.231175][f=-000001] [~ScopedOnceTimer][Game::PostLoadSim (WeaponDefs)] 0ms
+[t=00:00:03.231180][f=-000001] [LoadScreen::SetLoadMessage] text="Loading Unit Definitions"
+[t=00:00:03.231439][f=-000001] [~ScopedOnceTimer][Game::PostLoadSim (UnitDefs)] 0ms
+[t=00:00:03.231446][f=-000001] [LoadScreen::SetLoadMessage] text="Loading Feature Definitions"
+[t=00:00:03.231674][f=-000001] [~ScopedOnceTimer][Game::PostLoadSim (FeatureDefs)] 0ms
+[t=00:00:03.273234][f=-000001] [Path] TK CPathManager::InitStatic: 6 threads available
+[t=00:00:03.305334][f=-000001] [IPathManager::GetInstance] using HAPFS
+[t=00:00:03.305361][f=-000001] [LoadScreen::SetLoadMessage] text="Initializing Map Features"
+[t=00:00:03.316542][f=-000001] [LoadScreen::SetLoadMessage] text="Loading Models"
+[t=00:00:03.316641][f=-000001] [LoadScreen::SetLoadMessage] text="Creating ShadowHandler"
+[t=00:00:03.316674][f=-000001] [Init] shadow rendering is disabled (config-value -1)
+[t=00:00:03.316677][f=-000001] [LoadScreen::SetLoadMessage] text="Creating InfoTextureHandler"
+[t=00:00:03.316700][f=-000001] InfoTexture: shaders
+[t=00:00:03.316703][f=-000001] [LoadScreen::SetLoadMessage] text="Creating GroundDrawer"
+[t=00:00:03.316755][f=-000001] [LoadScreen::SetLoadMessage] text="Loading Map Tiles"
+[t=00:00:03.319353][f=-000001] [LoadScreen::SetLoadMessage] text="Loading Square Textures"
+[t=00:00:03.370587][f=-000001] Switching to ROAM Mesh Rendering
+[t=00:00:03.370607][f=-000001] [TriNodePool::Resize] to 2097152
+[t=00:00:03.413686][f=-000001] [TriNodePool::InitPools] newPoolSize=2097152 PoolSize=2097152 (shadowPass=0)
+[t=00:00:03.413702][f=-000001] [TriNodePool::Resize] to 2097152
+[t=00:00:03.458816][f=-000001] [TriNodePool::InitPools] newPoolSize=2097152 PoolSize=2097152 (shadowPass=1)
+[t=00:00:04.364176][f=-000001] [LoadScreen::SetLoadMessage] text="Creating GrassDrawer"
+[t=00:00:04.365311][f=-000001] Loaded DecalsDrawer: null
+[t=00:00:04.365326][f=-000001] [LoadScreen::SetLoadMessage] text="Creating ProjectileDrawer & UnitDrawer"
+[t=00:00:04.365398][f=-000001] [LoadScreen::SetLoadMessage] text="Creating Projectile Textures"
+[t=00:00:04.499646][f=-000001] Error: Could not finalize groundFX texture atlas. Use fewer/smaller textures.
+[t=00:00:04.499888][f=-000001] [LoadScreen::SetLoadMessage] text="Creating Water"
+[t=00:00:04.503094][f=-000001] [LoadScreen::SetLoadMessage] text="Finalizing Models"
+[t=00:00:04.503184][f=-000001] [Game::Load][4] globalQuit=0 forcedQuit=0
+[t=00:00:04.515298][f=-000001] [~ScopedOnceTimer][Game::LoadInterface (Console)] 1ms
+[t=00:00:04.515432][f=-000001] [RmlUi::Initialize] Beginning RmlUi Initialization
+[t=00:00:04.516094][f=-000001] [RmlUi] Loaded font face 'FreeSans' [bold] from 'fonts/FreeSansBold.otf'.
+[t=00:00:04.516106][f=-000001] [RmlUi] SVG plugin initialised.
+[t=00:00:04.516109][f=-000001] [RmlUi] SVG plugin initialised.
+[t=00:00:04.516113][f=-000001] [Game::Load][5] globalQuit=0 forcedQuit=0
+[t=00:00:04.516118][f=-000001] [LoadScreen::SetLoadMessage] text="[LoadFinalize] finalizing PFS"
+[t=00:00:04.770196][f=-000001] [Path] [PathEstimator::CalcHash][Init] BLOCK_SIZE=16
+[t=00:00:04.770213][f=-000001] [Path] [PathEstimator::CalcHash][Init] PATHESTIMATOR_VERSION=109
+[t=00:00:04.770217][f=-000001] [Path] [PathEstimator::CalcHash][Init] heightMapChecksum=f00adc37
+[t=00:00:04.770220][f=-000001] [Path] [PathEstimator::CalcHash][Init] typeMapChecksum=c171dc06
+[t=00:00:04.770222][f=-000001] [Path] [PathEstimator::CalcHash][Init] moveDefChecksum=e021988f
+[t=00:00:04.770225][f=-000001] [Path] [PathEstimator::CalcHash][Init] blockMapChecksum=29a
+[t=00:00:04.770227][f=-000001] [Path] [PathEstimator::CalcHash][Init] estimatorHashCode=919e53e3
+[t=00:00:04.942385][f=-000001] [Path] [PathEstimator::CalcHash][Init] BLOCK_SIZE=32
+[t=00:00:04.942414][f=-000001] [Path] [PathEstimator::CalcHash][Init] PATHESTIMATOR_VERSION=109
+[t=00:00:04.942418][f=-000001] [Path] [PathEstimator::CalcHash][Init] heightMapChecksum=f00adc37
+[t=00:00:04.942422][f=-000001] [Path] [PathEstimator::CalcHash][Init] typeMapChecksum=c171dc06
+[t=00:00:04.942426][f=-000001] [Path] [PathEstimator::CalcHash][Init] moveDefChecksum=e021988f
+[t=00:00:04.942429][f=-000001] [Path] [PathEstimator::CalcHash][Init] blockMapChecksum=29a
+[t=00:00:04.942433][f=-000001] [Path] [PathEstimator::CalcHash][Init] estimatorHashCode=919e53f3
+[t=00:00:04.942438][f=-000001] [Path] TK CPathManager::Finalize PathFinder 0x0x7fdff94e2800 has BLOCKSIZE 1
+[t=00:00:05.182130][f=-000001] [Path] [PathEstimator::CalcHash][Init] BLOCK_SIZE=16
+[t=00:00:05.182146][f=-000001] [Path] [PathEstimator::CalcHash][Init] PATHESTIMATOR_VERSION=109
+[t=00:00:05.182149][f=-000001] [Path] [PathEstimator::CalcHash][Init] heightMapChecksum=f00adc37
+[t=00:00:05.182152][f=-000001] [Path] [PathEstimator::CalcHash][Init] typeMapChecksum=c171dc06
+[t=00:00:05.182155][f=-000001] [Path] [PathEstimator::CalcHash][Init] moveDefChecksum=e021988f
+[t=00:00:05.182157][f=-000001] [Path] [PathEstimator::CalcHash][Init] blockMapChecksum=29a
+[t=00:00:05.182160][f=-000001] [Path] [PathEstimator::CalcHash][Init] estimatorHashCode=919e53e3
+[t=00:00:05.345199][f=-000001] [Path] [PathEstimator::CalcHash][Init] BLOCK_SIZE=32
+[t=00:00:05.345230][f=-000001] [Path] [PathEstimator::CalcHash][Init] PATHESTIMATOR_VERSION=109
+[t=00:00:05.345237][f=-000001] [Path] [PathEstimator::CalcHash][Init] heightMapChecksum=f00adc37
+[t=00:00:05.345241][f=-000001] [Path] [PathEstimator::CalcHash][Init] typeMapChecksum=c171dc06
+[t=00:00:05.345244][f=-000001] [Path] [PathEstimator::CalcHash][Init] moveDefChecksum=e021988f
+[t=00:00:05.345247][f=-000001] [Path] [PathEstimator::CalcHash][Init] blockMapChecksum=29a
+[t=00:00:05.345250][f=-000001] [Path] [PathEstimator::CalcHash][Init] estimatorHashCode=919e53f3
+[t=00:00:05.345255][f=-000001] [Path] TK CPathManager::Finalize PathFinder 0x0x7fdff96a29d0 has BLOCKSIZE 1
+[t=00:00:05.585099][f=-000001] [Path] [PathEstimator::CalcHash][Init] BLOCK_SIZE=16
+[t=00:00:05.585129][f=-000001] [Path] [PathEstimator::CalcHash][Init] PATHESTIMATOR_VERSION=109
+[t=00:00:05.585134][f=-000001] [Path] [PathEstimator::CalcHash][Init] heightMapChecksum=f00adc37
+[t=00:00:05.585139][f=-000001] [Path] [PathEstimator::CalcHash][Init] typeMapChecksum=c171dc06
+[t=00:00:05.585143][f=-000001] [Path] [PathEstimator::CalcHash][Init] moveDefChecksum=e021988f
+[t=00:00:05.585147][f=-000001] [Path] [PathEstimator::CalcHash][Init] blockMapChecksum=29a
+[t=00:00:05.585152][f=-000001] [Path] [PathEstimator::CalcHash][Init] estimatorHashCode=919e53e3
+[t=00:00:05.748021][f=-000001] [Path] [PathEstimator::CalcHash][Init] BLOCK_SIZE=32
+[t=00:00:05.748036][f=-000001] [Path] [PathEstimator::CalcHash][Init] PATHESTIMATOR_VERSION=109
+[t=00:00:05.748052][f=-000001] [Path] [PathEstimator::CalcHash][Init] heightMapChecksum=f00adc37
+[t=00:00:05.748054][f=-000001] [Path] [PathEstimator::CalcHash][Init] typeMapChecksum=c171dc06
+[t=00:00:05.748057][f=-000001] [Path] [PathEstimator::CalcHash][Init] moveDefChecksum=e021988f
+[t=00:00:05.748060][f=-000001] [Path] [PathEstimator::CalcHash][Init] blockMapChecksum=29a
+[t=00:00:05.748063][f=-000001] [Path] [PathEstimator::CalcHash][Init] estimatorHashCode=919e53f3
+[t=00:00:05.748076][f=-000001] [Path] TK CPathManager::Finalize PathFinder 0x0x7fdff9862ba0 has BLOCKSIZE 1
+[t=00:00:06.005017][f=-000001] [Path] [PathEstimator::CalcHash][Init] BLOCK_SIZE=16
+[t=00:00:06.005035][f=-000001] [Path] [PathEstimator::CalcHash][Init] PATHESTIMATOR_VERSION=109
+[t=00:00:06.005039][f=-000001] [Path] [PathEstimator::CalcHash][Init] heightMapChecksum=f00adc37
+[t=00:00:06.005042][f=-000001] [Path] [PathEstimator::CalcHash][Init] typeMapChecksum=c171dc06
+[t=00:00:06.005044][f=-000001] [Path] [PathEstimator::CalcHash][Init] moveDefChecksum=e021988f
+[t=00:00:06.005047][f=-000001] [Path] [PathEstimator::CalcHash][Init] blockMapChecksum=29a
+[t=00:00:06.005051][f=-000001] [Path] [PathEstimator::CalcHash][Init] estimatorHashCode=919e53e3
+[t=00:00:06.167840][f=-000001] [Path] [PathEstimator::CalcHash][Init] BLOCK_SIZE=32
+[t=00:00:06.167854][f=-000001] [Path] [PathEstimator::CalcHash][Init] PATHESTIMATOR_VERSION=109
+[t=00:00:06.167858][f=-000001] [Path] [PathEstimator::CalcHash][Init] heightMapChecksum=f00adc37
+[t=00:00:06.167861][f=-000001] [Path] [PathEstimator::CalcHash][Init] typeMapChecksum=c171dc06
+[t=00:00:06.167863][f=-000001] [Path] [PathEstimator::CalcHash][Init] moveDefChecksum=e021988f
+[t=00:00:06.167866][f=-000001] [Path] [PathEstimator::CalcHash][Init] blockMapChecksum=29a
+[t=00:00:06.167869][f=-000001] [Path] [PathEstimator::CalcHash][Init] estimatorHashCode=919e53f3
+[t=00:00:06.167872][f=-000001] [Path] TK CPathManager::Finalize PathFinder 0x0x7fdff9a22d70 has BLOCKSIZE 1
+[t=00:00:06.420696][f=-000001] [Path] [PathEstimator::CalcHash][Init] BLOCK_SIZE=16
+[t=00:00:06.420712][f=-000001] [Path] [PathEstimator::CalcHash][Init] PATHESTIMATOR_VERSION=109
+[t=00:00:06.420716][f=-000001] [Path] [PathEstimator::CalcHash][Init] heightMapChecksum=f00adc37
+[t=00:00:06.420718][f=-000001] [Path] [PathEstimator::CalcHash][Init] typeMapChecksum=c171dc06
+[t=00:00:06.420722][f=-000001] [Path] [PathEstimator::CalcHash][Init] moveDefChecksum=e021988f
+[t=00:00:06.420724][f=-000001] [Path] [PathEstimator::CalcHash][Init] blockMapChecksum=29a
+[t=00:00:06.420727][f=-000001] [Path] [PathEstimator::CalcHash][Init] estimatorHashCode=919e53e3
+[t=00:00:06.585097][f=-000001] [Path] [PathEstimator::CalcHash][Init] BLOCK_SIZE=32
+[t=00:00:06.585122][f=-000001] [Path] [PathEstimator::CalcHash][Init] PATHESTIMATOR_VERSION=109
+[t=00:00:06.585126][f=-000001] [Path] [PathEstimator::CalcHash][Init] heightMapChecksum=f00adc37
+[t=00:00:06.585129][f=-000001] [Path] [PathEstimator::CalcHash][Init] typeMapChecksum=c171dc06
+[t=00:00:06.585133][f=-000001] [Path] [PathEstimator::CalcHash][Init] moveDefChecksum=e021988f
+[t=00:00:06.585136][f=-000001] [Path] [PathEstimator::CalcHash][Init] blockMapChecksum=29a
+[t=00:00:06.585138][f=-000001] [Path] [PathEstimator::CalcHash][Init] estimatorHashCode=919e53f3
+[t=00:00:06.585142][f=-000001] [Path] TK CPathManager::Finalize PathFinder 0x0x7fdff9be2f40 has BLOCKSIZE 1
+[t=00:00:06.835636][f=-000001] [Path] [PathEstimator::CalcHash][Init] BLOCK_SIZE=16
+[t=00:00:06.835659][f=-000001] [Path] [PathEstimator::CalcHash][Init] PATHESTIMATOR_VERSION=109
+[t=00:00:06.835663][f=-000001] [Path] [PathEstimator::CalcHash][Init] heightMapChecksum=f00adc37
+[t=00:00:06.835667][f=-000001] [Path] [PathEstimator::CalcHash][Init] typeMapChecksum=c171dc06
+[t=00:00:06.835669][f=-000001] [Path] [PathEstimator::CalcHash][Init] moveDefChecksum=e021988f
+[t=00:00:06.835672][f=-000001] [Path] [PathEstimator::CalcHash][Init] blockMapChecksum=29a
+[t=00:00:06.835674][f=-000001] [Path] [PathEstimator::CalcHash][Init] estimatorHashCode=919e53e3
+[t=00:00:06.999992][f=-000001] [Path] [PathEstimator::CalcHash][Init] BLOCK_SIZE=32
+[t=00:00:07.000010][f=-000001] [Path] [PathEstimator::CalcHash][Init] PATHESTIMATOR_VERSION=109
+[t=00:00:07.000014][f=-000001] [Path] [PathEstimator::CalcHash][Init] heightMapChecksum=f00adc37
+[t=00:00:07.000019][f=-000001] [Path] [PathEstimator::CalcHash][Init] typeMapChecksum=c171dc06
+[t=00:00:07.000022][f=-000001] [Path] [PathEstimator::CalcHash][Init] moveDefChecksum=e021988f
+[t=00:00:07.000044][f=-000001] [Path] [PathEstimator::CalcHash][Init] blockMapChecksum=29a
+[t=00:00:07.000047][f=-000001] [Path] [PathEstimator::CalcHash][Init] estimatorHashCode=919e53f3
+[t=00:00:07.000052][f=-000001] [Path] TK CPathManager::Finalize PathFinder 0x0x7fdff9da3110 has BLOCKSIZE 1
+[t=00:00:07.074235][f=-000001] [Path] [PathingState::CalcHash][Init] BLOCK_SIZE=16
+[t=00:00:07.074250][f=-000001] [Path] [PathingState::CalcHash][Init] PATHESTIMATOR_VERSION=109
+[t=00:00:07.074254][f=-000001] [Path] [PathingState::CalcHash][Init] heightMapChecksum=f00adc37
+[t=00:00:07.074258][f=-000001] [Path] [PathingState::CalcHash][Init] typeMapChecksum=c171dc06
+[t=00:00:07.074260][f=-000001] [Path] [PathingState::CalcHash][Init] moveDefChecksum=e021988f
+[t=00:00:07.074262][f=-000001] [Path] [PathingState::CalcHash][Init] estimatorHashCode=919e5149
+[t=00:00:07.074366][f=-000001] [Path] [PathEstimator::ReadFile] hash=919e5149 file="cache/paths/BlankTest.pe-919e5149.zip" (exists=0)
+[t=00:00:07.074377][f=-000001] [LoadScreen::SetLoadMessage] text="[InitEstimator] creating PE16 cache with 6 PF threads"
+[t=00:00:07.075409][f=-000001] [LoadScreen::SetLoadMessage] text="[EstimatePathCosts] precached 1364 of 65536 blocks"
+[t=00:00:07.075457][f=-000001] [LoadScreen::SetLoadMessage] text="[EstimatePathCosts] precached 5462 of 65536 blocks"
+[t=00:00:07.075508][f=-000001] [LoadScreen::SetLoadMessage] text="[EstimatePathCosts] precached 9574 of 65536 blocks"
+[t=00:00:07.075559][f=-000001] [LoadScreen::SetLoadMessage] text="[EstimatePathCosts] precached 13671 of 65536 blocks"
+[t=00:00:07.075610][f=-000001] [LoadScreen::SetLoadMessage] text="[EstimatePathCosts] precached 17785 of 65536 blocks"
+[t=00:00:07.075664][f=-000001] [LoadScreen::SetLoadMessage] text="[EstimatePathCosts] precached 21888 of 65536 blocks"
+[t=00:00:07.075714][f=-000001] [LoadScreen::SetLoadMessage] text="[EstimatePathCosts] precached 25996 of 65536 blocks"
+[t=00:00:07.075764][f=-000001] [LoadScreen::SetLoadMessage] text="[EstimatePathCosts] precached 30096 of 65536 blocks"
+[t=00:00:07.075815][f=-000001] [LoadScreen::SetLoadMessage] text="[EstimatePathCosts] precached 34200 of 65536 blocks"
+[t=00:00:07.075866][f=-000001] [LoadScreen::SetLoadMessage] text="[EstimatePathCosts] precached 38297 of 65536 blocks"
+[t=00:00:07.075915][f=-000001] [LoadScreen::SetLoadMessage] text="[EstimatePathCosts] precached 42408 of 65536 blocks"
+[t=00:00:07.075965][f=-000001] [LoadScreen::SetLoadMessage] text="[EstimatePathCosts] precached 46506 of 65536 blocks"
+[t=00:00:07.076015][f=-000001] [LoadScreen::SetLoadMessage] text="[EstimatePathCosts] precached 50606 of 65536 blocks"
+[t=00:00:07.076065][f=-000001] [LoadScreen::SetLoadMessage] text="[EstimatePathCosts] precached 54707 of 65536 blocks"
+[t=00:00:07.076115][f=-000001] [LoadScreen::SetLoadMessage] text="[EstimatePathCosts] precached 58805 of 65536 blocks"
+[t=00:00:07.076167][f=-000001] [LoadScreen::SetLoadMessage] text="[EstimatePathCosts] precached 62914 of 65536 blocks"
+[t=00:00:07.076202][f=-000001] [LoadScreen::SetLoadMessage] text="[InitEstimator] writing PE16 cache-file pe-919e5149"
+[t=00:00:07.076273][f=-000001] [Path] [PathEstimator::WriteFile] hash=919e5149 file="cache/paths/BlankTest.pe-919e5149.zip" (exists=0)
+[t=00:00:07.076394][f=-000001] [~CBufferedArchive][name=/tmp/opencode/recoil-smoke-hrjm2nqo/write-dir/cache/paths/BlankTest.pe-919e5149.zip] 0 bytes cached in 0 files, 0 bytes cached in 0 files
+[t=00:00:07.076399][f=-000001] [LoadScreen::SetLoadMessage] text="[InitEstimator] written PE16 cache-file pe-919e5149"
+[t=00:00:07.076438][f=-000001] Path cache (256, 256) initialized.
+[t=00:00:07.076447][f=-000001] Path cache (256, 256) initialized.
+[t=00:00:07.150227][f=-000001] [Path] [PathingState::CalcHash][Init] BLOCK_SIZE=32
+[t=00:00:07.150241][f=-000001] [Path] [PathingState::CalcHash][Init] PATHESTIMATOR_VERSION=109
+[t=00:00:07.150244][f=-000001] [Path] [PathingState::CalcHash][Init] heightMapChecksum=f00adc37
+[t=00:00:07.150247][f=-000001] [Path] [PathingState::CalcHash][Init] typeMapChecksum=c171dc06
+[t=00:00:07.150250][f=-000001] [Path] [PathingState::CalcHash][Init] moveDefChecksum=e021988f
+[t=00:00:07.150252][f=-000001] [Path] [PathingState::CalcHash][Init] estimatorHashCode=919e5159
+[t=00:00:07.150310][f=-000001] [Path] [PathEstimator::ReadFile] hash=919e5159 file="cache/paths/BlankTest.pe2-919e5159.zip" (exists=0)
+[t=00:00:07.150322][f=-000001] [LoadScreen::SetLoadMessage] text="[InitEstimator] creating PE32 cache with 6 PF threads"
+[t=00:00:07.150942][f=-000001] [LoadScreen::SetLoadMessage] text="[EstimatePathCosts] precached 867 of 16384 blocks"
+[t=00:00:07.150977][f=-000001] [LoadScreen::SetLoadMessage] text="[EstimatePathCosts] precached 1896 of 16384 blocks"
+[t=00:00:07.151011][f=-000001] [LoadScreen::SetLoadMessage] text="[EstimatePathCosts] precached 2921 of 16384 blocks"
+[t=00:00:07.151074][f=-000001] [LoadScreen::SetLoadMessage] text="[EstimatePathCosts] precached 4781 of 16384 blocks"
+[t=00:00:07.151108][f=-000001] [LoadScreen::SetLoadMessage] text="[EstimatePathCosts] precached 5806 of 16384 blocks"
+[t=00:00:07.151141][f=-000001] [LoadScreen::SetLoadMessage] text="[EstimatePathCosts] precached 6833 of 16384 blocks"
+[t=00:00:07.151221][f=-000001] [LoadScreen::SetLoadMessage] text="[EstimatePathCosts] precached 8941 of 16384 blocks"
+[t=00:00:07.151259][f=-000001] [LoadScreen::SetLoadMessage] text="[EstimatePathCosts] precached 9968 of 16384 blocks"
+[t=00:00:07.151301][f=-000001] [LoadScreen::SetLoadMessage] text="[EstimatePathCosts] precached 10994 of 16384 blocks"
+[t=00:00:07.151342][f=-000001] [LoadScreen::SetLoadMessage] text="[EstimatePathCosts] precached 12018 of 16384 blocks"
+[t=00:00:07.151384][f=-000001] [LoadScreen::SetLoadMessage] text="[EstimatePathCosts] precached 13045 of 16384 blocks"
+[t=00:00:07.151417][f=-000001] [LoadScreen::SetLoadMessage] text="[EstimatePathCosts] precached 14077 of 16384 blocks"
+[t=00:00:07.151452][f=-000001] [LoadScreen::SetLoadMessage] text="[EstimatePathCosts] precached 15106 of 16384 blocks"
+[t=00:00:07.151487][f=-000001] [LoadScreen::SetLoadMessage] text="[EstimatePathCosts] precached 16133 of 16384 blocks"
+[t=00:00:07.151507][f=-000001] [LoadScreen::SetLoadMessage] text="[InitEstimator] writing PE32 cache-file pe2-919e5159"
+[t=00:00:07.151530][f=-000001] [Path] [PathEstimator::WriteFile] hash=919e5159 file="cache/paths/BlankTest.pe2-919e5159.zip" (exists=0)
+[t=00:00:07.151673][f=-000001] [~CBufferedArchive][name=/tmp/opencode/recoil-smoke-hrjm2nqo/write-dir/cache/paths/BlankTest.pe2-919e5159.zip] 0 bytes cached in 0 files, 0 bytes cached in 0 files
+[t=00:00:07.151678][f=-000001] [LoadScreen::SetLoadMessage] text="[InitEstimator] written PE32 cache-file pe2-919e5159"
+[t=00:00:07.151703][f=-000001] Path cache (128, 128) initialized.
+[t=00:00:07.151711][f=-000001] Path cache (128, 128) initialized.
+[t=00:00:07.151717][f=-000001] [LoadScreen::SetLoadMessage] text="[LoadFinalize] finalized PFS (2635ms, checksum 9f07c26a)"
+[t=00:00:07.151731][f=-000001] [Game::Load][6] globalQuit=0 forcedQuit=0
+[t=00:00:07.151734][f=-000001] [Game::LoadLua] Lua developer mode disabled
+[t=00:00:07.151737][f=-000001] [LoadScreen::SetLoadMessage] text="Loading LuaRules"
+[t=00:00:07.274803][f=-000001] [CAS::GASCB] Archive file="blanktest.sva" cs="00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+[t=00:00:07.274841][f=-000001] [CAS::GASCB] Archive file="maphelper.sdz" cs="6ecfd8e47b2c0bde27517e92bd171d1d036e0482cbfc929a1925b5239e4d5947ed335df18ba4775b16843a9affe42b5fcd2aad9957bacb63a48ae005c799524e"
+[t=00:00:07.274906][f=-000001] [CAS::GASCB] Archive file="runtime-smoke-game.sdd" cs="1264cff95e48b66fc96281e8265cc10bd797f69ff12511563b8e57f97e8f96d22e65f8c540d67cd84353ce3892397c0e2dde0d6dbb0b46c12223239eb067f098"
+[t=00:00:07.274916][f=-000001] [CAS::GASCB] Archive file="springcontent.sdz" cs="334e0eefb3e3e83a288ee635c89a23c068f7a42be288fc38b729e5b126be53c52561c43899a9cce521f202466bd7a34b3e4001a3346be2240fd717346e0d3fbd"
+[t=00:00:07.274926][f=-000001] [CAS::GASCB] Archive file="bitmaps.sdz" cs="13e1d0e6c3383afef7cda84eff1342271b1c82d13c66b376918ee61a25f77d5c662f6160ec74a121d59dbd8f29d9f10a00ab316cd1b3204a8be2c958c84a38eb"
+[t=00:00:07.274936][f=-000001] [CAS::GASCB] Archive file="cursors.sdz" cs="f97ffe671edbf35658b34557f6f3bcdaf450da384f3f9463dc2b52f4d02a6ea71d6622764d844ca167dd02c71d2a3df52d57cab595da0b584e180ab1bd9929f6"
+[t=00:00:07.277511][f=-000001] [~ScopedOnceTimer][creg::AutoRegisterCFunctions(LuaRules)] 2ms
+[t=00:00:07.281072][f=-000001] [07-animated-unit], gadget initialized; chat action: /spawnbeacon
+[t=00:00:07.281168][f=-000001] Loaded SYNCED gadget:  Animated Beacon Demo  <animated_demo.lua>
+[t=00:00:07.281462][f=-000001] Loaded SYNCED gadget:  Lua unit script framework  <unit_script.lua>
+[t=00:00:07.378036][f=-000001] [CAS::GASCB] Archive file="blanktest.sva" cs="00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+[t=00:00:07.378077][f=-000001] [CAS::GASCB] Archive file="maphelper.sdz" cs="6ecfd8e47b2c0bde27517e92bd171d1d036e0482cbfc929a1925b5239e4d5947ed335df18ba4775b16843a9affe42b5fcd2aad9957bacb63a48ae005c799524e"
+[t=00:00:07.378142][f=-000001] [CAS::GASCB] Archive file="runtime-smoke-game.sdd" cs="1264cff95e48b66fc96281e8265cc10bd797f69ff12511563b8e57f97e8f96d22e65f8c540d67cd84353ce3892397c0e2dde0d6dbb0b46c12223239eb067f098"
+[t=00:00:07.378153][f=-000001] [CAS::GASCB] Archive file="springcontent.sdz" cs="334e0eefb3e3e83a288ee635c89a23c068f7a42be288fc38b729e5b126be53c52561c43899a9cce521f202466bd7a34b3e4001a3346be2240fd717346e0d3fbd"
+[t=00:00:07.378164][f=-000001] [CAS::GASCB] Archive file="bitmaps.sdz" cs="13e1d0e6c3383afef7cda84eff1342271b1c82d13c66b376918ee61a25f77d5c662f6160ec74a121d59dbd8f29d9f10a00ab316cd1b3204a8be2c958c84a38eb"
+[t=00:00:07.378172][f=-000001] [CAS::GASCB] Archive file="cursors.sdz" cs="f97ffe671edbf35658b34557f6f3bcdaf450da384f3f9463dc2b52f4d02a6ea71d6622764d844ca167dd02c71d2a3df52d57cab595da0b584e180ab1bd9929f6"
+[t=00:00:07.381952][f=-000001] [LoadScreen::SetLoadMessage] text="Loading LuaGaia"
+[t=00:00:07.382024][f=-000001] [LoadScreen::SetLoadMessage] text="Loading LuaUI"
+[t=00:00:07.382105][f=-000001] LuaUI Entry Point: "LuaUI/main.lua"
+[t=00:00:07.382109][f=-000001] LuaSocket Support: enabled
+[t=00:00:07.479675][f=-000001] [CAS::GASCB] Archive file="blanktest.sva" cs="00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+[t=00:00:07.479714][f=-000001] [CAS::GASCB] Archive file="maphelper.sdz" cs="6ecfd8e47b2c0bde27517e92bd171d1d036e0482cbfc929a1925b5239e4d5947ed335df18ba4775b16843a9affe42b5fcd2aad9957bacb63a48ae005c799524e"
+[t=00:00:07.479768][f=-000001] [CAS::GASCB] Archive file="runtime-smoke-game.sdd" cs="1264cff95e48b66fc96281e8265cc10bd797f69ff12511563b8e57f97e8f96d22e65f8c540d67cd84353ce3892397c0e2dde0d6dbb0b46c12223239eb067f098"
+[t=00:00:07.479778][f=-000001] [CAS::GASCB] Archive file="springcontent.sdz" cs="334e0eefb3e3e83a288ee635c89a23c068f7a42be288fc38b729e5b126be53c52561c43899a9cce521f202466bd7a34b3e4001a3346be2240fd717346e0d3fbd"
+[t=00:00:07.479789][f=-000001] [CAS::GASCB] Archive file="bitmaps.sdz" cs="13e1d0e6c3383afef7cda84eff1342271b1c82d13c66b376918ee61a25f77d5c662f6160ec74a121d59dbd8f29d9f10a00ab316cd1b3204a8be2c958c84a38eb"
+[t=00:00:07.479798][f=-000001] [CAS::GASCB] Archive file="cursors.sdz" cs="f97ffe671edbf35658b34557f6f3bcdaf450da384f3f9463dc2b52f4d02a6ea71d6622764d844ca167dd02c71d2a3df52d57cab595da0b584e180ab1bd9929f6"
+[t=00:00:07.479886][f=-000001] [RmlGui::InitializeLua] Initializing RmlUi Lua Bindings
+[t=00:00:07.484386][f=-000001] [LuaUI] Error: Failed to load: BlockUserWidgets.lua  ([LuaVFS::Include(synced=false)][loadvfs] file=LuaUI/SystemWidgets/BlockUserWidgets.lua status=-1 cenv=true vfsmode=rMmeb File not seen by VFS (missing or in different VFS mode))

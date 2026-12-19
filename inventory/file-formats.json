@@ -1,0 +1,677 @@
+{
+  "metadata": {
+    "engine_version": "2026.11.11",
+    "engine_commit": "bf703434be9d504d48ccbf3d2ca5ee8f37e37d00",
+    "generated_at": "2026-12-19",
+    "note": "Seed inventory generated from source evidence; refined by the file-formats documentation pass. Verify every entry against pinned source. Archive loader recognizes only .sdp/.sdd/.sdz/.sd7/.sva; raw .7z/.zip are not recognized by ArchiveLoader::IsArchiveFile.",
+    "source_url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00"
+  },
+  "stats": {
+    "formats": 40
+  },
+  "formats": [
+    {
+      "id": "s3o",
+      "name": "S3O",
+      "extensions": [
+        "s3o"
+      ],
+      "category": "model",
+      "direction": "read",
+      "loader": "CS3OParser",
+      "evidence": [
+        "rts/Rendering/Models/IModelParser.cpp",
+        "rts/Rendering/Models/S3OParser.cpp",
+        "rts/Rendering/Models/s3o.h"
+      ],
+      "docs": "docs/file-formats/models.md",
+      "status": "VERIFIED_SOURCE"
+    },
+    {
+      "id": "3do",
+      "name": "3DO",
+      "extensions": [
+        "3do"
+      ],
+      "category": "model",
+      "direction": "read",
+      "loader": "C3DOParser",
+      "evidence": [
+        "rts/Rendering/Models/IModelParser.cpp",
+        "rts/Rendering/Models/3DOParser.cpp"
+      ],
+      "docs": "docs/file-formats/models.md",
+      "status": "VERIFIED_SOURCE"
+    },
+    {
+      "id": "gltf",
+      "name": "glTF 2.0 / GLB",
+      "extensions": [
+        "gltf",
+        "glb"
+      ],
+      "category": "model",
+      "direction": "read",
+      "loader": "CGLTFParser (fastgltf)",
+      "evidence": [
+        "rts/Rendering/Models/IModelParser.cpp",
+        "rts/Rendering/Models/GLTFParser.cpp"
+      ],
+      "docs": "docs/file-formats/models.md",
+      "status": "VERIFIED_SOURCE"
+    },
+    {
+      "id": "assimp",
+      "name": "Assimp-imported models (whitelist)",
+      "extensions": [
+        "3ds",
+        "dae",
+        "lwo",
+        "obj",
+        "blend"
+      ],
+      "category": "model",
+      "direction": "read",
+      "loader": "CAssParser (Assimp whitelist)",
+      "evidence": [
+        "rts/Rendering/Models/IModelParser.cpp",
+        "rts/Rendering/Models/AssParser.cpp"
+      ],
+      "docs": "docs/file-formats/models.md",
+      "status": "VERIFIED_SOURCE"
+    },
+    {
+      "id": "smf",
+      "name": "Spring Map Format",
+      "extensions": [
+        "smf"
+      ],
+      "category": "map",
+      "direction": "read",
+      "loader": "CSMFMapFile / CSMFReadMap",
+      "evidence": [
+        "rts/Map/SMF/SMFMapFile.cpp",
+        "rts/Map/SMF/SMFFormat.h",
+        "rts/Map/SMF/SMFReadMap.cpp"
+      ],
+      "docs": "docs/maps/smf-format.md",
+      "status": "VERIFIED_SOURCE"
+    },
+    {
+      "id": "smt",
+      "name": "Spring Map Tile file",
+      "extensions": [
+        "smt"
+      ],
+      "category": "map",
+      "direction": "read",
+      "loader": "CSMFGroundTextures / TileFileHeader",
+      "evidence": [
+        "rts/Map/SMF/SMFFormat.h",
+        "rts/Map/SMF/SMFGroundTextures.cpp"
+      ],
+      "docs": "docs/file-formats/maps.md",
+      "status": "VERIFIED_SOURCE"
+    },
+    {
+      "id": "smd",
+      "name": "Spring Map Definition (legacy TDF mapinfo)",
+      "extensions": [
+        "smd"
+      ],
+      "category": "map",
+      "direction": "read",
+      "loader": "MapParser / maphelper/mapinfo.lua (TDF parser)",
+      "evidence": [
+        "rts/Map/MapParser.cpp",
+        "cont/base/maphelper/maphelper/mapinfo.lua",
+        "cont/base/maphelper/maphelper/parse_tdf_map.lua"
+      ],
+      "docs": "docs/file-formats/maps.md",
+      "status": "VERIFIED_SOURCE"
+    },
+    {
+      "id": "mapinfo",
+      "name": "mapinfo.lua",
+      "extensions": [
+        "lua"
+      ],
+      "category": "map",
+      "direction": "read",
+      "loader": "MapParser / CMapInfo",
+      "evidence": [
+        "rts/Map/MapParser.cpp",
+        "rts/Map/MapInfo.cpp",
+        "rts/System/FileSystem/ArchiveScanner.cpp"
+      ],
+      "docs": "docs/file-formats/maps.md",
+      "status": "VERIFIED_SOURCE"
+    },
+    {
+      "id": "modinfo",
+      "name": "modinfo.lua",
+      "extensions": [
+        "lua"
+      ],
+      "category": "configuration",
+      "direction": "read",
+      "loader": "CArchiveScanner::ScanArchiveLua",
+      "evidence": [
+        "rts/System/FileSystem/ArchiveScanner.cpp",
+        "cont/base/springcontent/modinfo.lua"
+      ],
+      "docs": "docs/configuration/modinfo.md",
+      "status": "VERIFIED_SOURCE"
+    },
+    {
+      "id": "modrules",
+      "name": "gamedata/modrules.lua (+ legacy modrules.tdf/sensors.tdf)",
+      "extensions": [
+        "lua",
+        "tdf"
+      ],
+      "category": "configuration",
+      "direction": "read",
+      "loader": "CModInfo::Init / LuaParser; basecontent TDF parser",
+      "evidence": [
+        "rts/Sim/Misc/ModInfo.cpp",
+        "cont/base/springcontent/gamedata/modrules.lua"
+      ],
+      "docs": "docs/configuration/modrules.md",
+      "status": "VERIFIED_SOURCE"
+    },
+    {
+      "id": "modoptions",
+      "name": "modoptions.lua / EngineOptions.lua / MapOptions.lua (option definitions)",
+      "extensions": [
+        "lua"
+      ],
+      "category": "configuration",
+      "direction": "read",
+      "loader": "unitsync option_parseOptions / option_parseMapOptions (lobby metadata)",
+      "evidence": [
+        "tools/unitsync/unitsync.cpp",
+        "rts/System/Option.cpp",
+        "cont/base/springcontent/EngineOptions.lua",
+        "cont/base/maphelper/MapOptions.lua"
+      ],
+      "docs": "docs/configuration/modoptions.md",
+      "status": "VERIFIED_SOURCE"
+    },
+    {
+      "id": "springsettings",
+      "name": "springsettings.cfg (and versioned .cfg / unix springrc)",
+      "extensions": [
+        "cfg"
+      ],
+      "category": "configuration",
+      "direction": "read/write",
+      "loader": "ConfigHandler / ConfigLocater / FileConfigSource",
+      "evidence": [
+        "rts/System/Config/ConfigHandler.cpp",
+        "rts/System/Config/ConfigLocater.cpp",
+        "rts/System/Config/ConfigSource.cpp"
+      ],
+      "docs": "docs/configuration/springsettings.md",
+      "status": "VERIFIED_SOURCE"
+    },
+    {
+      "id": "startscript",
+      "name": "Start script (TDF)",
+      "extensions": [
+        "txt"
+      ],
+      "category": "configuration",
+      "direction": "read",
+      "loader": "CGameSetup / CClientSetup / TdfParser",
+      "evidence": [
+        "rts/Game/GameSetup.cpp",
+        "rts/Game/ClientSetup.cpp",
+        "rts/System/TdfParser.cpp",
+        "doc/site/content/articles/start-script-format.md"
+      ],
+      "docs": "docs/configuration/start-scripts.md",
+      "status": "VERIFIED_SOURCE"
+    },
+    {
+      "id": "springignore",
+      "name": "springignore.txt (checksum ignore rules)",
+      "extensions": [
+        "txt"
+      ],
+      "category": "configuration",
+      "direction": "read",
+      "loader": "CArchiveScanner::CreateIgnoreFilter / CFileFilter",
+      "evidence": [
+        "rts/System/FileSystem/ArchiveScanner.cpp",
+        "rts/System/FileSystem/FileFilter.cpp"
+      ],
+      "docs": "docs/file-formats/archives.md",
+      "status": "VERIFIED_SOURCE"
+    },
+    {
+      "id": "sd7",
+      "name": "SD7 (7z/LZMA archive)",
+      "extensions": [
+        "sd7"
+      ],
+      "category": "archive",
+      "direction": "read",
+      "loader": "CSevenZipArchive / CSevenZipArchiveFactory",
+      "evidence": [
+        "rts/System/FileSystem/ArchiveLoader.cpp",
+        "rts/System/FileSystem/Archives/SevenZipArchive.cpp",
+        "rts/System/FileSystem/Archives/ArchiveTypes.h"
+      ],
+      "docs": "docs/file-formats/archives.md",
+      "status": "VERIFIED_SOURCE"
+    },
+    {
+      "id": "sdz",
+      "name": "SDZ (ZIP archive)",
+      "extensions": [
+        "sdz"
+      ],
+      "category": "archive",
+      "direction": "read",
+      "loader": "CZipArchive / CZipArchiveFactory (minizip)",
+      "evidence": [
+        "rts/System/FileSystem/ArchiveLoader.cpp",
+        "rts/System/FileSystem/Archives/ZipArchive.cpp"
+      ],
+      "docs": "docs/file-formats/archives.md",
+      "status": "VERIFIED_SOURCE"
+    },
+    {
+      "id": "sdd",
+      "name": "SDD (directory archive)",
+      "extensions": [
+        "sdd"
+      ],
+      "category": "archive",
+      "direction": "read",
+      "loader": "CDirArchive / CDirArchiveFactory",
+      "evidence": [
+        "rts/System/FileSystem/ArchiveLoader.cpp",
+        "rts/System/FileSystem/Archives/DirArchive.cpp"
+      ],
+      "docs": "docs/file-formats/archives.md",
+      "status": "VERIFIED_SOURCE"
+    },
+    {
+      "id": "sdp",
+      "name": "SDP (pool archive, Rapid)",
+      "extensions": [
+        "sdp"
+      ],
+      "category": "archive",
+      "direction": "read",
+      "loader": "CPoolArchive / CPoolArchiveFactory",
+      "evidence": [
+        "rts/System/FileSystem/ArchiveLoader.cpp",
+        "rts/System/FileSystem/Archives/PoolArchive.cpp"
+      ],
+      "docs": "docs/file-formats/archives.md",
+      "status": "VERIFIED_SOURCE"
+    },
+    {
+      "id": "sva",
+      "name": "SVA (virtual archive, runtime-generated)",
+      "extensions": [
+        "sva"
+      ],
+      "category": "archive",
+      "direction": "read/write",
+      "loader": "CVirtualArchive / CVirtualArchiveFactory (write via WriteToFile -> .sdz)",
+      "evidence": [
+        "rts/System/FileSystem/ArchiveLoader.cpp",
+        "rts/System/FileSystem/Archives/VirtualArchive.cpp",
+        "rts/Map/Generation/BlankMapGenerator.cpp"
+      ],
+      "docs": "docs/file-formats/archives.md",
+      "status": "VERIFIED_SOURCE"
+    },
+    {
+      "id": "dds",
+      "name": "DDS textures",
+      "extensions": [
+        "dds"
+      ],
+      "category": "texture",
+      "direction": "read/write",
+      "loader": "nv_dds (non-headless load); DevIL/OpenIL for save",
+      "evidence": [
+        "rts/Rendering/Textures/nv_dds.cpp",
+        "rts/Rendering/Textures/Bitmap.cpp"
+      ],
+      "docs": "docs/file-formats/textures.md",
+      "status": "VERIFIED_SOURCE"
+    },
+    {
+      "id": "tga",
+      "name": "TGA images",
+      "extensions": [
+        "tga"
+      ],
+      "category": "texture",
+      "direction": "read/write",
+      "loader": "DevIL/OpenIL loading; DevIL save",
+      "evidence": [
+        "rts/Rendering/Textures/Bitmap.cpp"
+      ],
+      "docs": "docs/file-formats/textures.md",
+      "status": "VERIFIED_SOURCE"
+    },
+    {
+      "id": "png",
+      "name": "PNG images",
+      "extensions": [
+        "png"
+      ],
+      "category": "texture",
+      "direction": "read/write",
+      "loader": "DevIL/OpenIL loading and save (default screenshot format since 2025.01)",
+      "evidence": [
+        "rts/Rendering/Textures/Bitmap.cpp",
+        "doc/site/content/docs/guides/migrating-from-spring.md"
+      ],
+      "docs": "docs/file-formats/textures.md",
+      "status": "VERIFIED_SOURCE"
+    },
+    {
+      "id": "jpg",
+      "name": "JPEG images",
+      "extensions": [
+        "jpg",
+        "jpeg"
+      ],
+      "category": "texture",
+      "direction": "read/write",
+      "loader": "DevIL/OpenIL",
+      "evidence": [
+        "rts/Rendering/Textures/Bitmap.cpp"
+      ],
+      "docs": "docs/file-formats/textures.md",
+      "status": "VERIFIED_SOURCE"
+    },
+    {
+      "id": "bmp",
+      "name": "BMP images",
+      "extensions": [
+        "bmp"
+      ],
+      "category": "texture",
+      "direction": "read/write",
+      "loader": "DevIL/OpenIL",
+      "evidence": [
+        "rts/Rendering/Textures/Bitmap.cpp"
+      ],
+      "docs": "docs/file-formats/textures.md",
+      "status": "VERIFIED_SOURCE"
+    },
+    {
+      "id": "tif",
+      "name": "TIFF images",
+      "extensions": [
+        "tif",
+        "tiff"
+      ],
+      "category": "texture",
+      "direction": "read/write",
+      "loader": "DevIL/OpenIL (save switch supports tif/tiff)",
+      "evidence": [
+        "rts/Rendering/Textures/Bitmap.cpp"
+      ],
+      "docs": "docs/file-formats/textures.md",
+      "status": "PARTIAL"
+    },
+    {
+      "id": "hdr",
+      "name": "Radiance HDR images",
+      "extensions": [
+        "hdr"
+      ],
+      "category": "texture",
+      "direction": "read/write",
+      "loader": "DevIL/OpenIL (save switch supports hdr)",
+      "evidence": [
+        "rts/Rendering/Textures/Bitmap.cpp"
+      ],
+      "docs": "docs/file-formats/textures.md",
+      "status": "PARTIAL"
+    },
+    {
+      "id": "exr",
+      "name": "OpenEXR images",
+      "extensions": [
+        "exr"
+      ],
+      "category": "texture",
+      "direction": "read",
+      "loader": "DevIL/OpenIL if compiled in (format list in comment; save switch has no exr)",
+      "evidence": [
+        "rts/Rendering/Textures/Bitmap.cpp"
+      ],
+      "docs": "docs/file-formats/textures.md",
+      "status": "PARTIAL"
+    },
+    {
+      "id": "pnm",
+      "name": "PNM family images (PBM/PGM/PPM/PNM)",
+      "extensions": [
+        "pbm",
+        "pgm",
+        "ppm",
+        "pnm"
+      ],
+      "category": "texture",
+      "direction": "write",
+      "loader": "DevIL/OpenIL save",
+      "evidence": [
+        "rts/Rendering/Textures/Bitmap.cpp"
+      ],
+      "docs": "docs/file-formats/textures.md",
+      "status": "VERIFIED_SOURCE"
+    },
+    {
+      "id": "raw",
+      "name": "Raw bitmap output",
+      "extensions": [
+        "raw"
+      ],
+      "category": "texture",
+      "direction": "write",
+      "loader": "DevIL/OpenIL save",
+      "evidence": [
+        "rts/Rendering/Textures/Bitmap.cpp"
+      ],
+      "docs": "docs/file-formats/textures.md",
+      "status": "VERIFIED_SOURCE"
+    },
+    {
+      "id": "svg",
+      "name": "SVG in RmlUi documents",
+      "extensions": [
+        "svg"
+      ],
+      "category": "ui",
+      "direction": "read",
+      "loader": "RmlUi SVG plugin (lunasvg)",
+      "evidence": [
+        "rts/Rml/SVG/SVGPlugin.cpp",
+        "rts/Rml/SVG/ElementSVG.cpp",
+        "rts/lib/lunasvg"
+      ],
+      "docs": "docs/file-formats/shaders-and-fonts.md",
+      "status": "PARTIAL"
+    },
+    {
+      "id": "ogg",
+      "name": "Ogg Vorbis audio",
+      "extensions": [
+        "ogg"
+      ],
+      "category": "audio",
+      "direction": "read",
+      "loader": "OggDecoder (libvorbis)",
+      "evidence": [
+        "rts/System/Sound/OpenAL/SoundBuffer.cpp",
+        "rts/System/Sound/OpenAL/OggDecoder.cpp",
+        "rts/System/Sound/OpenAL/MusicStream.cpp"
+      ],
+      "docs": "docs/file-formats/audio.md",
+      "status": "VERIFIED_SOURCE"
+    },
+    {
+      "id": "wav",
+      "name": "WAV PCM audio",
+      "extensions": [
+        "wav"
+      ],
+      "category": "audio",
+      "direction": "read",
+      "loader": "SoundBuffer::LoadWAV (PCM format tag 1, 8/16-bit mono/stereo)",
+      "evidence": [
+        "rts/System/Sound/OpenAL/SoundBuffer.cpp"
+      ],
+      "docs": "docs/file-formats/audio.md",
+      "status": "VERIFIED_SOURCE"
+    },
+    {
+      "id": "mp3",
+      "name": "MP3 audio",
+      "extensions": [
+        "mp3"
+      ],
+      "category": "audio",
+      "direction": "read",
+      "loader": "Mp3Decoder (dr_mp3); music stream and sound buffer loader",
+      "evidence": [
+        "rts/System/Sound/OpenAL/Mp3Decoder.cpp",
+        "rts/System/Sound/OpenAL/Sound.cpp",
+        "rts/System/Sound/OpenAL/MusicStream.cpp"
+      ],
+      "docs": "docs/file-formats/audio.md",
+      "status": "VERIFIED_SOURCE"
+    },
+    {
+      "id": "sdfz",
+      "name": "Recoil demo/replay (gzip)",
+      "extensions": [
+        "sdfz"
+      ],
+      "category": "replay",
+      "direction": "read/write",
+      "loader": "CDemoReader / CDemoRecorder / CGZFileHandler (DemoFileExtension configurable)",
+      "evidence": [
+        "rts/System/LoadSave/DemoReader.cpp",
+        "rts/System/LoadSave/DemoRecorder.cpp",
+        "rts/System/LoadSave/DemoFileExtension.cpp",
+        "rts/System/LoadSave/demofile.h"
+      ],
+      "docs": "docs/file-formats/replays.md",
+      "status": "VERIFIED_SOURCE"
+    },
+    {
+      "id": "ssf",
+      "name": "Native Creg savegame",
+      "extensions": [
+        "ssf"
+      ],
+      "category": "savegame",
+      "direction": "read/write",
+      "loader": "CCregLoadSaveHandler",
+      "evidence": [
+        "rts/System/LoadSave/LoadSaveHandler.cpp",
+        "rts/System/LoadSave/CregLoadSaveHandler.cpp"
+      ],
+      "docs": "docs/file-formats/replays.md",
+      "status": "VERIFIED_SOURCE"
+    },
+    {
+      "id": "slsf",
+      "name": "Lua savegame",
+      "extensions": [
+        "slsf"
+      ],
+      "category": "savegame",
+      "direction": "read/write",
+      "loader": "CLuaLoadSaveHandler",
+      "evidence": [
+        "rts/System/LoadSave/LoadSaveHandler.cpp",
+        "rts/System/LoadSave/LuaLoadSaveHandler.cpp"
+      ],
+      "docs": "docs/file-formats/replays.md",
+      "status": "VERIFIED_SOURCE"
+    },
+    {
+      "id": "lua",
+      "name": "Lua scripts / defs / configs",
+      "extensions": [
+        "lua"
+      ],
+      "category": "script",
+      "direction": "read",
+      "loader": "LuaParser / Lua VM (Lua 5.1 + Recoil extensions)",
+      "evidence": [
+        "rts/Lua/LuaParser.cpp",
+        "rts/Lua/LuaHandle.cpp",
+        "cont/base/springcontent/gamedata/defs.lua"
+      ],
+      "docs": "docs/lua/index.md",
+      "status": "VERIFIED_SOURCE"
+    },
+    {
+      "id": "glsl",
+      "name": "GLSL shader source (shaders/...)",
+      "extensions": [
+        "glsl"
+      ],
+      "category": "shader",
+      "direction": "read",
+      "loader": "Shader::Load / ShaderHandler (path 'shaders/' + name; stage supplied by caller; .lua shader wrappers also supported)",
+      "evidence": [
+        "rts/Rendering/Shaders/Shader.cpp",
+        "rts/Rendering/Shaders/ShaderHandler.cpp",
+        "rts/Rendering/Shaders/LuaShaderContainer.cpp"
+      ],
+      "docs": "docs/file-formats/shaders-and-fonts.md",
+      "status": "VERIFIED_SOURCE"
+    },
+    {
+      "id": "ttf_otf",
+      "name": "TrueType / OpenType fonts",
+      "extensions": [
+        "ttf",
+        "otf"
+      ],
+      "category": "font",
+      "direction": "read",
+      "loader": "FreeType / CglFont / CFontTexture (fontconfig optional)",
+      "evidence": [
+        "rts/Rendering/Fonts/glFont.cpp",
+        "rts/Rendering/Fonts/CFontTexture.cpp",
+        "rts/Rendering/Fonts/glFont.cpp"
+      ],
+      "docs": "docs/file-formats/shaders-and-fonts.md",
+      "status": "VERIFIED_SOURCE"
+    },
+    {
+      "id": "rml",
+      "name": "RmlUi documents (RML/RCSS)",
+      "extensions": [
+        "rml",
+        "rcss"
+      ],
+      "category": "ui",
+      "direction": "read",
+      "loader": "RmlUi / VFSFileInterface (SPRING_VFS_RAW_FIRST)",
+      "evidence": [
+        "rts/Rml/Backends/RmlUi_VFSFileInterface.cpp",
+        "rts/Rml/SolLua/bind/Context.cpp"
+      ],
+      "docs": "docs/file-formats/shaders-and-fonts.md",
+      "status": "VERIFIED_SOURCE"
+    }
+  ]
+}

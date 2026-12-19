@@ -1,0 +1,522 @@
+{
+  "metadata": {
+    "engine_version": "2026.11.11",
+    "engine_commit": "bf703434be9d504d48ccbf3d2ca5ee8f37e37d00",
+    "generated_at": "2026-12-19",
+    "methods": [
+      "Static parse of MoveDefHandler.cpp (MoveDefs parsing)",
+      "Static parse of LuaUnitDefs.cpp MoveDefTable()"
+    ]
+  },
+  "stats": {
+    "config_keys": 33,
+    "lua_fields": 14
+  },
+  "config_keys": [
+    {
+      "name": "allowDirectionalPathing",
+      "type": "boolean",
+      "defaultValue": "allowDirectionalPathing",
+      "source": {
+        "file": "rts/Sim/MoveTypes/MoveDefHandler.cpp",
+        "line": 347,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/MoveTypes/MoveDefHandler.cpp#L347"
+      },
+      "status": "VERIFIED_SOURCE"
+    },
+    {
+      "name": "allowRawMovement",
+      "type": "boolean",
+      "defaultValue": "false",
+      "source": {
+        "file": "rts/Sim/MoveTypes/MoveDefHandler.cpp",
+        "line": 255,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/MoveTypes/MoveDefHandler.cpp#L255"
+      },
+      "status": "VERIFIED_SOURCE"
+    },
+    {
+      "name": "allowTerrainCollisions",
+      "type": "boolean",
+      "defaultValue": "true",
+      "source": {
+        "file": "rts/Sim/MoveTypes/MoveDefHandler.cpp",
+        "line": 254,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/MoveTypes/MoveDefHandler.cpp#L254"
+      },
+      "status": "VERIFIED_SOURCE"
+    },
+    {
+      "name": "avoidMobilesOnPath",
+      "type": "boolean",
+      "defaultValue": "true",
+      "source": {
+        "file": "rts/Sim/MoveTypes/MoveDefHandler.cpp",
+        "line": 253,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/MoveTypes/MoveDefHandler.cpp#L253"
+      },
+      "status": "VERIFIED_SOURCE"
+    },
+    {
+      "name": "crushStrength",
+      "type": "number",
+      "defaultValue": "10.0f",
+      "source": {
+        "file": "rts/Sim/MoveTypes/MoveDefHandler.cpp",
+        "line": 211,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/MoveTypes/MoveDefHandler.cpp#L211"
+      },
+      "status": "VERIFIED_SOURCE"
+    },
+    {
+      "name": "depthMod",
+      "type": "number",
+      "defaultValue": "0.1f",
+      "source": {
+        "file": "rts/Sim/MoveTypes/MoveDefHandler.cpp",
+        "line": 226,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/MoveTypes/MoveDefHandler.cpp#L226"
+      },
+      "status": "VERIFIED_SOURCE"
+    },
+    {
+      "name": "depthModParams.constantCoeff",
+      "type": "number",
+      "defaultValue": "1.0f",
+      "source": {
+        "file": "rts/Sim/MoveTypes/MoveDefHandler.cpp",
+        "line": 227,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/MoveTypes/MoveDefHandler.cpp#L227"
+      },
+      "status": "VERIFIED_SOURCE"
+    },
+    {
+      "name": "depthModParams.linearCoeff",
+      "type": "number",
+      "defaultValue": "moveDefTable.GetFloat(\"depthMod\", 0.1f",
+      "source": {
+        "file": "rts/Sim/MoveTypes/MoveDefHandler.cpp",
+        "line": 226,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/MoveTypes/MoveDefHandler.cpp#L226"
+      },
+      "status": "VERIFIED_SOURCE"
+    },
+    {
+      "name": "depthModParams.maxHeight",
+      "type": "number",
+      "defaultValue": "std::numeric_limits<float>::max(",
+      "source": {
+        "file": "rts/Sim/MoveTypes/MoveDefHandler.cpp",
+        "line": 223,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/MoveTypes/MoveDefHandler.cpp#L223"
+      },
+      "status": "VERIFIED_SOURCE"
+    },
+    {
+      "name": "depthModParams.maxScale",
+      "type": "number",
+      "defaultValue": "std::numeric_limits<float>::max(",
+      "source": {
+        "file": "rts/Sim/MoveTypes/MoveDefHandler.cpp",
+        "line": 224,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/MoveTypes/MoveDefHandler.cpp#L224"
+      },
+      "status": "VERIFIED_SOURCE"
+    },
+    {
+      "name": "depthModParams.minHeight",
+      "type": "number",
+      "defaultValue": "0.0f",
+      "source": {
+        "file": "rts/Sim/MoveTypes/MoveDefHandler.cpp",
+        "line": 222,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/MoveTypes/MoveDefHandler.cpp#L222"
+      },
+      "status": "VERIFIED_SOURCE"
+    },
+    {
+      "name": "depthModParams.quadraticCoeff",
+      "type": "number",
+      "defaultValue": "0.0f",
+      "source": {
+        "file": "rts/Sim/MoveTypes/MoveDefHandler.cpp",
+        "line": 225,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/MoveTypes/MoveDefHandler.cpp#L225"
+      },
+      "status": "VERIFIED_SOURCE"
+    },
+    {
+      "name": "flowMapping",
+      "type": "boolean",
+      "defaultValue": "true",
+      "source": {
+        "file": "rts/Sim/MoveTypes/MoveDefHandler.cpp",
+        "line": 258,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/MoveTypes/MoveDefHandler.cpp#L258"
+      },
+      "status": "VERIFIED_SOURCE"
+    },
+    {
+      "name": "flowMod",
+      "type": "number",
+      "defaultValue": "1.0f",
+      "source": {
+        "file": "rts/Sim/MoveTypes/MoveDefHandler.cpp",
+        "line": 261,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/MoveTypes/MoveDefHandler.cpp#L261"
+      },
+      "status": "VERIFIED_SOURCE"
+    },
+    {
+      "name": "footprintX",
+      "type": "integer",
+      "defaultValue": "1",
+      "source": {
+        "file": "rts/Sim/MoveTypes/MoveDefHandler.cpp",
+        "line": 308,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/MoveTypes/MoveDefHandler.cpp#L308"
+      },
+      "status": "VERIFIED_SOURCE"
+    },
+    {
+      "name": "footprintZ",
+      "type": "integer",
+      "defaultValue": "xsizeDef",
+      "source": {
+        "file": "rts/Sim/MoveTypes/MoveDefHandler.cpp",
+        "line": 309,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/MoveTypes/MoveDefHandler.cpp#L309"
+      },
+      "status": "VERIFIED_SOURCE"
+    },
+    {
+      "name": "heatMapping",
+      "type": "boolean",
+      "defaultValue": "false",
+      "source": {
+        "file": "rts/Sim/MoveTypes/MoveDefHandler.cpp",
+        "line": 257,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/MoveTypes/MoveDefHandler.cpp#L257"
+      },
+      "status": "VERIFIED_SOURCE"
+    },
+    {
+      "name": "heatMod",
+      "type": "number",
+      "defaultValue": "(1.0f / (GAME_SPEED * 2",
+      "source": {
+        "file": "rts/Sim/MoveTypes/MoveDefHandler.cpp",
+        "line": 260,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/MoveTypes/MoveDefHandler.cpp#L260"
+      },
+      "status": "VERIFIED_SOURCE"
+    },
+    {
+      "name": "heatProduced",
+      "type": "integer",
+      "defaultValue": "GAME_SPEED * 2",
+      "source": {
+        "file": "rts/Sim/MoveTypes/MoveDefHandler.cpp",
+        "line": 271,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/MoveTypes/MoveDefHandler.cpp#L271"
+      },
+      "status": "VERIFIED_SOURCE"
+    },
+    {
+      "name": "height",
+      "type": "integer",
+      "defaultValue": "defaultHeight",
+      "source": {
+        "file": "rts/Sim/MoveTypes/MoveDefHandler.cpp",
+        "line": 345,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/MoveTypes/MoveDefHandler.cpp#L345"
+      },
+      "status": "VERIFIED_SOURCE"
+    },
+    {
+      "name": "maxSlope",
+      "type": "number",
+      "defaultValue": "60.0f",
+      "source": {
+        "file": "rts/Sim/MoveTypes/MoveDefHandler.cpp",
+        "line": 233,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/MoveTypes/MoveDefHandler.cpp#L233"
+      },
+      "status": "VERIFIED_SOURCE"
+    },
+    {
+      "name": "maxWaterDepth",
+      "type": "number",
+      "defaultValue": "GetDefaultMaxWaterDepth(",
+      "source": {
+        "file": "rts/Sim/MoveTypes/MoveDefHandler.cpp",
+        "line": 217,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/MoveTypes/MoveDefHandler.cpp#L217"
+      },
+      "status": "VERIFIED_SOURCE"
+    },
+    {
+      "name": "minWaterDepth",
+      "type": "number",
+      "defaultValue": "GetDefaultMinWaterDepth(",
+      "source": {
+        "file": "rts/Sim/MoveTypes/MoveDefHandler.cpp",
+        "line": 216,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/MoveTypes/MoveDefHandler.cpp#L216"
+      },
+      "status": "VERIFIED_SOURCE"
+    },
+    {
+      "name": "name",
+      "type": "string",
+      "defaultValue": "\"\"",
+      "source": {
+        "file": "rts/Sim/MoveTypes/MoveDefHandler.cpp",
+        "line": 210,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/MoveTypes/MoveDefHandler.cpp#L210"
+      },
+      "status": "VERIFIED_SOURCE"
+    },
+    {
+      "name": "overrideUnitWaterline",
+      "type": "boolean",
+      "defaultValue": "overrideUnitWaterline",
+      "source": {
+        "file": "rts/Sim/MoveTypes/MoveDefHandler.cpp",
+        "line": 337,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/MoveTypes/MoveDefHandler.cpp#L337"
+      },
+      "status": "VERIFIED_SOURCE"
+    },
+    {
+      "name": "preferShortestPath",
+      "type": "boolean",
+      "defaultValue": "preferShortestPath",
+      "source": {
+        "file": "rts/Sim/MoveTypes/MoveDefHandler.cpp",
+        "line": 348,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/MoveTypes/MoveDefHandler.cpp#L348"
+      },
+      "status": "VERIFIED_SOURCE"
+    },
+    {
+      "name": "slopeMod",
+      "type": "number",
+      "defaultValue": "4.0f / (maxSlope + 0.001f",
+      "source": {
+        "file": "rts/Sim/MoveTypes/MoveDefHandler.cpp",
+        "line": 284,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/MoveTypes/MoveDefHandler.cpp#L284"
+      },
+      "status": "VERIFIED_SOURCE"
+    },
+    {
+      "name": "speedModClass",
+      "type": "integer",
+      "defaultValue": "-1",
+      "source": {
+        "file": "rts/Sim/MoveTypes/MoveDefHandler.cpp",
+        "line": 100,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/MoveTypes/MoveDefHandler.cpp#L100"
+      },
+      "status": "VERIFIED_SOURCE"
+    },
+    {
+      "name": "speedModMults.mobileBusyMult",
+      "type": "number",
+      "defaultValue": "1.0f /*0.10f*/",
+      "source": {
+        "file": "rts/Sim/MoveTypes/MoveDefHandler.cpp",
+        "line": 249,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/MoveTypes/MoveDefHandler.cpp#L249"
+      },
+      "status": "VERIFIED_SOURCE"
+    },
+    {
+      "name": "speedModMults.mobileIdleMult",
+      "type": "number",
+      "defaultValue": "1.0f /*0.35f*/",
+      "source": {
+        "file": "rts/Sim/MoveTypes/MoveDefHandler.cpp",
+        "line": 250,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/MoveTypes/MoveDefHandler.cpp#L250"
+      },
+      "status": "VERIFIED_SOURCE"
+    },
+    {
+      "name": "speedModMults.mobileMoveMult",
+      "type": "number",
+      "defaultValue": "1.0f /*0.65f*/",
+      "source": {
+        "file": "rts/Sim/MoveTypes/MoveDefHandler.cpp",
+        "line": 251,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/MoveTypes/MoveDefHandler.cpp#L251"
+      },
+      "status": "VERIFIED_SOURCE"
+    },
+    {
+      "name": "subMarine",
+      "type": "boolean",
+      "defaultValue": "false",
+      "source": {
+        "file": "rts/Sim/MoveTypes/MoveDefHandler.cpp",
+        "line": 245,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/MoveTypes/MoveDefHandler.cpp#L245"
+      },
+      "status": "VERIFIED_SOURCE"
+    },
+    {
+      "name": "waterline",
+      "type": "integer",
+      "defaultValue": "defaultWaterline",
+      "source": {
+        "file": "rts/Sim/MoveTypes/MoveDefHandler.cpp",
+        "line": 336,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/MoveTypes/MoveDefHandler.cpp#L336"
+      },
+      "status": "VERIFIED_SOURCE"
+    }
+  ],
+  "lua_fields": [
+    {
+      "name": "id",
+      "type": "number",
+      "cpp_expression": "md->pathType",
+      "source": {
+        "file": "rts/Lua/LuaUnitDefs.cpp",
+        "line": 454,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnitDefs.cpp#L454"
+      }
+    },
+    {
+      "name": "smClass",
+      "type": "number",
+      "cpp_expression": "md->speedModClass",
+      "source": {
+        "file": "rts/Lua/LuaUnitDefs.cpp",
+        "line": 455,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnitDefs.cpp#L455"
+      }
+    },
+    {
+      "name": "xsize",
+      "type": "number",
+      "cpp_expression": "md->xsize",
+      "source": {
+        "file": "rts/Lua/LuaUnitDefs.cpp",
+        "line": 456,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnitDefs.cpp#L456"
+      }
+    },
+    {
+      "name": "zsize",
+      "type": "number",
+      "cpp_expression": "md->zsize",
+      "source": {
+        "file": "rts/Lua/LuaUnitDefs.cpp",
+        "line": 457,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnitDefs.cpp#L457"
+      }
+    },
+    {
+      "name": "depth",
+      "type": "number",
+      "cpp_expression": "md->depth",
+      "source": {
+        "file": "rts/Lua/LuaUnitDefs.cpp",
+        "line": 458,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnitDefs.cpp#L458"
+      }
+    },
+    {
+      "name": "maxSlope",
+      "type": "number",
+      "cpp_expression": "md->maxSlope",
+      "source": {
+        "file": "rts/Lua/LuaUnitDefs.cpp",
+        "line": 459,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnitDefs.cpp#L459"
+      }
+    },
+    {
+      "name": "slopeMod",
+      "type": "number",
+      "cpp_expression": "md->slopeMod",
+      "source": {
+        "file": "rts/Lua/LuaUnitDefs.cpp",
+        "line": 460,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnitDefs.cpp#L460"
+      }
+    },
+    {
+      "name": "depthMod",
+      "type": "number",
+      "cpp_expression": "md->depthModParams[MoveDef::DEPTHMOD_LIN_COEFF]",
+      "source": {
+        "file": "rts/Lua/LuaUnitDefs.cpp",
+        "line": 461,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnitDefs.cpp#L461"
+      }
+    },
+    {
+      "name": "crushStrength",
+      "type": "number",
+      "cpp_expression": "md->crushStrength",
+      "source": {
+        "file": "rts/Lua/LuaUnitDefs.cpp",
+        "line": 462,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnitDefs.cpp#L462"
+      }
+    },
+    {
+      "name": "isSubmarine",
+      "type": "boolean",
+      "cpp_expression": "md->isSubmarine",
+      "source": {
+        "file": "rts/Lua/LuaUnitDefs.cpp",
+        "line": 463,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnitDefs.cpp#L463"
+      }
+    },
+    {
+      "name": "heatMapping",
+      "type": "boolean",
+      "cpp_expression": "md->heatMapping",
+      "source": {
+        "file": "rts/Lua/LuaUnitDefs.cpp",
+        "line": 465,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnitDefs.cpp#L465"
+      }
+    },
+    {
+      "name": "heatMod",
+      "type": "number",
+      "cpp_expression": "md->heatMod",
+      "source": {
+        "file": "rts/Lua/LuaUnitDefs.cpp",
+        "line": 466,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnitDefs.cpp#L466"
+      }
+    },
+    {
+      "name": "heatProduced",
+      "type": "number",
+      "cpp_expression": "md->heatProduced",
+      "source": {
+        "file": "rts/Lua/LuaUnitDefs.cpp",
+        "line": 467,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnitDefs.cpp#L467"
+      }
+    },
+    {
+      "name": "name",
+      "type": "string",
+      "cpp_expression": "md->name",
+      "source": {
+        "file": "rts/Lua/LuaUnitDefs.cpp",
+        "line": 469,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnitDefs.cpp#L469"
+      }
+    }
+  ]
+}

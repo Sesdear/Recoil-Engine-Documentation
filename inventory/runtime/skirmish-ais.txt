@@ -1,0 +1,9 @@
+[t=00:00:00.000002] Warning: [log_filter_checkCompileTimeMinLevel] tried to set minimum log level 0, but it was set to 30 at compile-time -> effective min-level is 30.
+# Available Spring Skirmish AIs
+# -----------------------------
+# [Name]               [Version]            [Interface-name]     [Interface-version]
+# BARb                 stable               C                    0.1
+# CampaignAI           stable               C                    0.1
+# CircuitAI            stable               C                    0.1
+# NullAI               0.1                  C                    0.1
+#

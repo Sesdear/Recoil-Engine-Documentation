@@ -1,0 +1,150 @@
+{
+  "pages": [
+    {
+      "path": "projects/index.md",
+      "title": "Практические проекты",
+      "project": null
+    },
+    {
+      "path": "projects/01-hello-world.md",
+      "title": "01-hello-world — проверка окружения и Hello World",
+      "project": "01-hello-world"
+    },
+    {
+      "path": "projects/02-minimal-game.md",
+      "title": "02-minimal-game — минимальный игровой проект",
+      "project": "02-minimal-game"
+    },
+    {
+      "path": "projects/03-first-unit.md",
+      "title": "03-first-unit — первый юнит",
+      "project": "03-first-unit"
+    },
+    {
+      "path": "projects/04-first-unit-model.md",
+      "title": "04-first-unit-model — юнит с процедурной S3O-моделью",
+      "project": "04-first-unit-model"
+    },
+    {
+      "path": "projects/05-first-weapon-unit.md",
+      "title": "05-first-weapon-unit — первый юнит с оружием",
+      "project": "05-first-weapon-unit"
+    },
+    {
+      "path": "projects/06-tank-rotating-turret.md",
+      "title": "06-tank-rotating-turret — танк с вращающейся башней",
+      "project": "06-tank-rotating-turret"
+    },
+    {
+      "path": "projects/07-animated-unit.md",
+      "title": "07-animated-unit — анимированный объект",
+      "project": "07-animated-unit"
+    },
+    {
+      "path": "projects/08-infantry-unit.md",
+      "title": "08-infantry-unit — пехотный юнит (KBot)",
+      "project": "08-infantry-unit"
+    },
+    {
+      "path": "projects/09-air-unit.md",
+      "title": "09-air-unit — воздушный юнит (гоншип)",
+      "project": "09-air-unit"
+    },
+    {
+      "path": "projects/10-naval-unit.md",
+      "title": "10-naval-unit — морской юнит (корабль и подлодка)",
+      "project": "10-naval-unit"
+    },
+    {
+      "path": "projects/11-factory.md",
+      "title": "11-factory — производственный завод",
+      "project": "11-factory"
+    },
+    {
+      "path": "projects/12-resource-extractor.md",
+      "title": "12-resource-extractor — ресурсодобывающие объекты и генераторы",
+      "project": "12-resource-extractor"
+    },
+    {
+      "path": "projects/13-custom-economy.md",
+      "title": "13-custom-economy — пользовательская экономика (Research Points)",
+      "project": "13-custom-economy"
+    },
+    {
+      "path": "projects/14-production-chain.md",
+      "title": "14-production-chain — производственная цепочка",
+      "project": "14-production-chain"
+    },
+    {
+      "path": "projects/15-game-hud.md",
+      "title": "15-game-hud — игровой HUD на RmlUi",
+      "project": "15-game-hud"
+    },
+    {
+      "path": "projects/16-custom-widget.md",
+      "title": "16-custom-widget — пользовательский LuaUI-виджет",
+      "project": "16-custom-widget"
+    },
+    {
+      "path": "projects/17-custom-gadget.md",
+      "title": "17-custom-gadget — пользовательский Gadget и синхронизация состояния в UI",
+      "project": "17-custom-gadget"
+    },
+    {
+      "path": "projects/18-detection-system.md",
+      "title": "18-detection-system — система обнаружения",
+      "project": "18-detection-system"
+    },
+    {
+      "path": "projects/19-custom-command.md",
+      "title": "19-custom-command — пользовательская игровая команда",
+      "project": "19-custom-command"
+    },
+    {
+      "path": "projects/20-factions.md",
+      "title": "20-factions — система фракций (Aurora и Ember)",
+      "project": "20-factions"
+    },
+    {
+      "path": "projects/21-tech-tree.md",
+      "title": "21-tech-tree — технологическое дерево",
+      "project": "21-tech-tree"
+    },
+    {
+      "path": "projects/22-custom-shader.md",
+      "title": "22-custom-shader — пользовательский GLSL-шейдер в LuaUI",
+      "project": "22-custom-shader"
+    },
+    {
+      "path": "projects/23-simple-game-ai.md",
+      "title": "23-simple-game-ai — простой игровой AI (Lua AI)",
+      "project": "23-simple-game-ai"
+    },
+    {
+      "path": "projects/24-multiplayer-match.md",
+      "title": "24-multiplayer-match — многопользовательский матч и проверка детерминизма",
+      "project": "24-multiplayer-match"
+    },
+    {
+      "path": "projects/25-benchmark-project.md",
+      "title": "25-benchmark-project — воспроизводимый нагрузочный тест",
+      "project": "25-benchmark-project"
+    },
+    {
+      "path": "projects/26-minimal-rts.md",
+      "title": "26-minimal-rts — минимальная RTS с двумя фракциями",
+      "project": "26-minimal-rts"
+    },
+    {
+      "path": "projects/templates.md",
+      "title": "Шаблоны игровых проектов",
+      "project": null
+    },
+    {
+      "path": "projects/s3o-examples.md",
+      "title": "Примеры и генераторы S3O",
+      "project": null
+    }
+  ],
+  "projects": 26
+}

@@ -1,0 +1,611 @@
+{
+  "metadata": {
+    "engine_version": "2026.11.11",
+    "engine_commit": "bf703434be9d504d48ccbf3d2ca5ee8f37e37d00",
+    "generated_at": "2026-12-19",
+    "methods": [
+      "Static parse of InitParamMap() in rts/Lua/LuaFeatureDefs.cpp",
+      "FeatureDef parsing in rts/Sim/Features/FeatureDef.cpp"
+    ]
+  },
+  "stats": {
+    "fields": 43,
+    "editable": 23,
+    "deprecated": 10,
+    "getters": 10
+  },
+  "fields": [
+    {
+      "name": "autoreclaim",
+      "type": "boolean",
+      "cpp_access": "fd.autoreclaim",
+      "cpp_getter": "",
+      "access": "field",
+      "deprecated": false,
+      "editable": true,
+      "source": {
+        "file": "rts/Lua/LuaFeatureDefs.cpp",
+        "line": 367,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaFeatureDefs.cpp#L367"
+      }
+    },
+    {
+      "name": "blocking",
+      "type": "boolean",
+      "cpp_access": "fd.collidable",
+      "cpp_getter": "",
+      "access": "field",
+      "deprecated": false,
+      "editable": true,
+      "source": {
+        "file": "rts/Lua/LuaFeatureDefs.cpp",
+        "line": 368,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaFeatureDefs.cpp#L368"
+      }
+    },
+    {
+      "name": "burnable",
+      "type": "boolean",
+      "cpp_access": "fd.burnable",
+      "cpp_getter": "",
+      "access": "field",
+      "deprecated": false,
+      "editable": true,
+      "source": {
+        "file": "rts/Lua/LuaFeatureDefs.cpp",
+        "line": 369,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaFeatureDefs.cpp#L369"
+      }
+    },
+    {
+      "name": "collisionVolume",
+      "type": "function",
+      "cpp_access": "fd.collisionVolume",
+      "cpp_getter": "ColVolTable",
+      "access": "getter",
+      "deprecated": false,
+      "editable": false,
+      "source": {
+        "file": "rts/Lua/LuaFeatureDefs.cpp",
+        "line": 334,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaFeatureDefs.cpp#L334"
+      }
+    },
+    {
+      "name": "customParams",
+      "type": "function",
+      "cpp_access": "fd.customParams",
+      "cpp_getter": "CustomParamsTable",
+      "access": "getter",
+      "deprecated": false,
+      "editable": false,
+      "source": {
+        "file": "rts/Lua/LuaFeatureDefs.cpp",
+        "line": 344,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaFeatureDefs.cpp#L344"
+      }
+    },
+    {
+      "name": "deathFeature",
+      "type": "deprecated-key",
+      "cpp_access": "",
+      "access": "deprecated",
+      "deprecated": true,
+      "editable": false,
+      "source": {
+        "file": "rts/Lua/LuaFeatureDefs.cpp",
+        "line": 386,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaFeatureDefs.cpp#L386"
+      }
+    },
+    {
+      "name": "deathFeatureID",
+      "type": "integer",
+      "cpp_access": "fd.deathFeatureDefID",
+      "cpp_getter": "",
+      "access": "field",
+      "deprecated": false,
+      "editable": true,
+      "source": {
+        "file": "rts/Lua/LuaFeatureDefs.cpp",
+        "line": 347,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaFeatureDefs.cpp#L347"
+      }
+    },
+    {
+      "name": "destructable",
+      "type": "boolean",
+      "cpp_access": "fd.destructable",
+      "cpp_getter": "",
+      "access": "field",
+      "deprecated": false,
+      "editable": true,
+      "source": {
+        "file": "rts/Lua/LuaFeatureDefs.cpp",
+        "line": 365,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaFeatureDefs.cpp#L365"
+      }
+    },
+    {
+      "name": "drawType",
+      "type": "integer",
+      "cpp_access": "fd.drawType",
+      "cpp_getter": "",
+      "access": "field",
+      "deprecated": false,
+      "editable": true,
+      "source": {
+        "file": "rts/Lua/LuaFeatureDefs.cpp",
+        "line": 362,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaFeatureDefs.cpp#L362"
+      }
+    },
+    {
+      "name": "drawTypeString",
+      "type": "function",
+      "cpp_access": "fd",
+      "cpp_getter": "ModelDrawType",
+      "access": "getter",
+      "deprecated": false,
+      "editable": false,
+      "source": {
+        "file": "rts/Lua/LuaFeatureDefs.cpp",
+        "line": 342,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaFeatureDefs.cpp#L342"
+      }
+    },
+    {
+      "name": "energy",
+      "type": "number",
+      "cpp_access": "fd.cost.energy",
+      "cpp_getter": "",
+      "access": "field",
+      "deprecated": false,
+      "editable": true,
+      "source": {
+        "file": "rts/Lua/LuaFeatureDefs.cpp",
+        "line": 353,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaFeatureDefs.cpp#L353"
+      }
+    },
+    {
+      "name": "floating",
+      "type": "boolean",
+      "cpp_access": "fd.floating",
+      "cpp_getter": "",
+      "access": "field",
+      "deprecated": false,
+      "editable": true,
+      "source": {
+        "file": "rts/Lua/LuaFeatureDefs.cpp",
+        "line": 370,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaFeatureDefs.cpp#L370"
+      }
+    },
+    {
+      "name": "geoThermal",
+      "type": "boolean",
+      "cpp_access": "fd.geoThermal",
+      "cpp_getter": "",
+      "access": "field",
+      "deprecated": false,
+      "editable": true,
+      "source": {
+        "file": "rts/Lua/LuaFeatureDefs.cpp",
+        "line": 371,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaFeatureDefs.cpp#L371"
+      }
+    },
+    {
+      "name": "height",
+      "type": "function",
+      "cpp_access": "fd",
+      "cpp_getter": "ModelHeight",
+      "access": "getter",
+      "deprecated": false,
+      "editable": false,
+      "source": {
+        "file": "rts/Lua/LuaFeatureDefs.cpp",
+        "line": 340,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaFeatureDefs.cpp#L340"
+      }
+    },
+    {
+      "name": "id",
+      "type": "integer",
+      "cpp_access": "fd.id",
+      "cpp_getter": "",
+      "access": "field",
+      "deprecated": false,
+      "editable": true,
+      "source": {
+        "file": "rts/Lua/LuaFeatureDefs.cpp",
+        "line": 346,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaFeatureDefs.cpp#L346"
+      }
+    },
+    {
+      "name": "mass",
+      "type": "number",
+      "cpp_access": "fd.mass",
+      "cpp_getter": "",
+      "access": "field",
+      "deprecated": false,
+      "editable": true,
+      "source": {
+        "file": "rts/Lua/LuaFeatureDefs.cpp",
+        "line": 357,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaFeatureDefs.cpp#L357"
+      }
+    },
+    {
+      "name": "maxHealth",
+      "type": "number",
+      "cpp_access": "fd.health",
+      "cpp_getter": "",
+      "access": "field",
+      "deprecated": false,
+      "editable": true,
+      "source": {
+        "file": "rts/Lua/LuaFeatureDefs.cpp",
+        "line": 354,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaFeatureDefs.cpp#L354"
+      }
+    },
+    {
+      "name": "maxx",
+      "type": "deprecated-key",
+      "cpp_access": "",
+      "access": "deprecated",
+      "deprecated": true,
+      "editable": false,
+      "source": {
+        "file": "rts/Lua/LuaFeatureDefs.cpp",
+        "line": 383,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaFeatureDefs.cpp#L383"
+      }
+    },
+    {
+      "name": "maxy",
+      "type": "deprecated-key",
+      "cpp_access": "",
+      "access": "deprecated",
+      "deprecated": true,
+      "editable": false,
+      "source": {
+        "file": "rts/Lua/LuaFeatureDefs.cpp",
+        "line": 384,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaFeatureDefs.cpp#L384"
+      }
+    },
+    {
+      "name": "maxz",
+      "type": "deprecated-key",
+      "cpp_access": "",
+      "access": "deprecated",
+      "deprecated": true,
+      "editable": false,
+      "source": {
+        "file": "rts/Lua/LuaFeatureDefs.cpp",
+        "line": 385,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaFeatureDefs.cpp#L385"
+      }
+    },
+    {
+      "name": "metal",
+      "type": "number",
+      "cpp_access": "fd.cost.metal",
+      "cpp_getter": "",
+      "access": "field",
+      "deprecated": false,
+      "editable": true,
+      "source": {
+        "file": "rts/Lua/LuaFeatureDefs.cpp",
+        "line": 352,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaFeatureDefs.cpp#L352"
+      }
+    },
+    {
+      "name": "midx",
+      "type": "deprecated-key",
+      "cpp_access": "",
+      "access": "deprecated",
+      "deprecated": true,
+      "editable": false,
+      "source": {
+        "file": "rts/Lua/LuaFeatureDefs.cpp",
+        "line": 380,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaFeatureDefs.cpp#L380"
+      }
+    },
+    {
+      "name": "midy",
+      "type": "deprecated-key",
+      "cpp_access": "",
+      "access": "deprecated",
+      "deprecated": true,
+      "editable": false,
+      "source": {
+        "file": "rts/Lua/LuaFeatureDefs.cpp",
+        "line": 381,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaFeatureDefs.cpp#L381"
+      }
+    },
+    {
+      "name": "midz",
+      "type": "deprecated-key",
+      "cpp_access": "",
+      "access": "deprecated",
+      "deprecated": true,
+      "editable": false,
+      "source": {
+        "file": "rts/Lua/LuaFeatureDefs.cpp",
+        "line": 382,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaFeatureDefs.cpp#L382"
+      }
+    },
+    {
+      "name": "minx",
+      "type": "deprecated-key",
+      "cpp_access": "",
+      "access": "deprecated",
+      "deprecated": true,
+      "editable": false,
+      "source": {
+        "file": "rts/Lua/LuaFeatureDefs.cpp",
+        "line": 377,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaFeatureDefs.cpp#L377"
+      }
+    },
+    {
+      "name": "miny",
+      "type": "deprecated-key",
+      "cpp_access": "",
+      "access": "deprecated",
+      "deprecated": true,
+      "editable": false,
+      "source": {
+        "file": "rts/Lua/LuaFeatureDefs.cpp",
+        "line": 378,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaFeatureDefs.cpp#L378"
+      }
+    },
+    {
+      "name": "minz",
+      "type": "deprecated-key",
+      "cpp_access": "",
+      "access": "deprecated",
+      "deprecated": true,
+      "editable": false,
+      "source": {
+        "file": "rts/Lua/LuaFeatureDefs.cpp",
+        "line": 379,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaFeatureDefs.cpp#L379"
+      }
+    },
+    {
+      "name": "model",
+      "type": "function",
+      "cpp_access": "fd",
+      "cpp_getter": "ModelTable",
+      "access": "getter",
+      "deprecated": false,
+      "editable": false,
+      "source": {
+        "file": "rts/Lua/LuaFeatureDefs.cpp",
+        "line": 333,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaFeatureDefs.cpp#L333"
+      }
+    },
+    {
+      "name": "modelname",
+      "type": "function",
+      "cpp_access": "fd",
+      "cpp_getter": "ModelName",
+      "access": "getter",
+      "deprecated": false,
+      "editable": false,
+      "source": {
+        "file": "rts/Lua/LuaFeatureDefs.cpp",
+        "line": 337,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaFeatureDefs.cpp#L337"
+      }
+    },
+    {
+      "name": "modelpath",
+      "type": "function",
+      "cpp_access": "fd",
+      "cpp_getter": "ModelPath",
+      "access": "getter",
+      "deprecated": false,
+      "editable": false,
+      "source": {
+        "file": "rts/Lua/LuaFeatureDefs.cpp",
+        "line": 339,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaFeatureDefs.cpp#L339"
+      }
+    },
+    {
+      "name": "modeltype",
+      "type": "function",
+      "cpp_access": "fd",
+      "cpp_getter": "ModelType",
+      "access": "getter",
+      "deprecated": false,
+      "editable": false,
+      "source": {
+        "file": "rts/Lua/LuaFeatureDefs.cpp",
+        "line": 338,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaFeatureDefs.cpp#L338"
+      }
+    },
+    {
+      "name": "name",
+      "type": "string",
+      "cpp_access": "fd.name",
+      "cpp_getter": "",
+      "access": "field",
+      "deprecated": false,
+      "editable": true,
+      "source": {
+        "file": "rts/Lua/LuaFeatureDefs.cpp",
+        "line": 349,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaFeatureDefs.cpp#L349"
+      }
+    },
+    {
+      "name": "noSelect",
+      "type": "boolean",
+      "cpp_access": "fd.selectable",
+      "cpp_getter": "",
+      "access": "field",
+      "deprecated": false,
+      "editable": true,
+      "source": {
+        "file": "rts/Lua/LuaFeatureDefs.cpp",
+        "line": 372,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaFeatureDefs.cpp#L372"
+      }
+    },
+    {
+      "name": "radius",
+      "type": "function",
+      "cpp_access": "fd",
+      "cpp_getter": "ModelRadius",
+      "access": "getter",
+      "deprecated": false,
+      "editable": false,
+      "source": {
+        "file": "rts/Lua/LuaFeatureDefs.cpp",
+        "line": 341,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaFeatureDefs.cpp#L341"
+      }
+    },
+    {
+      "name": "reclaimTime",
+      "type": "number",
+      "cpp_access": "fd.reclaimTime",
+      "cpp_getter": "",
+      "access": "field",
+      "deprecated": false,
+      "editable": true,
+      "source": {
+        "file": "rts/Lua/LuaFeatureDefs.cpp",
+        "line": 355,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaFeatureDefs.cpp#L355"
+      }
+    },
+    {
+      "name": "reclaimable",
+      "type": "boolean",
+      "cpp_access": "fd.reclaimable",
+      "cpp_getter": "",
+      "access": "field",
+      "deprecated": false,
+      "editable": true,
+      "source": {
+        "file": "rts/Lua/LuaFeatureDefs.cpp",
+        "line": 366,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaFeatureDefs.cpp#L366"
+      }
+    },
+    {
+      "name": "resurrectable",
+      "type": "integer",
+      "cpp_access": "fd.resurrectable",
+      "cpp_getter": "",
+      "access": "field",
+      "deprecated": false,
+      "editable": true,
+      "source": {
+        "file": "rts/Lua/LuaFeatureDefs.cpp",
+        "line": 373,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaFeatureDefs.cpp#L373"
+      }
+    },
+    {
+      "name": "selectionVolume",
+      "type": "function",
+      "cpp_access": "fd.selectionVolume",
+      "cpp_getter": "ColVolTable",
+      "access": "getter",
+      "deprecated": false,
+      "editable": false,
+      "source": {
+        "file": "rts/Lua/LuaFeatureDefs.cpp",
+        "line": 335,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaFeatureDefs.cpp#L335"
+      }
+    },
+    {
+      "name": "smokeTime",
+      "type": "integer",
+      "cpp_access": "fd.smokeTime",
+      "cpp_getter": "",
+      "access": "field",
+      "deprecated": false,
+      "editable": true,
+      "source": {
+        "file": "rts/Lua/LuaFeatureDefs.cpp",
+        "line": 375,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaFeatureDefs.cpp#L375"
+      }
+    },
+    {
+      "name": "tooltip",
+      "type": "string",
+      "cpp_access": "fd.description",
+      "cpp_getter": "",
+      "access": "field",
+      "deprecated": false,
+      "editable": true,
+      "source": {
+        "file": "rts/Lua/LuaFeatureDefs.cpp",
+        "line": 350,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaFeatureDefs.cpp#L350"
+      }
+    },
+    {
+      "name": "upright",
+      "type": "boolean",
+      "cpp_access": "fd.upright",
+      "cpp_getter": "",
+      "access": "field",
+      "deprecated": false,
+      "editable": true,
+      "source": {
+        "file": "rts/Lua/LuaFeatureDefs.cpp",
+        "line": 364,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaFeatureDefs.cpp#L364"
+      }
+    },
+    {
+      "name": "xsize",
+      "type": "integer",
+      "cpp_access": "fd.xsize",
+      "cpp_getter": "",
+      "access": "field",
+      "deprecated": false,
+      "editable": true,
+      "source": {
+        "file": "rts/Lua/LuaFeatureDefs.cpp",
+        "line": 359,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaFeatureDefs.cpp#L359"
+      }
+    },
+    {
+      "name": "zsize",
+      "type": "integer",
+      "cpp_access": "fd.zsize",
+      "cpp_getter": "",
+      "access": "field",
+      "deprecated": false,
+      "editable": true,
+      "source": {
+        "file": "rts/Lua/LuaFeatureDefs.cpp",
+        "line": 360,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaFeatureDefs.cpp#L360"
+      }
+    }
+  ]
+}

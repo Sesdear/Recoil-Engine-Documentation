@@ -1,0 +1,5 @@
+Command: ./spring --list-ceg-classes
+Engine: spring version 2026.11.11 (official recoil_2026.11.11_amd64-linux.7z)
+Result: segfault (exit code 139), stdout empty.
+This is a reproducible defect observed in the pinned official binary. CEG class
+inventory was therefore not generated from this command.

@@ -1,0 +1,4948 @@
+{
+  "metadata": {
+    "engine_version": "2026.11.11",
+    "engine_commit": "bf703434be9d504d48ccbf3d2ca5ee8f37e37d00",
+    "generated_at": "2026-12-19",
+    "methods": [
+      "Runtime: spring --list-def-tags (WeaponDefs metadata, 2026.11.11 release binary)",
+      "Static: WEAPONTAG(...) chains in rts/Sim/Weapons/WeaponDef.cpp",
+      "Static: Lua proxy fields in rts/Lua/LuaWeaponDefs.cpp"
+    ]
+  },
+  "stats": {
+    "weapondef_tags": 182,
+    "lua_proxy_fields": 130,
+    "lua_proxy_getters": 13,
+    "deprecated_lua_keys": 4
+  },
+  "tags": {
+    "accuracy": {
+      "name": "accuracy",
+      "internalName": "accuracy",
+      "type": "float",
+      "description": "How INaccurate are entire bursts? Larger is worse, 0 is perfect accuracy. This is an angle, so long range shots are always less likely to hit than close range given same target and inaccuracy. Can improve with unit XP.",
+      "defaultValue": 0,
+      "tagFunction": "math::sin(x * math::PI / 0xafff)",
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "declarationLine": 131,
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": 131,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L131"
+      },
+      "status": "VERIFIED_RUNTIME",
+      "sourceLine": 131,
+      "cppName": "accuracy"
+    },
+    "allowNonBlockingAim": {
+      "name": "allowNonBlockingAim",
+      "internalName": "allowNonBlockingAim",
+      "type": "bool",
+      "description": "When false, the weapon is blocked from firing until AimWeapon() returns.",
+      "defaultValue": 0,
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "declarationLine": 127,
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": 127,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L127"
+      },
+      "status": "VERIFIED_RUNTIME",
+      "sourceLine": 127,
+      "cppName": "allowNonBlockingAim"
+    },
+    "alphaDecay": {
+      "name": "alphaDecay",
+      "internalName": "alphaDecay",
+      "type": "float",
+      "description": "#Cannon only. See `stages`. Alpha reduction for the last stage (interpolated linearly for the others).",
+      "defaultValue": 1,
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "declarationLine": 254,
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": 254,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L254"
+      },
+      "status": "VERIFIED_RUNTIME",
+      "sourceLine": 254,
+      "cppName": "alphaDecay"
+    },
+    "alwaysVisible": {
+      "name": "alwaysVisible",
+      "internalName": "alwaysVisible",
+      "type": "bool",
+      "description": "Is the projectile visible regardless of sight?",
+      "defaultValue": 0,
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "declarationLine": 236,
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": 236,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L236"
+      },
+      "status": "VERIFIED_RUNTIME",
+      "sourceLine": 236,
+      "cppName": "alwaysVisible"
+    },
+    "animParams1": {
+      "name": "animParams1",
+      "internalName": "animParams1",
+      "type": "float3",
+      "description": "Used to do flipbook style animation of texture1",
+      "defaultValue": [
+        1,
+        1,
+        30
+      ],
+      "fallbackName": "animParams",
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "declarationLine": 238,
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": 238,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L238"
+      },
+      "status": "VERIFIED_RUNTIME",
+      "sourceLine": 238,
+      "cppName": "animParams1"
+    },
+    "animParams2": {
+      "name": "animParams2",
+      "internalName": "animParams2",
+      "type": "float3",
+      "description": "Used to do flipbook style animation of texture2",
+      "defaultValue": [
+        1,
+        1,
+        30
+      ],
+      "fallbackName": "animParams",
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "declarationLine": 239,
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": 239,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L239"
+      },
+      "status": "VERIFIED_RUNTIME",
+      "sourceLine": 239,
+      "cppName": "animParams2"
+    },
+    "animParams3": {
+      "name": "animParams3",
+      "internalName": "animParams3",
+      "type": "float3",
+      "description": "Used to do flipbook style animation of texture3",
+      "defaultValue": [
+        1,
+        1,
+        30
+      ],
+      "fallbackName": "animParams",
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "declarationLine": 240,
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": 240,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L240"
+      },
+      "status": "VERIFIED_RUNTIME",
+      "sourceLine": 240,
+      "cppName": "animParams3"
+    },
+    "animParams4": {
+      "name": "animParams4",
+      "internalName": "animParams4",
+      "type": "float3",
+      "description": "Used to do flipbook style animation of texture4",
+      "defaultValue": [
+        1,
+        1,
+        30
+      ],
+      "fallbackName": "animParams",
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "declarationLine": 241,
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": 241,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L241"
+      },
+      "status": "VERIFIED_RUNTIME",
+      "sourceLine": 241,
+      "cppName": "animParams4"
+    },
+    "avoidCloaked": {
+      "name": "avoidCloaked",
+      "internalName": "avoidCloaked",
+      "type": "bool",
+      "description": "Does the weapon avoid shooting if there's cloaked (incl. revealed, but not decloaked) units in the way? See remarks at `avoidFriendly`",
+      "defaultValue": 0,
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "declarationLine": 53,
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": 53,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L53"
+      },
+      "status": "VERIFIED_RUNTIME",
+      "sourceLine": 53,
+      "cppName": "avoidCloaked"
+    },
+    "avoidFeature": {
+      "name": "avoidFeature",
+      "internalName": "avoidFeature",
+      "type": "bool",
+      "description": "Does the weapon avoid shooting if there's features in the way? See remarks at `avoidFriendly`",
+      "defaultValue": 1,
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "declarationLine": 50,
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": 50,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L50"
+      },
+      "status": "VERIFIED_RUNTIME",
+      "sourceLine": 50,
+      "cppName": "avoidFeature"
+    },
+    "avoidFriendly": {
+      "name": "avoidFriendly",
+      "internalName": "avoidFriendly",
+      "type": "bool",
+      "description": "Does the weapon avoid shooting if there's allies in the way? Note that an ally can run into the projectile and it will still explode - use `collideFriendly` to avoid that",
+      "defaultValue": 1,
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "declarationLine": 49,
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": 49,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L49"
+      },
+      "status": "VERIFIED_RUNTIME",
+      "sourceLine": 49,
+      "cppName": "avoidFriendly"
+    },
+    "avoidGround": {
+      "name": "avoidGround",
+      "internalName": "avoidGround",
+      "type": "bool",
+      "description": "Does the weapon avoid shooting if terrain would block it? See remarks at `avoidFriendly`",
+      "defaultValue": 1,
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "declarationLine": 52,
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": 52,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L52"
+      },
+      "status": "VERIFIED_RUNTIME",
+      "sourceLine": 52,
+      "cppName": "avoidGround"
+    },
+    "avoidNeutral": {
+      "name": "avoidNeutral",
+      "internalName": "avoidNeutral",
+      "type": "bool",
+      "description": "Does the weapon avoid shooting if there's neutrals in the way? Note this does not mean Gaia! See also remarks at `avoidFriendly`",
+      "defaultValue": 0,
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "declarationLine": 51,
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": 51,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L51"
+      },
+      "status": "VERIFIED_RUNTIME",
+      "sourceLine": 51,
+      "cppName": "avoidNeutral"
+    },
+    "beamDecay": {
+      "name": "beamDecay",
+      "internalName": "beamDecay",
+      "type": "float",
+      "description": "BeamLaser only. Controls the fadeout (multiplier for alpha per sim frame)",
+      "defaultValue": 1,
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "declarationLine": 267,
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": 267,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L267"
+      },
+      "status": "VERIFIED_RUNTIME",
+      "sourceLine": 267,
+      "cppName": "beamDecay"
+    },
+    "beamTTL": {
+      "name": "beamTTL",
+      "internalName": "beamLaserTTL",
+      "type": "int",
+      "description": "BeamLaser and LightningCannon only. Linger time of the visual sprite, in sim frames.",
+      "defaultValue": 0,
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "declarationLine": 145,
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": 145,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L145"
+      },
+      "status": "VERIFIED_RUNTIME",
+      "sourceLine": 145,
+      "cppName": "beamLaserTTL"
+    },
+    "beamburst": {
+      "name": "beamburst",
+      "internalName": "beamburst",
+      "type": "bool",
+      "description": "#BeamLaser only. Lets a laser use burst mechanics, but sets `beamtime` to the duration of 1 sim frame.",
+      "defaultValue": 0,
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "declarationLine": 144,
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": 144,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L144"
+      },
+      "status": "VERIFIED_RUNTIME",
+      "sourceLine": 144,
+      "cppName": "beamburst"
+    },
+    "beamtime": {
+      "name": "beamtime",
+      "internalName": "beamtime",
+      "type": "float",
+      "description": "#BeamLaser only. The laser maintains it beam for this many seconds, spreading its damage over that time.",
+      "defaultValue": 1,
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "declarationLine": 143,
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": 143,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L143"
+      },
+      "status": "VERIFIED_RUNTIME",
+      "sourceLine": 143,
+      "cppName": "beamtime"
+    },
+    "bounceExplosionGenerator": {
+      "name": "bounceExplosionGenerator",
+      "internalName": "bounceExplosionGenerator",
+      "type": "std::string",
+      "description": "The name, with prefix, of a CEG to be emitted when bouncing",
+      "defaultValue": "",
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "declarationLine": 284,
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": 284,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L284"
+      },
+      "status": "VERIFIED_RUNTIME",
+      "sourceLine": 284,
+      "cppName": "bounceExplosionGenerator"
+    },
+    "bounceRebound": {
+      "name": "bounceRebound",
+      "internalName": "bounceRebound",
+      "type": "float",
+      "description": "Vertical velocity multiplier on bounce",
+      "defaultValue": 1,
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "declarationLine": 89,
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": 89,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L89"
+      },
+      "status": "VERIFIED_RUNTIME",
+      "sourceLine": 89,
+      "cppName": "bounceRebound"
+    },
+    "bounceSlip": {
+      "name": "bounceSlip",
+      "internalName": "bounceSlip",
+      "type": "float",
+      "description": "Horizontal velocity multiplier on bounce",
+      "defaultValue": 1,
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "declarationLine": 88,
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": 88,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L88"
+      },
+      "status": "VERIFIED_RUNTIME",
+      "sourceLine": 88,
+      "cppName": "bounceSlip"
+    },
+    "burnblow": {
+      "name": "burnblow",
+      "internalName": "selfExplode",
+      "type": "bool",
+      "description": "For LaserCannon, expire when reaching the target (at max range otherwise). For Cannon, explode when reaching the target (keep falling otherwise). For Missile/Starburst/TorpedoLauncher, explode when running out of fuel (fall down otherwise).",
+      "defaultValue": 0,
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "declarationLine": 70,
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": 70,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L70"
+      },
+      "status": "VERIFIED_RUNTIME",
+      "sourceLine": 70,
+      "cppName": "selfExplode"
+    },
+    "burst": {
+      "name": "burst",
+      "internalName": "salvosize",
+      "type": "int",
+      "description": "Shots per burst. Cannot be used by #BeamLaser unless `beamburst` is used which comes with caveats.",
+      "defaultValue": 1,
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "declarationLine": 82,
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": 82,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L82"
+      },
+      "status": "VERIFIED_RUNTIME",
+      "sourceLine": 82,
+      "cppName": "salvosize"
+    },
+    "burstRate": {
+      "name": "burstRate",
+      "internalName": "salvodelay",
+      "type": "float",
+      "description": "Delay between shots within a burst, in seconds",
+      "defaultValue": 0.1,
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "declarationLine": 81,
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": 81,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L81"
+      },
+      "status": "VERIFIED_RUNTIME",
+      "sourceLine": 81,
+      "cppName": "salvodelay"
+    },
+    "cameraShake": {
+      "name": "cameraShake",
+      "internalName": "cameraShake",
+      "type": "float",
+      "description": "Passed to the wupget:ShockFront callin as the first argument, intended for shaking the camera on particularly strong hits. Same scale as damage.",
+      "defaultValue": 0,
+      "minimumValue": 0,
+      "fallbackName": "damage.default",
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "declarationLine": 237,
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": 237,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L237"
+      },
+      "status": "VERIFIED_RUNTIME",
+      "sourceLine": 237,
+      "cppName": "cameraShake"
+    },
+    "canAttackGround": {
+      "name": "canAttackGround",
+      "internalName": "canAttackGround",
+      "type": "bool",
+      "description": "Can the unit target ground? Only units otherwise. Note, features are not directly targetable either way.",
+      "defaultValue": 1,
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "declarationLine": 121,
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": 121,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L121"
+      },
+      "status": "VERIFIED_RUNTIME",
+      "sourceLine": 121,
+      "cppName": "canAttackGround"
+    },
+    "castShadow": {
+      "name": "castShadow",
+      "internalName": "castShadow",
+      "type": "bool",
+      "description": "Does the projectile itself cast shadow?",
+      "defaultValue": 1,
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "declarationLine": 250,
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": 250,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L250"
+      },
+      "status": "VERIFIED_RUNTIME",
+      "sourceLine": 250,
+      "cppName": "castShadow"
+    },
+    "cegTag": {
+      "name": "cegTag",
+      "internalName": "cegTag",
+      "type": "std::string",
+      "description": "The name, without prefixes, of a CEG to be emitted by the projectile each frame.",
+      "defaultValue": "",
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "declarationLine": 282,
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": 282,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L282"
+      },
+      "status": "VERIFIED_RUNTIME",
+      "sourceLine": 282,
+      "cppName": "cegTag"
+    },
+    "collideCloaked": {
+      "name": "collideCloaked",
+      "internalName": "collideCloaked",
+      "type": "bool",
+      "description": "Does the projectile collide with cloaked (includes revealed but not decloaked) units? See remarks at `collideFriendly`",
+      "defaultValue": 1,
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": null,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L1"
+      },
+      "status": "VERIFIED_RUNTIME"
+    },
+    "collideEnemy": {
+      "name": "collideEnemy",
+      "internalName": "collideEnemy",
+      "type": "bool",
+      "description": "Does the projectile collide with enemies? Use to make sure it hits the ground, or for buffs targeting allies. Note that targeting will always target enemies anyway, and never allies. Also note there is no corresponding `avoidEnemy`",
+      "defaultValue": 1,
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": null,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L1"
+      },
+      "status": "VERIFIED_RUNTIME"
+    },
+    "collideFeature": {
+      "name": "collideFeature",
+      "internalName": "collideFeature",
+      "type": "bool",
+      "description": "Does the projectile collide with features? See remarks at `collideFriendly`",
+      "defaultValue": 1,
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": null,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L1"
+      },
+      "status": "VERIFIED_RUNTIME"
+    },
+    "collideFireBase": {
+      "name": "collideFireBase",
+      "internalName": "collideFireBase",
+      "type": "bool",
+      "description": "Does the projectile collide with its firebase, i.e. a transport holding the unit? Put it on marines' weapons to let them shoot out of a bunker while remaining in its colvol. There is no corresponding `avoidFirebase`.",
+      "defaultValue": 0,
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": null,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L1"
+      },
+      "status": "VERIFIED_RUNTIME"
+    },
+    "collideFriendly": {
+      "name": "collideFriendly",
+      "internalName": "collideFriendly",
+      "type": "bool",
+      "description": "Does the projectile collide with allies? Note that the unit will still shoot if there are allies in the way, which is controlled separately via `avoidFriendly`.",
+      "defaultValue": 1,
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": null,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L1"
+      },
+      "status": "VERIFIED_RUNTIME"
+    },
+    "collideGround": {
+      "name": "collideGround",
+      "internalName": "collideGround",
+      "type": "bool",
+      "description": "Does the projectile collide with terrain? See remarks at `collideFriendly`",
+      "defaultValue": 1,
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": null,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L1"
+      },
+      "status": "VERIFIED_RUNTIME"
+    },
+    "collideNeutral": {
+      "name": "collideNeutral",
+      "internalName": "collideNeutral",
+      "type": "bool",
+      "description": "Does the projectile collide with neutrals? Note this does not mean Gaia! See also remarks at `collideFriendly`",
+      "defaultValue": 1,
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": null,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L1"
+      },
+      "status": "VERIFIED_RUNTIME"
+    },
+    "collideNonTarget": {
+      "name": "collideNonTarget",
+      "internalName": "collideNonTarget",
+      "type": "bool",
+      "description": "Does the projectile ghost through everything that isn't its target (incl. other enemies)? Combine with `tracks` and `impactOnly` for 'starcraft' style weapons that are largely just graphics. There is no corresponding `avoidNonTarget`.",
+      "defaultValue": 1,
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": null,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L1"
+      },
+      "status": "VERIFIED_RUNTIME"
+    },
+    "collisionSize": {
+      "name": "collisionSize",
+      "internalName": "collisionSize",
+      "type": "float",
+      "description": "Width for hitscan interceptors. Supposed to be collision radius for others but it's broken at the moment",
+      "defaultValue": 0.05,
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "declarationLine": 73,
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": 73,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L73"
+      },
+      "status": "VERIFIED_RUNTIME",
+      "sourceLine": 73,
+      "cppName": "collisionSize"
+    },
+    "colormap": {
+      "name": "colormap",
+      "internalName": "colormap",
+      "type": "std::string",
+      "description": "A series of RGBA tuples. If the projectile is a sprite then it will shift over these colours over its lifetime",
+      "defaultValue": "",
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "declarationLine": 275,
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": 275,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L275"
+      },
+      "status": "VERIFIED_RUNTIME",
+      "sourceLine": 275,
+      "cppName": "colormap"
+    },
+    "commandfire": {
+      "name": "commandfire",
+      "internalName": "manualfire",
+      "type": "bool",
+      "description": "Does the weapon respond to the manual fire command instead of regular attack?",
+      "defaultValue": 0,
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "declarationLine": 105,
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": 105,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L105"
+      },
+      "status": "VERIFIED_RUNTIME",
+      "sourceLine": 105,
+      "cppName": "manualfire"
+    },
+    "coreThickness": {
+      "name": "coreThickness",
+      "internalName": "coreThickness",
+      "type": "float",
+      "description": "BeamLaser and LaserCannon only. Thickness of the inner core as a fraction of full thickness (0-1). Just to get a secondary color via `rgbColor2`.",
+      "defaultValue": 0.25,
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "declarationLine": 262,
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": 262,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L262"
+      },
+      "status": "VERIFIED_RUNTIME",
+      "sourceLine": 262,
+      "cppName": "coreThickness"
+    },
+    "coverage": {
+      "name": "coverage",
+      "internalName": "coverageRange",
+      "type": "float",
+      "description": "The radius in elmos within which an interceptor weapon will fire on targetable weapons.",
+      "defaultValue": 0,
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "declarationLine": 169,
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": 169,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L169"
+      },
+      "status": "VERIFIED_RUNTIME",
+      "sourceLine": 169,
+      "cppName": "coverageRange"
+    },
+    "craterAreaOfEffect": {
+      "name": "craterAreaOfEffect",
+      "internalName": "craterAreaOfEffect",
+      "type": "float",
+      "description": "Diameter of terrain deformation. Damage to units controlled separately. Keep in mind about the inner half of this is the hole, and the outer half is the raised (!) rim",
+      "defaultValue": 8,
+      "scaleValue": 0.5,
+      "scaleValueString": "0.5f",
+      "fallbackName": "areaOfEffect",
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "declarationLine": 97,
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": 97,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L97"
+      },
+      "status": "VERIFIED_RUNTIME",
+      "sourceLine": 97,
+      "cppName": "craterAreaOfEffect"
+    },
+    "craterBoost": {
+      "name": "craterBoost",
+      "internalName": "craterBoost",
+      "type": "float",
+      "description": "A flat modifier to cratering strength, applies second-last (after reduction due to altitude).",
+      "defaultValue": 0,
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "declarationLine": 96,
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": 96,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L96"
+      },
+      "status": "VERIFIED_RUNTIME",
+      "sourceLine": 96,
+      "cppName": "craterBoost"
+    },
+    "craterMult": {
+      "name": "craterMult",
+      "internalName": "craterMult",
+      "type": "float",
+      "description": "A multiplier to cratering strength. Applies after all other modifiers.",
+      "defaultValue": 1,
+      "fallbackName": "impulseFactor",
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "declarationLine": 95,
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": 95,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L95"
+      },
+      "status": "VERIFIED_RUNTIME",
+      "sourceLine": 95,
+      "cppName": "craterMult"
+    },
+    "customParams": {
+      "name": "customParams",
+      "internalName": "customParams",
+      "type": "table",
+      "description": "A table of arbitrary string key-value pairs, for use by Lua gadgets (no engine meaning)",
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": null,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L1"
+      },
+      "status": "VERIFIED_RUNTIME"
+    },
+    "cylinderTargeting": {
+      "name": "cylinderTargeting",
+      "internalName": "cylinderTargeting",
+      "type": "float",
+      "description": "Makes targeting happen in a cylinder. The height is range times this value. Zero means use the usual range (spherical or ballistic)",
+      "defaultValue": 0,
+      "minimumValue": 0,
+      "maximumValue": 128,
+      "fallbackName": "cylinderTargetting",
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "declarationLine": 109,
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": 109,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L109"
+      },
+      "status": "VERIFIED_RUNTIME",
+      "sourceLine": 109,
+      "cppName": "cylinderTargeting"
+    },
+    "damage": {
+      "name": "damage",
+      "internalName": "damage",
+      "type": "table",
+      "description": "Damage table, indexed by armor class name",
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": null,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L1"
+      },
+      "status": "VERIFIED_RUNTIME"
+    },
+    "damage.default": {
+      "name": "damage.default",
+      "internalName": "damage.default",
+      "type": "float",
+      "description": "The default damage used in absence of explicit per-armorclass value",
+      "defaultValue": 1,
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": null,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L1"
+      },
+      "status": "VERIFIED_RUNTIME"
+    },
+    "damageAreaOfEffect": {
+      "name": "damageAreaOfEffect",
+      "internalName": "damageAreaOfEffect",
+      "type": "float",
+      "description": "The diameter (not radius!) for damage. Cratering controlled separately. Also the collision radius for projectile-based interceptors.",
+      "defaultValue": 8,
+      "scaleValue": 0.5,
+      "scaleValueString": "0.5f",
+      "fallbackName": "areaOfEffect",
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "declarationLine": 71,
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": 71,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L71"
+      },
+      "status": "VERIFIED_RUNTIME",
+      "sourceLine": 71,
+      "cppName": "damageAreaOfEffect"
+    },
+    "dance": {
+      "name": "dance",
+      "internalName": "dance",
+      "type": "float",
+      "description": "Missile only. Missiles will randomly shift up to this many elmos, perpendicular to their movement direction. Movement period is hardcoded to 8 sim frames",
+      "defaultValue": 0,
+      "scaleValue": 0.0333333,
+      "scaleValueString": "1.0f / GAME_SPEED",
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "declarationLine": 118,
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": 118,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L118"
+      },
+      "status": "VERIFIED_RUNTIME",
+      "sourceLine": 118,
+      "cppName": "dance"
+    },
+    "duration": {
+      "name": "duration",
+      "internalName": "duration",
+      "type": "float",
+      "description": "#LaserCannon only. The visual-only length of the projectile as a fraction of the per-second projectile speed.",
+      "defaultValue": 0.05,
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "declarationLine": 142,
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": 142,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L142"
+      },
+      "status": "VERIFIED_RUNTIME",
+      "sourceLine": 142,
+      "cppName": "duration"
+    },
+    "dynDamageExp": {
+      "name": "dynDamageExp",
+      "internalName": "dynDamageExp",
+      "type": "float",
+      "description": "Exponent of the range-dependent damage formula, the default of 0.0 disables dynamic damage, 1.0 means linear scaling, 2.0 quadratic and so on.",
+      "defaultValue": 0,
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "declarationLine": 174,
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": 174,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L174"
+      },
+      "status": "VERIFIED_RUNTIME",
+      "sourceLine": 174,
+      "cppName": "dynDamageExp"
+    },
+    "dynDamageInverted": {
+      "name": "dynDamageInverted",
+      "internalName": "dynDamageInverted",
+      "type": "bool",
+      "description": "If true the damage curve is inverted i.e. the weapon does more damage at greater ranges as opposed to less.",
+      "defaultValue": 0,
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "declarationLine": 173,
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": 173,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L173"
+      },
+      "status": "VERIFIED_RUNTIME",
+      "sourceLine": 173,
+      "cppName": "dynDamageInverted"
+    },
+    "dynDamageMin": {
+      "name": "dynDamageMin",
+      "internalName": "dynDamageMin",
+      "type": "float",
+      "description": "The minimum floor value that range-dependent damage can drop to.",
+      "defaultValue": 0,
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "declarationLine": 175,
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": 175,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L175"
+      },
+      "status": "VERIFIED_RUNTIME",
+      "sourceLine": 175,
+      "cppName": "dynDamageMin"
+    },
+    "dynDamageRange": {
+      "name": "dynDamageRange",
+      "internalName": "dynDamageRange",
+      "type": "float",
+      "description": "If set to non-zero values the weapon will use this value in the range-dependant damage formula instead of the actual range.",
+      "defaultValue": 0,
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "declarationLine": 176,
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": 176,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L176"
+      },
+      "status": "VERIFIED_RUNTIME",
+      "sourceLine": 176,
+      "cppName": "dynDamageRange"
+    },
+    "edgeEffectiveness": {
+      "name": "edgeEffectiveness",
+      "internalName": "edgeEffectiveness",
+      "type": "float",
+      "description": "Exponent for a magic formula describing splash damage falloff. The damage always drops down to 0, this tag just controls how large the 'core' is. Can be negative for a very core-centric explosion. 0 is linear falloff with radius. 1 is no falloff.",
+      "defaultValue": 0,
+      "maximumValue": 1,
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "declarationLine": 72,
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": 72,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L72"
+      },
+      "status": "VERIFIED_RUNTIME",
+      "sourceLine": 72,
+      "cppName": "edgeEffectiveness"
+    },
+    "energyPerShot": {
+      "name": "energyPerShot",
+      "internalName": "energyPerShot",
+      "type": "float",
+      "description": "Energy cost per shot. For stockpile weapons this is consumed over time, immediately on shot otherwise.",
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": null,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L1"
+      },
+      "status": "VERIFIED_RUNTIME"
+    },
+    "explosionGenerator": {
+      "name": "explosionGenerator",
+      "internalName": "explosionGenerator",
+      "type": "std::string",
+      "description": "The name, with prefix, of a CEG to be emitted on impact",
+      "defaultValue": "",
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "declarationLine": 283,
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": 283,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L283"
+      },
+      "status": "VERIFIED_RUNTIME",
+      "sourceLine": 283,
+      "cppName": "explosionGenerator"
+    },
+    "explosionScar": {
+      "name": "explosionScar",
+      "internalName": "explosionScar",
+      "type": "bool",
+      "description": "Does the explosion leave a scar decal on the ground?",
+      "defaultValue": 1,
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "declarationLine": 227,
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": 227,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L227"
+      },
+      "status": "VERIFIED_RUNTIME",
+      "sourceLine": 227,
+      "cppName": "explosionScar"
+    },
+    "explosionSpeed": {
+      "name": "explosionSpeed",
+      "internalName": "explosionSpeed",
+      "type": "float",
+      "description": "How fast does the shockwave propagate? Note that units cannot actually dodge the shockwave (they are tagged immediately and just damaged after a delay)",
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": null,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L1"
+      },
+      "status": "VERIFIED_RUNTIME"
+    },
+    "falloffRate": {
+      "name": "falloffRate",
+      "internalName": "falloffRate",
+      "type": "float",
+      "description": "LaserCannon with `hardStop = false` only. How much, as a fraction, the laser fades per sim frame beyond max range. Capped to be 0.2 or above (ie. will never take more than 5 sim frames to fade completely)",
+      "defaultValue": 0.5,
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "declarationLine": 268,
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": 268,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L268"
+      },
+      "status": "VERIFIED_RUNTIME",
+      "sourceLine": 268,
+      "cppName": "falloffRate"
+    },
+    "fireStarter": {
+      "name": "fireStarter",
+      "internalName": "fireStarter",
+      "type": "float",
+      "description": "The percentage chance of the weapon setting fire to static map features on impact.",
+      "defaultValue": 0,
+      "minimumValue": 0,
+      "scaleValue": 0.01,
+      "scaleValueString": "0.01f",
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "declarationLine": 158,
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": 158,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L158"
+      },
+      "status": "VERIFIED_RUNTIME",
+      "sourceLine": 158,
+      "cppName": "fireStarter"
+    },
+    "fireSubmersed": {
+      "name": "fireSubmersed",
+      "internalName": "fireSubmersed",
+      "type": "bool",
+      "description": "Can the weapon fire underwater? Requires `waterweapon`.",
+      "defaultValue": 0,
+      "fallbackName": "waterweapon",
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "declarationLine": 102,
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": 102,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L102"
+      },
+      "status": "VERIFIED_RUNTIME",
+      "sourceLine": 102,
+      "cppName": "fireSubmersed"
+    },
+    "firetolerance": {
+      "name": "firetolerance",
+      "internalName": "maxFireAngle",
+      "type": "float",
+      "description": "Angle above which reaim (script `AimWeapon`) is forced outside the usual time-based reaim. In the legacy 16-bit angular units.",
+      "defaultValue": 3640,
+      "scaleValue": 9.58738e-05,
+      "scaleValueString": "TAANG2RAD",
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": null,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L1"
+      },
+      "status": "VERIFIED_RUNTIME"
+    },
+    "fixedLauncher": {
+      "name": "fixedLauncher",
+      "internalName": "fixedLauncher",
+      "type": "bool",
+      "description": "Missile/Torpedo/Starburst only. The projectile will start aimed at the direction of the aiming piece, which is not necessarily towards the target",
+      "defaultValue": 0,
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "declarationLine": 111,
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": 111,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L111"
+      },
+      "status": "VERIFIED_RUNTIME",
+      "sourceLine": 111,
+      "cppName": "fixedLauncher"
+    },
+    "flameGfxTime": {
+      "name": "flameGfxTime",
+      "internalName": "flameGfxTime",
+      "type": "float",
+      "description": "#Flamethrower only. Multiplier of the total range for visuals purposes. For example at 1.2, the visual will extend 20% further than max range. Should be >= 1. Exposed back to WeaponDefs as `duration` (same as the unrelated #LaserCannon tag)",
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": null,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L1"
+      },
+      "status": "VERIFIED_RUNTIME"
+    },
+    "flighttime": {
+      "name": "flighttime",
+      "internalName": "flighttime",
+      "type": "float",
+      "description": "Lifetime of the projectile, in seconds. Missile/Torpedo/Starburst projectiles 'lose fuel' and fall down; Cannons explode; others fade away",
+      "defaultValue": 0,
+      "scaleValue": 30,
+      "scaleValueString": "GAME_SPEED",
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": null,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L1"
+      },
+      "status": "VERIFIED_RUNTIME"
+    },
+    "gravityAffected": {
+      "name": "gravityAffected",
+      "internalName": "gravityAffected",
+      "type": "bool",
+      "description": "#DGun weapon type only. Is the dgun projectile affected by gravity? Aiming won't take this into account.",
+      "defaultValue": 0,
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "declarationLine": 119,
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": 119,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L119"
+      },
+      "status": "VERIFIED_RUNTIME",
+      "sourceLine": 119,
+      "cppName": "gravityAffected"
+    },
+    "groundBounce": {
+      "name": "groundBounce",
+      "internalName": "groundBounce",
+      "type": "bool",
+      "description": "Bounces when hitting terrain?",
+      "defaultValue": 0,
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "declarationLine": 87,
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": 87,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L87"
+      },
+      "status": "VERIFIED_RUNTIME",
+      "sourceLine": 87,
+      "cppName": "groundBounce"
+    },
+    "hardstop": {
+      "name": "hardstop",
+      "internalName": "laserHardStop",
+      "type": "bool",
+      "description": "LaserCannon only. If true, lasers get 'eaten up' at max range. Otherwise they continue on and fade away according to `intensityFalloff` (but can't collide anymore).",
+      "defaultValue": 0,
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "declarationLine": 269,
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": 269,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L269"
+      },
+      "status": "VERIFIED_RUNTIME",
+      "sourceLine": 269,
+      "cppName": "laserHardStop"
+    },
+    "heightBoostFactor": {
+      "name": "heightBoostFactor",
+      "internalName": "heightBoostFactor",
+      "type": "float",
+      "description": "#Cannon weapon type only. Controls the ballistic range gain/loss for height difference; larger means higher effect of range difference. -1 is derived some magic formula. Hard to tell how this stacks with `heightMod`.",
+      "defaultValue": -1,
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "declarationLine": 125,
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": 125,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L125"
+      },
+      "status": "VERIFIED_RUNTIME",
+      "sourceLine": 125,
+      "cppName": "heightBoostFactor"
+    },
+    "heightmod": {
+      "name": "heightmod",
+      "internalName": "heightmod",
+      "type": "float",
+      "description": "Multiplies height difference to target, for targeting purposes. When lower than 1, the targeting volume becomes elongated vertically and the unit can target further high than normal (useful to make terrain and aircraft less punishing). At 0, the height difference component becomes completely ignored.",
+      "defaultValue": 0.2,
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "declarationLine": 107,
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": 107,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L107"
+      },
+      "status": "VERIFIED_RUNTIME",
+      "sourceLine": 107,
+      "cppName": "heightmod"
+    },
+    "highTrajectory": {
+      "name": "highTrajectory",
+      "internalName": "highTrajectory",
+      "type": "int",
+      "description": "0: low trajectory, 1: high trajectory, 2: the unit will have a state toggle for the player to pick",
+      "defaultValue": 2,
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "declarationLine": 114,
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": 114,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L114"
+      },
+      "status": "VERIFIED_RUNTIME",
+      "sourceLine": 114,
+      "cppName": "highTrajectory"
+    },
+    "impactOnly": {
+      "name": "impactOnly",
+      "internalName": "impactOnly",
+      "type": "bool",
+      "description": "Does the projectile only damage a single thing it hits? Mostly equivalent to having 0 AoE without the issues with 0. Also removes cratering.",
+      "defaultValue": 0,
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "declarationLine": 67,
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": 67,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L67"
+      },
+      "status": "VERIFIED_RUNTIME",
+      "sourceLine": 67,
+      "cppName": "impactOnly"
+    },
+    "impulseBoost": {
+      "name": "impulseBoost",
+      "internalName": "impulseBoost",
+      "type": "float",
+      "description": "A flat bonus to impulse.",
+      "defaultValue": 0,
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "declarationLine": 94,
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": 94,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L94"
+      },
+      "status": "VERIFIED_RUNTIME",
+      "sourceLine": 94,
+      "cppName": "impulseBoost"
+    },
+    "impulseFactor": {
+      "name": "impulseFactor",
+      "internalName": "impulseFactor",
+      "type": "float",
+      "description": "A multiplier to base impulse (knockback). For most weapons, base impulse is equal to applied damage. For #Melee weapons the base impulse is the hitting unit's mass.",
+      "defaultValue": 1,
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "declarationLine": 93,
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": 93,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L93"
+      },
+      "status": "VERIFIED_RUNTIME",
+      "sourceLine": 93,
+      "cppName": "impulseFactor"
+    },
+    "intensity": {
+      "name": "intensity",
+      "internalName": "intensity",
+      "type": "float",
+      "description": "Alpha transparency for non-model projectiles. Lower values are more opaque, but 0.0 will cause the projectile to disappear entirely.",
+      "defaultValue": 0.9,
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "declarationLine": 274,
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": 274,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L274"
+      },
+      "status": "VERIFIED_RUNTIME",
+      "sourceLine": 274,
+      "cppName": "intensity"
+    },
+    "interceptSolo": {
+      "name": "interceptSolo",
+      "internalName": "interceptSolo",
+      "type": "bool",
+      "description": "If true no other interceptors may target the same projectile.",
+      "defaultValue": 1,
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "declarationLine": 170,
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": 170,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L170"
+      },
+      "status": "VERIFIED_RUNTIME",
+      "sourceLine": 170,
+      "cppName": "interceptSolo"
+    },
+    "interceptedByShieldType": {
+      "name": "interceptedByShieldType",
+      "internalName": "interceptedByShieldType",
+      "type": "unsigned int",
+      "description": "Bitmask representing the types of shields that this weapon can intercept. Each digit of binary that is set to one means that a shield with the corresponding digit in its shieldInterceptType tag will be hit by this weapon.",
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": null,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L1"
+      },
+      "status": "VERIFIED_RUNTIME"
+    },
+    "interceptor": {
+      "name": "interceptor",
+      "internalName": "interceptor",
+      "type": "int",
+      "description": "Bitmask representing the types of weapons that this weapon can intercept. Each digit of binary that is set to one means that a weapon with the corresponding digit in its targetable tag will be intercepted by this weapon.",
+      "defaultValue": 0,
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "declarationLine": 167,
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": 167,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L167"
+      },
+      "status": "VERIFIED_RUNTIME",
+      "sourceLine": 167,
+      "cppName": "interceptor"
+    },
+    "largeBeamLaser": {
+      "name": "largeBeamLaser",
+      "internalName": "largeBeamLaser",
+      "type": "bool",
+      "description": "BeamLaser only. Enables some extra fancy texturing (NOT size). Check other Beamlaser tags for 'large'.",
+      "defaultValue": 0,
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "declarationLine": 147,
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": 147,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L147"
+      },
+      "status": "VERIFIED_RUNTIME",
+      "sourceLine": 147,
+      "cppName": "largeBeamLaser"
+    },
+    "laserFlareSize": {
+      "name": "laserFlareSize",
+      "internalName": "laserFlareSize",
+      "type": "float",
+      "description": "BeamLaser only. Size of the flare visual effect at emit point, in elmos",
+      "defaultValue": 15,
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "declarationLine": 263,
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": 263,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L263"
+      },
+      "status": "VERIFIED_RUNTIME",
+      "sourceLine": 263,
+      "cppName": "laserFlareSize"
+    },
+    "leadBonus": {
+      "name": "leadBonus",
+      "internalName": "leadBonus",
+      "type": "float",
+      "description": "If `leadLimit` is not unlimited, add this value multiplied by raw unit XP (not limXP) to the limit.",
+      "defaultValue": 0,
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "declarationLine": 136,
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": 136,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L136"
+      },
+      "status": "VERIFIED_RUNTIME",
+      "sourceLine": 136,
+      "cppName": "leadBonus"
+    },
+    "leadLimit": {
+      "name": "leadLimit",
+      "internalName": "leadLimit",
+      "type": "float",
+      "description": "Maximum distance in elmos the unit will lead a moving target. Less than zero is unlimited.",
+      "defaultValue": -1,
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "declarationLine": 135,
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": 135,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L135"
+      },
+      "status": "VERIFIED_RUNTIME",
+      "sourceLine": 135,
+      "cppName": "leadLimit"
+    },
+    "lodDistance": {
+      "name": "lodDistance",
+      "internalName": "lodDistance",
+      "type": "int",
+      "description": "LaserCannon only. Distance at which rendering is simplified, without the rounded ends",
+      "defaultValue": 1000,
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "declarationLine": 260,
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": 260,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L260"
+      },
+      "status": "VERIFIED_RUNTIME",
+      "sourceLine": 260,
+      "cppName": "lodDistance"
+    },
+    "metalPerShot": {
+      "name": "metalPerShot",
+      "internalName": "metalPerShot",
+      "type": "float",
+      "description": "Metal cost per shot. For stockpile weapons this is consumed over time, immediately on shot otherwise.",
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": null,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L1"
+      },
+      "status": "VERIFIED_RUNTIME"
+    },
+    "minIntensity": {
+      "name": "minIntensity",
+      "internalName": "minIntensity",
+      "type": "float",
+      "description": "BeamLaser only. The minimum percentage the weapon's damage can fall-off to over its range. Setting to 1.0 will disable fall off entirely. Unrelated to the visual-only `intensity`. Largely a duplicate of `dynDamageExp`.",
+      "defaultValue": 0,
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "declarationLine": 141,
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": 141,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L141"
+      },
+      "status": "VERIFIED_RUNTIME",
+      "sourceLine": 141,
+      "cppName": "minIntensity"
+    },
+    "model": {
+      "name": "model",
+      "internalName": "model",
+      "type": "std::string",
+      "description": "Name of a 3D model. Otherwise uses 2D sprites",
+      "defaultValue": "",
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "declarationLine": 223,
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": 223,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L223"
+      },
+      "status": "VERIFIED_RUNTIME",
+      "sourceLine": 223,
+      "cppName": "model"
+    },
+    "movingAccuracy": {
+      "name": "movingAccuracy",
+      "internalName": "movingAccuracy",
+      "type": "float",
+      "description": "Same as `accuracy` but applies when the unit is moving.",
+      "defaultValue": 0,
+      "fallbackName": "accuracy",
+      "tagFunction": "math::sin(x * math::PI / 0xafff)",
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "declarationLine": 133,
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": 133,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L133"
+      },
+      "status": "VERIFIED_RUNTIME",
+      "sourceLine": 133,
+      "cppName": "movingAccuracy"
+    },
+    "myGravity": {
+      "name": "myGravity",
+      "internalName": "myGravity",
+      "type": "float",
+      "description": "Overrides the map gravity for ballistic weapons and missiles. Missiles only affected once flightTime expired. The default of 0.0 disables the tag in favour of map gravity.",
+      "defaultValue": 0,
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "declarationLine": 120,
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": 120,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L120"
+      },
+      "status": "VERIFIED_RUNTIME",
+      "sourceLine": 120,
+      "cppName": "myGravity"
+    },
+    "name": {
+      "name": "name",
+      "internalName": "description",
+      "type": "std::string",
+      "description": "The descriptive name of the weapon, for GUI purposes.",
+      "defaultValue": "Weapon",
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "declarationLine": 28,
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": 28,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L28"
+      },
+      "status": "VERIFIED_RUNTIME",
+      "sourceLine": 28,
+      "cppName": "description"
+    },
+    "noExplode": {
+      "name": "noExplode",
+      "internalName": "noExplode",
+      "type": "bool",
+      "description": "The projectile will not be removed when exploding and instead continue on. It will keep exploding every sim frame while inside a collision volume, massively multiplying nominal damage.",
+      "defaultValue": 0,
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "declarationLine": 69,
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": 69,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L69"
+      },
+      "status": "VERIFIED_RUNTIME",
+      "sourceLine": 69,
+      "cppName": "noExplode"
+    },
+    "noGap": {
+      "name": "noGap",
+      "internalName": "noGap",
+      "type": "bool",
+      "description": "#Cannon only. Makes `separation` adjust to take `sizeDecay` into account so `stages` stay adjacent.",
+      "defaultValue": 1,
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "declarationLine": 256,
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": 256,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L256"
+      },
+      "status": "VERIFIED_RUNTIME",
+      "sourceLine": 256,
+      "cppName": "noGap"
+    },
+    "noSelfDamage": {
+      "name": "noSelfDamage",
+      "internalName": "noSelfDamage",
+      "type": "bool",
+      "description": "Is the unit unable to damage itself with the weapon?",
+      "defaultValue": 0,
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "declarationLine": 68,
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": 68,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L68"
+      },
+      "status": "VERIFIED_RUNTIME",
+      "sourceLine": 68,
+      "cppName": "noSelfDamage"
+    },
+    "numBounce": {
+      "name": "numBounce",
+      "internalName": "numBounce",
+      "type": "int",
+      "description": "How many bounces can the weapon do? Explodes on impact when cannot bounce anymore",
+      "defaultValue": -1,
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "declarationLine": 90,
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": 90,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L90"
+      },
+      "status": "VERIFIED_RUNTIME",
+      "sourceLine": 90,
+      "cppName": "numBounce"
+    },
+    "ownerExpAccWeight": {
+      "name": "ownerExpAccWeight",
+      "internalName": "ownerExpAccWeight",
+      "type": "float",
+      "description": "How much does accuracy (but not sprayAngle!) improve with unit limXP? Multiplier for limXP which is then subtracted as a fraction (for example at limXP=0.4 and ownerExpAccWeight=2, the weapon only has 1-(0.4*2) = 20% of original inaccuracy.",
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": null,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L1"
+      },
+      "status": "VERIFIED_RUNTIME"
+    },
+    "paralyzeTime": {
+      "name": "paralyzeTime",
+      "internalName": "paralyzeTime",
+      "type": "int",
+      "description": "Determines the maximum length of time in seconds that the target will be paralyzed. The timer is restarted every time the target is hit by the weapon. Cannot be less than 0.",
+      "defaultValue": 10,
+      "minimumValue": 0,
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "declarationLine": 161,
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": 161,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L161"
+      },
+      "status": "VERIFIED_RUNTIME",
+      "sourceLine": 161,
+      "cppName": "paralyzeTime"
+    },
+    "paralyzer": {
+      "name": "paralyzer",
+      "internalName": "paralyzer",
+      "type": "bool",
+      "description": "Is the weapon a paralyzer? If true the weapon only stuns enemy units and does not cause damage in the form of lost hit-points.",
+      "defaultValue": 0,
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "declarationLine": 160,
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": 160,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L160"
+      },
+      "status": "VERIFIED_RUNTIME",
+      "sourceLine": 160,
+      "cppName": "paralyzer"
+    },
+    "predictBoost": {
+      "name": "predictBoost",
+      "internalName": "predictBoost",
+      "type": "float",
+      "description": "How well the unit leads its targets. Between 0 and 1. At pb=0 it will over- or under-estimate target speed by between 0-2x its actual value. At pb=1 it will estimate speed perfectly. Keep in mind `leadLimit` can still make it undershoot.",
+      "defaultValue": 0,
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "declarationLine": 137,
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": 137,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L137"
+      },
+      "status": "VERIFIED_RUNTIME",
+      "sourceLine": 137,
+      "cppName": "predictBoost"
+    },
+    "projectiles": {
+      "name": "projectiles",
+      "internalName": "projectilespershot",
+      "type": "int",
+      "description": "Projectiles per shot. Best used in conjunction with `sprayAngle` or changing the firing piece in script using ShotX as otherwise they'll all be clumped up in one blob.",
+      "defaultValue": 1,
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "declarationLine": 83,
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": 83,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L83"
+      },
+      "status": "VERIFIED_RUNTIME",
+      "sourceLine": 83,
+      "cppName": "projectilespershot"
+    },
+    "proximityPriority": {
+      "name": "proximityPriority",
+      "internalName": "proximityPriority",
+      "type": "float",
+      "description": "Importance of distance when picking targets. Higher means closer units are preferred more; negative values make weapons prefer distant targets.",
+      "defaultValue": 1,
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "declarationLine": 126,
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": 126,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L126"
+      },
+      "status": "VERIFIED_RUNTIME",
+      "sourceLine": 126,
+      "cppName": "proximityPriority"
+    },
+    "pulseSpeed": {
+      "name": "pulseSpeed",
+      "internalName": "pulseSpeed",
+      "type": "float",
+      "description": "'Large' BeamLaser only. Frequency of beam pulsation (fade to zero alpha and back) in hertz",
+      "defaultValue": 1,
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "declarationLine": 266,
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": 266,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L266"
+      },
+      "status": "VERIFIED_RUNTIME",
+      "sourceLine": 266,
+      "cppName": "pulseSpeed"
+    },
+    "range": {
+      "name": "range",
+      "internalName": "range",
+      "type": "float",
+      "description": "Maximum targeting range. Ballistic weapons can resolve lower due to physics. Some weapons can also fly past that range if they miss.",
+      "defaultValue": 10,
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "declarationLine": 106,
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": 106,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L106"
+      },
+      "status": "VERIFIED_RUNTIME",
+      "sourceLine": 106,
+      "cppName": "range"
+    },
+    "rechargeDelay": {
+      "name": "rechargeDelay",
+      "internalName": "shieldRechargeDelay",
+      "type": "float",
+      "description": "The delay in seconds before a shield begins to regenerate after it is hit.",
+      "defaultValue": 0,
+      "scaleValue": 30,
+      "scaleValueString": "GAME_SPEED",
+      "fallbackName": "shieldRechargeDelay",
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": null,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L1"
+      },
+      "status": "VERIFIED_RUNTIME"
+    },
+    "reloadTime": {
+      "name": "reloadTime",
+      "internalName": "reload",
+      "type": "float",
+      "description": "Reload time between bursts, in seconds. Note that reloadTime starts to count down from the first round fired, not the last, so if (reloadTime < burst * burstRate) the weapon will fire continuously.",
+      "defaultValue": 1,
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "declarationLine": 79,
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": 79,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L79"
+      },
+      "status": "VERIFIED_RUNTIME",
+      "sourceLine": 79,
+      "cppName": "reload"
+    },
+    "rgbColor": {
+      "name": "rgbColor",
+      "internalName": "rgbColor",
+      "type": "float3",
+      "description": "Color of the sprite, when not using a model. #EmgCannon has a different default of 0.9/0.9/0.2.",
+      "defaultValue": [
+        1,
+        0.5,
+        0
+      ],
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "declarationLine": 272,
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": 272,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L272"
+      },
+      "status": "VERIFIED_RUNTIME",
+      "sourceLine": 272,
+      "cppName": "rgbColor"
+    },
+    "rgbColor2": {
+      "name": "rgbColor2",
+      "internalName": "rgbColor2",
+      "type": "float3",
+      "description": "BeamLaser and LaserCannon only. The color of the inner core of the sprite, see `coreThickness`.",
+      "defaultValue": [
+        1,
+        1,
+        1
+      ],
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "declarationLine": 273,
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": 273,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L273"
+      },
+      "status": "VERIFIED_RUNTIME",
+      "sourceLine": 273,
+      "cppName": "rgbColor2"
+    },
+    "scarAlpha": {
+      "name": "scarAlpha",
+      "internalName": "scarAlpha",
+      "type": "float",
+      "description": "Initial opacity of the scar decal (0-1)",
+      "defaultValue": 0,
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "declarationLine": 229,
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": 229,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L229"
+      },
+      "status": "VERIFIED_RUNTIME",
+      "sourceLine": 229,
+      "cppName": "scarAlpha"
+    },
+    "scarColorTint": {
+      "name": "scarColorTint",
+      "internalName": "scarColorTint",
+      "type": "float4",
+      "description": "Color tint for explosion scar decal. Scaled so that 0.5 is no change, 1.0 is twice as bright.",
+      "defaultValue": [
+        0.5,
+        0.5,
+        0.5
+      ],
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "declarationLine": 235,
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": 235,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L235"
+      },
+      "status": "VERIFIED_RUNTIME",
+      "sourceLine": 235,
+      "cppName": "scarColorTint"
+    },
+    "scarDiameter": {
+      "name": "scarDiameter",
+      "internalName": "scarDiameter",
+      "type": "float",
+      "description": "Diameter of the scar decal",
+      "defaultValue": -1,
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "declarationLine": 228,
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": 228,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L228"
+      },
+      "status": "VERIFIED_RUNTIME",
+      "sourceLine": 228,
+      "cppName": "scarDiameter"
+    },
+    "scarDotElimination": {
+      "name": "scarDotElimination",
+      "internalName": "scarDotElimination",
+      "type": "float",
+      "description": "Specifies the exponent of dot product of projection vector and current terrain normal vector, this is used to remove to remove scar projection from surfaces that usually should not receive the ground scar effect, the exponent controls the degree of elimination. The default 0.0 means there will be no elimination at all.",
+      "defaultValue": 0,
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "declarationLine": 233,
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": 233,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L233"
+      },
+      "status": "VERIFIED_RUNTIME",
+      "sourceLine": 233,
+      "cppName": "scarDotElimination"
+    },
+    "scarGlow": {
+      "name": "scarGlow",
+      "internalName": "scarGlow",
+      "type": "float",
+      "description": "Initial glow intensity of the scar decal (0-1)",
+      "defaultValue": 0,
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "declarationLine": 230,
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": 230,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L230"
+      },
+      "status": "VERIFIED_RUNTIME",
+      "sourceLine": 230,
+      "cppName": "scarGlow"
+    },
+    "scarGlowColorMap": {
+      "name": "scarGlowColorMap",
+      "internalName": "scarGlowColorMap",
+      "type": "std::string",
+      "description": "A colormap (set of RGBA tuples) for the scar decal. Will smoothly fade between these colours over its lifetime.",
+      "defaultValue": "",
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "declarationLine": 225,
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": 225,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L225"
+      },
+      "status": "VERIFIED_RUNTIME",
+      "sourceLine": 225,
+      "cppName": "scarGlowColorMap"
+    },
+    "scarGlowTtl": {
+      "name": "scarGlowTtl",
+      "internalName": "scarGlowTtl",
+      "type": "float",
+      "description": "Duration of the glow of the scar, in seconds",
+      "defaultValue": 0,
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "declarationLine": 232,
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": 232,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L232"
+      },
+      "status": "VERIFIED_RUNTIME",
+      "sourceLine": 232,
+      "cppName": "scarGlowTtl"
+    },
+    "scarIndices": {
+      "name": "scarIndices",
+      "internalName": "scarIndices",
+      "type": "table",
+      "description": "A table of indices to the scar table in resources.lua",
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": null,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L1"
+      },
+      "status": "VERIFIED_RUNTIME"
+    },
+    "scarProjVector": {
+      "name": "scarProjVector",
+      "internalName": "scarProjVector",
+      "type": "float4",
+      "description": "Forced direction of a ground scar projection (you can think of this technique as if the scar image was projected onto the ground from the cinema projector at certain world-space vector). If all zeroes, it will use ground normals. Realistically this should either be left at default, or set to {0, 1, 0} for orbital-type weapons",
+      "defaultValue": [
+        0,
+        0,
+        0
+      ],
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "declarationLine": 234,
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": 234,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L234"
+      },
+      "status": "VERIFIED_RUNTIME",
+      "sourceLine": 234,
+      "cppName": "scarProjVector"
+    },
+    "scarTtl": {
+      "name": "scarTtl",
+      "internalName": "scarTtl",
+      "type": "float",
+      "description": "Duration of the scar decal, in seconds",
+      "defaultValue": 0,
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "declarationLine": 231,
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": 231,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L231"
+      },
+      "status": "VERIFIED_RUNTIME",
+      "sourceLine": 231,
+      "cppName": "scarTtl"
+    },
+    "scrollSpeed": {
+      "name": "scrollSpeed",
+      "internalName": "scrollSpeed",
+      "type": "float",
+      "description": "'Large' BeamLaser only. Speed in elmo/s at which the tiled beam texture shifts.",
+      "defaultValue": 5,
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "declarationLine": 265,
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": 265,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L265"
+      },
+      "status": "VERIFIED_RUNTIME",
+      "sourceLine": 265,
+      "cppName": "scrollSpeed"
+    },
+    "separation": {
+      "name": "separation",
+      "internalName": "separation",
+      "type": "float",
+      "description": "#Cannon only. See `stages`. Multiplier for the default distance between stages",
+      "defaultValue": 1,
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "declarationLine": 255,
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": 255,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L255"
+      },
+      "status": "VERIFIED_RUNTIME",
+      "sourceLine": 255,
+      "cppName": "separation"
+    },
+    "shield.alpha": {
+      "name": "shield.alpha",
+      "internalName": "shieldAlpha",
+      "type": "float",
+      "description": "The alpha transparency of the shield whilst it is visible.",
+      "defaultValue": 0.2,
+      "fallbackName": "shieldAlpha",
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "declarationLine": 217,
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": 217,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L217"
+      },
+      "status": "VERIFIED_RUNTIME",
+      "sourceLine": 217,
+      "cppName": "shieldAlpha"
+    },
+    "shield.armorType": {
+      "name": "shield.armorType",
+      "internalName": "shieldArmorTypeName",
+      "type": "std::string",
+      "description": "Specifies the armorclass of the shield; you can input either an armorclass name OR a unitdef name to share that unit's armorclass",
+      "defaultValue": "default",
+      "fallbackName": "shieldArmorType",
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "declarationLine": 219,
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": 219,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L219"
+      },
+      "status": "VERIFIED_RUNTIME",
+      "sourceLine": 219,
+      "cppName": "shieldArmorTypeName"
+    },
+    "shield.badColor": {
+      "name": "shield.badColor",
+      "internalName": "shieldBadColor",
+      "type": "float4",
+      "description": "The RGBA colour the shield transitions to as its hit-points are reduced towards 0.",
+      "defaultValue": [
+        1,
+        0.5,
+        0.5
+      ],
+      "fallbackName": "shieldBadColor",
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "declarationLine": 213,
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": 213,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L213"
+      },
+      "status": "VERIFIED_RUNTIME",
+      "sourceLine": 213,
+      "cppName": "shieldBadColor"
+    },
+    "shield.energyUse": {
+      "name": "shield.energyUse",
+      "internalName": "shieldEnergyUse",
+      "type": "float",
+      "description": "The amount of the energy resource consumed by the shield to absorb or repulse weapons, continually drained by a repulsor as long as the projectile is in range.",
+      "defaultValue": 0,
+      "fallbackName": "shieldEnergyUse",
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": null,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L1"
+      },
+      "status": "VERIFIED_RUNTIME"
+    },
+    "shield.exterior": {
+      "name": "shield.exterior",
+      "internalName": "exteriorShield",
+      "type": "bool",
+      "description": "Determines whether or not projectiles fired within the shield's radius can pass through the shield (true) or are intercepted (false).",
+      "defaultValue": 0,
+      "fallbackName": "exteriorShield",
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "declarationLine": 183,
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": 183,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L183"
+      },
+      "status": "VERIFIED_RUNTIME",
+      "sourceLine": 183,
+      "cppName": "exteriorShield"
+    },
+    "shield.force": {
+      "name": "shield.force",
+      "internalName": "shieldForce",
+      "type": "float",
+      "description": "The force applied by the repulsor to the weapon - higher values will deflect weapons away at higher velocities.",
+      "defaultValue": 0,
+      "fallbackName": "shieldForce",
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "declarationLine": 188,
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": 188,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L188"
+      },
+      "status": "VERIFIED_RUNTIME",
+      "sourceLine": 188,
+      "cppName": "shieldForce"
+    },
+    "shield.goodColor": {
+      "name": "shield.goodColor",
+      "internalName": "shieldGoodColor",
+      "type": "float4",
+      "description": "The RGBA colour the shield transitions to as its hit-points are regenerated towards its maximum power.",
+      "defaultValue": [
+        0.5,
+        0.5,
+        1
+      ],
+      "fallbackName": "shieldGoodColor",
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "declarationLine": 215,
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": 215,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L215"
+      },
+      "status": "VERIFIED_RUNTIME",
+      "sourceLine": 215,
+      "cppName": "shieldGoodColor"
+    },
+    "shield.interceptType": {
+      "name": "shield.interceptType",
+      "internalName": "shieldInterceptType",
+      "type": "unsigned int",
+      "description": "Bitmask representing the types of weapons that this shield can intercept. Each digit of binary that is set to one means that a weapon with the corresponding digit in its interceptedByShieldType will be intercepted by this shield (See [[Shield Interception Tag]] Use).",
+      "defaultValue": 0,
+      "fallbackName": "shieldInterceptType",
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "declarationLine": 204,
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": 204,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L204"
+      },
+      "status": "VERIFIED_RUNTIME",
+      "sourceLine": 204,
+      "cppName": "shieldInterceptType"
+    },
+    "shield.maxSpeed": {
+      "name": "shield.maxSpeed",
+      "internalName": "shieldMaxSpeed",
+      "type": "float",
+      "description": "The maximum speed the repulsor will impart to deflected projectiles.",
+      "defaultValue": 0,
+      "fallbackName": "shieldMaxSpeed",
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "declarationLine": 186,
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": 186,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L186"
+      },
+      "status": "VERIFIED_RUNTIME",
+      "sourceLine": 186,
+      "cppName": "shieldMaxSpeed"
+    },
+    "shield.power": {
+      "name": "shield.power",
+      "internalName": "shieldPower",
+      "type": "float",
+      "description": "Essentially the maximum allowed hit-points of the shield - reduced by the damage of a weapon upon impact.",
+      "defaultValue": 0,
+      "fallbackName": "shieldPower",
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "declarationLine": 192,
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": 192,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L192"
+      },
+      "status": "VERIFIED_RUNTIME",
+      "sourceLine": 192,
+      "cppName": "shieldPower"
+    },
+    "shield.powerRegen": {
+      "name": "shield.powerRegen",
+      "internalName": "shieldPowerRegen",
+      "type": "float",
+      "description": "How many hit-points the shield regenerates each second.",
+      "defaultValue": 0,
+      "fallbackName": "shieldPowerRegen",
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "declarationLine": 196,
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": 196,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L196"
+      },
+      "status": "VERIFIED_RUNTIME",
+      "sourceLine": 196,
+      "cppName": "shieldPowerRegen"
+    },
+    "shield.powerRegenEnergy": {
+      "name": "shield.powerRegenEnergy",
+      "internalName": "shieldPowerRegenEnergy",
+      "type": "float",
+      "description": "How much energy resource is consumed to regenerate each hit-point.",
+      "defaultValue": 0,
+      "fallbackName": "shieldPowerRegenEnergy",
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": null,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L1"
+      },
+      "status": "VERIFIED_RUNTIME"
+    },
+    "shield.radius": {
+      "name": "shield.radius",
+      "internalName": "shieldRadius",
+      "type": "float",
+      "description": "The radius of the circular area the shield covers.",
+      "defaultValue": 0,
+      "fallbackName": "shieldRadius",
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "declarationLine": 190,
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": 190,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L190"
+      },
+      "status": "VERIFIED_RUNTIME",
+      "sourceLine": 190,
+      "cppName": "shieldRadius"
+    },
+    "shield.repulser": {
+      "name": "shield.repulser",
+      "internalName": "shieldRepulser",
+      "type": "bool",
+      "description": "Does the shield repulse (deflect) projectiles or absorb them?",
+      "defaultValue": 0,
+      "fallbackName": "shieldRepulser",
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "declarationLine": 179,
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": 179,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L179"
+      },
+      "status": "VERIFIED_RUNTIME",
+      "sourceLine": 179,
+      "cppName": "shieldRepulser"
+    },
+    "shield.smart": {
+      "name": "shield.smart",
+      "internalName": "smartShield",
+      "type": "bool",
+      "description": "Determines whether or not projectiles fired by allied units can pass through the shield (true) or are intercepted as enemy weapons are (false).",
+      "defaultValue": 0,
+      "fallbackName": "smartShield",
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "declarationLine": 181,
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": 181,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L181"
+      },
+      "status": "VERIFIED_RUNTIME",
+      "sourceLine": 181,
+      "cppName": "smartShield"
+    },
+    "shield.startingPower": {
+      "name": "shield.startingPower",
+      "internalName": "shieldStartingPower",
+      "type": "float",
+      "description": "How many hit-points the shield starts with - otherwise the shield must regenerate from 0 until it reaches maximum power.",
+      "defaultValue": 0,
+      "fallbackName": "shieldStartingPower",
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "declarationLine": 194,
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": 194,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L194"
+      },
+      "status": "VERIFIED_RUNTIME",
+      "sourceLine": 194,
+      "cppName": "shieldStartingPower"
+    },
+    "shield.visible": {
+      "name": "shield.visible",
+      "internalName": "visibleShield",
+      "type": "bool",
+      "description": "Is the shield visible or not?",
+      "defaultValue": 0,
+      "fallbackName": "visibleShield",
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "declarationLine": 207,
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": 207,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L207"
+      },
+      "status": "VERIFIED_RUNTIME",
+      "sourceLine": 207,
+      "cppName": "visibleShield"
+    },
+    "shield.visibleHitFrames": {
+      "name": "shield.visibleHitFrames",
+      "internalName": "visibleShieldHitFrames",
+      "type": "int",
+      "description": "The number of frames a shield becomes visible for when hit.",
+      "defaultValue": 0,
+      "fallbackName": "visibleShieldHitFrames",
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "declarationLine": 211,
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": 211,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L211"
+      },
+      "status": "VERIFIED_RUNTIME",
+      "sourceLine": 211,
+      "cppName": "visibleShieldHitFrames"
+    },
+    "shield.visibleRepulse": {
+      "name": "shield.visibleRepulse",
+      "internalName": "visibleShieldRepulse",
+      "type": "bool",
+      "description": "Is the (hard-coded) repulse effect rendered or not?",
+      "defaultValue": 0,
+      "fallbackName": "visibleShieldRepulse",
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "declarationLine": 209,
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": 209,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L209"
+      },
+      "status": "VERIFIED_RUNTIME",
+      "sourceLine": 209,
+      "cppName": "visibleShieldRepulse"
+    },
+    "size": {
+      "name": "size",
+      "internalName": "size",
+      "type": "float",
+      "description": "Size of the 2D visual sprite, if the weapon has no 'model' set.",
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": null,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L1"
+      },
+      "status": "VERIFIED_RUNTIME"
+    },
+    "sizeDecay": {
+      "name": "sizeDecay",
+      "internalName": "sizeDecay",
+      "type": "float",
+      "description": "#Cannon only. See `stages`. Size reduction per stage, as a fraction of the first stage",
+      "defaultValue": 0,
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "declarationLine": 253,
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": 253,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L253"
+      },
+      "status": "VERIFIED_RUNTIME",
+      "sourceLine": 253,
+      "cppName": "sizeDecay"
+    },
+    "sizeGrowth": {
+      "name": "sizeGrowth",
+      "internalName": "sizeGrowth",
+      "type": "float",
+      "description": "#Flamethrower only. Visual-only radius growth in elmos per sim frame.",
+      "defaultValue": 0.5,
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "declarationLine": 150,
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": 150,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L150"
+      },
+      "status": "VERIFIED_RUNTIME",
+      "sourceLine": 150,
+      "cppName": "sizeGrowth"
+    },
+    "smokeColor": {
+      "name": "smokeColor",
+      "internalName": "smokeColor",
+      "type": "float",
+      "description": "Smoke trail brightness multiplier",
+      "defaultValue": 0.65,
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "declarationLine": 249,
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": 249,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L249"
+      },
+      "status": "VERIFIED_RUNTIME",
+      "sourceLine": 249,
+      "cppName": "smokeColor"
+    },
+    "smokePeriod": {
+      "name": "smokePeriod",
+      "internalName": "smokePeriod",
+      "type": "int",
+      "description": "Smoke trail update rate - the trail ribbon will make a new vertex this many sim frames. Use for high turn-rate homing missiles to prevent jagged edges. Smaller is smoother but more performance-heavy.",
+      "defaultValue": 1,
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "declarationLine": 246,
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": 246,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L246"
+      },
+      "status": "VERIFIED_RUNTIME",
+      "sourceLine": 246,
+      "cppName": "smokePeriod"
+    },
+    "smokeSize": {
+      "name": "smokeSize",
+      "internalName": "smokeSize",
+      "type": "float",
+      "description": "Smoke trail size multiplier",
+      "defaultValue": 7,
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "declarationLine": 248,
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": 248,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L248"
+      },
+      "status": "VERIFIED_RUNTIME",
+      "sourceLine": 248,
+      "cppName": "smokeSize"
+    },
+    "smokeTime": {
+      "name": "smokeTime",
+      "internalName": "smokeTime",
+      "type": "int",
+      "description": "Smoke trail linger duration, in sim frames",
+      "defaultValue": 60,
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "declarationLine": 247,
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": 247,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L247"
+      },
+      "status": "VERIFIED_RUNTIME",
+      "sourceLine": 247,
+      "cppName": "smokeTime"
+    },
+    "smokeTrail": {
+      "name": "smokeTrail",
+      "internalName": "smokeTrail",
+      "type": "bool",
+      "description": "MissileLauncher only. Does it leave a smoke trail ribbon?",
+      "defaultValue": 0,
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "declarationLine": 244,
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": 244,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L244"
+      },
+      "status": "VERIFIED_RUNTIME",
+      "sourceLine": 244,
+      "cppName": "smokeTrail"
+    },
+    "smokeTrailCastShadow": {
+      "name": "smokeTrailCastShadow",
+      "internalName": "smokeTrailCastShadow",
+      "type": "bool",
+      "description": "Does the smoke trail cast shadow?",
+      "defaultValue": 1,
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "declarationLine": 245,
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": 245,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L245"
+      },
+      "status": "VERIFIED_RUNTIME",
+      "sourceLine": 245,
+      "cppName": "smokeTrailCastShadow"
+    },
+    "soundHitDry": {
+      "name": "soundHitDry",
+      "internalName": "soundHitDry",
+      "type": "std::string",
+      "description": "The sound emitted when hitting outside water. Note that a #BeamLaser will play this once per sim frame.",
+      "defaultValue": "",
+      "fallbackName": "soundHit",
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": null,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L1"
+      },
+      "status": "VERIFIED_RUNTIME"
+    },
+    "soundHitDryVolume": {
+      "name": "soundHitDryVolume",
+      "internalName": "soundHitDryVolume",
+      "type": "float",
+      "description": "Sound volume of the impact, outside water. -1 means autogenerate from damage.",
+      "defaultValue": -1,
+      "fallbackName": "soundHitVolume",
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": null,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L1"
+      },
+      "status": "VERIFIED_RUNTIME"
+    },
+    "soundHitWet": {
+      "name": "soundHitWet",
+      "internalName": "soundHitWet",
+      "type": "std::string",
+      "description": "The sound emitted when hitting in water. Note that a #BeamLaser will play this once per sim frame.",
+      "defaultValue": "",
+      "fallbackName": "soundHit",
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": null,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L1"
+      },
+      "status": "VERIFIED_RUNTIME"
+    },
+    "soundHitWetVolume": {
+      "name": "soundHitWetVolume",
+      "internalName": "soundHitWetVolume",
+      "type": "float",
+      "description": "Sound volume of the impact, inside water. -1 means autogenerate from damage.",
+      "defaultValue": -1,
+      "fallbackName": "soundHitVolume",
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": null,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L1"
+      },
+      "status": "VERIFIED_RUNTIME"
+    },
+    "soundStart": {
+      "name": "soundStart",
+      "internalName": "soundStart",
+      "type": "std::string",
+      "description": "The sound emitted when shooting the weapon.",
+      "defaultValue": "",
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": null,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L1"
+      },
+      "status": "VERIFIED_RUNTIME"
+    },
+    "soundStartVolume": {
+      "name": "soundStartVolume",
+      "internalName": "soundStartVolume",
+      "type": "float",
+      "description": "Sound volume of the shot. -1 means autogenerated from damage.",
+      "defaultValue": -1,
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": null,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L1"
+      },
+      "status": "VERIFIED_RUNTIME"
+    },
+    "soundTrigger": {
+      "name": "soundTrigger",
+      "internalName": "soundTrigger",
+      "type": "bool",
+      "description": "Does the weapon produce the shooting sound only once for the whole burst? If false, for each shot in a burst.",
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": null,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L1"
+      },
+      "status": "VERIFIED_RUNTIME"
+    },
+    "sprayAngle": {
+      "name": "sprayAngle",
+      "internalName": "sprayAngle",
+      "type": "float",
+      "description": "How inaccurate are individual projectiles in a burst?",
+      "defaultValue": 0,
+      "tagFunction": "math::sin(x * math::PI / 0xafff)",
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "declarationLine": 132,
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": 132,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L132"
+      },
+      "status": "VERIFIED_RUNTIME",
+      "sourceLine": 132,
+      "cppName": "sprayAngle"
+    },
+    "stages": {
+      "name": "stages",
+      "internalName": "stages",
+      "type": "int",
+      "description": "#Cannon only. If `model` is not set then draw this many 2D sprites to simulate a sort of motion blur.",
+      "defaultValue": 5,
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "declarationLine": 257,
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": 257,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L257"
+      },
+      "status": "VERIFIED_RUNTIME",
+      "sourceLine": 257,
+      "cppName": "stages"
+    },
+    "startvelocity": {
+      "name": "startvelocity",
+      "internalName": "startvelocity",
+      "type": "float",
+      "description": "Initial projectile speed in elmo/s",
+      "defaultValue": 0,
+      "minimumValue": 0.01,
+      "scaleValue": 0.0333333,
+      "scaleValueString": "INV_GAME_SPEED",
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "declarationLine": 77,
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": 77,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L77"
+      },
+      "status": "VERIFIED_RUNTIME",
+      "sourceLine": 77,
+      "cppName": "startvelocity"
+    },
+    "stockpile": {
+      "name": "stockpile",
+      "internalName": "stockpile",
+      "type": "bool",
+      "description": "Does each round of the weapon have to be built and stockpiled by the player? Will only correctly function for the first of each stockpiled weapons a unit has.",
+      "defaultValue": 0,
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "declarationLine": 162,
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": 162,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L162"
+      },
+      "status": "VERIFIED_RUNTIME",
+      "sourceLine": 162,
+      "cppName": "stockpile"
+    },
+    "stockpileTime": {
+      "name": "stockpileTime",
+      "internalName": "stockpileTime",
+      "type": "float",
+      "description": "The time in seconds taken to stockpile one round of the weapon. Set to 0 for it not to progress (useful for a Lua reimplementation).",
+      "defaultValue": 1,
+      "minimumValue": 0,
+      "scaleValue": 30,
+      "scaleValueString": "GAME_SPEED",
+      "fallbackName": "reload",
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "declarationLine": 163,
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": 163,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L163"
+      },
+      "status": "VERIFIED_RUNTIME",
+      "sourceLine": 163,
+      "cppName": "stockpileTime"
+    },
+    "submissile": {
+      "name": "submissile",
+      "internalName": "submissile",
+      "type": "bool",
+      "description": "Torpedo only. Lets torpedoes exit the water and be a missile. Lets underwater launchers shoot out-of-water targets (out-of-water launchers still cannot - use Missile instead of Torpedo for that).",
+      "defaultValue": 0,
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "declarationLine": 101,
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": 101,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L101"
+      },
+      "status": "VERIFIED_RUNTIME",
+      "sourceLine": 101,
+      "cppName": "submissile"
+    },
+    "sweepFire": {
+      "name": "sweepFire",
+      "internalName": "sweepFire",
+      "type": "bool",
+      "description": "Makes BeamLasers continue firing while aiming for a new target, 'sweeping' across the terrain.",
+      "defaultValue": 0,
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "declarationLine": 146,
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": 146,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L146"
+      },
+      "status": "VERIFIED_RUNTIME",
+      "sourceLine": 146,
+      "cppName": "sweepFire"
+    },
+    "targetBorder": {
+      "name": "targetBorder",
+      "internalName": "targetBorder",
+      "type": "float",
+      "description": "1/-1 will target the close/far edge of the colvol (instead of center). Matters for huge colvols and/or small ranges",
+      "defaultValue": 0,
+      "minimumValue": -1,
+      "maximumValue": 1,
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "declarationLine": 108,
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": 108,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L108"
+      },
+      "status": "VERIFIED_RUNTIME",
+      "sourceLine": 108,
+      "cppName": "targetBorder"
+    },
+    "targetMoveError": {
+      "name": "targetMoveError",
+      "internalName": "targetMoveError",
+      "type": "float",
+      "description": "Fraction of target speed per second added as a random error. E.g. if target moves at 50 elmo/s and targetMoveError is 0.5 then a random vector of length up to 25 will be added to the target position",
+      "defaultValue": 0,
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "declarationLine": 134,
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": 134,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L134"
+      },
+      "status": "VERIFIED_RUNTIME",
+      "sourceLine": 134,
+      "cppName": "targetMoveError"
+    },
+    "targetable": {
+      "name": "targetable",
+      "internalName": "targetable",
+      "type": "int",
+      "description": "Bitmask representing the types of weapon that can intercept this weapon. Each digit of binary that is set to one means that a weapon with the corresponding digit in its interceptor tag will intercept this weapon. Instant-hitting weapons such as [#BeamLaser], [#LightningCannon] and [#Rifle] cannot be targeted.",
+      "defaultValue": 0,
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "declarationLine": 166,
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": 166,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L166"
+      },
+      "status": "VERIFIED_RUNTIME",
+      "sourceLine": 166,
+      "cppName": "targetable"
+    },
+    "textures.1": {
+      "name": "textures.1",
+      "internalName": "textures1",
+      "type": "std::string",
+      "description": "When not using a model, sprite texture for AircraftBomb, Cannon, EMG, Flame; main beam texture for LaserCannon, BeamLaser, Lightning; flare texture for Missile, Starburst; dome for Shield. Note that DGun has a hardcoded texture.",
+      "defaultValue": "",
+      "fallbackName": "texture1",
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "declarationLine": 277,
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": 277,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L277"
+      },
+      "status": "VERIFIED_RUNTIME",
+      "sourceLine": 277,
+      "cppName": "textures1"
+    },
+    "textures.2": {
+      "name": "textures.2",
+      "internalName": "textures2",
+      "type": "std::string",
+      "description": "The end-of-beam texture for LaserCannon and BeamLaser (half of texture for each end); smoketrail for Missile and Starburst. Note that Torpedo has a hardcoded trail.",
+      "defaultValue": "",
+      "fallbackName": "texture2",
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "declarationLine": 278,
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": 278,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L278"
+      },
+      "status": "VERIFIED_RUNTIME",
+      "sourceLine": 278,
+      "cppName": "textures2"
+    },
+    "textures.3": {
+      "name": "textures.3",
+      "internalName": "textures3",
+      "type": "std::string",
+      "description": "Flare for non-'large' BeamLaser, or directional muzzle exhaust for 'large'; flame exhaust for Starburst.",
+      "defaultValue": "",
+      "fallbackName": "texture3",
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "declarationLine": 279,
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": 279,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L279"
+      },
+      "status": "VERIFIED_RUNTIME",
+      "sourceLine": 279,
+      "cppName": "textures3"
+    },
+    "textures.4": {
+      "name": "textures.4",
+      "internalName": "textures4",
+      "type": "std::string",
+      "description": "Flare for 'large' BeamLaser.",
+      "defaultValue": "",
+      "fallbackName": "texture4",
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "declarationLine": 280,
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": 280,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L280"
+      },
+      "status": "VERIFIED_RUNTIME",
+      "sourceLine": 280,
+      "cppName": "textures4"
+    },
+    "thickness": {
+      "name": "thickness",
+      "internalName": "thickness",
+      "type": "float",
+      "description": "LaserCannon, BeamLaser and Lightning only. How thicc is the laser?",
+      "defaultValue": 2,
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "declarationLine": 261,
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": 261,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L261"
+      },
+      "status": "VERIFIED_RUNTIME",
+      "sourceLine": 261,
+      "cppName": "thickness"
+    },
+    "tileLength": {
+      "name": "tileLength",
+      "internalName": "tileLength",
+      "type": "float",
+      "description": "'Large' BeamLaser only. Length in elmos of a repeated texture tile for the beam. Regular BeamLaser just has a single stretched tile.",
+      "defaultValue": 200,
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "declarationLine": 264,
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": 264,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L264"
+      },
+      "status": "VERIFIED_RUNTIME",
+      "sourceLine": 264,
+      "cppName": "tileLength"
+    },
+    "tolerance": {
+      "name": "tolerance",
+      "internalName": "maxAngle",
+      "type": "float",
+      "description": "For `turret = false` only. Firing cone width, in the 16-bit legacy angular unit.",
+      "defaultValue": 3000,
+      "scaleValue": 9.58738e-05,
+      "scaleValueString": "TAANG2RAD",
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "declarationLine": 112,
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": 112,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L112"
+      },
+      "status": "VERIFIED_RUNTIME",
+      "sourceLine": 112,
+      "cppName": "maxAngle"
+    },
+    "tracks": {
+      "name": "tracks",
+      "internalName": "tracks",
+      "type": "bool",
+      "description": "Missile/Torpedo/Starburst only. Does the projectile track its target (i.e. homing)? Requires a positive `turnRate`.",
+      "defaultValue": 0,
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "declarationLine": 116,
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": 116,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L116"
+      },
+      "status": "VERIFIED_RUNTIME",
+      "sourceLine": 116,
+      "cppName": "tracks"
+    },
+    "trajectoryHeight": {
+      "name": "trajectoryHeight",
+      "internalName": "trajectoryHeight",
+      "type": "float",
+      "description": "Missile/Torpedo only. Causes the missile to fly in an arc. The value is the fraction of target distance as extra arc height (e.g. at 1.0 the arc is as tall as it is long).",
+      "defaultValue": 0,
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "declarationLine": 115,
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": 115,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L115"
+      },
+      "status": "VERIFIED_RUNTIME",
+      "sourceLine": 115,
+      "cppName": "trajectoryHeight"
+    },
+    "turnrate": {
+      "name": "turnrate",
+      "internalName": "turnrate",
+      "type": "float",
+      "description": "For projectiles with `tracks`, in COB angular units (65536 is tau) per second. Also the turn rate for Starburst when they stop ascending and turn towards target (regardless of homing).",
+      "defaultValue": 0,
+      "scaleValue": 3.19579e-06,
+      "scaleValueString": "TAANG2RAD * INV_GAME_SPEED",
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "declarationLine": 124,
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": 124,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L124"
+      },
+      "status": "VERIFIED_RUNTIME",
+      "sourceLine": 124,
+      "cppName": "turnrate"
+    },
+    "turret": {
+      "name": "turret",
+      "internalName": "turret",
+      "type": "bool",
+      "description": "Does the unit aim within an arc (up-to and including full 360° turret traverse) or always aim along the owner's heading?",
+      "defaultValue": 0,
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "declarationLine": 110,
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": 110,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L110"
+      },
+      "status": "VERIFIED_RUNTIME",
+      "sourceLine": 110,
+      "cppName": "turret"
+    },
+    "waterBounce": {
+      "name": "waterBounce",
+      "internalName": "waterBounce",
+      "type": "bool",
+      "description": "Bounces when hitting the water surface?",
+      "defaultValue": 0,
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "declarationLine": 86,
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": 86,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L86"
+      },
+      "status": "VERIFIED_RUNTIME",
+      "sourceLine": 86,
+      "cppName": "waterBounce"
+    },
+    "waterweapon": {
+      "name": "waterweapon",
+      "internalName": "waterweapon",
+      "type": "bool",
+      "description": "Can the projectile travel underwater? Ability to fire underwater controlled separately via `fireSubmersed`",
+      "defaultValue": 0,
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "declarationLine": 100,
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": 100,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L100"
+      },
+      "status": "VERIFIED_RUNTIME",
+      "sourceLine": 100,
+      "cppName": "waterweapon"
+    },
+    "weaponTimer": {
+      "name": "weaponTimer",
+      "internalName": "uptime",
+      "type": "float",
+      "description": "StarburstLauncher only. Seconds of vertical ascent",
+      "defaultValue": 0,
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "declarationLine": 122,
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": 122,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L122"
+      },
+      "status": "VERIFIED_RUNTIME",
+      "sourceLine": 122,
+      "cppName": "uptime"
+    },
+    "weaponType": {
+      "name": "weaponType",
+      "internalName": "type",
+      "type": "std::string",
+      "description": "Sets weapon type, which is a bundle of behaviours and visuals (check other tags). Available types (sorted from the most general):\nCannon - ballistic projectile, defaults to 'plasma ball' visuals\nLaserCannon - non-ballistic projectile, defaults to 'slow laser' visuals (think stormtroopers)\nBeamLaser - hitscan weapon, laser visuals\nMissileLauncher - potentially homing projectile, leaves a smoke trail\nTorpedoLauncher - missile that can't exit water by default\nStarburstLauncher - missile with a vertical ascent phase at the beginning\nAircraftBomb - resolves into Torpedo or Cannon, but has support for being dropped by a bomber plane\nFlame - non-ballistic projectile, has a sprite which expands\nLightningCannon - hitscan weapon, lightning visuals\nMelee - just applies damage. No frontswing though\nDGun - deprecated, a fiery ball projectile. Has a lot of hardcoded visuals but does NOT convey 'dgun' mechanics. Prefer Cannon instead\nEmgCannon - deprecated, a version of Laser or Flame with crappy visuals\nRifle - deprecated, more or less equivalent to invisible Lightning\n",
+      "defaultValue": "Cannon",
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "declarationLine": 29,
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": 29,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L29"
+      },
+      "status": "VERIFIED_RUNTIME",
+      "sourceLine": 29,
+      "cppName": "type"
+    },
+    "weaponVelocity": {
+      "name": "weaponVelocity",
+      "internalName": "projectilespeed",
+      "type": "float",
+      "description": "Maximum speed in elmo/s (won't accelerate further on its own)",
+      "defaultValue": 0,
+      "minimumValue": 0.01,
+      "scaleValue": 0.0333333,
+      "scaleValueString": "INV_GAME_SPEED",
+      "fallbackName": "maxVelocity",
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "declarationLine": 76,
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": 76,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L76"
+      },
+      "status": "VERIFIED_RUNTIME",
+      "sourceLine": 76,
+      "cppName": "projectilespeed"
+    },
+    "weaponacceleration": {
+      "name": "weaponacceleration",
+      "internalName": "weaponacceleration",
+      "type": "float",
+      "description": "Acceleration in elmo/s^2",
+      "defaultValue": 0,
+      "scaleValue": 0.00111111,
+      "scaleValueString": "INV_GAME_SPEED * INV_GAME_SPEED",
+      "fallbackName": "acceleration",
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "declarationLine": 78,
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": 78,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L78"
+      },
+      "status": "VERIFIED_RUNTIME",
+      "sourceLine": 78,
+      "cppName": "weaponacceleration"
+    },
+    "windup": {
+      "name": "windup",
+      "internalName": "salvoWindup",
+      "type": "float",
+      "description": "Delay between firing and the first shot",
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": null,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L1"
+      },
+      "status": "VERIFIED_RUNTIME"
+    },
+    "wobble": {
+      "name": "wobble",
+      "internalName": "wobble",
+      "type": "float",
+      "description": "Missile only. Missiles will turn towards random directions (new direction rolled every 16 sim frames). In legacy angular units per second.",
+      "defaultValue": 0,
+      "scaleValue": 3.19579e-06,
+      "scaleValueString": "TAANG2RAD * INV_GAME_SPEED",
+      "declarationFile": "rts/Sim/Weapons/WeaponDef.cpp",
+      "declarationLine": 117,
+      "source": {
+        "file": "rts/Sim/Weapons/WeaponDef.cpp",
+        "line": 117,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L117"
+      },
+      "status": "VERIFIED_RUNTIME",
+      "sourceLine": 117,
+      "cppName": "wobble"
+    }
+  },
+  "lua_proxy_fields": [
+    {
+      "name": "accuracy",
+      "type": "number",
+      "cpp_access": "wd.accuracy",
+      "cpp_getter": "",
+      "access": "field",
+      "deprecated": false,
+      "editable": true,
+      "source": {
+        "file": "rts/Lua/LuaWeaponDefs.cpp",
+        "line": 473,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaWeaponDefs.cpp#L473"
+      }
+    },
+    {
+      "name": "areaOfEffect",
+      "type": "deprecated-key",
+      "cpp_access": "",
+      "access": "deprecated",
+      "deprecated": true,
+      "editable": false,
+      "source": {
+        "file": "rts/Lua/LuaWeaponDefs.cpp",
+        "line": 456,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaWeaponDefs.cpp#L456"
+      }
+    },
+    {
+      "name": "avoidFeature",
+      "type": "boolean",
+      "cpp_access": "wd.avoidFeature",
+      "cpp_getter": "",
+      "access": "field",
+      "deprecated": false,
+      "editable": true,
+      "source": {
+        "file": "rts/Lua/LuaWeaponDefs.cpp",
+        "line": 591,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaWeaponDefs.cpp#L591"
+      }
+    },
+    {
+      "name": "avoidFriendly",
+      "type": "boolean",
+      "cpp_access": "wd.avoidFriendly",
+      "cpp_getter": "",
+      "access": "field",
+      "deprecated": false,
+      "editable": true,
+      "source": {
+        "file": "rts/Lua/LuaWeaponDefs.cpp",
+        "line": 590,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaWeaponDefs.cpp#L590"
+      }
+    },
+    {
+      "name": "avoidNeutral",
+      "type": "boolean",
+      "cpp_access": "wd.avoidNeutral",
+      "cpp_getter": "",
+      "access": "field",
+      "deprecated": false,
+      "editable": true,
+      "source": {
+        "file": "rts/Lua/LuaWeaponDefs.cpp",
+        "line": 592,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaWeaponDefs.cpp#L592"
+      }
+    },
+    {
+      "name": "beamTTL",
+      "type": "integer",
+      "cpp_access": "wd.beamLaserTTL",
+      "cpp_getter": "",
+      "access": "field",
+      "deprecated": false,
+      "editable": true,
+      "source": {
+        "file": "rts/Lua/LuaWeaponDefs.cpp",
+        "line": 538,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaWeaponDefs.cpp#L538"
+      }
+    },
+    {
+      "name": "beamburst",
+      "type": "boolean",
+      "cpp_access": "wd.beamburst",
+      "cpp_getter": "",
+      "access": "field",
+      "deprecated": false,
+      "editable": true,
+      "source": {
+        "file": "rts/Lua/LuaWeaponDefs.cpp",
+        "line": 504,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaWeaponDefs.cpp#L504"
+      }
+    },
+    {
+      "name": "beamtime",
+      "type": "number",
+      "cpp_access": "wd.beamtime",
+      "cpp_getter": "",
+      "access": "field",
+      "deprecated": false,
+      "editable": true,
+      "source": {
+        "file": "rts/Lua/LuaWeaponDefs.cpp",
+        "line": 503,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaWeaponDefs.cpp#L503"
+      }
+    },
+    {
+      "name": "bouncerebound",
+      "type": "number",
+      "cpp_access": "wd.bounceRebound",
+      "cpp_getter": "",
+      "access": "field",
+      "deprecated": false,
+      "editable": true,
+      "source": {
+        "file": "rts/Lua/LuaWeaponDefs.cpp",
+        "line": 509,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaWeaponDefs.cpp#L509"
+      }
+    },
+    {
+      "name": "canAttackGround",
+      "type": "boolean",
+      "cpp_access": "wd.canAttackGround",
+      "cpp_getter": "",
+      "access": "field",
+      "deprecated": false,
+      "editable": true,
+      "source": {
+        "file": "rts/Lua/LuaWeaponDefs.cpp",
+        "line": 603,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaWeaponDefs.cpp#L603"
+      }
+    },
+    {
+      "name": "cegTag",
+      "type": "string",
+      "cpp_access": "wd.visuals.ptrailExpGenTag",
+      "cpp_getter": "",
+      "access": "field",
+      "deprecated": false,
+      "editable": true,
+      "source": {
+        "file": "rts/Lua/LuaWeaponDefs.cpp",
+        "line": 467,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaWeaponDefs.cpp#L467"
+      }
+    },
+    {
+      "name": "collisionSize",
+      "type": "number",
+      "cpp_access": "wd.collisionSize",
+      "cpp_getter": "",
+      "access": "field",
+      "deprecated": false,
+      "editable": true,
+      "source": {
+        "file": "rts/Lua/LuaWeaponDefs.cpp",
+        "line": 496,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaWeaponDefs.cpp#L496"
+      }
+    },
+    {
+      "name": "coverageRange",
+      "type": "number",
+      "cpp_access": "wd.coverageRange",
+      "cpp_getter": "",
+      "access": "field",
+      "deprecated": false,
+      "editable": true,
+      "source": {
+        "file": "rts/Lua/LuaWeaponDefs.cpp",
+        "line": 532,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaWeaponDefs.cpp#L532"
+      }
+    },
+    {
+      "name": "craterAreaOfEffect",
+      "type": "number",
+      "cpp_access": "wd.damages.craterAreaOfEffect",
+      "cpp_getter": "",
+      "access": "field",
+      "deprecated": false,
+      "editable": true,
+      "source": {
+        "file": "rts/Lua/LuaWeaponDefs.cpp",
+        "line": 490,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaWeaponDefs.cpp#L490"
+      }
+    },
+    {
+      "name": "customParams",
+      "type": "function",
+      "cpp_access": "wd.customParams",
+      "cpp_getter": "CustomParamsTable",
+      "access": "getter",
+      "deprecated": false,
+      "editable": false,
+      "source": {
+        "file": "rts/Lua/LuaWeaponDefs.cpp",
+        "line": 447,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaWeaponDefs.cpp#L447"
+      }
+    },
+    {
+      "name": "cylinderTargeting",
+      "type": "number",
+      "cpp_access": "wd.cylinderTargeting",
+      "cpp_getter": "",
+      "access": "field",
+      "deprecated": false,
+      "editable": true,
+      "source": {
+        "file": "rts/Lua/LuaWeaponDefs.cpp",
+        "line": 595,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaWeaponDefs.cpp#L595"
+      }
+    },
+    {
+      "name": "cylinderTargetting",
+      "type": "number",
+      "cpp_access": "wd.cylinderTargeting",
+      "cpp_getter": "",
+      "access": "field",
+      "deprecated": false,
+      "editable": true,
+      "source": {
+        "file": "rts/Lua/LuaWeaponDefs.cpp",
+        "line": 596,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaWeaponDefs.cpp#L596"
+      }
+    },
+    {
+      "name": "damageAreaOfEffect",
+      "type": "number",
+      "cpp_access": "wd.damages.damageAreaOfEffect",
+      "cpp_getter": "",
+      "access": "field",
+      "deprecated": false,
+      "editable": true,
+      "source": {
+        "file": "rts/Lua/LuaWeaponDefs.cpp",
+        "line": 491,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaWeaponDefs.cpp#L491"
+      }
+    },
+    {
+      "name": "damages",
+      "type": "function",
+      "cpp_access": "wd.damages",
+      "cpp_getter": "DamagesArray",
+      "access": "getter",
+      "deprecated": false,
+      "editable": false,
+      "source": {
+        "file": "rts/Lua/LuaWeaponDefs.cpp",
+        "line": 441,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaWeaponDefs.cpp#L441"
+      }
+    },
+    {
+      "name": "dance",
+      "type": "number",
+      "cpp_access": "wd.dance",
+      "cpp_getter": "",
+      "access": "field",
+      "deprecated": false,
+      "editable": true,
+      "source": {
+        "file": "rts/Lua/LuaWeaponDefs.cpp",
+        "line": 554,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaWeaponDefs.cpp#L554"
+      }
+    },
+    {
+      "name": "description",
+      "type": "string",
+      "cpp_access": "wd.description",
+      "cpp_getter": "",
+      "access": "field",
+      "deprecated": false,
+      "editable": true,
+      "source": {
+        "file": "rts/Lua/LuaWeaponDefs.cpp",
+        "line": 464,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaWeaponDefs.cpp#L464"
+      }
+    },
+    {
+      "name": "duration",
+      "type": "number",
+      "cpp_access": "wd.duration",
+      "cpp_getter": "",
+      "access": "field",
+      "deprecated": false,
+      "editable": true,
+      "source": {
+        "file": "rts/Lua/LuaWeaponDefs.cpp",
+        "line": 537,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaWeaponDefs.cpp#L537"
+      }
+    },
+    {
+      "name": "dynDamageExp",
+      "type": "number",
+      "cpp_access": "wd.damages.dynDamageExp",
+      "cpp_getter": "",
+      "access": "field",
+      "deprecated": false,
+      "editable": true,
+      "source": {
+        "file": "rts/Lua/LuaWeaponDefs.cpp",
+        "line": 482,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaWeaponDefs.cpp#L482"
+      }
+    },
+    {
+      "name": "dynDamageInverted",
+      "type": "boolean",
+      "cpp_access": "wd.damages.dynDamageInverted",
+      "cpp_getter": "",
+      "access": "field",
+      "deprecated": false,
+      "editable": true,
+      "source": {
+        "file": "rts/Lua/LuaWeaponDefs.cpp",
+        "line": 485,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaWeaponDefs.cpp#L485"
+      }
+    },
+    {
+      "name": "dynDamageMin",
+      "type": "number",
+      "cpp_access": "wd.damages.dynDamageMin",
+      "cpp_getter": "",
+      "access": "field",
+      "deprecated": false,
+      "editable": true,
+      "source": {
+        "file": "rts/Lua/LuaWeaponDefs.cpp",
+        "line": 483,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaWeaponDefs.cpp#L483"
+      }
+    },
+    {
+      "name": "dynDamageRange",
+      "type": "number",
+      "cpp_access": "wd.damages.dynDamageRange",
+      "cpp_getter": "",
+      "access": "field",
+      "deprecated": false,
+      "editable": true,
+      "source": {
+        "file": "rts/Lua/LuaWeaponDefs.cpp",
+        "line": 484,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaWeaponDefs.cpp#L484"
+      }
+    },
+    {
+      "name": "edgeEffectiveness",
+      "type": "number",
+      "cpp_access": "wd.damages.edgeEffectiveness",
+      "cpp_getter": "",
+      "access": "field",
+      "deprecated": false,
+      "editable": true,
+      "source": {
+        "file": "rts/Lua/LuaWeaponDefs.cpp",
+        "line": 492,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaWeaponDefs.cpp#L492"
+      }
+    },
+    {
+      "name": "energyCost",
+      "type": "number",
+      "cpp_access": "wd.cost.energy",
+      "cpp_getter": "",
+      "access": "field",
+      "deprecated": false,
+      "editable": true,
+      "source": {
+        "file": "rts/Lua/LuaWeaponDefs.cpp",
+        "line": 517,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaWeaponDefs.cpp#L517"
+      }
+    },
+    {
+      "name": "explosionSpeed",
+      "type": "number",
+      "cpp_access": "wd.damages.explosionSpeed",
+      "cpp_getter": "",
+      "access": "field",
+      "deprecated": false,
+      "editable": true,
+      "source": {
+        "file": "rts/Lua/LuaWeaponDefs.cpp",
+        "line": 551,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaWeaponDefs.cpp#L551"
+      }
+    },
+    {
+      "name": "exteriorShield",
+      "type": "boolean",
+      "cpp_access": "wd.exteriorShield",
+      "cpp_getter": "",
+      "access": "field",
+      "deprecated": false,
+      "editable": true,
+      "source": {
+        "file": "rts/Lua/LuaWeaponDefs.cpp",
+        "line": 565,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaWeaponDefs.cpp#L565"
+      }
+    },
+    {
+      "name": "fireSound",
+      "type": "function",
+      "cpp_access": "wd.fireSound",
+      "cpp_getter": "GuiSoundSetTable",
+      "access": "getter",
+      "deprecated": false,
+      "editable": false,
+      "source": {
+        "file": "rts/Lua/LuaWeaponDefs.cpp",
+        "line": 445,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaWeaponDefs.cpp#L445"
+      }
+    },
+    {
+      "name": "fireStarter",
+      "type": "number",
+      "cpp_access": "wd.fireStarter",
+      "cpp_getter": "",
+      "access": "field",
+      "deprecated": false,
+      "editable": true,
+      "source": {
+        "file": "rts/Lua/LuaWeaponDefs.cpp",
+        "line": 493,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaWeaponDefs.cpp#L493"
+      }
+    },
+    {
+      "name": "flightTime",
+      "type": "integer",
+      "cpp_access": "wd.flighttime",
+      "cpp_getter": "",
+      "access": "field",
+      "deprecated": false,
+      "editable": true,
+      "source": {
+        "file": "rts/Lua/LuaWeaponDefs.cpp",
+        "line": 557,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaWeaponDefs.cpp#L557"
+      }
+    },
+    {
+      "name": "gravityAffected",
+      "type": "boolean",
+      "cpp_access": "wd.gravityAffected",
+      "cpp_getter": "",
+      "access": "field",
+      "deprecated": false,
+      "editable": true,
+      "source": {
+        "file": "rts/Lua/LuaWeaponDefs.cpp",
+        "line": 543,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaWeaponDefs.cpp#L543"
+      }
+    },
+    {
+      "name": "groundbounce",
+      "type": "boolean",
+      "cpp_access": "wd.groundBounce",
+      "cpp_getter": "",
+      "access": "field",
+      "deprecated": false,
+      "editable": true,
+      "source": {
+        "file": "rts/Lua/LuaWeaponDefs.cpp",
+        "line": 507,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaWeaponDefs.cpp#L507"
+      }
+    },
+    {
+      "name": "groundslip",
+      "type": "number",
+      "cpp_access": "wd.bounceSlip",
+      "cpp_getter": "",
+      "access": "field",
+      "deprecated": false,
+      "editable": true,
+      "source": {
+        "file": "rts/Lua/LuaWeaponDefs.cpp",
+        "line": 508,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaWeaponDefs.cpp#L508"
+      }
+    },
+    {
+      "name": "heightBoostFactor",
+      "type": "number",
+      "cpp_access": "wd.heightBoostFactor",
+      "cpp_getter": "",
+      "access": "field",
+      "deprecated": false,
+      "editable": true,
+      "source": {
+        "file": "rts/Lua/LuaWeaponDefs.cpp",
+        "line": 598,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaWeaponDefs.cpp#L598"
+      }
+    },
+    {
+      "name": "heightMod",
+      "type": "number",
+      "cpp_access": "wd.heightmod",
+      "cpp_getter": "",
+      "access": "field",
+      "deprecated": false,
+      "editable": true,
+      "source": {
+        "file": "rts/Lua/LuaWeaponDefs.cpp",
+        "line": 472,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaWeaponDefs.cpp#L472"
+      }
+    },
+    {
+      "name": "highTrajectory",
+      "type": "integer",
+      "cpp_access": "wd.highTrajectory",
+      "cpp_getter": "",
+      "access": "field",
+      "deprecated": false,
+      "editable": true,
+      "source": {
+        "file": "rts/Lua/LuaWeaponDefs.cpp",
+        "line": 480,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaWeaponDefs.cpp#L480"
+      }
+    },
+    {
+      "name": "hitSound",
+      "type": "function",
+      "cpp_access": "wd.hitSound",
+      "cpp_getter": "GuiSoundSetTable",
+      "access": "getter",
+      "deprecated": false,
+      "editable": false,
+      "source": {
+        "file": "rts/Lua/LuaWeaponDefs.cpp",
+        "line": 444,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaWeaponDefs.cpp#L444"
+      }
+    },
+    {
+      "name": "id",
+      "type": "integer",
+      "cpp_access": "wd.id",
+      "cpp_getter": "",
+      "access": "field",
+      "deprecated": false,
+      "editable": true,
+      "source": {
+        "file": "rts/Lua/LuaWeaponDefs.cpp",
+        "line": 461,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaWeaponDefs.cpp#L461"
+      }
+    },
+    {
+      "name": "impactOnly",
+      "type": "boolean",
+      "cpp_access": "wd.impactOnly",
+      "cpp_getter": "",
+      "access": "field",
+      "deprecated": false,
+      "editable": true,
+      "source": {
+        "file": "rts/Lua/LuaWeaponDefs.cpp",
+        "line": 488,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaWeaponDefs.cpp#L488"
+      }
+    },
+    {
+      "name": "intensity",
+      "type": "number",
+      "cpp_access": "wd.intensity",
+      "cpp_getter": "",
+      "access": "field",
+      "deprecated": false,
+      "editable": true,
+      "source": {
+        "file": "rts/Lua/LuaWeaponDefs.cpp",
+        "line": 536,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaWeaponDefs.cpp#L536"
+      }
+    },
+    {
+      "name": "interceptSolo",
+      "type": "boolean",
+      "cpp_access": "wd.interceptSolo",
+      "cpp_getter": "",
+      "access": "field",
+      "deprecated": false,
+      "editable": true,
+      "source": {
+        "file": "rts/Lua/LuaWeaponDefs.cpp",
+        "line": 531,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaWeaponDefs.cpp#L531"
+      }
+    },
+    {
+      "name": "interceptedByShieldType",
+      "type": "integer",
+      "cpp_access": "wd.interceptedByShieldType",
+      "cpp_getter": "",
+      "access": "field",
+      "deprecated": false,
+      "editable": true,
+      "source": {
+        "file": "rts/Lua/LuaWeaponDefs.cpp",
+        "line": 588,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaWeaponDefs.cpp#L588"
+      }
+    },
+    {
+      "name": "interceptor",
+      "type": "integer",
+      "cpp_access": "wd.interceptor",
+      "cpp_getter": "",
+      "access": "field",
+      "deprecated": false,
+      "editable": true,
+      "source": {
+        "file": "rts/Lua/LuaWeaponDefs.cpp",
+        "line": 530,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaWeaponDefs.cpp#L530"
+      }
+    },
+    {
+      "name": "isShield",
+      "type": "boolean",
+      "cpp_access": "wd.isShield",
+      "cpp_getter": "",
+      "access": "field",
+      "deprecated": false,
+      "editable": true,
+      "source": {
+        "file": "rts/Lua/LuaWeaponDefs.cpp",
+        "line": 562,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaWeaponDefs.cpp#L562"
+      }
+    },
+    {
+      "name": "largeBeamLaser",
+      "type": "boolean",
+      "cpp_access": "wd.largeBeamLaser",
+      "cpp_getter": "",
+      "access": "field",
+      "deprecated": false,
+      "editable": true,
+      "source": {
+        "file": "rts/Lua/LuaWeaponDefs.cpp",
+        "line": 559,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaWeaponDefs.cpp#L559"
+      }
+    },
+    {
+      "name": "laserHardStop",
+      "type": "boolean",
+      "cpp_access": "wd.laserHardStop",
+      "cpp_getter": "",
+      "access": "field",
+      "deprecated": false,
+      "editable": true,
+      "source": {
+        "file": "rts/Lua/LuaWeaponDefs.cpp",
+        "line": 560,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaWeaponDefs.cpp#L560"
+      }
+    },
+    {
+      "name": "leadBonus",
+      "type": "number",
+      "cpp_access": "wd.leadBonus",
+      "cpp_getter": "",
+      "access": "field",
+      "deprecated": false,
+      "editable": true,
+      "source": {
+        "file": "rts/Lua/LuaWeaponDefs.cpp",
+        "line": 478,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaWeaponDefs.cpp#L478"
+      }
+    },
+    {
+      "name": "leadLimit",
+      "type": "number",
+      "cpp_access": "wd.leadLimit",
+      "cpp_getter": "",
+      "access": "field",
+      "deprecated": false,
+      "editable": true,
+      "source": {
+        "file": "rts/Lua/LuaWeaponDefs.cpp",
+        "line": 477,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaWeaponDefs.cpp#L477"
+      }
+    },
+    {
+      "name": "manualFire",
+      "type": "boolean",
+      "cpp_access": "wd.manualfire",
+      "cpp_getter": "",
+      "access": "field",
+      "deprecated": false,
+      "editable": true,
+      "source": {
+        "file": "rts/Lua/LuaWeaponDefs.cpp",
+        "line": 527,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaWeaponDefs.cpp#L527"
+      }
+    },
+    {
+      "name": "maxAngle",
+      "type": "number",
+      "cpp_access": "wd.maxAngle",
+      "cpp_getter": "",
+      "access": "field",
+      "deprecated": false,
+      "editable": true,
+      "source": {
+        "file": "rts/Lua/LuaWeaponDefs.cpp",
+        "line": 512,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaWeaponDefs.cpp#L512"
+      }
+    },
+    {
+      "name": "maxVelocity",
+      "type": "deprecated-key",
+      "cpp_access": "",
+      "access": "deprecated",
+      "deprecated": true,
+      "editable": false,
+      "source": {
+        "file": "rts/Lua/LuaWeaponDefs.cpp",
+        "line": 457,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaWeaponDefs.cpp#L457"
+      }
+    },
+    {
+      "name": "metalCost",
+      "type": "number",
+      "cpp_access": "wd.cost.metal",
+      "cpp_getter": "",
+      "access": "field",
+      "deprecated": false,
+      "editable": true,
+      "source": {
+        "file": "rts/Lua/LuaWeaponDefs.cpp",
+        "line": 516,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaWeaponDefs.cpp#L516"
+      }
+    },
+    {
+      "name": "minIntensity",
+      "type": "number",
+      "cpp_access": "wd.minIntensity",
+      "cpp_getter": "",
+      "access": "field",
+      "deprecated": false,
+      "editable": true,
+      "source": {
+        "file": "rts/Lua/LuaWeaponDefs.cpp",
+        "line": 597,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaWeaponDefs.cpp#L597"
+      }
+    },
+    {
+      "name": "movingAccuracy",
+      "type": "number",
+      "cpp_access": "wd.movingAccuracy",
+      "cpp_getter": "",
+      "access": "field",
+      "deprecated": false,
+      "editable": true,
+      "source": {
+        "file": "rts/Lua/LuaWeaponDefs.cpp",
+        "line": 475,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaWeaponDefs.cpp#L475"
+      }
+    },
+    {
+      "name": "myGravity",
+      "type": "number",
+      "cpp_access": "wd.myGravity",
+      "cpp_getter": "",
+      "access": "field",
+      "deprecated": false,
+      "editable": true,
+      "source": {
+        "file": "rts/Lua/LuaWeaponDefs.cpp",
+        "line": 544,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaWeaponDefs.cpp#L544"
+      }
+    },
+    {
+      "name": "name",
+      "type": "string",
+      "cpp_access": "wd.name",
+      "cpp_getter": "",
+      "access": "field",
+      "deprecated": false,
+      "editable": true,
+      "source": {
+        "file": "rts/Lua/LuaWeaponDefs.cpp",
+        "line": 463,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaWeaponDefs.cpp#L463"
+      }
+    },
+    {
+      "name": "noAutoTarget",
+      "type": "boolean",
+      "cpp_access": "wd.noAutoTarget",
+      "cpp_getter": "",
+      "access": "field",
+      "deprecated": false,
+      "editable": true,
+      "source": {
+        "file": "rts/Lua/LuaWeaponDefs.cpp",
+        "line": 526,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaWeaponDefs.cpp#L526"
+      }
+    },
+    {
+      "name": "noEnemyCollide",
+      "type": "function",
+      "cpp_access": "wd.collisionFlags",
+      "cpp_getter": "NoEnemyCollide",
+      "access": "getter",
+      "deprecated": false,
+      "editable": false,
+      "source": {
+        "file": "rts/Lua/LuaWeaponDefs.cpp",
+        "line": 448,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaWeaponDefs.cpp#L448"
+      }
+    },
+    {
+      "name": "noExplode",
+      "type": "boolean",
+      "cpp_access": "wd.noExplode",
+      "cpp_getter": "",
+      "access": "field",
+      "deprecated": false,
+      "editable": true,
+      "source": {
+        "file": "rts/Lua/LuaWeaponDefs.cpp",
+        "line": 545,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaWeaponDefs.cpp#L545"
+      }
+    },
+    {
+      "name": "noFeatureCollide",
+      "type": "function",
+      "cpp_access": "wd.collisionFlags",
+      "cpp_getter": "NoFeatureCollide",
+      "access": "getter",
+      "deprecated": false,
+      "editable": false,
+      "source": {
+        "file": "rts/Lua/LuaWeaponDefs.cpp",
+        "line": 450,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaWeaponDefs.cpp#L450"
+      }
+    },
+    {
+      "name": "noFireBaseCollide",
+      "type": "function",
+      "cpp_access": "wd.collisionFlags",
+      "cpp_getter": "NoFireBaseCollide",
+      "access": "getter",
+      "deprecated": false,
+      "editable": false,
+      "source": {
+        "file": "rts/Lua/LuaWeaponDefs.cpp",
+        "line": 452,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaWeaponDefs.cpp#L452"
+      }
+    },
+    {
+      "name": "noFriendlyCollide",
+      "type": "function",
+      "cpp_access": "wd.collisionFlags",
+      "cpp_getter": "NoFriendlyCollide",
+      "access": "getter",
+      "deprecated": false,
+      "editable": false,
+      "source": {
+        "file": "rts/Lua/LuaWeaponDefs.cpp",
+        "line": 449,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaWeaponDefs.cpp#L449"
+      }
+    },
+    {
+      "name": "noGroundCollide",
+      "type": "function",
+      "cpp_access": "wd.collisionFlags",
+      "cpp_getter": "NoGroundCollide",
+      "access": "getter",
+      "deprecated": false,
+      "editable": false,
+      "source": {
+        "file": "rts/Lua/LuaWeaponDefs.cpp",
+        "line": 454,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaWeaponDefs.cpp#L454"
+      }
+    },
+    {
+      "name": "noNeutralCollide",
+      "type": "function",
+      "cpp_access": "wd.collisionFlags",
+      "cpp_getter": "NoNeutralCollide",
+      "access": "getter",
+      "deprecated": false,
+      "editable": false,
+      "source": {
+        "file": "rts/Lua/LuaWeaponDefs.cpp",
+        "line": 451,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaWeaponDefs.cpp#L451"
+      }
+    },
+    {
+      "name": "noNonTargetCollide",
+      "type": "function",
+      "cpp_access": "wd.collisionFlags",
+      "cpp_getter": "NoNonTargetCollide",
+      "access": "getter",
+      "deprecated": false,
+      "editable": false,
+      "source": {
+        "file": "rts/Lua/LuaWeaponDefs.cpp",
+        "line": 453,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaWeaponDefs.cpp#L453"
+      }
+    },
+    {
+      "name": "noSelfDamage",
+      "type": "boolean",
+      "cpp_access": "wd.noSelfDamage",
+      "cpp_getter": "",
+      "access": "field",
+      "deprecated": false,
+      "editable": true,
+      "source": {
+        "file": "rts/Lua/LuaWeaponDefs.cpp",
+        "line": 487,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaWeaponDefs.cpp#L487"
+      }
+    },
+    {
+      "name": "numbounce",
+      "type": "integer",
+      "cpp_access": "wd.numBounce",
+      "cpp_getter": "",
+      "access": "field",
+      "deprecated": false,
+      "editable": true,
+      "source": {
+        "file": "rts/Lua/LuaWeaponDefs.cpp",
+        "line": 510,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaWeaponDefs.cpp#L510"
+      }
+    },
+    {
+      "name": "onlyForward",
+      "type": "boolean",
+      "cpp_access": "wd.onlyForward",
+      "cpp_getter": "",
+      "access": "field",
+      "deprecated": false,
+      "editable": true,
+      "source": {
+        "file": "rts/Lua/LuaWeaponDefs.cpp",
+        "line": 520,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaWeaponDefs.cpp#L520"
+      }
+    },
+    {
+      "name": "onlyTargetCategories",
+      "type": "deprecated-key",
+      "cpp_access": "",
+      "access": "deprecated",
+      "deprecated": true,
+      "editable": false,
+      "source": {
+        "file": "rts/Lua/LuaWeaponDefs.cpp",
+        "line": 458,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaWeaponDefs.cpp#L458"
+      }
+    },
+    {
+      "name": "paralyzer",
+      "type": "boolean",
+      "cpp_access": "wd.paralyzer",
+      "cpp_getter": "",
+      "access": "field",
+      "deprecated": false,
+      "editable": true,
+      "source": {
+        "file": "rts/Lua/LuaWeaponDefs.cpp",
+        "line": 524,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaWeaponDefs.cpp#L524"
+      }
+    },
+    {
+      "name": "predictBoost",
+      "type": "number",
+      "cpp_access": "wd.predictBoost",
+      "cpp_getter": "",
+      "access": "field",
+      "deprecated": false,
+      "editable": true,
+      "source": {
+        "file": "rts/Lua/LuaWeaponDefs.cpp",
+        "line": 479,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaWeaponDefs.cpp#L479"
+      }
+    },
+    {
+      "name": "projectiles",
+      "type": "integer",
+      "cpp_access": "wd.projectilespershot",
+      "cpp_getter": "",
+      "access": "field",
+      "deprecated": false,
+      "editable": true,
+      "source": {
+        "file": "rts/Lua/LuaWeaponDefs.cpp",
+        "line": 499,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaWeaponDefs.cpp#L499"
+      }
+    },
+    {
+      "name": "projectilespeed",
+      "type": "number",
+      "cpp_access": "wd.projectilespeed",
+      "cpp_getter": "",
+      "access": "field",
+      "deprecated": false,
+      "editable": true,
+      "source": {
+        "file": "rts/Lua/LuaWeaponDefs.cpp",
+        "line": 550,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaWeaponDefs.cpp#L550"
+      }
+    },
+    {
+      "name": "proximityPriority",
+      "type": "number",
+      "cpp_access": "wd.proximityPriority",
+      "cpp_getter": "",
+      "access": "field",
+      "deprecated": false,
+      "editable": true,
+      "source": {
+        "file": "rts/Lua/LuaWeaponDefs.cpp",
+        "line": 599,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaWeaponDefs.cpp#L599"
+      }
+    },
+    {
+      "name": "range",
+      "type": "number",
+      "cpp_access": "wd.range",
+      "cpp_getter": "",
+      "access": "field",
+      "deprecated": false,
+      "editable": true,
+      "source": {
+        "file": "rts/Lua/LuaWeaponDefs.cpp",
+        "line": 471,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaWeaponDefs.cpp#L471"
+      }
+    },
+    {
+      "name": "reload",
+      "type": "number",
+      "cpp_access": "wd.reload",
+      "cpp_getter": "",
+      "access": "field",
+      "deprecated": false,
+      "editable": true,
+      "source": {
+        "file": "rts/Lua/LuaWeaponDefs.cpp",
+        "line": 502,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaWeaponDefs.cpp#L502"
+      }
+    },
+    {
+      "name": "restTime",
+      "type": "deprecated-key",
+      "cpp_access": "",
+      "access": "deprecated",
+      "deprecated": true,
+      "editable": false,
+      "source": {
+        "file": "rts/Lua/LuaWeaponDefs.cpp",
+        "line": 459,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaWeaponDefs.cpp#L459"
+      }
+    },
+    {
+      "name": "salvoDelay",
+      "type": "number",
+      "cpp_access": "wd.salvodelay",
+      "cpp_getter": "",
+      "access": "field",
+      "deprecated": false,
+      "editable": true,
+      "source": {
+        "file": "rts/Lua/LuaWeaponDefs.cpp",
+        "line": 500,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaWeaponDefs.cpp#L500"
+      }
+    },
+    {
+      "name": "salvoSize",
+      "type": "integer",
+      "cpp_access": "wd.salvosize",
+      "cpp_getter": "",
+      "access": "field",
+      "deprecated": false,
+      "editable": true,
+      "source": {
+        "file": "rts/Lua/LuaWeaponDefs.cpp",
+        "line": 498,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaWeaponDefs.cpp#L498"
+      }
+    },
+    {
+      "name": "selfExplode",
+      "type": "boolean",
+      "cpp_access": "wd.selfExplode",
+      "cpp_getter": "",
+      "access": "field",
+      "deprecated": false,
+      "editable": true,
+      "source": {
+        "file": "rts/Lua/LuaWeaponDefs.cpp",
+        "line": 542,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaWeaponDefs.cpp#L542"
+      }
+    },
+    {
+      "name": "shieldAlpha",
+      "type": "number",
+      "cpp_access": "wd.shieldAlpha",
+      "cpp_getter": "",
+      "access": "field",
+      "deprecated": false,
+      "editable": true,
+      "source": {
+        "file": "rts/Lua/LuaWeaponDefs.cpp",
+        "line": 585,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaWeaponDefs.cpp#L585"
+      }
+    },
+    {
+      "name": "shieldBadColorA",
+      "type": "number",
+      "cpp_access": "wd.shieldBadColor.w",
+      "cpp_getter": "",
+      "access": "field",
+      "deprecated": false,
+      "editable": true,
+      "source": {
+        "file": "rts/Lua/LuaWeaponDefs.cpp",
+        "line": 584,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaWeaponDefs.cpp#L584"
+      }
+    },
+    {
+      "name": "shieldBadColorB",
+      "type": "number",
+      "cpp_access": "wd.shieldBadColor.z",
+      "cpp_getter": "",
+      "access": "field",
+      "deprecated": false,
+      "editable": true,
+      "source": {
+        "file": "rts/Lua/LuaWeaponDefs.cpp",
+        "line": 583,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaWeaponDefs.cpp#L583"
+      }
+    },
+    {
+      "name": "shieldBadColorG",
+      "type": "number",
+      "cpp_access": "wd.shieldBadColor.y",
+      "cpp_getter": "",
+      "access": "field",
+      "deprecated": false,
+      "editable": true,
+      "source": {
+        "file": "rts/Lua/LuaWeaponDefs.cpp",
+        "line": 582,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaWeaponDefs.cpp#L582"
+      }
+    },
+    {
+      "name": "shieldBadColorR",
+      "type": "number",
+      "cpp_access": "wd.shieldBadColor.x",
+      "cpp_getter": "",
+      "access": "field",
+      "deprecated": false,
+      "editable": true,
+      "source": {
+        "file": "rts/Lua/LuaWeaponDefs.cpp",
+        "line": 581,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaWeaponDefs.cpp#L581"
+      }
+    },
+    {
+      "name": "shieldEnergyUse",
+      "type": "number",
+      "cpp_access": "wd.shieldResourceUse.energy",
+      "cpp_getter": "",
+      "access": "field",
+      "deprecated": false,
+      "editable": true,
+      "source": {
+        "file": "rts/Lua/LuaWeaponDefs.cpp",
+        "line": 569,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaWeaponDefs.cpp#L569"
+      }
+    },
+    {
+      "name": "shieldForce",
+      "type": "number",
+      "cpp_access": "wd.shieldForce",
+      "cpp_getter": "",
+      "access": "field",
+      "deprecated": false,
+      "editable": true,
+      "source": {
+        "file": "rts/Lua/LuaWeaponDefs.cpp",
+        "line": 571,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaWeaponDefs.cpp#L571"
+      }
+    },
+    {
+      "name": "shieldGoodColorA",
+      "type": "number",
+      "cpp_access": "wd.shieldGoodColor.w",
+      "cpp_getter": "",
+      "access": "field",
+      "deprecated": false,
+      "editable": true,
+      "source": {
+        "file": "rts/Lua/LuaWeaponDefs.cpp",
+        "line": 580,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaWeaponDefs.cpp#L580"
+      }
+    },
+    {
+      "name": "shieldGoodColorB",
+      "type": "number",
+      "cpp_access": "wd.shieldGoodColor.z",
+      "cpp_getter": "",
+      "access": "field",
+      "deprecated": false,
+      "editable": true,
+      "source": {
+        "file": "rts/Lua/LuaWeaponDefs.cpp",
+        "line": 579,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaWeaponDefs.cpp#L579"
+      }
+    },
+    {
+      "name": "shieldGoodColorG",
+      "type": "number",
+      "cpp_access": "wd.shieldGoodColor.y",
+      "cpp_getter": "",
+      "access": "field",
+      "deprecated": false,
+      "editable": true,
+      "source": {
+        "file": "rts/Lua/LuaWeaponDefs.cpp",
+        "line": 578,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaWeaponDefs.cpp#L578"
+      }
+    },
+    {
+      "name": "shieldGoodColorR",
+      "type": "number",
+      "cpp_access": "wd.shieldGoodColor.x",
+      "cpp_getter": "",
+      "access": "field",
+      "deprecated": false,
+      "editable": true,
+      "source": {
+        "file": "rts/Lua/LuaWeaponDefs.cpp",
+        "line": 577,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaWeaponDefs.cpp#L577"
+      }
+    },
+    {
+      "name": "shieldInterceptType",
+      "type": "integer",
+      "cpp_access": "wd.shieldInterceptType",
+      "cpp_getter": "",
+      "access": "field",
+      "deprecated": false,
+      "editable": true,
+      "source": {
+        "file": "rts/Lua/LuaWeaponDefs.cpp",
+        "line": 587,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaWeaponDefs.cpp#L587"
+      }
+    },
+    {
+      "name": "shieldMaxSpeed",
+      "type": "number",
+      "cpp_access": "wd.shieldMaxSpeed",
+      "cpp_getter": "",
+      "access": "field",
+      "deprecated": false,
+      "editable": true,
+      "source": {
+        "file": "rts/Lua/LuaWeaponDefs.cpp",
+        "line": 572,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaWeaponDefs.cpp#L572"
+      }
+    },
+    {
+      "name": "shieldPower",
+      "type": "number",
+      "cpp_access": "wd.shieldPower",
+      "cpp_getter": "",
+      "access": "field",
+      "deprecated": false,
+      "editable": true,
+      "source": {
+        "file": "rts/Lua/LuaWeaponDefs.cpp",
+        "line": 573,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaWeaponDefs.cpp#L573"
+      }
+    },
+    {
+      "name": "shieldPowerRegen",
+      "type": "number",
+      "cpp_access": "wd.shieldPowerRegen",
+      "cpp_getter": "",
+      "access": "field",
+      "deprecated": false,
+      "editable": true,
+      "source": {
+        "file": "rts/Lua/LuaWeaponDefs.cpp",
+        "line": 574,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaWeaponDefs.cpp#L574"
+      }
+    },
+    {
+      "name": "shieldPowerRegenEnergy",
+      "type": "number",
+      "cpp_access": "wd.shieldPowerRegenCost.energy",
+      "cpp_getter": "",
+      "access": "field",
+      "deprecated": false,
+      "editable": true,
+      "source": {
+        "file": "rts/Lua/LuaWeaponDefs.cpp",
+        "line": 575,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaWeaponDefs.cpp#L575"
+      }
+    },
+    {
+      "name": "shieldRadius",
+      "type": "number",
+      "cpp_access": "wd.shieldRadius",
+      "cpp_getter": "",
+      "access": "field",
+      "deprecated": false,
+      "editable": true,
+      "source": {
+        "file": "rts/Lua/LuaWeaponDefs.cpp",
+        "line": 570,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaWeaponDefs.cpp#L570"
+      }
+    },
+    {
+      "name": "shieldRechargeDelay",
+      "type": "integer",
+      "cpp_access": "wd.shieldRechargeDelay",
+      "cpp_getter": "",
+      "access": "field",
+      "deprecated": false,
+      "editable": true,
+      "source": {
+        "file": "rts/Lua/LuaWeaponDefs.cpp",
+        "line": 576,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaWeaponDefs.cpp#L576"
+      }
+    },
+    {
+      "name": "shieldRepulser",
+      "type": "boolean",
+      "cpp_access": "wd.shieldRepulser",
+      "cpp_getter": "",
+      "access": "field",
+      "deprecated": false,
+      "editable": true,
+      "source": {
+        "file": "rts/Lua/LuaWeaponDefs.cpp",
+        "line": 563,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaWeaponDefs.cpp#L563"
+      }
+    },
+    {
+      "name": "size",
+      "type": "number",
+      "cpp_access": "wd.size",
+      "cpp_getter": "",
+      "access": "field",
+      "deprecated": false,
+      "editable": true,
+      "source": {
+        "file": "rts/Lua/LuaWeaponDefs.cpp",
+        "line": 494,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaWeaponDefs.cpp#L494"
+      }
+    },
+    {
+      "name": "sizeGrowth",
+      "type": "number",
+      "cpp_access": "wd.sizeGrowth",
+      "cpp_getter": "",
+      "access": "field",
+      "deprecated": false,
+      "editable": true,
+      "source": {
+        "file": "rts/Lua/LuaWeaponDefs.cpp",
+        "line": 495,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaWeaponDefs.cpp#L495"
+      }
+    },
+    {
+      "name": "smartShield",
+      "type": "boolean",
+      "cpp_access": "wd.smartShield",
+      "cpp_getter": "",
+      "access": "field",
+      "deprecated": false,
+      "editable": true,
+      "source": {
+        "file": "rts/Lua/LuaWeaponDefs.cpp",
+        "line": 564,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaWeaponDefs.cpp#L564"
+      }
+    },
+    {
+      "name": "soundTrigger",
+      "type": "boolean",
+      "cpp_access": "wd.soundTrigger",
+      "cpp_getter": "",
+      "access": "field",
+      "deprecated": false,
+      "editable": true,
+      "source": {
+        "file": "rts/Lua/LuaWeaponDefs.cpp",
+        "line": 540,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaWeaponDefs.cpp#L540"
+      }
+    },
+    {
+      "name": "sprayAngle",
+      "type": "number",
+      "cpp_access": "wd.sprayAngle",
+      "cpp_getter": "",
+      "access": "field",
+      "deprecated": false,
+      "editable": true,
+      "source": {
+        "file": "rts/Lua/LuaWeaponDefs.cpp",
+        "line": 474,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaWeaponDefs.cpp#L474"
+      }
+    },
+    {
+      "name": "startvelocity",
+      "type": "number",
+      "cpp_access": "wd.startvelocity",
+      "cpp_getter": "",
+      "access": "field",
+      "deprecated": false,
+      "editable": true,
+      "source": {
+        "file": "rts/Lua/LuaWeaponDefs.cpp",
+        "line": 546,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaWeaponDefs.cpp#L546"
+      }
+    },
+    {
+      "name": "stockpile",
+      "type": "boolean",
+      "cpp_access": "wd.stockpile",
+      "cpp_getter": "",
+      "access": "field",
+      "deprecated": false,
+      "editable": true,
+      "source": {
+        "file": "rts/Lua/LuaWeaponDefs.cpp",
+        "line": 529,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaWeaponDefs.cpp#L529"
+      }
+    },
+    {
+      "name": "stockpileTime",
+      "type": "number",
+      "cpp_access": "wd.stockpileTime",
+      "cpp_getter": "",
+      "access": "field",
+      "deprecated": false,
+      "editable": true,
+      "source": {
+        "file": "rts/Lua/LuaWeaponDefs.cpp",
+        "line": 534,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaWeaponDefs.cpp#L534"
+      }
+    },
+    {
+      "name": "subMissile",
+      "type": "boolean",
+      "cpp_access": "wd.submissile",
+      "cpp_getter": "",
+      "access": "field",
+      "deprecated": false,
+      "editable": true,
+      "source": {
+        "file": "rts/Lua/LuaWeaponDefs.cpp",
+        "line": 522,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaWeaponDefs.cpp#L522"
+      }
+    },
+    {
+      "name": "sweepFire",
+      "type": "boolean",
+      "cpp_access": "wd.sweepFire",
+      "cpp_getter": "",
+      "access": "field",
+      "deprecated": false,
+      "editable": true,
+      "source": {
+        "file": "rts/Lua/LuaWeaponDefs.cpp",
+        "line": 601,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaWeaponDefs.cpp#L601"
+      }
+    },
+    {
+      "name": "targetBorder",
+      "type": "number",
+      "cpp_access": "wd.targetBorder",
+      "cpp_getter": "",
+      "access": "field",
+      "deprecated": false,
+      "editable": true,
+      "source": {
+        "file": "rts/Lua/LuaWeaponDefs.cpp",
+        "line": 594,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaWeaponDefs.cpp#L594"
+      }
+    },
+    {
+      "name": "targetMoveError",
+      "type": "number",
+      "cpp_access": "wd.targetMoveError",
+      "cpp_getter": "",
+      "access": "field",
+      "deprecated": false,
+      "editable": true,
+      "source": {
+        "file": "rts/Lua/LuaWeaponDefs.cpp",
+        "line": 476,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaWeaponDefs.cpp#L476"
+      }
+    },
+    {
+      "name": "targetable",
+      "type": "integer",
+      "cpp_access": "wd.targetable",
+      "cpp_getter": "",
+      "access": "field",
+      "deprecated": false,
+      "editable": true,
+      "source": {
+        "file": "rts/Lua/LuaWeaponDefs.cpp",
+        "line": 528,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaWeaponDefs.cpp#L528"
+      }
+    },
+    {
+      "name": "tracks",
+      "type": "boolean",
+      "cpp_access": "wd.tracks",
+      "cpp_getter": "",
+      "access": "field",
+      "deprecated": false,
+      "editable": true,
+      "source": {
+        "file": "rts/Lua/LuaWeaponDefs.cpp",
+        "line": 523,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaWeaponDefs.cpp#L523"
+      }
+    },
+    {
+      "name": "trajectoryHeight",
+      "type": "number",
+      "cpp_access": "wd.trajectoryHeight",
+      "cpp_getter": "",
+      "access": "field",
+      "deprecated": false,
+      "editable": true,
+      "source": {
+        "file": "rts/Lua/LuaWeaponDefs.cpp",
+        "line": 556,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaWeaponDefs.cpp#L556"
+      }
+    },
+    {
+      "name": "turnRate",
+      "type": "number",
+      "cpp_access": "wd.turnrate",
+      "cpp_getter": "",
+      "access": "field",
+      "deprecated": false,
+      "editable": true,
+      "source": {
+        "file": "rts/Lua/LuaWeaponDefs.cpp",
+        "line": 548,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaWeaponDefs.cpp#L548"
+      }
+    },
+    {
+      "name": "turret",
+      "type": "boolean",
+      "cpp_access": "wd.turret",
+      "cpp_getter": "",
+      "access": "field",
+      "deprecated": false,
+      "editable": true,
+      "source": {
+        "file": "rts/Lua/LuaWeaponDefs.cpp",
+        "line": 519,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaWeaponDefs.cpp#L519"
+      }
+    },
+    {
+      "name": "type",
+      "type": "string",
+      "cpp_access": "wd.type",
+      "cpp_getter": "",
+      "access": "field",
+      "deprecated": false,
+      "editable": true,
+      "source": {
+        "file": "rts/Lua/LuaWeaponDefs.cpp",
+        "line": 469,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaWeaponDefs.cpp#L469"
+      }
+    },
+    {
+      "name": "uptime",
+      "type": "number",
+      "cpp_access": "wd.uptime",
+      "cpp_getter": "",
+      "access": "field",
+      "deprecated": false,
+      "editable": true,
+      "source": {
+        "file": "rts/Lua/LuaWeaponDefs.cpp",
+        "line": 514,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaWeaponDefs.cpp#L514"
+      }
+    },
+    {
+      "name": "visibleShield",
+      "type": "boolean",
+      "cpp_access": "wd.visibleShield",
+      "cpp_getter": "",
+      "access": "field",
+      "deprecated": false,
+      "editable": true,
+      "source": {
+        "file": "rts/Lua/LuaWeaponDefs.cpp",
+        "line": 566,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaWeaponDefs.cpp#L566"
+      }
+    },
+    {
+      "name": "visibleShieldHitFrames",
+      "type": "integer",
+      "cpp_access": "wd.visibleShieldHitFrames",
+      "cpp_getter": "",
+      "access": "field",
+      "deprecated": false,
+      "editable": true,
+      "source": {
+        "file": "rts/Lua/LuaWeaponDefs.cpp",
+        "line": 568,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaWeaponDefs.cpp#L568"
+      }
+    },
+    {
+      "name": "visibleShieldRepulse",
+      "type": "boolean",
+      "cpp_access": "wd.visibleShieldRepulse",
+      "cpp_getter": "",
+      "access": "field",
+      "deprecated": false,
+      "editable": true,
+      "source": {
+        "file": "rts/Lua/LuaWeaponDefs.cpp",
+        "line": 567,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaWeaponDefs.cpp#L567"
+      }
+    },
+    {
+      "name": "visuals",
+      "type": "function",
+      "cpp_access": "wd.visuals",
+      "cpp_getter": "VisualsTable",
+      "access": "getter",
+      "deprecated": false,
+      "editable": false,
+      "source": {
+        "file": "rts/Lua/LuaWeaponDefs.cpp",
+        "line": 442,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaWeaponDefs.cpp#L442"
+      }
+    },
+    {
+      "name": "waterWeapon",
+      "type": "boolean",
+      "cpp_access": "wd.waterweapon",
+      "cpp_getter": "",
+      "access": "field",
+      "deprecated": false,
+      "editable": true,
+      "source": {
+        "file": "rts/Lua/LuaWeaponDefs.cpp",
+        "line": 521,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaWeaponDefs.cpp#L521"
+      }
+    },
+    {
+      "name": "waterbounce",
+      "type": "boolean",
+      "cpp_access": "wd.waterBounce",
+      "cpp_getter": "",
+      "access": "field",
+      "deprecated": false,
+      "editable": true,
+      "source": {
+        "file": "rts/Lua/LuaWeaponDefs.cpp",
+        "line": 506,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaWeaponDefs.cpp#L506"
+      }
+    },
+    {
+      "name": "weaponAcceleration",
+      "type": "number",
+      "cpp_access": "wd.weaponacceleration",
+      "cpp_getter": "",
+      "access": "field",
+      "deprecated": false,
+      "editable": true,
+      "source": {
+        "file": "rts/Lua/LuaWeaponDefs.cpp",
+        "line": 547,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaWeaponDefs.cpp#L547"
+      }
+    },
+    {
+      "name": "windup",
+      "type": "function",
+      "cpp_access": "wd.salvoWindup",
+      "cpp_getter": "FramesToSeconds",
+      "access": "getter",
+      "deprecated": false,
+      "editable": false,
+      "source": {
+        "file": "rts/Lua/LuaWeaponDefs.cpp",
+        "line": 501,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaWeaponDefs.cpp#L501"
+      }
+    },
+    {
+      "name": "wobble",
+      "type": "number",
+      "cpp_access": "wd.wobble",
+      "cpp_getter": "",
+      "access": "field",
+      "deprecated": false,
+      "editable": true,
+      "source": {
+        "file": "rts/Lua/LuaWeaponDefs.cpp",
+        "line": 553,
+        "url": "https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaWeaponDefs.cpp#L553"
+      }
+    }
+  ]
+}

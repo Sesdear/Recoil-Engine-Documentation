@@ -1,0 +1,39 @@
+[t=00:00:07.329469][f=-000001] [PROBE] SYNCED START
+[t=00:00:07.329474][f=-000001] [PROBE], CallAsTeam, function, true
+[t=00:00:07.329478][f=-000001] [PROBE], Spring.CallAsTeam, nil, false
+[t=00:00:07.329481][f=-000001] [PROBE], SendToUnsynced, function, true
+[t=00:00:07.329482][f=-000001] [PROBE], SendToUnsynced, function, true
+[t=00:00:07.329484][f=-000001] [PROBE], Spring.SendToUnsynced, nil, false
+[t=00:00:07.329485][f=-000001] [PROBE], Spring.SendToUnsynced, nil, false
+[t=00:00:07.329487][f=-000001] [PROBE], Spring.GetUnitCOBValue, function, true
+[t=00:00:07.329490][f=-000001] [PROBE], Spring.UnitScript.GetUnitCOBValue, nil, false
+[t=00:00:07.329493][f=-000001] [PROBE], Spring.SetUnitCOBValue, function, true
+[t=00:00:07.329498][f=-000001] [PROBE], Spring.UnitScript.SetUnitCOBValue, nil, false
+[t=00:00:07.329499][f=-000001] [PROBE], Spring.UnitScript.SetUnitCOBValue, nil, false
+[t=00:00:07.329504][f=-000001] [PROBE], require, nil, false
+[t=00:00:07.329509][f=-000001] [PROBE], package, nil, false
+[t=00:00:07.329512][f=-000001] [PROBE], debug, table, true
+[t=00:00:07.329515][f=-000001] [PROBE], debug.traceback, nil, false
+[t=00:00:07.329518][f=-000001] [PROBE], dofile, nil, false
+[t=00:00:07.329522][f=-000001] [PROBE], loadfile, nil, false
+[t=00:00:07.329523][f=-000001] [PROBE], loadfile, nil, false
+[t=00:00:07.329527][f=-000001] [PROBE], loadstring, function, true
+[t=00:00:07.329532][f=-000001] [PROBE], io, nil, false
+[t=00:00:07.329535][f=-000001] [PROBE], os, nil, false
+[t=00:00:07.329537][f=-000001] [PROBE], SYNCED, nil, false
+[t=00:00:07.329538][f=-000001] [PROBE], SYNCED, nil, false
+[t=00:00:07.329540][f=-000001] [PROBE], Game.GetSideData, function, true
+[t=00:00:07.329541][f=-000001] [PROBE], Game.GetSideData, function, true
+[t=00:00:07.424922][f=-000001] [PROBE-U] UNSYNCED START
+[t=00:00:07.424928][f=-000001] [PROBE-U], CallAsTeam, function, true
+[t=00:00:07.424932][f=-000001] [PROBE-U], SendToUnsynced, nil, false
+[t=00:00:07.424935][f=-000001] [PROBE-U], require, nil, false
+[t=00:00:07.424938][f=-000001] [PROBE-U], dofile, nil, false
+[t=00:00:07.424941][f=-000001] [PROBE-U], loadfile, nil, false
+[t=00:00:07.424945][f=-000001] [PROBE-U], debug.traceback, function, true
+[t=00:00:07.424948][f=-000001] [PROBE-U], io, table, true
+[t=00:00:07.424951][f=-000001] [PROBE-U], os, table, true
+[t=00:00:07.424954][f=-000001] [PROBE-U], SYNCED, table, true
+[t=00:00:07.424968][f=-000001] [PROBE-U], SYNCED, table, true
+[t=00:00:07.523897][f=-000001] [PROBE-UI] UI START, CallAsTeam, false, require, false, dofile, true, loadfile, true, debug.traceback, true, debug.emulateKeyPress, true
+[t=00:00:11.558460][f=0000000] [PROBE] DONE

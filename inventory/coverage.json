@@ -1,0 +1,150 @@
+{
+  "metadata": {
+    "engine_version": "2026.11.11",
+    "engine_commit": "bf703434be9d504d48ccbf3d2ca5ee8f37e37d00",
+    "generated_at": "2026-12-19",
+    "generator": "scripts/generate_coverage.py",
+    "note": "Percentages are computed only for measured denominators. Rendering every discovered entry does not mean every semantic detail has been independently verified."
+  },
+  "documentation": {
+    "pages_total": 552,
+    "pages_generated": 147,
+    "pages_authored": 405,
+    "words": 929867,
+    "lines": 119819,
+    "pages_with_pinned_sources": 513,
+    "pages_with_status": 478,
+    "pages_with_mermaid": 102
+  },
+  "lua_api": {
+    "entries_total": 1674,
+    "entries_rendered": 1674,
+    "coverage_rendered_pct": 100.0,
+    "unique_names": 1532,
+    "callables": 1373,
+    "methods": 126,
+    "callins": 175,
+    "entries_with_doc_comment": 1651,
+    "entries_without_doc_comment": 23,
+    "overloaded_names": 105,
+    "classes": 88,
+    "tables": 13,
+    "aliases": 32,
+    "enums": 17,
+    "constants_total": 966,
+    "constants_namespaces": 17
+  },
+  "callins": {
+    "total": 175,
+    "rendered": 175,
+    "coverage_rendered_pct": 100.0,
+    "unit_script_callins": 40
+  },
+  "definitions": {
+    "unitdefs_lua_fields": 253,
+    "weapondefs_tags": 182,
+    "weapondefs_lua_proxy_fields": 130,
+    "featuredefs_lua_fields": 43,
+    "movedefs_config_keys": 33,
+    "movedefs_lua_fields": 14
+  },
+  "configuration": {
+    "variables_total": 348,
+    "runtime_variables": 347,
+    "commands_synced": 20,
+    "commands_unsynced": 195
+  },
+  "file_formats": {
+    "formats": 40
+  },
+  "source": {
+    "cpp_files_indexed": 2530,
+    "project_cpp_files": 1527,
+    "vendored_cpp_files": 1003,
+    "project_lines": 396325,
+    "rts_subsystems_directories": 500,
+    "doc_comment_blocks_scanned": 3564,
+    "architecture_subsystems_curated": 15,
+    "architecture_subsystems_documented": 15,
+    "architecture_subsystems_missing_docs": []
+  },
+  "examples": {
+    "required_projects": 26,
+    "projects_present": 26,
+    "runtime_tested": 26,
+    "statically_checked": 0,
+    "not_tested": 0,
+    "templates": 2,
+    "s3o_examples": 1,
+    "lua_files_checked": 305,
+    "python_files_checked": 42,
+    "json_files_checked": 32
+  },
+  "known_gaps": [
+    {
+      "id": "undocumented_registered_functions",
+      "title": "Зарегистрированные Lua-функции без doc-комментариев",
+      "count": 23,
+      "items": [
+        "Script.CreateScream",
+        "Script.GetCallInList",
+        "Spring.GetClosestValidPosition",
+        "Spring.GetUICommands",
+        "Spring.GetUnitFuel",
+        "Spring.GetUnitTravel",
+        "Spring.MoveCtrl.SetShotStop",
+        "Spring.MoveCtrl.SetSlopeStop",
+        "Spring.SetProjectileSpinAngle",
+        "Spring.SetProjectileSpinSpeed",
+        "Spring.SetProjectileSpinVec",
+        "Spring.SetUnitFuel",
+        "Spring.SetUnitTravel",
+        "Spring.UnitScript.MultiExplode",
+        "Spring.UnitScript.MultiMove",
+        "Spring.UnitScript.MultiScale",
+        "Spring.UnitScript.MultiSetPieceVisibility",
+        "Spring.UnitScript.MultiSpin",
+        "Spring.UnitScript.MultiStopSpin",
+        "Spring.UnitScript.MultiTurn",
+        "debug.emulateMouseWheel",
+        "math.random",
+        "math.randomseed"
+      ],
+      "note": "Включены в справочник с пометкой «без doc-комментария»; сигнатуры требуют проверки по C++."
+    },
+    {
+      "id": "source_only_config",
+      "title": "Переменные конфигурации только в исходниках (не в runtime release)",
+      "count": 1,
+      "items": [
+        "test"
+      ],
+      "note": "Например, отладочная переменная внутри #ifdef DEBUG."
+    },
+    {
+      "id": "examples_runtime_limits",
+      "title": "Runtime-проверка примеров ограничена headless-загрузкой",
+      "count": 26,
+      "items": [],
+      "note": "Headless runtime smoke пройден: 26/26 проектов (официальный spring-headless 2026.11.11, встроенная blank-map InitBlank=1; загрузка modinfo/gamedata/гаджетов/LuaUI до состояния ingame). Полноценный матч с реальной картой, OpenGL-рендер, HUD на экране, сетевые сценарии и игровой баланс не проверялись; см. reports/runtime/README.md."
+    },
+    {
+      "id": "benchmark_measurements",
+      "title": "Отсутствие реальных измерений производительности",
+      "count": 1,
+      "items": [
+        "benchmarks/RESULTS_TEMPLATE.md"
+      ],
+      "note": "Предоставлена воспроизводимая методика и заготовки; числовые результаты не выдумывались."
+    },
+    {
+      "id": "source_doc_anomalies",
+      "title": "Аномалии doc-комментариев",
+      "count": 1,
+      "items": [
+        "Spring.AddLightTrackingTarget"
+      ],
+      "note": "Например, Spring.AddLightTrackingTarget — doc-блок статического helper'а."
+    }
+  ]
+}

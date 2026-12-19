@@ -1,0 +1,595 @@
+{
+  "generated_at": "2026.11.11",
+  "pages": [
+    {
+      "path": "configuration/commands-synced.md",
+      "title": "Synced-команды",
+      "section": "configuration"
+    },
+    {
+      "path": "configuration/commands-unsynced.md",
+      "title": "Unsynced-команды",
+      "section": "configuration"
+    },
+    {
+      "path": "configuration/commands.md",
+      "title": "Команды движка (synced и unsynced)",
+      "section": "configuration"
+    },
+    {
+      "path": "configuration/engine-config-01.md",
+      "title": "Параметры конфигурации: address — CamSpringEnabled",
+      "section": "configuration"
+    },
+    {
+      "path": "configuration/engine-config-02.md",
+      "title": "Параметры конфигурации: CamSpringFastScaleMouseMove — ForceDisablePersistentMapping",
+      "section": "configuration"
+    },
+    {
+      "path": "configuration/engine-config-03.md",
+      "title": "Параметры конфигурации: ForceDisableShaders — LuaGarbageCollectionMemLoadMult",
+      "section": "configuration"
+    },
+    {
+      "path": "configuration/engine-config-04.md",
+      "title": "Параметры конфигурации: LuaGarbageCollectionRunTimeMult — OverheadEnabled",
+      "section": "configuration"
+    },
+    {
+      "path": "configuration/engine-config-05.md",
+      "title": "Параметры конфигурации: OverheadFOV — snd_volunitreply",
+      "section": "configuration"
+    },
+    {
+      "path": "configuration/engine-config-06.md",
+      "title": "Параметры конфигурации: SoftParticles — YResolutionWindowed",
+      "section": "configuration"
+    },
+    {
+      "path": "configuration/engine-config.md",
+      "title": "Параметры конфигурации движка",
+      "section": "configuration"
+    },
+    {
+      "path": "definitions/featuredefs/reference-01.md",
+      "title": "FeatureDefs: autoreclaim — zsize",
+      "section": "definitions"
+    },
+    {
+      "path": "definitions/featuredefs/reference.md",
+      "title": "FeatureDefs: справочник параметров",
+      "section": "definitions"
+    },
+    {
+      "path": "definitions/movedefs/reference-01.md",
+      "title": "MoveDefs: allowDirectionalPathing — waterline",
+      "section": "definitions"
+    },
+    {
+      "path": "definitions/movedefs/reference.md",
+      "title": "MoveDefs: справочник параметров",
+      "section": "definitions"
+    },
+    {
+      "path": "definitions/unitdefs/reference-01.md",
+      "title": "UnitDefs: activateWhenBuilt — decoyDef",
+      "section": "definitions"
+    },
+    {
+      "path": "definitions/unitdefs/reference-02.md",
+      "title": "UnitDefs: description — jammerRadius",
+      "section": "definitions"
+    },
+    {
+      "path": "definitions/unitdefs/reference-03.md",
+      "title": "UnitDefs: kamikazeDist — seismicDistance",
+      "section": "definitions"
+    },
+    {
+      "path": "definitions/unitdefs/reference-04.md",
+      "title": "UnitDefs: seismicRadius — zsize",
+      "section": "definitions"
+    },
+    {
+      "path": "definitions/unitdefs/reference.md",
+      "title": "UnitDefs: справочник параметров",
+      "section": "definitions"
+    },
+    {
+      "path": "definitions/weapondefs/reference-01.md",
+      "title": "WeaponDefs: accuracy — colormap",
+      "section": "definitions"
+    },
+    {
+      "path": "definitions/weapondefs/reference-02.md",
+      "title": "WeaponDefs: commandfire — impulseBoost",
+      "section": "definitions"
+    },
+    {
+      "path": "definitions/weapondefs/reference-03.md",
+      "title": "WeaponDefs: impulseFactor — scarGlow",
+      "section": "definitions"
+    },
+    {
+      "path": "definitions/weapondefs/reference-04.md",
+      "title": "WeaponDefs: scarGlowColorMap — soundHitDryVolume",
+      "section": "definitions"
+    },
+    {
+      "path": "definitions/weapondefs/reference-05.md",
+      "title": "WeaponDefs: soundHitWet — wobble",
+      "section": "definitions"
+    },
+    {
+      "path": "definitions/weapondefs/reference-lua-01.md",
+      "title": "WeaponDefs (Lua-прокси): accuracy — noFriendlyCollide",
+      "section": "definitions"
+    },
+    {
+      "path": "definitions/weapondefs/reference-lua-02.md",
+      "title": "WeaponDefs (Lua-прокси): noGroundCollide — wobble",
+      "section": "definitions"
+    },
+    {
+      "path": "definitions/weapondefs/reference.md",
+      "title": "WeaponDefs: справочник параметров",
+      "section": "definitions"
+    },
+    {
+      "path": "engine-internals/source-files.md",
+      "title": "Индекс исходных файлов",
+      "section": "engine-internals"
+    },
+    {
+      "path": "engine-internals/source-map.md",
+      "title": "Карта подсистем движка",
+      "section": "engine-internals"
+    },
+    {
+      "path": "lua-api/api-index/c.md",
+      "title": "Указатель API: C",
+      "section": "lua-api"
+    },
+    {
+      "path": "lua-api/api-index/d.md",
+      "title": "Указатель API: D",
+      "section": "lua-api"
+    },
+    {
+      "path": "lua-api/api-index/e.md",
+      "title": "Указатель API: E",
+      "section": "lua-api"
+    },
+    {
+      "path": "lua-api/api-index/g.md",
+      "title": "Указатель API: G",
+      "section": "lua-api"
+    },
+    {
+      "path": "lua-api/api-index/index.md",
+      "title": "Алфавитный указатель Lua API",
+      "section": "lua-api"
+    },
+    {
+      "path": "lua-api/api-index/l.md",
+      "title": "Указатель API: L",
+      "section": "lua-api"
+    },
+    {
+      "path": "lua-api/api-index/m.md",
+      "title": "Указатель API: M",
+      "section": "lua-api"
+    },
+    {
+      "path": "lua-api/api-index/r.md",
+      "title": "Указатель API: R",
+      "section": "lua-api"
+    },
+    {
+      "path": "lua-api/api-index/s.md",
+      "title": "Указатель API: S",
+      "section": "lua-api"
+    },
+    {
+      "path": "lua-api/api-index/t.md",
+      "title": "Указатель API: T",
+      "section": "lua-api"
+    },
+    {
+      "path": "lua-api/api-index/v.md",
+      "title": "Указатель API: V",
+      "section": "lua-api"
+    },
+    {
+      "path": "lua-api/call-ins/callins-01.md",
+      "title": "Callins (базовые события Lua handle) — ActiveCommandChanged … GameFramePost",
+      "section": "lua-api"
+    },
+    {
+      "path": "lua-api/call-ins/callins-02.md",
+      "title": "Callins (базовые события Lua handle) — GameID … TextEditing",
+      "section": "lua-api"
+    },
+    {
+      "path": "lua-api/call-ins/callins-03.md",
+      "title": "Callins (базовые события Lua handle) — TextInput … WorldTooltip",
+      "section": "lua-api"
+    },
+    {
+      "path": "lua-api/call-ins/index.md",
+      "title": "Call-ins (события движка в Lua)",
+      "section": "lua-api"
+    },
+    {
+      "path": "lua-api/call-ins/menu-intro-ui.md",
+      "title": "Menu / Intro / UI call-in'ы",
+      "section": "lua-api"
+    },
+    {
+      "path": "lua-api/call-ins/synced-callins.md",
+      "title": "SyncedCallins — синхронизированные call-in'ы",
+      "section": "lua-api"
+    },
+    {
+      "path": "lua-api/call-ins/unit-script-callins.md",
+      "title": "Unit Script call-in'ы",
+      "section": "lua-api"
+    },
+    {
+      "path": "lua-api/call-ins/unsynced-callins.md",
+      "title": "UnsyncedCallins — несинхронизированные call-in'ы",
+      "section": "lua-api"
+    },
+    {
+      "path": "lua-api/call-outs/globals.md",
+      "title": "Глобальные call-outs",
+      "section": "lua-api"
+    },
+    {
+      "path": "lua-api/call-outs/index.md",
+      "title": "Call-outs (вызовы движка из Lua)",
+      "section": "lua-api"
+    },
+    {
+      "path": "lua-api/constants/cmd.md",
+      "title": "Константы CMD",
+      "section": "lua-api"
+    },
+    {
+      "path": "lua-api/constants/cmdtype.md",
+      "title": "Константы CMDTYPE",
+      "section": "lua-api"
+    },
+    {
+      "path": "lua-api/constants/cob.md",
+      "title": "Константы COB",
+      "section": "lua-api"
+    },
+    {
+      "path": "lua-api/constants/engine.md",
+      "title": "Константы Engine",
+      "section": "lua-api"
+    },
+    {
+      "path": "lua-api/constants/game.md",
+      "title": "Константы Game",
+      "section": "lua-api"
+    },
+    {
+      "path": "lua-api/constants/gl-01.md",
+      "title": "Константы GL (GL.ACCUM_BUFFER_BIT — GL.FRONT)",
+      "section": "lua-api"
+    },
+    {
+      "path": "lua-api/constants/gl-02.md",
+      "title": "Константы GL (GL.FRONT_AND_BACK — GL.READ_WRITE)",
+      "section": "lua-api"
+    },
+    {
+      "path": "lua-api/constants/gl-03.md",
+      "title": "Константы GL (GL.RED — GL.ZERO)",
+      "section": "lua-api"
+    },
+    {
+      "path": "lua-api/constants/index.md",
+      "title": "Константы и перечисления Lua API",
+      "section": "lua-api"
+    },
+    {
+      "path": "lua-api/constants/log.md",
+      "title": "Константы LOG",
+      "section": "lua-api"
+    },
+    {
+      "path": "lua-api/constants/losmask.md",
+      "title": "Константы LosMask",
+      "section": "lua-api"
+    },
+    {
+      "path": "lua-api/constants/platform.md",
+      "title": "Константы Platform",
+      "section": "lua-api"
+    },
+    {
+      "path": "lua-api/constants/projectiletargettype.md",
+      "title": "Константы ProjectileTargetType",
+      "section": "lua-api"
+    },
+    {
+      "path": "lua-api/constants/ready-message.md",
+      "title": "Константы READY_MESSAGE",
+      "section": "lua-api"
+    },
+    {
+      "path": "lua-api/constants/ready-state.md",
+      "title": "Константы READY_STATE",
+      "section": "lua-api"
+    },
+    {
+      "path": "lua-api/constants/rmlui-01.md",
+      "title": "Константы RmlUi (RmlUi.Colourb.alpha — RmlUi.key_identifier.[\"5\"])",
+      "section": "lua-api"
+    },
+    {
+      "path": "lua-api/constants/rmlui-02.md",
+      "title": "Константы RmlUi (RmlUi.key_identifier.[\"6\"] — RmlUi.key_identifier.NUMLOCK)",
+      "section": "lua-api"
+    },
+    {
+      "path": "lua-api/constants/rmlui-03.md",
+      "title": "Константы RmlUi (RmlUi.key_identifier.NUMPAD0 — RmlUi.version)",
+      "section": "lua-api"
+    },
+    {
+      "path": "lua-api/constants/script.md",
+      "title": "Константы Script",
+      "section": "lua-api"
+    },
+    {
+      "path": "lua-api/constants/sfx.md",
+      "title": "Константы SFX",
+      "section": "lua-api"
+    },
+    {
+      "path": "lua-api/constants/spring.md",
+      "title": "Константы Spring",
+      "section": "lua-api"
+    },
+    {
+      "path": "lua-api/constants/vfs.md",
+      "title": "Константы VFS",
+      "section": "lua-api"
+    },
+    {
+      "path": "lua-api/index.md",
+      "title": "Справочник Lua API",
+      "section": "lua-api"
+    },
+    {
+      "path": "lua-api/namespaces/debug.md",
+      "title": "debug (расширения) — clearEmulatedInput — emulateMouseWheel",
+      "section": "lua-api"
+    },
+    {
+      "path": "lua-api/namespaces/encoding.md",
+      "title": "Encoding — DecodeBase64 — IsValidBase64Url",
+      "section": "lua-api"
+    },
+    {
+      "path": "lua-api/namespaces/gl-01.md",
+      "title": "gl — OpenGL API — ActiveFBO — Finish",
+      "section": "lua-api"
+    },
+    {
+      "path": "lua-api/namespaces/gl-02.md",
+      "title": "gl — OpenGL API — Flush — PopMatrix",
+      "section": "lua-api"
+    },
+    {
+      "path": "lua-api/namespaces/gl-03.md",
+      "title": "gl — OpenGL API — PublishTexture — Viewport",
+      "section": "lua-api"
+    },
+    {
+      "path": "lua-api/namespaces/index.md",
+      "title": "Пространства имён и таблицы Lua API",
+      "section": "lua-api"
+    },
+    {
+      "path": "lua-api/namespaces/luafont.md",
+      "title": "LuaFont — LuaFont:Begin — LuaFont:WrapText",
+      "section": "lua-api"
+    },
+    {
+      "path": "lua-api/namespaces/math.md",
+      "title": "math (расширения) — bit_and — smoothstep",
+      "section": "lua-api"
+    },
+    {
+      "path": "lua-api/namespaces/rmlui-context.md",
+      "title": "RmlUi.Context — Context:ActivateTheme — Context:Update",
+      "section": "lua-api"
+    },
+    {
+      "path": "lua-api/namespaces/rmlui-document.md",
+      "title": "RmlUi.Document — Document:AppendToStyleSheet — Document:UpdateDocument",
+      "section": "lua-api"
+    },
+    {
+      "path": "lua-api/namespaces/rmlui-element.md",
+      "title": "RmlUi.Element — Element:AddEventListener — Element:SetPseudoClass",
+      "section": "lua-api"
+    },
+    {
+      "path": "lua-api/namespaces/rmlui-eventlistener.md",
+      "title": "RmlUi.EventListener — OnAttach — ProcessEvent",
+      "section": "lua-api"
+    },
+    {
+      "path": "lua-api/namespaces/rmlui-forms.md",
+      "title": "RmlUi — формы и элементы — ElementForm:Submit — ElementTabSet:SetTab",
+      "section": "lua-api"
+    },
+    {
+      "path": "lua-api/namespaces/rmlui-global.md",
+      "title": "RmlUi — глобальные функции — AddTranslationString — SetMouseCursorAlias",
+      "section": "lua-api"
+    },
+    {
+      "path": "lua-api/namespaces/rmlui-misc.md",
+      "title": "RmlUi — прочие классы — Event:StopImmediatePropagation — SolLuaDataModel:__SetDirty",
+      "section": "lua-api"
+    },
+    {
+      "path": "lua-api/namespaces/rmlui-vectors.md",
+      "title": "RmlUi.Vector2f / Vector2i — RmlUi.Vector2f.new — RmlUi.Vector2i.new",
+      "section": "lua-api"
+    },
+    {
+      "path": "lua-api/namespaces/script.md",
+      "title": "Script — CreateScream — UpdateCallIn",
+      "section": "lua-api"
+    },
+    {
+      "path": "lua-api/namespaces/spring-featurerendering.md",
+      "title": "Spring.FeatureRendering — ClearDeferredMaterialUniform — SetUnitLuaDraw",
+      "section": "lua-api"
+    },
+    {
+      "path": "lua-api/namespaces/spring-movectrl.md",
+      "title": "Spring.MoveCtrl — Disable — SetWindFactor",
+      "section": "lua-api"
+    },
+    {
+      "path": "lua-api/namespaces/spring-unitrendering.md",
+      "title": "Spring.UnitRendering — ClearDeferredMaterialUniform — SetUnitLuaDraw",
+      "section": "lua-api"
+    },
+    {
+      "path": "lua-api/namespaces/spring-unitscript.md",
+      "title": "Spring.UnitScript — AttachUnit — WaitForTurn",
+      "section": "lua-api"
+    },
+    {
+      "path": "lua-api/namespaces/spring.md",
+      "title": "Таблица Spring",
+      "section": "lua-api"
+    },
+    {
+      "path": "lua-api/namespaces/table.md",
+      "title": "table (расширения)",
+      "section": "lua-api"
+    },
+    {
+      "path": "lua-api/namespaces/tracy.md",
+      "title": "tracy — LuaTracyPlot — LuaTracyPlotConfig",
+      "section": "lua-api"
+    },
+    {
+      "path": "lua-api/namespaces/vao.md",
+      "title": "VAO — VAO:AddFeatureDefsToSubmission — VAO:Submit",
+      "section": "lua-api"
+    },
+    {
+      "path": "lua-api/namespaces/vbo.md",
+      "title": "VBO — VBO:BindBufferRange — VBO:Upload",
+      "section": "lua-api"
+    },
+    {
+      "path": "lua-api/namespaces/vfs-01.md",
+      "title": "VFS — AbortDownload — PackS16",
+      "section": "lua-api"
+    },
+    {
+      "path": "lua-api/namespaces/vfs-02.md",
+      "title": "VFS — PackS16 — ZlibDecompress",
+      "section": "lua-api"
+    },
+    {
+      "path": "lua-api/synced-control/index.md",
+      "title": "Synced Control API",
+      "section": "lua-api"
+    },
+    {
+      "path": "lua-api/synced-control/spring-01.md",
+      "title": "Synced Control API — AddFeatureDamage — SetFeatureDirection",
+      "section": "lua-api"
+    },
+    {
+      "path": "lua-api/synced-control/spring-02.md",
+      "title": "Synced Control API — SetFeatureFireTime — SetUnitDirection",
+      "section": "lua-api"
+    },
+    {
+      "path": "lua-api/synced-control/spring-03.md",
+      "title": "Synced Control API — SetUnitExperience — UseUnitResource",
+      "section": "lua-api"
+    },
+    {
+      "path": "lua-api/synced-read/index.md",
+      "title": "Synced Read API",
+      "section": "lua-api"
+    },
+    {
+      "path": "lua-api/synced-read/spring-01.md",
+      "title": "Synced Read API — AreHelperAIsEnabled — GetGroundHeight",
+      "section": "lua-api"
+    },
+    {
+      "path": "lua-api/synced-read/spring-02.md",
+      "title": "Synced Read API — GetGroundInfo — GetUnitArmored",
+      "section": "lua-api"
+    },
+    {
+      "path": "lua-api/synced-read/spring-03.md",
+      "title": "Synced Read API — GetUnitArrayCentroid — GetUnitScriptPiece",
+      "section": "lua-api"
+    },
+    {
+      "path": "lua-api/synced-read/spring-04.md",
+      "title": "Synced Read API — GetUnitScriptPiece — ValidUnitID",
+      "section": "lua-api"
+    },
+    {
+      "path": "lua-api/unsynced-control/index.md",
+      "title": "Unsynced Control API",
+      "section": "lua-api"
+    },
+    {
+      "path": "lua-api/unsynced-control/spring-01.md",
+      "title": "Unsynced Control API — AddMapLight — SendLuaGaiaMsg",
+      "section": "lua-api"
+    },
+    {
+      "path": "lua-api/unsynced-control/spring-02.md",
+      "title": "Unsynced Control API — SendLuaMenuMsg — SetGroundDecalTexture",
+      "section": "lua-api"
+    },
+    {
+      "path": "lua-api/unsynced-control/spring-03.md",
+      "title": "Unsynced Control API — SetGroundDecalTextureParams — Yield",
+      "section": "lua-api"
+    },
+    {
+      "path": "lua-api/unsynced-read/index.md",
+      "title": "Unsynced Read API",
+      "section": "lua-api"
+    },
+    {
+      "path": "lua-api/unsynced-read/spring-01.md",
+      "title": "Unsynced Read API — ClearFeaturesPreviousDrawFlag — GetGroundDecalTexture",
+      "section": "lua-api"
+    },
+    {
+      "path": "lua-api/unsynced-read/spring-02.md",
+      "title": "Unsynced Read API — GetGroundDecalTextureParams — GetReplayRecordingFilePath",
+      "section": "lua-api"
+    },
+    {
+      "path": "lua-api/unsynced-read/spring-03.md",
+      "title": "Unsynced Read API — GetScanSymbol — WorldToScreenCoords",
+      "section": "lua-api"
+    }
+  ]
+}
