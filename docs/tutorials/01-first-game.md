@@ -5,7 +5,7 @@ hide:
 
 # Урок 01. Первая игра
 
-**Результат:** у вас появится собственная игра, которая открывает карту и выводит сообщение из Lua. Пока в ней не будет юнитов — их добавим в следующем уроке.
+**Результат:** у вас появится собственная игра, которая открывает карту и выводит сообщение из Lua. Пока в ней не будет юнитов — их добавим после разбора файлов проекта.
 
 Перед началом пройдите [установку](../getting-started/first-steps.md).
 
@@ -102,13 +102,13 @@ end
 ??? note "Источники и проверка"
     - [Файлы учебного шаблона](https://github.com/Sesdear/Recoil-Engine-Documentation/tree/main/examples/templates/minimal-game).
     - [Сохранённый headless-лог](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/reports/runtime/minimal-game-headless.log) подтверждает инициализацию исходного гаджета и начало матча на встроенной пустой карте.
-    - [Технический разбор шаблона](../getting-started/hello-world.md) и [официальное руководство](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/doc/site/content/docs/guides/getting-started/first-steps-with-the-engine.md).
+    - [Простой разбор шаблона](../getting-started/hello-world.md) и [официальное руководство](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/doc/site/content/docs/guides/getting-started/first-steps-with-the-engine.md).
     - Изменённый учебный скрипт и рендеринг на пользовательской карте в этом аудите не запускались (`PARTIAL`).
 
 <div class="lesson-nav" markdown>
 
 [← Установка](../getting-started/first-steps.md){ .md-button }
 
-[Далее: первый юнит →](02-first-unit.md){ .md-button .md-button--primary .lesson-next }
+[Далее: разберём файлы игры →](../getting-started/hello-world.md){ .md-button .md-button--primary .lesson-next }
 
 </div>

@@ -1,238 +1,165 @@
+---
+hide:
+  - footer
+---
+
 # Hello World: первый минимальный проект
 
-В этом руководстве используется готовый шаблон
-[`minimal-game`](../project-structure/templates.md) (файлы —
-`examples/templates/minimal-game`):
-он содержит `modinfo.lua`, точки входа `LuaRules/main.lua` и
-`LuaRules/draw.lua`, synced-гаджет `LuaRules/Gadgets/hello_world.lua`,
-`LuaUI/main.lua` и HUD-виджет `LuaUI/Widgets/hello_hud.lua`.
+В прошлом уроке мы запустили пустую игру. Теперь разберёмся, **что находится в её папке и зачем нужны эти файлы**.
 
-> Важно: `LuaRules/main.lua` и `LuaUI/main.lua` — это **точки входа
-> окружений**, а не сами гаджет/виджет. Движок загружает `main.lua`/
-> `draw.lua` как код окружения; гаджеты и виджеты лежат в подкаталогах
-> `Gadgets/` и `Widgets/` и подключаются обработчиками из basecontent.
-> Подробности — в [lua-code-organization.md](../project-structure/lua-code-organization.md).
+Вам не понадобится изучать C++, внутреннее устройство движка или весь язык Lua. Понадобится всего одна небольшая правка кода.
 
-> Источники: `rts/Lua/LuaRules.cpp` L22-L65;
-> `rts/Lua/LuaUI.cpp` L90-L95;
-> `cont/base/springcontent/LuaGadgets/gadgets.lua` L26-L45, L145-L270;
-> `cont/base/springcontent/LuaHandler/handler.lua` L232-L270;
-> `doc/site/content/docs/guides/getting-started/widgets-and-gadgets.md`
-> L22-L45. `VERIFIED_SOURCE` / `DOCUMENTED`.
+!!! tip "Если вы только начали"
+    Сначала [установите движок](first-steps.md) и [запустите учебную игру](../tutorials/01-first-game.md). Здесь мы продолжаем работу с уже созданным проектом.
 
 ## 1. Подготовьте установку движка и карту
 
-Нужны:
+Откройте в редакторе папку `Recoil/games/minimal-game.sdd`, которую создали на предыдущем уроке.
 
-1. бинарник `spring` (или сборка) версии `2026.11.11`;
-2. карта в `.sd7`/`.sdz`/`.sdd`, лежащая в `maps/` вашего data-dir;
-3. шаблон `minimal-game`, скопированный в `games/` как `.sdd`.
+Посмотрите на её содержимое. Пока запомните только три главных элемента:
 
-```bash
-# Из корня репозитория документации
-cp -r examples/templates/minimal-game /path/to/engine/games/minimal-game.sdd
-# Карту скопируйте в /path/to/engine/maps/MYMAP.sd7
+```text
+minimal-game.sdd/
+├── modinfo.lua       ← название и версия игры
+├── LuaRules/         ← правила игры
+├── LuaUI/            ← интерфейс игрока
+└── gamedata/         ← настройки игры
 ```
 
-Альтернатива — упаковать шаблон в архив:
-
-```bash
-cd examples/templates/minimal-game
-./pack.sh sdz   # dist/minimal-game.sdz (ZIP)
-./pack.sh sd7   # dist/minimal-game.sd7 (7z/LZMA, non-solid)
-```
-
-`pack.sh` проверен созданием обоих архивов; файлы в корне архива
-(`modinfo.lua`, `LuaRules/`, `LuaUI/`, `gamedata/`) видны в листинге.
-Упаковка использует `zip`/`7z` и не требует движка.
-
-> Источники: `rts/System/FileSystem/ArchiveLoader.cpp` L20-L90 (`.sdz`/`.sd7`);
-> `rts/System/FileSystem/Archives/DirArchive.cpp` L15-L50 (`.sdd`);
-> `examples/templates/minimal-game/pack.sh`; результат проверки
-> `./pack.sh sdz` / `./pack.sh sd7` — `VERIFIED_TEST` (только упаковка).
+Это обычная папка. Вы можете редактировать файлы прямо в ней и перезапускать игру после изменений.
 
 ## 2. Запустите
 
-```bash
-cd /path/to/engine
-./spring --isolation --isolation-dir "$PWD" --write-dir /tmp/recoil-wd \
-         --game "Minimal Recoil Game 0.1.0" --map "<имя карты>"
-```
-
-Имя игры — это `name` + пробел + `version` из `modinfo.lua`
-(`"Minimal Recoil Game"` + `"0.1.0"`). Имя карты — её отображаемое имя
-(`mapinfo.lua`). Если `--game`/`--map` не указаны, откроется меню (в
-headless — ошибка). `--write-dir` обязателен, если каталог установки не
-доступен на запись; в portable-установке рядом с бинарником уже есть
-`springsettings.cfg` и `libunitsync.so`, поэтому каталог установки может
-стать write-dir автоматически.
-
-> Источники: `rts/System/SpringApp.cpp` L719-L735;
-> `rts/System/FileSystem/DataDirLocater.cpp` L391-L444, L520-L545;
-> `rts/System/FileSystem/ArchiveScanner.cpp` L129-L200.
-> `VERIFIED_SOURCE`.
+Если игра сейчас закрыта, запустите её той же командой, что в [предыдущем уроке](../tutorials/01-first-game.md). Указывать другую игру или создавать новый проект не нужно.
 
 ## 3. Что должно произойти
 
-В `infolog.txt` (в write dir) и консоли:
+После начала матча вы увидите пустую карту. Это нормально: мы ещё не добавили юнитов.
 
-- `LuaUI Entry Point: "LuaUI/main.lua"` и/или загрузка через
-  `luaui.lua`, если он есть в `VFS.ZIP`/devmode;
-- загрузка гаджета `Hello World` обработчиком `LuaGadgets/gadgets.lua`;
-- сообщение `[minimal-game] synced gadget initialized`;
-- `[minimal-game] GameStart, teams: ... units: ...`;
-- каждые 300 кадров (10 с симуляции) строка
-  `[minimal-game] frame=... time=...s units=...`;
-- в HUD сверху — строка `[minimal-game] t=... metal=... energy=...`.
-
-`world`-сцена может быть пуста по юнитам (в шаблоне нет unit defs): это
-нормально для проверки загрузки Lua-окружений. Для игры с юнитами см.
-[`rts-starter`](../project-structure/templates.md) (папка
-`examples/templates/rts-starter`).
-
-> Источники: `cont/base/springcontent/LuaGadgets/gadgets.lua` L145-L270;
-> `cont/base/springcontent/LuaHandler/handler.lua` L232-L270;
-> `rts/Lua/LuaUI.cpp` L90-L115; `examples/templates/minimal-game/README.md`.
-> `VERIFIED_RUNTIME` (headless 2026.11.11, 2026-12-19): шаблон
-> `minimal-game` запущен через `scripts/run_runtime_smoke.py` с генератором
-> пустой карты (`InitBlank=1`); подтверждены инициализация гаджета,
-> `GameStart`, HUD-виджет и `GameFrame=0` (лог:
-> `reports/runtime/minimal-game-headless.log`). OpenGL-отрисовка HUD в
-> headless не выполняется; синтаксис и упаковка проверены (`VERIFIED_TEST`).
+В папке записи движка есть файл `infolog.txt`. Это журнал работы игры. Если что-то пошло не так, в нём можно найти сообщение об ошибке.
 
 ## 4. Разбор файлов шаблона
 
-### `modinfo.lua`
+### Название игры {#modinfolua}
+
+**Файл:** `modinfo.lua`.
+
+Откройте его. Найдите следующие три строки — они сообщают движку, какую игру он загружает.
 
 ```lua
-local modinfo = {
-    name      = "Minimal Recoil Game",
-    shortname = "MRG",
-    version   = "0.1.0",
-    modtype   = 1,
-    depend    = { "Spring Cursors" },
-}
-return modinfo
+name = "Minimal Recoil Game",
+version = "0.1.0",
+modtype = 1,
 ```
 
-`ArchiveScanner` требует `name` и `modtype` (`IsValid`); `modtype = 1` —
-primary game. Для primary/hidden игры движок автоматически добавляет
-зависимость `Spring content v1` (`springcontent.sdz`), откуда берутся
-базовые `gamedata/defs.lua`, `modrules.lua`, обработчики и `LuaIntro`.
+| Поле | Простыми словами |
+|---|---|
+| `name` | Название игры |
+| `version` | Версия игры |
+| `modtype` | Сообщает движку, что это игра |
 
-> Источники: `rts/System/FileSystem/ArchiveScanner.cpp` L74-L87, L221-L247,
-> L795-L805; `examples/templates/minimal-game/modinfo.lua` (файл примера).
-> `VERIFIED_SOURCE`.
+Пока оставьте значения прежними: с ними работают команды запуска из следующих уроков. Остальные строки в файле удалять не нужно.
 
-### `LuaRules/main.lua` и `LuaRules/draw.lua`
+### Правила игры {#luarulesmainlua-и-luarulesdrawlua}
 
-Оба файла подключают стандартный обработчик гаджетов:
+**Папка:** `LuaRules/`.
+
+Представьте, что хотите начислять игроку ресурсы каждые десять секунд или создавать юнита при начале матча. Такой код мы добавим сюда.
+
+Внутри находятся два служебных файла запуска и папка `Gadgets`. Пока служебные файлы менять не нужно.
+
+??? note "Зачем нужны main.lua и draw.lua?"
+    Оба файла шаблона подключают готовый обработчик гаджетов:
+
+    ```lua
+    VFS.Include("luagadgets/gadgets.lua", nil, VFS.BASE)
+    ```
+
+    `LuaRules/main.lua` отвечает за синхронизированную игровую логику (synced), а `draw.lua` — за локальную часть (unsynced). Обработчик загружает скрипты из `LuaRules/Gadgets/` и вызывает их функции при игровых событиях. Для этого шаблона нужны обе точки входа. Подробнее: [организация Lua-кода](../project-structure/lua-code-organization.md).
+
+### Первая правка Lua {#гаджет-luarulesgadgetshello_worldlua}
+
+**Файл:** `LuaRules/Gadgets/hello_world.lua`.
+
+Такой скрипт называют **гаджетом**. Он выполняет часть игровых правил. В нашем шаблоне гаджет пока только пишет сообщения в журнал.
+
+1. Закройте матч.
+2. Откройте файл в редакторе.
+3. Найдите функцию `gadget:Initialize()` и замените только её этим блоком:
 
 ```lua
-VFS.Include("luagadgets/gadgets.lua", nil, VFS.BASE)
-```
-
-`LuaRules/main.lua` — synced-окружение, `draw.lua` — unsynced. Обработчик
-сканирует `LuaRules/Gadgets/*.lua` и вызывает у каждого гаджета
-`GetInfo()`, `Initialize()` и call-ins. Без `draw.lua`
-`CSplitLuaHandle::Init` не завершит инициализацию (вернёт ошибку).
-
-> Источники: `rts/Lua/LuaRules.cpp` L22-L65;
-> `rts/Lua/LuaHandleSynced.cpp` L2405-L2475;
-> `cont/base/springcontent/LuaGadgets/gadgets.lua` L26-L45, L145-L180.
-> `VERIFIED_SOURCE`.
-
-### Гаджет `LuaRules/Gadgets/hello_world.lua`
-
-```lua
-function gadget:GetInfo()
-    return {
-        name = "Hello World",
-        desc = "Печатает сообщения...",
-        layer = 0,
-        enabled = true,
-        -- author, date, license
-    }
-end
-
-if not gadgetHandler:IsSyncedCode() then
-    return false
-end
-
-function gadget:GameFrame(frame)
-    if frame % (30 * 10) == 0 then
-        Spring.Echo(..., Spring.GetGameSeconds())
-    end
+function gadget:Initialize()
+    Spring.Echo("My first game is loaded!")
 end
 ```
 
-`FinalizeGadget` читает поля `name`, `desc`, `author`, `license`,
-`layer`, `enabled` (именно `desc`, а не `description`). Возврат `false` на
-верхнем уровне скрипта в unsynced-окружении означает «тихо не загружать».
+Что здесь происходит:
 
-> Источники: `cont/base/springcontent/LuaGadgets/gadgets.lua` L197-L270,
-> L352-L380; `rts/Lua/LuaHandle.cpp` (call-ins `GameFrame`/`GameStart`);
-> `inventory/callins.json` (`Callins:GameFrame`, `Callins:GameStart`).
-> `VERIFIED_SOURCE`.
+- `function` начинает блок команд, а `end` его завершает.
+- `Initialize` — название функции, которую вызывает готовый обработчик при загрузке гаджета.
+- `Spring.Echo` выводит ваш текст в журнал игры.
 
-### `LuaUI/main.lua` и виджет
+**Проверьте результат:** сохраните файл, снова запустите игру и найдите в журнале `My first game is loaded!`.
 
-`LuaUI/main.lua` задаёт `LUA_NAME`, `LUA_DIRNAME`, `LUA_VERSION`, режим
-`VFS.DEF_MODE = VFS.RAW_FIRST`, подключает `LuaHandler/Utilities/utils.lua`
-и `LuaHandler/handler.lua`. Обработчик сканирует `LuaUI/Widgets/*.lua` и
-поддерживает перезагрузку/включение/выключение виджетов.
+Если сообщение есть — вы только что самостоятельно изменили Lua-код игры. Поздравляем!
 
-Виджет `LuaUI/Widgets/hello_hud.lua` реализует `widget:GetInfo()` и
-`widget:DrawScreen(viewSizeX, viewSizeY)`. Внутри используются
-`Spring.GetMyTeamID()`, `Spring.GetTeamResources(teamID, "metal"/"energy")`,
-`Spring.GetGameSeconds()`, `gl.Color` и `gl.Text(text, x, y, size, "cs")`
-(опции `c` — центр по X, `s` — тень).
+!!! warning "Не заменяйте весь файл"
+    В исходном скрипте также есть функции, которые сообщают о начале матча и периодически выводят число юнитов. Их оставьте без изменений.
 
-> Источники: `rts/Lua/LuaUI.cpp` L74-L140;
-> `cont/base/springcontent/LuaHandler/handler.lua`, `config.lua` L35-L60;
-> `rts/Lua/LuaSyncedRead.cpp` L1833-L1870 (`GetTeamResources`);
-> `rts/Lua/LuaOpenGL.cpp` L1565-L1675 (`gl.Text`), L3143-L3185 (`gl.Color`);
-> `rts/Lua/LuaHandle.cpp` L3108-L3125 (`DrawScreen`).
-> `VERIFIED_SOURCE`.
+??? note "Что ещё есть в гаджете"
+    В шаблоне `GetInfo()` задаёт имя и параметры гаджета, `GameStart()` вызывается при старте игры, `GameFrame(frame)` — на каждом кадре симуляции. Скрипт выполняется в synced-окружении; проверка `gadgetHandler:IsSyncedCode()` исключает локальную копию. Смотрите [полный исходный файл](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/templates/minimal-game/LuaRules/Gadgets/hello_world.lua).
+
+### Интерфейс игры {#luauimainlua-и-виджет}
+
+**Папка:** `LuaUI/`.
+
+Здесь находятся элементы, которые видит игрок: текст, кнопки, показатели ресурсов. Маленький скрипт интерфейса называется **виджетом**.
+
+Пока менять эту папку не нужно. Позже мы создадим собственные элементы интерфейса в [уроке про виджеты](../tutorials/05-first-widget.md).
+
+??? note "Как загружается интерфейс шаблона"
+    В `LuaUI/main.lua` подключается обработчик виджетов. Учебный файл `LuaUI/Widgets/hello_hud.lua` использует `Spring.GetMyTeamID()`, `Spring.GetTeamResources()`, `Spring.GetGameSeconds()` и рисует информацию через `gl.Text`. Исходник: [hello_hud.lua](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/templates/minimal-game/LuaUI/Widgets/hello_hud.lua).
 
 ## 5. Следующие шаги
 
-- Добавить определения юнитов: см. [rts-starter](../project-structure/templates.md)
-  и [../definitions/index.md](../definitions/index.md).
-- Настроить редактор: [editor-setup.md](editor-setup.md).
-- Изучить VFS и упаковку: [../project-structure/archives.md](../project-structure/archives.md),
-  [../project-structure/packaging-and-distribution.md](../project-structure/packaging-and-distribution.md).
+Прежде чем продолжить, проверьте себя:
+
+- [ ] Я знаю, в каком файле находится название моей игры.
+- [ ] Я понимаю, чем игровая логика отличается от интерфейса.
+- [ ] Я изменил сообщение в Lua и увидел его в журнале.
+
+Теперь можно создавать первого юнита. Учить все функции Lua заранее не требуется.
 
 ## Статус проверки
 
-`VERIFIED_RUNTIME`: шаблон `minimal-game` успешно загружен и запущен в
-`spring-headless` 2026.11.11 с встроенной пустой картой (подтверждены
-`synced gadget initialized`, `GameStart`, `LuaUI widget initialized`,
-`frame=0`; см. `reports/runtime/minimal-game-headless.log`). Синтаксис Lua
-проверен `luac -p`, упаковка `.sdz`/`.sd7` проверена, структура и имена API
-сверены с исходниками (`VERIFIED_SOURCE`/`VERIFIED_TEST`). Визуальная
-отрисовка HUD в headless-режиме не проверялась.
+Оригинальный шаблон успешно загружался в движке без графики. В сохранённом [журнале запуска](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/reports/runtime/minimal-game-headless.log) подтверждены инициализация гаджета и начало матча. Новая строка из урока и отображение интерфейса на вашей карте отдельно не запускались.
 
-> Источники: `examples/templates/minimal-game/README.md`;
-> `inventory/runtime/help.txt`; исходники, перечисленные выше.
-> `VERIFIED_SOURCE` / `VERIFIED_TEST` (синтаксис/упаковка) /
-> `VERIFIED_RUNTIME` (headless-запуск).
-
-## Ссылки на источники (pinned commit)
+??? note "Ссылки на исходники и подробности проверки"
+    VERIFIED_RUNTIME: предыдущий headless-тест исходного шаблона 2026.11.11 с пустой встроенной картой; рендер не проверялся. PARTIAL: новый учебный шаг. VERIFIED_TEST: прежние проверки синтаксиса и упаковки. Для упаковки и каталогов см. [форматы архивов](../project-structure/archives.md) и [справочник запуска](launch-reference.md).
 
 
-Все ссылки ниже указывают на коммит `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`:
 
-- [`rts/Lua/LuaRules.cpp L22`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaRules.cpp#L22)
-- [`rts/Lua/LuaUI.cpp L90`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUI.cpp#L90)
-- [`cont/base/springcontent/LuaGadgets/gadgets.lua L26`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/cont/base/springcontent/LuaGadgets/gadgets.lua#L26)
-- [`cont/base/springcontent/LuaHandler/handler.lua L232`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/cont/base/springcontent/LuaHandler/handler.lua#L232)
-- [`rts/System/FileSystem/ArchiveLoader.cpp L20`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/FileSystem/ArchiveLoader.cpp#L20)
-- [`rts/System/FileSystem/Archives/DirArchive.cpp L15`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/FileSystem/Archives/DirArchive.cpp#L15)
-- [`rts/System/SpringApp.cpp L719`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/SpringApp.cpp#L719)
-- [`rts/System/FileSystem/DataDirLocater.cpp L391`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/FileSystem/DataDirLocater.cpp#L391)
-- [`rts/System/FileSystem/ArchiveScanner.cpp L129`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/FileSystem/ArchiveScanner.cpp#L129)
-- [`rts/Lua/LuaHandleSynced.cpp L2405`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandleSynced.cpp#L2405)
-- [`rts/Lua/LuaHandle.cpp L3108`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandle.cpp#L3108)
-- [`rts/Lua/LuaSyncedRead.cpp L1833`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedRead.cpp#L1833)
-- [`rts/Lua/LuaOpenGL.cpp L1565`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaOpenGL.cpp#L1565)
+    Все ссылки ниже указывают на коммит `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`:
+
+    - [`rts/Lua/LuaRules.cpp L22`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaRules.cpp#L22)
+    - [`rts/Lua/LuaUI.cpp L90`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUI.cpp#L90)
+    - [`cont/base/springcontent/LuaGadgets/gadgets.lua L26`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/cont/base/springcontent/LuaGadgets/gadgets.lua#L26)
+    - [`cont/base/springcontent/LuaHandler/handler.lua L232`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/cont/base/springcontent/LuaHandler/handler.lua#L232)
+    - [`rts/System/FileSystem/ArchiveLoader.cpp L20`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/FileSystem/ArchiveLoader.cpp#L20)
+    - [`rts/System/FileSystem/Archives/DirArchive.cpp L15`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/FileSystem/Archives/DirArchive.cpp#L15)
+    - [`rts/System/SpringApp.cpp L719`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/SpringApp.cpp#L719)
+    - [`rts/System/FileSystem/DataDirLocater.cpp L391`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/FileSystem/DataDirLocater.cpp#L391)
+    - [`rts/System/FileSystem/ArchiveScanner.cpp L129`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/FileSystem/ArchiveScanner.cpp#L129)
+    - [`rts/Lua/LuaHandleSynced.cpp L2405`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandleSynced.cpp#L2405)
+    - [`rts/Lua/LuaHandle.cpp L3108`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandle.cpp#L3108)
+    - [`rts/Lua/LuaSyncedRead.cpp L1833`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedRead.cpp#L1833)
+    - [`rts/Lua/LuaOpenGL.cpp L1565`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaOpenGL.cpp#L1565)
+
+
+<div class="lesson-nav" markdown>
+
+[← Первая игра](../tutorials/01-first-game.md){ .md-button }
+
+[Далее: первый юнит →](../tutorials/02-first-unit.md){ .md-button .md-button--primary .lesson-next }
+
+</div>

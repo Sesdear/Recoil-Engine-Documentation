@@ -163,7 +163,7 @@ end
 
 <div class="lesson-nav" markdown>
 
-[← Первая игра](01-first-game.md){ .md-button }
+[← Первый проект](../getting-started/hello-world.md){ .md-button }
 
 [Далее: первое оружие →](03-first-weapon.md){ .md-button .md-button--primary .lesson-next }
 

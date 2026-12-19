@@ -27,7 +27,6 @@ theme:
     - content.tooltips
     - navigation.footer
     - navigation.indexes
-    - navigation.sections
     - navigation.top
     - navigation.tracking
     - search.highlight
@@ -122,20 +121,20 @@ nav:
   - "Главная": index.md
   - "Введение":
       - introduction/index.md
+      - "Что такое Recoil Engine": introduction/what-is-recoil.md
+      - "Дорожная карта обучения": introduction/learning-roadmap.md
       - "Архитектурный обзор Recoil Engine": introduction/architecture-overview.md
       - "Возможности и ограничения": introduction/capabilities-and-limitations.md
       - "Сравнение с другими движками": introduction/comparison.md
       - "Процесс разработки игры": introduction/development-process.md
       - "История Recoil и связь со Spring": introduction/history-and-spring.md
-      - "Дорожная карта обучения": introduction/learning-roadmap.md
       - "Поддерживаемые платформы": introduction/platforms.md
-      - "Что такое Recoil Engine": introduction/what-is-recoil.md
   - "Начало работы":
       - getting-started/index.md
       - "Первые шаги: установка движка": getting-started/first-steps.md
+      - "Hello World: первый минимальный проект": getting-started/hello-world.md
       - "Командная строка движка (spring)": getting-started/cli.md
       - "Настройка редактора и отладка": getting-started/editor-setup.md
-      - "Hello World: первый минимальный проект": getting-started/hello-world.md
       - "Справочник первого запуска и каталогов данных": getting-started/launch-reference.md
       - "Рабочий цикл разработки": getting-started/workflow.md
   - "Руководства":
