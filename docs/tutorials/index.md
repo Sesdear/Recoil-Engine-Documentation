@@ -2,6 +2,8 @@
 
 **Статус раздела:** учебные тексты и примеры кода проверяются статически (`luac -p`, сверка с `inventory/lua-api.json` и исходниками `2026.11.11`); **в движке примеры не запускались**, если в конкретном уроке не указано иное (`PARTIAL`). Базовый шаблон `minimal-game` прошёл headless smoke-тест отдельно — см. [../getting-started/hello-world.md](../getting-started/hello-world.md).
 
+Если вы только начинаете, пройдите [установку движка](../getting-started/first-steps.md) и следуйте кнопкам внизу уроков.
+
 Пошаговый курс от пустого проекта до игры с юнитами, оружием, гаджетами, виджетами, HUD, экономикой, ботом и оптимизацией.
 
 ## Уроки
@@ -21,7 +23,7 @@
 
 ## Что понадобится
 
-- **Движок Recoil `2026.11.11`**: бинарник `spring` (или `spring-headless`/`spring-dedicated` для тестов без графики) и карта в `.sd7`/`.sdz`/`.sdd`; установка — [../installation/index.md](../installation/index.md), первый запуск — [../getting-started/first-steps.md](../getting-started/first-steps.md).
+- **Движок Recoil `2026.11.11`**: бинарник `spring` (или `spring-headless` для симуляции без графики; `spring-dedicated` только ретранслирует сетевой трафик) и карта в `.sd7`/`.sdz`/`.sdd`; установка — [../installation/index.md](../installation/index.md), первый запуск — [../getting-started/first-steps.md](../getting-started/first-steps.md).
 - **Шаблон игры**: `examples/templates/minimal-game/` (минимальный каркас) и `examples/templates/rts-starter/` (пример с юнитами, оружием, movedefs).
 - **Редактор с LuaLS/EmmyLua**: [../getting-started/editor-setup.md](../getting-started/editor-setup.md), [../lua/index.md](../lua/index.md).
 

@@ -1,3 +1,8 @@
+---
+hide:
+  - footer
+---
+
 # Урок 06. HUD и панель команд
 
 **Цели:** вывести выбранных юнитов и доступные команды, научиться переключать активную команду и перехватывать выдачу команд.  
@@ -177,4 +182,11 @@ luac -p LuaUI/Widgets/tutorial_commands.lua
 ## Ссылки
 
 - [../user-interface/hud.md](../user-interface/hud.md) · [../user-interface/command-panel.md](../user-interface/command-panel.md) · [../user-interface/unit-selection.md](../user-interface/unit-selection.md)
-- [07-custom-economy.md](07-custom-economy.md) — следующий урок.
+
+<div class="lesson-nav" markdown>
+
+[← Первый виджет](05-first-widget.md){ .md-button }
+
+[Далее: Своя экономика →](07-custom-economy.md){ .md-button .md-button--primary .lesson-next }
+
+</div>

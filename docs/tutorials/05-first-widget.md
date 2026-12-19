@@ -1,3 +1,8 @@
+---
+hide:
+  - footer
+---
+
 # Урок 05. Первый виджет
 
 **Цели:** написать LuaUI-виджет, понять разницу между legacy `widgets.lua` и `LuaHandler`, нарисовать простой HUD через `gl`, проверить `/luaui reload`.  
@@ -110,4 +115,11 @@ luac -p LuaUI/Widgets/tutorial_hud.lua
 
 - [../widgets/index.md](../widgets/index.md) · [../widgets/lifecycle.md](../widgets/lifecycle.md) · [../widgets/events-and-input.md](../widgets/events-and-input.md) · [../widgets/drawing.md](../widgets/drawing.md)
 - [../user-interface/rmlui.md](../user-interface/rmlui.md) — альтернативный HUD на RmlUi.
-- [06-hud-and-commands.md](06-hud-and-commands.md) — следующий урок.
+
+<div class="lesson-nav" markdown>
+
+[← Первый гаджет](04-first-gadget.md){ .md-button }
+
+[Далее: HUD и команды →](06-hud-and-commands.md){ .md-button .md-button--primary .lesson-next }
+
+</div>

@@ -132,11 +132,24 @@ nav:
       - "Что такое Recoil Engine": introduction/what-is-recoil.md
   - "Начало работы":
       - getting-started/index.md
+      - "Первые шаги: установка движка": getting-started/first-steps.md
       - "Командная строка движка (spring)": getting-started/cli.md
       - "Настройка редактора и отладка": getting-started/editor-setup.md
-      - "Первые шаги: установка, каталоги данных, первый запуск": getting-started/first-steps.md
       - "Hello World: первый минимальный проект": getting-started/hello-world.md
+      - "Справочник первого запуска и каталогов данных": getting-started/launch-reference.md
       - "Рабочий цикл разработки": getting-started/workflow.md
+  - "Руководства":
+      - tutorials/index.md
+      - "Урок 01. Первая игра": tutorials/01-first-game.md
+      - "Урок 02. Первый юнит": tutorials/02-first-unit.md
+      - "Урок 03. Первое оружие": tutorials/03-first-weapon.md
+      - "Урок 04. Первый гаджет": tutorials/04-first-gadget.md
+      - "Урок 05. Первый виджет": tutorials/05-first-widget.md
+      - "Урок 06. HUD и панель команд": tutorials/06-hud-and-commands.md
+      - "Урок 07. Своя экономика": tutorials/07-custom-economy.md
+      - "Урок 08. Простой AI-противник": tutorials/08-ai-opponent.md
+      - "Урок 09. Проверка мультиплеера и синхронизации": tutorials/09-multiplayer-test.md
+      - "Урок 10. Оптимизация": tutorials/10-optimization.md
   - "Установка и сборка":
       - installation/index.md
       - "Сборка из исходников": installation/build-from-source.md
@@ -669,18 +682,6 @@ nav:
       - "26-minimal-rts — минимальная RTS с двумя фракциями": projects/26-minimal-rts.md
       - "Примеры и генераторы S3O": projects/s3o-examples.md
       - "Шаблоны игровых проектов": projects/templates.md
-  - "Руководства":
-      - tutorials/index.md
-      - "Урок 01. Первая игра": tutorials/01-first-game.md
-      - "Урок 02. Первый юнит": tutorials/02-first-unit.md
-      - "Урок 03. Первое оружие": tutorials/03-first-weapon.md
-      - "Урок 04. Первый гаджет": tutorials/04-first-gadget.md
-      - "Урок 05. Первый виджет": tutorials/05-first-widget.md
-      - "Урок 06. HUD и панель команд": tutorials/06-hud-and-commands.md
-      - "Урок 07. Своя экономика": tutorials/07-custom-economy.md
-      - "Урок 08. Простой AI-противник": tutorials/08-ai-opponent.md
-      - "Урок 09. Проверка мультиплеера и синхронизации": tutorials/09-multiplayer-test.md
-      - "Урок 10. Оптимизация": tutorials/10-optimization.md
   - "Cookbook":
       - cookbook/index.md
       - "Добавить пользовательскую команду (кнопку) юниту": cookbook/add-custom-command.md

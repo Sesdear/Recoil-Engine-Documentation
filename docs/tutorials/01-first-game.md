@@ -1,136 +1,114 @@
+---
+hide:
+  - footer
+---
+
 # Урок 01. Первая игра
 
-**Цели:** понять минимальную структуру игры Recoil, научиться запускать шаблон `minimal-game`, читать `infolog.txt` и проверять загрузку Lua-окружений.  
-**Статус:** шаблон `minimal-game` проверен headless smoke-тестом по [../getting-started/hello-world.md](../getting-started/hello-world.md) (`VERIFIED_RUNTIME` для загрузки Lua); инструкции этого урока в движке отдельно не перепроверялись (`PARTIAL`).
+**Результат:** у вас появится собственная игра, которая открывает карту и выводит сообщение из Lua. Пока в ней не будет юнитов — их добавим в следующем уроке.
 
-## Предварительные знания
+Перед началом пройдите [установку](../getting-started/first-steps.md).
 
-- Базовый синтаксис Lua (таблицы, функции, `local`).
-- Умение работать в терминале.
-- Установленный движок `2026.11.11` (см. [../installation/index.md](../installation/index.md)) и хотя бы одна карта в `maps/`.
+## 1. Создайте папку игры
 
-## Шаги
+Из распакованного архива документации скопируйте папку `examples/templates/minimal-game` в папку `Recoil/games/`. Переименуйте копию в `minimal-game.sdd`.
 
-### 1. Возьмите минимальный шаблон
+Суффикс `.sdd` означает, что движок воспринимает папку как игру. Её можно редактировать обычным способом — не нужно каждый раз упаковывать архив.
 
-В репозитории документации уже есть готовый каркас: `examples/templates/minimal-game/` (README шаблона в репозитории документации: `examples/templates/minimal-game/README.md`). Его состав:
+Проверьте, что `modinfo.lua` находится прямо внутри `minimal-game.sdd`, а не во вложенной папке:
 
-| Файл | Роль | Источник |
-|---|---|---|
-| `modinfo.lua` | имя, версия, `modtype = 1`, зависимости | [`ArchiveScanner.cpp`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/FileSystem/ArchiveScanner.cpp#L745) |
-| `LuaRules/main.lua` | synced точка входа `LuaRules` | [`LuaRules.cpp#L22`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaRules.cpp#L22) |
-| `LuaRules/draw.lua` | unsynced точка входа `LuaRules` (обязательна) | [`LuaRules.cpp#L23`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaRules.cpp#L23) |
-| `LuaRules/Gadgets/hello_world.lua` | пример гаджета | `cont/base/springcontent/LuaGadgets/gadgets.lua` |
-| `LuaUI/main.lua` | точка входа LuaUI, подключает `LuaHandler` | [`LuaUI.cpp#L92`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUI.cpp#L92) |
-| `LuaUI/Widgets/hello_hud.lua` | пример HUD-виджета | `cont/base/springcontent/LuaHandler/handler.lua` |
-
-Скопируйте его в каталог игр движка как `.sdd`:
-
-```bash
-cp -r examples/templates/minimal-game /path/to/engine-dir/games/minimal-game.sdd
+```text
+Recoil/
+├── games/
+│   └── minimal-game.sdd/
+│       ├── modinfo.lua
+│       ├── gamedata/
+│       ├── LuaRules/
+│       └── LuaUI/
+└── maps/
+    └── ваша_карта.sd7
 ```
 
-`minimal-game` подключает `LuaHandler/handler.lua` для `LuaUI` и `LuaGadgets/gadgets.lua` для `LuaRules` — это менеджеры аддонов из basecontent, а не часть C++-ядра (`examples/templates/minimal-game/LuaRules/main.lua` и `examples/templates/minimal-game/LuaUI/main.lua`).
+## 2. Откройте проект в редакторе
 
-### 2. Проверьте `modinfo.lua`
+В VS Code выберите **File → Open Folder** и укажите `minimal-game.sdd`. Откройте `modinfo.lua`.
+
+В нём хранятся название и версия игры. Найдите следующие поля — пока оставьте их без изменений:
 
 ```lua
--- modinfo.lua
-local modinfo = {
-    name        = "Minimal Recoil Game",
-    shortname   = "MRG",
-    description = "Минимальный шаблон игры",
-    version     = "0.1.0",
-    modtype     = 1, -- primary game
-    depend      = { "Spring Cursors" },
-}
-return modinfo
+name = "Minimal Recoil Game",
+version = "0.1.0",
+modtype = 1,
 ```
 
-Движок требует `name` и `modtype`; для primary/hidden игр автоматически добавляется зависимость `"Spring content v1"` (`springcontent.sdz`), откуда берутся базовые `gamedata/defs.lua`, `modrules.lua`, обработчики и `LuaIntro` ([`ArchiveScanner.cpp`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/FileSystem/ArchiveScanner.cpp#L745); пример — `examples/templates/minimal-game/modinfo.lua`).
+Это часть таблицы Lua — набора именованных значений. Движок читает эти данные при загрузке. `modtype = 1` обозначает игру.
 
-### 3. Запустите игру
+## 3. Запустите свою игру
 
-```bash
-cd /path/to/engine-dir
-./spring --isolation --isolation-dir "$PWD" \
-         --write-dir /tmp/opencode/recoil-wd \
-         --game "Minimal Recoil Game 0.1.0" --map "<имя карты>"
-```
+Откройте терминал в корневой папке движка Recoil. Замените текст `НАЗВАНИЕ КАРТЫ` в команде на настоящее отображаемое имя скачанной карты, включая версию, если она указана в названии. Кавычки оставьте.
 
-- `--isolation --isolation-dir` ограничивает поиск игр/карт каталогом движка;
-- `--write-dir` задаёт каталог для `infolog.txt`, настроек, скриншотов;
-- имя игры — `name + " " + version` (`"Minimal Recoil Game 0.1.0"`), имя карты — её отображаемое имя (`mapinfo.lua`).
-- Для запуска без графики используйте `spring-headless` (без OpenGL HUD) — подробнее [../multiplayer/dedicated-server.md](../multiplayer/dedicated-server.md).
+=== "Windows (PowerShell)"
 
-### 4. Проверьте результат
+    ```powershell
+    .\spring.exe --isolation --isolation-dir "$PWD" --game "Minimal Recoil Game 0.1.0" --map "НАЗВАНИЕ КАРТЫ"
+    ```
 
-В `infolog.txt` (и консоли) должны появиться строки:
+=== "Linux"
 
-- `LuaUI Entry Point: "LuaUI/main.lua"` или информация о загрузке `luaui.lua` ([`LuaUI.cpp#L96`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUI.cpp#L96));
-- `[minimal-game] synced gadget initialized`;
-- `[minimal-game] GameStart, teams: ... units: 0`;
-- периодические `[minimal-game] frame=... time=...s units=0`;
-- сообщения `LuaUI v1.0` и загрузки виджета `Hello HUD` (при активном `LuaHandler`).
+    ```bash
+    ./spring --isolation --isolation-dir "$PWD" --game "Minimal Recoil Game 0.1.0" --map "НАЗВАНИЕ КАРТЫ"
+    ```
 
-## Полный минимальный код (для справки)
+Параметры изоляции указывают движку искать игры и карты в выбранной папке. Имя игры состоит из `name` и `version` из предыдущего шага. Имя карты — не обязательно её имя файла.
 
-`LuaRules/main.lua` и `LuaRules/draw.lua` (в шаблоне оба файла подключают один и тот же менеджер гаджетов):
+Если запуск удался, после начала матча вы увидите карту. Пустое поле без юнитов — это нормально.
+
+## 4. Напишите первую строку Lua
+
+Закройте матч. В редакторе откройте файл `LuaRules/Gadgets/hello_world.lua`. Найдите функцию `gadget:Initialize()` и замените её на:
 
 ```lua
-VFS.Include("luagadgets/gadgets.lua", nil, VFS.BASE)
-```
-
-`LuaRules/Gadgets/hello_world.lua`:
-
-```lua
-function gadget:GetInfo()
-    return {
-        name    = "Hello World",
-        desc    = "Печатает сообщения о старте и число юнитов",
-        author  = "Recoil Engine Documentation",
-        date    = "2026-12-19",
-        license = "GPL-3.0-or-later",
-        layer   = 0,
-        enabled = true,
-    }
-end
-
-if not gadgetHandler:IsSyncedCode() then
-    return false
-end
-
 function gadget:Initialize()
-    Spring.Echo("[minimal-game] synced gadget initialized")
-end
-
-function gadget:GameStart()
-    Spring.Echo("[minimal-game] GameStart, teams:", #Spring.GetTeamList(), "units:", #Spring.GetAllUnits())
-end
-
-function gadget:Shutdown()
-    Spring.Echo("[minimal-game] synced gadget shutdown")
+    Spring.Echo("Hello, Recoil!")
 end
 ```
 
-## Типичные ошибки
+- `function ... end` описывает функцию — блок команд, который можно вызвать.
+- `Initialize` вызывается при загрузке этого гаджета.
+- `Spring.Echo` выводит сообщение в журнал движка.
 
-| Симптом | Причина | Решение |
-|---|---|---|
-| `loading failed`, LuaRules не запускается | отсутствует или пуст `LuaRules/draw.lua` | создайте непустой `draw.lua` ([`LuaHandleSynced.cpp#L2435`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandleSynced.cpp#L2435)) |
-| LuaUI не загружается, нет виджетов | нет `luaui.lua`/`LuaUI/main.lua` в нужном VFS-режиме или ошибка в `main.lua` | проверьте `infolog.txt`, положите `LuaUI/main.lua` в игру ([`LuaUI.cpp#L92`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUI.cpp#L92)) |
-| игра не найдена | имя в `--game` не совпадает с `name + " " + version` | используйте точное имя или выберите в меню |
-| карта не найдена | карта не в `maps/` или неверное отображаемое имя | проверьте `mapinfo.lua` карты / положите архив в `maps/` |
+Гаджет — Lua-скрипт с игровой логикой. Остальные части файла не удаляйте. Сохраните изменения и заново запустите игру той же командой.
 
-## Как проверить без движка
+## 5. Проверьте, что код работает
 
-```bash
-find examples/templates/minimal-game -name '*.lua' -print0 | xargs -0 -n1 luac -p
-cd examples/templates/minimal-game && ./pack.sh sdz && 7z l dist/minimal-game.sdz | head
-```
+Откройте `infolog.txt` в папке Recoil и найдите строку `Hello, Recoil!`. Если файла там нет, проверьте каталог записи с помощью [справочника запуска](../getting-started/launch-reference.md).
 
-## Ссылки
+В исходном шаблоне также есть сообщение `[minimal-game] GameStart`, которое появляется при начале матча. Это позволяет отличить успешную загрузку от фактического старта игры.
 
-- [../getting-started/hello-world.md](../getting-started/hello-world.md) — разбор шаблона и результаты headless-проверки.
-- [../project-structure/templates.md](../project-structure/templates.md) · [../project-structure/lua-code-organization.md](../project-structure/lua-code-organization.md)
-- [02-first-unit.md](02-first-unit.md) — следующий урок.
+## Если не получается
+
+| Проблема | Что сделать |
+|---|---|
+| Игра не найдена | Проверьте имя папки `.sdd`, расположение `modinfo.lua` и точное имя в команде. |
+| Карта не найдена | Проверьте архив в `maps/` и отображаемое имя карты. |
+| Нет сообщения в логе | Сохраните файл, проверьте ошибки Lua в журнале, перезапустите матч. |
+
+## Проверьте себя
+
+- [ ] Мой проект открывается в редакторе.
+- [ ] Движок загружает игру и карту.
+- [ ] Моё сообщение появляется в журнале.
+
+??? note "Источники и проверка"
+    - [Файлы учебного шаблона](https://github.com/Sesdear/Recoil-Engine-Documentation/tree/main/examples/templates/minimal-game).
+    - [Сохранённый headless-лог](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/reports/runtime/minimal-game-headless.log) подтверждает инициализацию исходного гаджета и начало матча на встроенной пустой карте.
+    - [Технический разбор шаблона](../getting-started/hello-world.md) и [официальное руководство](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/doc/site/content/docs/guides/getting-started/first-steps-with-the-engine.md).
+    - Изменённый учебный скрипт и рендеринг на пользовательской карте в этом аудите не запускались (`PARTIAL`).
+
+<div class="lesson-nav" markdown>
+
+[← Установка](../getting-started/first-steps.md){ .md-button }
+
+[Далее: первый юнит →](02-first-unit.md){ .md-button .md-button--primary .lesson-next }
+
+</div>

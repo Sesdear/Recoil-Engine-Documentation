@@ -23,6 +23,7 @@ END = "# NAV:END"
 SECTION_ORDER = [
     ("Введение", "introduction"),
     ("Начало работы", "getting-started"),
+    ("Руководства", "tutorials"),
     ("Установка и сборка", "installation"),
     ("Структура проекта", "project-structure"),
     ("Lua и контексты выполнения", "lua"),
@@ -64,7 +65,6 @@ SECTION_ORDER = [
     ("Отладка и диагностика", "debugging"),
     ("Разработка движка", "engine-development"),
     ("Практические проекты", "projects"),
-    ("Руководства", "tutorials"),
     ("Cookbook", "cookbook"),
     ("Миграция", "migration"),
     ("Troubleshooting", "troubleshooting"),
@@ -124,6 +124,9 @@ def sort_pages(paths: list[str], base: str) -> list[str]:
         name = rel[len(base) + 1 :] if base else rel
         is_index = 1 if name == "index.md" else 0
         is_ref_index = 1 if name == "reference.md" else 0
+        # Keep the onboarding page before its technical references.
+        if base == "getting-started" and name == "first-steps.md":
+            return (1, [])
         # natural sort by digit groups
         natural = [int(x) if x.isdigit() else x.lower() for x in re.split(r"(\d+)", name)]
         return (0 if is_index else 1 if is_ref_index else 2, natural)

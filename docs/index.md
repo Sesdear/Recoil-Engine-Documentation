@@ -18,15 +18,13 @@ hide:
 
 <div class="grid cards" markdown>
 
-- :material-play-circle-outline: **[Начать изучение](introduction/learning-roadmap.md)**
+- :material-play-circle-outline: **[Начать изучение](getting-started/index.md)**
 
-    Что такое Recoil Engine, история и связь со Spring Engine, архитектура,
-    платформы, отличия от других движков и дорожная карта.
+    Пошаговый маршрут для новичка: установка, первая игра, первый юнит и игровые механики.
 
 - :material-rocket-launch-outline: **[Создать первую игру](getting-started/first-steps.md)**
 
-    Установка готовой сборки или сборка из исходников, первый запуск, CLI,
-    VS Code + LuaLS, структура проекта и шаблоны.
+    Готовая сборка, карта, редактор и учебный проект. C++ не требуется.
 
 - :material-code-braces: **[Изучить Lua API](lua-api/index.md)**
 
