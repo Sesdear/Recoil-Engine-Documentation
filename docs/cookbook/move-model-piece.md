@@ -1,6 +1,8 @@
 # Двигать / анимировать часть модели
 
-**Статус:** `VERIFIED_SOURCE` для `Spring.UnitScript` (`Move`/`Turn`/`WaitForMove`) и `unit_script.lua`; пример проверен статически (`luac -p`), **в движке не запускался** (`PARTIAL`).
+??? info "Источники и проверка достоверности"
+
+    **Статус:** `VERIFIED_SOURCE` для `Spring.UnitScript` (`Move`/`Turn`/`WaitForMove`) и `unit_script.lua`; пример проверен статически (`luac -p`), **в движке не запускался** (`PARTIAL`).
 
 ## Задача
 

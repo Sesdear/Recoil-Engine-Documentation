@@ -1,6 +1,8 @@
 # Обмен данными между виджетами
 
-**Статус:** `VERIFIED_SOURCE` (таблицы `WG`/`SG`, `widgetHandler`, `Script` call-outs, `SendLuaUIMsg`/`SendLuaRulesMsg`, `SYNCED` проверены по исходникам). Примеры не запускались (`PARTIAL`).
+??? info "Источники и проверка достоверности"
+
+    **Статус:** `VERIFIED_SOURCE` (таблицы `WG`/`SG`, `widgetHandler`, `Script` call-outs, `SendLuaUIMsg`/`SendLuaRulesMsg`, `SYNCED` проверены по исходникам). Примеры не запускались (`PARTIAL`).
 
 Страница объясняет, как виджеты `LuaUI` делят данные между собой и обмениваются сообщениями с гаджетами `LuaRules`, `LuaMenu` и другими клиентами: общие таблицы `WG`/`SG`, глобальные функции `RegisterGlobal`, ограниченный и полный `widgetHandler`, сетевые сообщения и RulesParams.
 

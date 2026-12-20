@@ -1,6 +1,8 @@
 # Ветеранство
 
-**Статус:** `VERIFIED_SOURCE`. Термин «ветеранство» в Recoil Engine не является отдельной системой: ранги/уровни выводятся из опыта юнита (`experience`, `limExperience`) и правил `gamedata/modrules.lua` (`experience`), а также Lua-порогов (`Spring.SetExperienceGrade`). Материал по формуле опыта и бонусам — на [experience.md](experience.md).
+??? info "Источники и проверка достоверности"
+
+    **Статус:** `VERIFIED_SOURCE`. Термин «ветеранство» в Recoil Engine не является отдельной системой: ранги/уровни выводятся из опыта юнита (`experience`, `limExperience`) и правил `gamedata/modrules.lua` (`experience`), а также Lua-порогов (`Spring.SetExperienceGrade`). Материал по формуле опыта и бонусам — на [experience.md](experience.md).
 
 Страница объясняет, как из накопленного опыта получаются «уровни» юнита, какие характеристики растут с опытом и как показать или использовать ранги в Lua-гаджете или скрипте юнита.
 

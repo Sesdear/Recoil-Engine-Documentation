@@ -1,6 +1,8 @@
 # Опыт (experience)
 
-**Статус:** `VERIFIED_SOURCE` (`Unit.cpp`, `ModInfo.cpp`, `Weapon.cpp`, `LuaSyncedRead.cpp`, `LuaSyncedCtrl.cpp`).
+??? info "Источники и проверка достоверности"
+
+    **Статус:** `VERIFIED_SOURCE` (`Unit.cpp`, `ModInfo.cpp`, `Weapon.cpp`, `LuaSyncedRead.cpp`, `LuaSyncedCtrl.cpp`).
 
 Опыт — числовая характеристика конкретного юнита, которая растёт за нанесённый врагу урон и даёт бонусы к здоровью, `power`, перезарядке и (если мод включил) точности. Страница описывает, как начисляется опыт, какие бонусы он даёт и как управлять им из Lua.
 

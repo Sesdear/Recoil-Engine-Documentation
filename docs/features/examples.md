@@ -1,6 +1,8 @@
 # Примеры фич
 
-**Статус:** `VERIFIED_SOURCE` в части имён полей/API; **примеры не запускались в движке**. Полный список входных ключей — в [featuredefs.md](featuredefs.md), сгенерированная таблица Lua-полей — [`../definitions/featuredefs/reference.md`](../definitions/featuredefs/reference.md).
+??? info "Источники и проверка достоверности"
+
+    **Статус:** `VERIFIED_SOURCE` в части имён полей/API; **примеры не запускались в движке**. Полный список входных ключей — в [featuredefs.md](featuredefs.md), сгенерированная таблица Lua-полей — [`../definitions/featuredefs/reference.md`](../definitions/featuredefs/reference.md).
 
 Страница содержит готовые заготовки для типовых задач: камень с реклеймом, цепочка обломков танка, гаджет-монитор фич, создание и изменение фичи из Lua и фильтр шагов ресёрректа. Практический пошаговый пример с `starter_rock` из `rts-starter` — в [Features: как создать объект окружения](index.md).
 

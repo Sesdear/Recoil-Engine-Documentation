@@ -1,6 +1,8 @@
 # Создать снаряд через Lua API
 
-**Статус:** `VERIFIED_SOURCE` для `Spring.SpawnProjectile`, `ProjectileParams`, `DeleteProjectile`; пример проверен статически (`luac -p`), **в движке не запускался** (`PARTIAL`).
+??? info "Источники и проверка достоверности"
+
+    **Статус:** `VERIFIED_SOURCE` для `Spring.SpawnProjectile`, `ProjectileParams`, `DeleteProjectile`; пример проверен статически (`luac -p`), **в движке не запускался** (`PARTIAL`).
 
 ## Задача
 

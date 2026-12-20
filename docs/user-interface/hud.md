@@ -1,6 +1,8 @@
 # HUD: ресурсы, выбранные юниты, команды, мини-карта
 
-**Статус:** `VERIFIED_SOURCE` для API и порядка отрисовки; примеры не запускались в движке (`PARTIAL`).
+??? info "Источники и проверка достоверности"
+
+    **Статус:** `VERIFIED_SOURCE` для API и порядка отрисовки; примеры не запускались в движке (`PARTIAL`).
 
 HUD в Recoil строится LuaUI-виджетами (OpenGL `gl.*` или RmlUi). Встроенный C++ HUD движка (`DrawInterfaceWidgets`, resource bar, minimap, command panel) можно дополнять или заменять; при `Spring.IsGUIHidden()` (скрытие по F5/`HideInterface`) LuaUI `DrawScreen` не вызывается ([`Game.cpp#L1618`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/Game.cpp#L1618), [`LuaUnsyncedRead.cpp#L2868`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L2868)).
 

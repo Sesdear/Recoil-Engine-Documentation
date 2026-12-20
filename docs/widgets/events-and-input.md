@@ -1,6 +1,8 @@
 # События и ввод в Widgets
 
-**Статус:** `VERIFIED_SOURCE` (маршрутизация в `cont/LuaUI/widgets.lua`, `rts/Lua/LuaHandle.cpp`, `rts/Game/UI/MouseHandler.cpp`, `rts/Game/GameInputReceiver.cpp`, `rts/System/EventHandler.cpp`). Поведение в запущенном матче не проверялось (`PARTIAL`).
+??? info "Источники и проверка достоверности"
+
+    **Статус:** `VERIFIED_SOURCE` (маршрутизация в `cont/LuaUI/widgets.lua`, `rts/Lua/LuaHandle.cpp`, `rts/Game/UI/MouseHandler.cpp`, `rts/Game/GameInputReceiver.cpp`, `rts/System/EventHandler.cpp`). Поведение в запущенном матче не проверялось (`PARTIAL`).
 
 Страница описывает, как виджеты `LuaUI` получают события мыши, клавиатуры, команды и раскладку панели, как работает захват мыши (`mouseOwner`), как вводится текст и чем маршрутизация RmlUi отличается от LuaUI.
 

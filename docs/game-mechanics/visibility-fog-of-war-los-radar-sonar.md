@@ -2,7 +2,9 @@
 
 Страница описывает систему видимости Recoil Engine `2026.11.11`: прямую видимость (LOS), воздушную видимость (airLOS), радар, сонар, джаммеры, сейсмику, биты `losStatus`, настройки `modrules.lua` секций `sensors` и `featureLOS`, а также Lua API и call-in'ы для чтения и синхронного изменения видимости. Практические таблицы и примеры идут первыми, C++-устройство `CLosHandler` и источники — в закрытых блоках.
 
-**Статус:** `VERIFIED_SOURCE` (Recoil Engine `2026.11.11`, commit `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`). Описаны `CLosHandler`, `ILosType`, `CLosMap`, `CUnit::losStatus`, `CUnit::SetLosStatus`/`CalcLosStatus`, `modrules.lua` секции `sensors`/`featureLOS`, связанные Lua API и Callins. Маскировка (`cloak`) и её взаимодействие с LOS разобраны отдельно в [cloaking-detection.md](cloaking-detection.md).
+??? info "Источники и проверка достоверности"
+
+    **Статус:** `VERIFIED_SOURCE` (Recoil Engine `2026.11.11`, commit `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`). Описаны `CLosHandler`, `ILosType`, `CLosMap`, `CUnit::losStatus`, `CUnit::SetLosStatus`/`CalcLosStatus`, `modrules.lua` секции `sensors`/`featureLOS`, связанные Lua API и Callins. Маскировка (`cloak`) и её взаимодействие с LOS разобраны отдельно в [cloaking-detection.md](cloaking-detection.md).
 
 ## Что это такое
 

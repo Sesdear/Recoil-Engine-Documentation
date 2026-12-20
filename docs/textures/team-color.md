@@ -1,6 +1,8 @@
 # Team color и пользовательские цвета
 
-**Статус:** `VERIFIED_SOURCE` по `S3OTextureHandler.cpp`, `ModelFragProgGL4.glsl`, `ModelDrawerState.cpp`, `UniformConstants.cpp`, `LuaUnsyncedCtrl/Read.cpp`, `3DOTextureHandler.cpp`.
+??? info "Источники и проверка достоверности"
+
+    **Статус:** `VERIFIED_SOURCE` по `S3OTextureHandler.cpp`, `ModelFragProgGL4.glsl`, `ModelDrawerState.cpp`, `UniformConstants.cpp`, `LuaUnsyncedCtrl/Read.cpp`, `3DOTextureHandler.cpp`.
 
 Страница объясняет, как работает цвет команды (team color) на моделях, как нарисовать маску в текстуре, как перекрасить отдельных юнитов через custom palette и как проверить результат.
 

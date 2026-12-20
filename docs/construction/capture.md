@@ -2,7 +2,9 @@
 
 Страница объясняет нативный захват юнитов строителем в Recoil Engine `2026.11.11`: какие поля `UnitDef` включают захват, как растёт `captureProgress`, как считается стоимость (`capture.energyCostFactor`), как происходит смена команды (`CUnit::ChangeTeam`) и какие Lua-call-in'ы позволяют разрешить или запретить захват. Сначала — практические флаги, API и пример, затем C++-подробности и источники в закрытых блоках.
 
-**Статус:** `VERIFIED_SOURCE` (Recoil Engine `2026.11.11`, commit `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`). Захват — нативная механика `CMD_CAPTURE` в `CBuilder`/`CBuilderCAI`; передача юнита команде реализована в `CUnit::ChangeTeam`.
+??? info "Источники и проверка достоверности"
+
+    **Статус:** `VERIFIED_SOURCE` (Recoil Engine `2026.11.11`, commit `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`). Захват — нативная механика `CMD_CAPTURE` в `CBuilder`/`CBuilderCAI`; передача юнита команде реализована в `CUnit::ChangeTeam`.
 
 ## Как работает нативный захват
 

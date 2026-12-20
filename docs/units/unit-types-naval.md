@@ -1,6 +1,8 @@
 # Морские юниты (корабль, Ship)
 
-**Статус:** `VERIFIED_SOURCE` (`MoveDefHandler.cpp`, `ShipMoveMath.cpp`, `MoveMath.cpp`, `UnitDef.cpp`, `GroundMoveType.cpp`).
+??? info "Источники и проверка достоверности"
+
+    **Статус:** `VERIFIED_SOURCE` (`MoveDefHandler.cpp`, `ShipMoveMath.cpp`, `MoveMath.cpp`, `UnitDef.cpp`, `GroundMoveType.cpp`).
 
 Корабль — наземный по классификации движка юнит с классом движения `Ship`: он ходит только по воде, использует `minWaterDepth` как глубину проходимости и обычно имеет торпеды/орудия. Страница описывает, как собрать корабль в `UnitDef`/`MoveDef`, какие оружия работают против подлодок и как проверить плавание из Lua.
 

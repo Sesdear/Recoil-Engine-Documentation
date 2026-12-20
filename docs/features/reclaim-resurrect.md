@@ -1,6 +1,8 @@
 # Реклейм, ресёррект и взаимодействие с фичами
 
-**Статус:** `VERIFIED_SOURCE` (`Feature.cpp`, `Builder.cpp`, `FeatureHandler.cpp`, `LuaSyncedCtrl.cpp`, `ModInfo.cpp`). Механика юнитов — [units/repair-reclaim-capture.md](../units/repair-reclaim-capture.md).
+??? info "Источники и проверка достоверности"
+
+    **Статус:** `VERIFIED_SOURCE` (`Feature.cpp`, `Builder.cpp`, `FeatureHandler.cpp`, `LuaSyncedCtrl.cpp`, `ModInfo.cpp`). Механика юнитов — [units/repair-reclaim-capture.md](../units/repair-reclaim-capture.md).
 
 Страница описывает, как строитель реклеймит фичу, как работает «ремонт» перед ресёрректом, как фича горит/дымит и как юнит возрождается из обломка. Если вы только создаёте фичу, начните с [Features: как создать объект окружения](index.md).
 

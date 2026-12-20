@@ -2,7 +2,9 @@
 
 Страница объясняет, как в Recoil Engine `2026.11.11` завершается матч: какие API и call-in'ы есть (`Spring.GameOver`, `Callins:GameOver`, `Spring.KillTeam`), как работает базовый гаджет `game_end.lua` и его ModOptions, и как написать собственные условия победы (последний выживший альянс, таймер, ничья). Практические рецепты идут первыми, внутреннее устройство и источники — в закрытых блоках.
 
-**Статус:** `VERIFIED_SOURCE` (Recoil Engine `2026.11.11`, commit `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`). В движке есть только примитив завершения игры (`Spring.GameOver` → `CGame::GameEnd` → `Callins:GameOver`) и базовый гаджет `game_end.lua`. Нативных win conditions (захват флага, юниты-цели, таймер, очки, триггеры) **нет** — `UNSUPPORTED`; они пишутся в `LuaRules`.
+??? info "Источники и проверка достоверности"
+
+    **Статус:** `VERIFIED_SOURCE` (Recoil Engine `2026.11.11`, commit `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`). В движке есть только примитив завершения игры (`Spring.GameOver` → `CGame::GameEnd` → `Callins:GameOver`) и базовый гаджет `game_end.lua`. Нативных win conditions (захват флага, юниты-цели, таймер, очки, триггеры) **нет** — `UNSUPPORTED`; они пишутся в `LuaRules`.
 
 ## Поток завершения игры
 

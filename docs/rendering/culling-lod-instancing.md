@@ -1,6 +1,8 @@
 # Culling, LOD, batching и instancing
 
-**Статус:** `VERIFIED_SOURCE` по `UnitDrawer*`, `FeatureDrawer*`, `ModelDrawer*`, `LocalModel*`, `3DModelVAO*`, `LuaObjectMaterial.h`, `LuaObjectDrawer.cpp`, `Camera.cpp`.
+??? info "Источники и проверка достоверности"
+
+    **Статус:** `VERIFIED_SOURCE` по `UnitDrawer*`, `FeatureDrawer*`, `ModelDrawer*`, `LocalModel*`, `3DModelVAO*`, `LuaObjectMaterial.h`, `LuaObjectDrawer.cpp`, `Camera.cpp`.
 
 Страница объясняет, как Recoil отбрасывает невидимые объекты, выбирает LOD и группирует отрисовку моделей. Здесь же ограничения: чего в движке нет (автоматического mesh-LOD, occlusion culling) и как этим пользоваться из Lua.
 

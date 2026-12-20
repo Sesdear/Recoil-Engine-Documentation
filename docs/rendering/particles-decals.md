@@ -1,6 +1,8 @@
 # Частицы, CEG и декали
 
-**Статус:** `VERIFIED_SOURCE` по `ExplosionGenerator.*`, `Particles/ProjectileDrawer.*`, `Decals/GroundDecalHandler.*`, `LuaUnsyncedCtrl/Read.cpp`, `doc/site/content/articles/ceg-operators.markdown`; в движке не запускалось (`PARTIAL`).
+??? info "Источники и проверка достоверности"
+
+    **Статус:** `VERIFIED_SOURCE` по `ExplosionGenerator.*`, `Particles/ProjectileDrawer.*`, `Decals/GroundDecalHandler.*`, `LuaUnsyncedCtrl/Read.cpp`, `doc/site/content/articles/ceg-operators.markdown`; в движке не запускалось (`PARTIAL`).
 
 Страница описывает, как создавать визуальные эффекты взрывов и частиц через CEG (Custom Explosion Generator) и как работать с наземными декалями: регистрация текстур, Lua API, примеры и ограничения.
 

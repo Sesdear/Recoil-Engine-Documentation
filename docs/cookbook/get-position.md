@@ -1,6 +1,8 @@
 # Получить позицию и ориентацию юнита
 
-**Статус:** `VERIFIED_SOURCE` для `Spring.GetUnitPosition`, `GetUnitDirection`, `GetUnitRotation`, `GetUnitVelocity`; пример проверен статически (`luac -p`), **в движке не запускался** (`PARTIAL`).
+??? info "Источники и проверка достоверности"
+
+    **Статус:** `VERIFIED_SOURCE` для `Spring.GetUnitPosition`, `GetUnitDirection`, `GetUnitRotation`, `GetUnitVelocity`; пример проверен статически (`luac -p`), **в движке не запускался** (`PARTIAL`).
 
 ## Задача
 

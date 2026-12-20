@@ -1,6 +1,8 @@
 # Жизненный цикл фичи
 
-**Статус:** `VERIFIED_SOURCE` (`Feature.cpp`, `FeatureHandler.cpp`, `FeatureDefHandler.cpp`, `LuaHandle.cpp`, `LuaHandleSynced.cpp`, `LuaSyncedCtrl.cpp`).
+??? info "Источники и проверка достоверности"
+
+    **Статус:** `VERIFIED_SOURCE` (`Feature.cpp`, `FeatureHandler.cpp`, `FeatureDefHandler.cpp`, `LuaHandle.cpp`, `LuaHandleSynced.cpp`, `LuaSyncedCtrl.cpp`).
 
 Страница описывает, как фича появляется в мире, как обновляется (дым, огонь, геотермальный эффект), как удаляется и какие Lua-события при этом возникают. Если вы ещё не создавали фичу, начните с [Features: как создать объект окружения](index.md).
 

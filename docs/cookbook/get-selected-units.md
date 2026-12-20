@@ -1,6 +1,8 @@
 # Получить и изменить выделение юнитов
 
-**Статус:** `VERIFIED_SOURCE` для `Spring.GetSelectedUnits*`, `SelectUnit*`, `DeselectUnit*`; пример проверен статически (`luac -p`), **в движке не запускался** (`PARTIAL`).
+??? info "Источники и проверка достоверности"
+
+    **Статус:** `VERIFIED_SOURCE` для `Spring.GetSelectedUnits*`, `SelectUnit*`, `DeselectUnit*`; пример проверен статически (`luac -p`), **в движке не запускался** (`PARTIAL`).
 
 ## Задача
 

@@ -2,7 +2,9 @@
 
 Страница объясняет, как собрать и установить собственный внешний Skirmish AI для Recoil Engine `2026.11.11` на C или C++: какие файлы и экспортируемые функции нужны (`libSkirmishAI.so`/`SkirmishAI.dll`, `AIInfo.lua`, `AIOptions.lua`), как использовать интерфейс `C 0.1` и C++ wrapper, как настроить CMake и проверить загрузку. C-скелет и примеры wrapper'а приведены для иллюстрации (не компилировались); внутреннее устройство ABI и источники — в закрытых блоках.
 
-**Статус:** `VERIFIED_SOURCE` (Recoil Engine `2026.11.11`, commit `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`) для ABI/интерфейса, метаданных, CMake-макроса и примеров `NullAI`/`CppTestAI`. Примеры кода ниже **не компилировались и не запускались в движке** (`PARTIAL`); перед использованием сверяйте заголовки из pinned-версии.
+??? info "Источники и проверка достоверности"
+
+    **Статус:** `VERIFIED_SOURCE` (Recoil Engine `2026.11.11`, commit `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`) для ABI/интерфейса, метаданных, CMake-макроса и примеров `NullAI`/`CppTestAI`. Примеры кода ниже **не компилировались и не запускались в движке** (`PARTIAL`); перед использованием сверяйте заголовки из pinned-версии.
 
 ## Что нужно для внешнего AI
 
@@ -47,108 +49,110 @@ return infos
 
 Файл `AI/Skirmish/MyAI/src/AIExport.c` (упрощённый; для нескольких экземпляров AI нужна таблица по `skirmishAIId`, а не один статический указатель — см. комментарии в [`NullAI/src/AIExport.c#L1-L96`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/AI/Skirmish/NullAI/src/AIExport.c#L1-L96)):
 
-```c
-/* Иллюстративно; не компилировалось и не запускалось в движке. */
-#include "ExternalAI/Interface/AISEvents.h"
-#include "ExternalAI/Interface/AISCommands.h"
-#include "System/ExportDefines.h"   /* EXPORT(type), CALLING_CONV */
+??? note "Внутреннее устройство движка (C++)"
 
-#include <string.h>
+    ```c
+    /* Иллюстративно; не компилировалось и не запускалось в движке. */
+    #include "ExternalAI/Interface/AISEvents.h"
+    #include "ExternalAI/Interface/AISCommands.h"
+    #include "System/ExportDefines.h"   /* EXPORT(type), CALLING_CONV */
 
-/* Упрощение: один AI-экземпляр. В реальном AI — массив/таблица по skirmishAIId. */
-static const struct SSkirmishAICallback* g_callback = NULL;
-static int g_aiId = -1;
-static int g_engineTeamId = -1;
+    #include <string.h>
 
-EXPORT(int) init(int skirmishAIId, const struct SSkirmishAICallback* callback) {
-    g_aiId = skirmishAIId;
-    g_callback = callback;
-    return 0; /* 0 = успех */
-}
+    /* Упрощение: один AI-экземпляр. В реальном AI — массив/таблица по skirmishAIId. */
+    static const struct SSkirmishAICallback* g_callback = NULL;
+    static int g_aiId = -1;
+    static int g_engineTeamId = -1;
 
-static void issueBuild(int builderUnitId, int unitDefId, float x, float y, float z) {
-    if (!g_callback) return;
-
-    float pos[3] = { x, y, z };
-    struct SBuildUnitCommand cmd;
-    memset(&cmd, 0, sizeof(cmd));
-    cmd.unitId = builderUnitId;
-    cmd.groupId = -1;
-    cmd.options = 0;
-    cmd.timeOut = 0x7fffffff; /* MAX_INT: не отменять по таймауту */
-    cmd.toBuildUnitDefId = unitDefId;
-    cmd.buildPos_posF3 = pos;
-    cmd.facing = UNIT_COMMAND_BUILD_NO_FACING;
-
-    g_callback->Engine_handleCommand(
-        g_aiId, COMMAND_TO_ID_ENGINE, -1, COMMAND_UNIT_BUILD, &cmd);
-}
-
-EXPORT(int) handleEvent(int skirmishAIId, int topic, const void* data) {
-    switch (topic) {
-        case EVENT_INIT: {
-            const struct SInitEvent* evt = (const struct SInitEvent*)data;
-            g_aiId = evt->skirmishAIId;
-            g_callback = evt->callback;
-            if (g_callback) {
-                g_engineTeamId = g_callback->Game_getMyTeam(g_aiId);
-                g_callback->Log_log(g_aiId, "MyAI initialized");
-            }
-            return 0;
-        }
-
-        case EVENT_UNIT_CREATED: {
-            const struct SUnitCreatedEvent* evt = (const struct SUnitCreatedEvent*)data;
-            /* Запомнить юнит; не отдавать приказы нанофрейму — он ещё не готов. */
-            (void)evt;
-            return 0;
-        }
-
-        case EVENT_UNIT_FINISHED: {
-            const struct SUnitFinishedEvent* evt = (const struct SUnitFinishedEvent*)data;
-            if (!g_callback) return 0;
-
-            const int defId = g_callback->Unit_getDef(g_aiId, evt->unit);
-            if (g_callback->UnitDef_isBuilder(g_aiId, defId)) {
-                /* Пример: построить здание с именем "solar" в точке (x, y, z).
-                 * Координаты и валидность площадки должен выбрать сам AI. */
-                const int solarDef = g_callback->getUnitDefByName(g_aiId, "solar");
-                float pos[3] = { 0.0f, 0.0f, 0.0f };
-                g_callback->Unit_getPos(g_aiId, evt->unit, pos);
-                if (solarDef > 0) {
-                    issueBuild(evt->unit, solarDef, pos[0] + 128.0f, pos[1], pos[2] + 128.0f);
-                }
-            }
-            return 0;
-        }
-
-        case EVENT_UPDATE: {
-            /* const struct SUpdateEvent* evt = (const struct SUpdateEvent*)data;
-             * evt->frame — номер кадра; вызывается ~30 раз в секунду. */
-            return 0;
-        }
-
-        case EVENT_RELEASE: {
-            g_callback = NULL;
-            g_aiId = -1;
-            return 0;
-        }
-
-        default:
-            return 0;
+    EXPORT(int) init(int skirmishAIId, const struct SSkirmishAICallback* callback) {
+        g_aiId = skirmishAIId;
+        g_callback = callback;
+        return 0; /* 0 = успех */
     }
-}
 
-/* Опционально:
-EXPORT(int) release(int skirmishAIId) { return 0; }
-EXPORT(enum LevelOfSupport) getLevelOfSupportFor(
-    const char* aiShortName, const char* aiVersion,
-    const char* engineVersionString, int engineVersionNumber,
-    const char* aiInterfaceShortName, const char* aiInterfaceVersion) {
-    return LOS_Working; // см. ELevelOfSupport.h
-}
-*/
-```
+    static void issueBuild(int builderUnitId, int unitDefId, float x, float y, float z) {
+        if (!g_callback) return;
+
+        float pos[3] = { x, y, z };
+        struct SBuildUnitCommand cmd;
+        memset(&cmd, 0, sizeof(cmd));
+        cmd.unitId = builderUnitId;
+        cmd.groupId = -1;
+        cmd.options = 0;
+        cmd.timeOut = 0x7fffffff; /* MAX_INT: не отменять по таймауту */
+        cmd.toBuildUnitDefId = unitDefId;
+        cmd.buildPos_posF3 = pos;
+        cmd.facing = UNIT_COMMAND_BUILD_NO_FACING;
+
+        g_callback->Engine_handleCommand(
+            g_aiId, COMMAND_TO_ID_ENGINE, -1, COMMAND_UNIT_BUILD, &cmd);
+    }
+
+    EXPORT(int) handleEvent(int skirmishAIId, int topic, const void* data) {
+        switch (topic) {
+            case EVENT_INIT: {
+                const struct SInitEvent* evt = (const struct SInitEvent*)data;
+                g_aiId = evt->skirmishAIId;
+                g_callback = evt->callback;
+                if (g_callback) {
+                    g_engineTeamId = g_callback->Game_getMyTeam(g_aiId);
+                    g_callback->Log_log(g_aiId, "MyAI initialized");
+                }
+                return 0;
+            }
+
+            case EVENT_UNIT_CREATED: {
+                const struct SUnitCreatedEvent* evt = (const struct SUnitCreatedEvent*)data;
+                /* Запомнить юнит; не отдавать приказы нанофрейму — он ещё не готов. */
+                (void)evt;
+                return 0;
+            }
+
+            case EVENT_UNIT_FINISHED: {
+                const struct SUnitFinishedEvent* evt = (const struct SUnitFinishedEvent*)data;
+                if (!g_callback) return 0;
+
+                const int defId = g_callback->Unit_getDef(g_aiId, evt->unit);
+                if (g_callback->UnitDef_isBuilder(g_aiId, defId)) {
+                    /* Пример: построить здание с именем "solar" в точке (x, y, z).
+                     * Координаты и валидность площадки должен выбрать сам AI. */
+                    const int solarDef = g_callback->getUnitDefByName(g_aiId, "solar");
+                    float pos[3] = { 0.0f, 0.0f, 0.0f };
+                    g_callback->Unit_getPos(g_aiId, evt->unit, pos);
+                    if (solarDef > 0) {
+                        issueBuild(evt->unit, solarDef, pos[0] + 128.0f, pos[1], pos[2] + 128.0f);
+                    }
+                }
+                return 0;
+            }
+
+            case EVENT_UPDATE: {
+                /* const struct SUpdateEvent* evt = (const struct SUpdateEvent*)data;
+                 * evt->frame — номер кадра; вызывается ~30 раз в секунду. */
+                return 0;
+            }
+
+            case EVENT_RELEASE: {
+                g_callback = NULL;
+                g_aiId = -1;
+                return 0;
+            }
+
+            default:
+                return 0;
+        }
+    }
+
+    /* Опционально:
+    EXPORT(int) release(int skirmishAIId) { return 0; }
+    EXPORT(enum LevelOfSupport) getLevelOfSupportFor(
+        const char* aiShortName, const char* aiVersion,
+        const char* engineVersionString, int engineVersionNumber,
+        const char* aiInterfaceShortName, const char* aiInterfaceVersion) {
+        return LOS_Working; // см. ELevelOfSupport.h
+    }
+    */
+    ```
 
 Важные моменты:
 
@@ -163,25 +167,27 @@ EXPORT(enum LevelOfSupport) getLevelOfSupportFor(
 
 В исходниках есть обёртка `AI/Wrappers/Cpp` (namespace `springai`, классы `OOAICallback`, `Unit`, `UnitDef`, `Game` и др.). Пример использования — `CppTestAI` ([`AI/Skirmish/CppTestAI/src/CppTestAI.cpp`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/AI/Skirmish/CppTestAI/src/CppTestAI.cpp), [`AI/Skirmish/CppTestAI/src/AIExport.cpp`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/AI/Skirmish/CppTestAI/src/AIExport.cpp), `VERIFIED_SOURCE`):
 
-```cpp
-// Фрагмент CppTestAI (иллюстрация подхода; не компилировался отдельно)
-#include "OOAICallback.h"
-#include "Unit.h"
-#include "UnitDef.h"
-#include "Game.h"
+??? note "Внутреннее устройство движка (C++)"
 
-int CCppTestAI::HandleEvent(int topic, const void* data) {
-    if (topic == EVENT_UNIT_CREATED) {
-        const std::vector<springai::Unit*> units = callback->GetFriendlyUnits();
-        if (!units.empty()) {
-            const std::unique_ptr<springai::UnitDef> def(units[0]->GetDef());
-            // ... использовать def->GetName(), callback->GetGame()->SendTextMessage(...)
+    ```cpp
+    // Фрагмент CppTestAI (иллюстрация подхода; не компилировался отдельно)
+    #include "OOAICallback.h"
+    #include "Unit.h"
+    #include "UnitDef.h"
+    #include "Game.h"
+
+    int CCppTestAI::HandleEvent(int topic, const void* data) {
+        if (topic == EVENT_UNIT_CREATED) {
+            const std::vector<springai::Unit*> units = callback->GetFriendlyUnits();
+            if (!units.empty()) {
+                const std::unique_ptr<springai::UnitDef> def(units[0]->GetDef());
+                // ... использовать def->GetName(), callback->GetGame()->SendTextMessage(...)
+            }
+            for (springai::Unit* u : units) delete u; // см. фактический пример
         }
-        for (springai::Unit* u : units) delete u; // см. фактический пример
+        return 0;
     }
-    return 0;
-}
-```
+    ```
 
 - C++ wrapper собирается как отдельная цель (`Cpp_AIWRAPPER_TARGET`); `CppTestAI` линкуется с ней и включается только при `BUILD_Cpp_AIWRAPPER` ([`CppTestAI/CMakeLists.txt#L1-L15`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/AI/Skirmish/CppTestAI/CMakeLists.txt#L1-L15), `VERIFIED_SOURCE`).
 - API wrapper'а (`springai::OOAICallback` и т. д.) генерируется/лежит в `AI/Wrappers/Cpp`; это удобнее C-скелета, но привязывает сборку к C++ ABI и исходникам движка.

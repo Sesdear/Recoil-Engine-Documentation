@@ -1,6 +1,8 @@
 # Скриптовая логика и Lua-управление оружием
 
-**Статус:** `VERIFIED_SOURCE` (`UnitScript.h/.cpp`, `LuaUnitScript.cpp`, `CobInstance.cpp`, `Weapon.cpp`, `LuaSyncedCtrl.cpp`, `LuaSyncedRead.cpp`, `LuaHandleSynced.cpp`).
+??? info "Источники и проверка достоверности"
+
+    **Статус:** `VERIFIED_SOURCE` (`UnitScript.h/.cpp`, `LuaUnitScript.cpp`, `CobInstance.cpp`, `Weapon.cpp`, `LuaSyncedCtrl.cpp`, `LuaSyncedRead.cpp`, `LuaHandleSynced.cpp`).
 
 Страница описывает два способа управлять оружием из Lua: через call-in'ы unit-скрипта (наведение, выстрел, блокировка) и через synced Lua API (чтение и изменение состояния оружия, щитов и снарядов). Если вы ещё не добавляли оружие юниту, начните с [Оружие: как добавить пушку юниту](index.md).
 

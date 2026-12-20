@@ -10,7 +10,9 @@
 ./spring [options] [path_to_script.txt or demo.sdfz]
 ```
 
-**Статус:** `VERIFIED_RUNTIME` / `VERIFIED_SOURCE`; исключение — `--list-ceg-classes`, для которого зафиксирован сбой (`UNVERIFIED`/дефект).
+??? info "Источники и проверка достоверности"
+
+    **Статус:** `VERIFIED_RUNTIME` / `VERIFIED_SOURCE`; исключение — `--list-ceg-classes`, для которого зафиксирован сбой (`UNVERIFIED`/дефект).
 
 ## Быстрые примеры
 

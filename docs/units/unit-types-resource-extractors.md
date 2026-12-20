@@ -1,6 +1,8 @@
 # Ресурсодобывающие здания и генераторы
 
-**Статус:** `VERIFIED_SOURCE` (`UnitDef.cpp`, `ExtractorBuilding.cpp`, `Unit.cpp#L1150-L1185`, `EnergyResourceHandler`/`EnvResourceHandler`).
+??? info "Источники и проверка достоверности"
+
+    **Статус:** `VERIFIED_SOURCE` (`UnitDef.cpp`, `ExtractorBuilding.cpp`, `Unit.cpp#L1150-L1185`, `EnergyResourceHandler`/`EnvResourceHandler`).
 
 Ресурсодобывающие здания дают команде металл и энергию: экстракторы качают металл из металлокарты, солнечные/ветровые/приливные генераторы вырабатывают энергию, а хранилища увеличивают лимит. Страница объясняет, какими полями `UnitDef` и `yardMap` задаются эти здания, как проверить добычу из Lua и какие есть подводные камни.
 

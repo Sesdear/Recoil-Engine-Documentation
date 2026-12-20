@@ -5,8 +5,6 @@
 
 **Каталог проекта:** [`examples/projects/24-multiplayer-match/`](https://github.com/Sesdear/Recoil-Engine-Documentation/tree/main/examples/projects/24-multiplayer-match/) · **Статус:** headless runtime smoke пройден (2026.11.11); рендер и полный матч не проверялись
 
-**Файлы проекта:** [`determinism_gadget.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/24-multiplayer-match/LuaRules/Gadgets/determinism_gadget.lua), [`draw.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/24-multiplayer-match/LuaRules/draw.lua), [`main.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/24-multiplayer-match/LuaRules/main.lua), [`mp_status_widget.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/24-multiplayer-match/LuaUI/Widgets/mp_status_widget.lua), [`main.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/24-multiplayer-match/LuaUI/main.lua), [`README.md`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/24-multiplayer-match/README.md), [`assets.json`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/24-multiplayer-match/assets.json), [`modrules.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/24-multiplayer-match/gamedata/modrules.lua), [`movedefs.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/24-multiplayer-match/gamedata/movedefs.lua), [`sidedata.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/24-multiplayer-match/gamedata/sidedata.lua), [`unitdefs.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/24-multiplayer-match/gamedata/unitdefs.lua), [`weapondefs.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/24-multiplayer-match/gamedata/weapondefs.lua), [`modinfo.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/24-multiplayer-match/modinfo.lua), [`mp_probe.s3o`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/24-multiplayer-match/objects3d/mp_probe.s3o), [`pack.sh`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/24-multiplayer-match/pack.sh), [`client-alice.txt`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/24-multiplayer-match/start-scripts/client-alice.txt), [`client-bob.txt`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/24-multiplayer-match/start-scripts/client-bob.txt), [`dedicated-server.txt`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/24-multiplayer-match/start-scripts/dedicated-server.txt), [`host-player.txt`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/24-multiplayer-match/start-scripts/host-player.txt), [`single-headless.txt`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/24-multiplayer-match/start-scripts/single-headless.txt), [`generate_assets.py`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/24-multiplayer-match/tools/generate_assets.py), [`mp_probe.tga`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/24-multiplayer-match/unittextures/mp_probe.tga)
-
 Учебный проект для Recoil Engine `2026.11.11`
 (`bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`): минимальная игра-пакет для
 проверки multiplayer-матча и синхронизации — корректный `modinfo.lua`,
@@ -396,6 +394,455 @@ grep -R '<MAP_NAME>' start-scripts/ || true
 - Локальная документация: [`docs/multiplayer/dedicated-server.md`](../multiplayer/dedicated-server.md), [`docs/multiplayer/guide-infrastructure.md`](../multiplayer/guide-infrastructure.md), [`docs/multiplayer/architecture.md`](../multiplayer/architecture.md), [`docs/getting-started/cli.md`](../getting-started/cli.md).
 
 См. также [minimal-game](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/templates/minimal-game/README.md).
+
+## Файлы примера на этой странице
+
+Все пути отсчитываются от папки с `modinfo.lua`. Для новой копии проекта сохраните пути как показано: одноимённые файлы в разных каталогах выполняют разные задачи. Для запуска нужны также модели, текстуры и прочие ресурсы из каталога проекта; их список и инструкции приведены на этой странице.
+
+??? example "`LuaRules/Gadgets/determinism_gadget.lua`"
+
+    ```lua
+    -- Synced-гаджет для проверки детерминизма в multiplayer.
+    -- Пишет только публичные GameRulesParams (mp_*) и детерминированный лог.
+    -- Запрещены любые unsynced-данные (время, io/os, math.random): логика
+    -- зависит только от номера кадра и синхронизированного состояния мира.
+
+    function gadget:GetInfo()
+        return {
+            name = "MP Determinism Tracker",
+            desc = "Детерминированные приказы Probe и публикация Lua-хэша состояния.",
+            author = "Recoil Engine Documentation",
+            date = "2026-12-19",
+            license = "GPL-3.0-or-later",
+            layer = 0,
+            enabled = true,
+        }
+    end
+
+    if not gadgetHandler:IsSyncedCode() then
+        return false
+    end
+
+    local LOG_TAG = "[mp-test]"
+    local ORDER_INTERVAL = 300
+    local CHECKSUM_INTERVAL = 30
+    local SUMMARY_INTERVAL = 300
+
+    local DEF_PROBE = UnitDefNames["mp_probe"] and UnitDefNames["mp_probe"].id
+    local createdCount = 0
+    local destroyedCount = 0
+    local waypointOffsets = {
+        { 300, 0 },
+        { 0, 300 },
+        { -300, 0 },
+        { 0, -300 },
+    }
+
+    local function Snap(x, z)
+        return 16 * math.floor((x + 8) / 16), 16 * math.floor((z + 8) / 16)
+    end
+
+    local function SetStartingResources(teamID, metal, energy)
+        Spring.SetTeamResource(teamID, "ms", metal)
+        Spring.SetTeamResource(teamID, "m", 0)
+        Spring.AddTeamResource(teamID, "m", metal)
+        Spring.SetTeamResource(teamID, "es", energy)
+        Spring.SetTeamResource(teamID, "e", 0)
+        Spring.AddTeamResource(teamID, "e", energy)
+    end
+
+    local function SortedUnitIDs()
+        local units = Spring.GetAllUnits()
+        local copy = {}
+        for i = 1, #units do
+            copy[i] = units[i]
+        end
+        table.sort(copy)
+        return copy
+    end
+
+    local function ComputeLuaHash(frame)
+        local hash = frame % 1000003
+        local ids = SortedUnitIDs()
+        for _, unitID in ipairs(ids) do
+            local defID = Spring.GetUnitDefID(unitID) or 0
+            local teamID = Spring.GetUnitTeam(unitID) or 0
+            local x, y, z = Spring.GetUnitPosition(unitID)
+            local qx = math.floor((x or 0) * 8 + 0.5)
+            local qy = math.floor((y or 0) * 8 + 0.5)
+            local qz = math.floor((z or 0) * 8 + 0.5)
+            hash = (hash * 131 + unitID * 17 + defID * 31 + teamID * 19
+                + qx * 7 + qy * 11 + qz * 13) % 1000003
+        end
+        hash = (hash * 37 + createdCount * 53 + destroyedCount * 61) % 1000003
+        return hash, #ids
+    end
+
+    local function PublishHash(frame)
+        local hash, count = ComputeLuaHash(frame)
+        Spring.SetGameRulesParam("mp_lua_hash", hash)
+        Spring.SetGameRulesParam("mp_units", count)
+        Spring.SetGameRulesParam("mp_frame", frame)
+        Spring.SetGameRulesParam("mp_created", createdCount)
+        Spring.SetGameRulesParam("mp_destroyed", destroyedCount)
+        Spring.SetGameRulesParam("mp_team_count", #Spring.GetTeamList())
+    end
+
+    local function IssueDeterministicOrders(frame)
+        local wave = math.floor(frame / ORDER_INTERVAL) % #waypointOffsets + 1
+        local offX, offZ = waypointOffsets[wave][1], waypointOffsets[wave][2]
+        local mapW, mapZ = Game.mapSizeX, Game.mapSizeZ
+
+        local teams = Spring.GetTeamList()
+        table.sort(teams)
+        for _, teamID in ipairs(teams) do
+            if teamID ~= Spring.GetGaiaTeamID() then
+                local sx, _, sz = Spring.GetTeamStartPosition(teamID)
+                if sx and sz then
+                    local tx = math.max(64, math.min(mapW - 64, sx + offX))
+                    local tz = math.max(64, math.min(mapZ - 64, sz + offZ))
+                    local ty = Spring.GetGroundHeight(tx, tz) or 0
+                    local units = Spring.GetTeamUnits(teamID)
+                    if units then
+                        table.sort(units)
+                        for _, unitID in ipairs(units) do
+                            if DEF_PROBE and Spring.GetUnitDefID(unitID) == DEF_PROBE then
+                                Spring.GiveOrderToUnit(unitID, CMD.MOVE, { tx, ty, tz }, {})
+                            end
+                        end
+                    end
+                end
+            end
+        end
+    end
+
+    function gadget:Initialize()
+        Spring.Echo(LOG_TAG, "determinism gadget initialized")
+        Spring.SetGameRulesParam("mp_lua_hash", 0)
+        Spring.SetGameRulesParam("mp_units", 0)
+        Spring.SetGameRulesParam("mp_frame", 0)
+    end
+
+    function gadget:GameStart()
+        if #Spring.GetAllUnits() == 0 then
+            local gaiaTeam = Spring.GetGaiaTeamID()
+            for _, teamID in ipairs(Spring.GetTeamList()) do
+                if teamID ~= gaiaTeam then
+                    local x, _, z = Spring.GetTeamStartPosition(teamID)
+                    if x and z then
+                        x, z = Snap(x, z)
+                        local y = Spring.GetGroundHeight(x, z)
+                        local uid = Spring.CreateUnit("mp_probe", x, y, z, "east", teamID)
+                        Spring.Echo(LOG_TAG, "spawned mp_probe", uid, "team", teamID)
+                    end
+                    SetStartingResources(teamID, 500, 500)
+                end
+            end
+        end
+        PublishHash(0)
+        Spring.Echo(LOG_TAG, "GameStart units:", #Spring.GetAllUnits())
+    end
+
+    function gadget:GameFrame(frame)
+        if frame % ORDER_INTERVAL == 2 then
+            IssueDeterministicOrders(frame)
+        end
+        if frame % CHECKSUM_INTERVAL == 0 then
+            PublishHash(frame)
+        end
+        if frame % SUMMARY_INTERVAL == 0 then
+            local hash, count = ComputeLuaHash(frame)
+            Spring.Echo(string.format("%s frame=%d units=%d created=%d destroyed=%d lua_hash=%d",
+                LOG_TAG, frame, count, createdCount, destroyedCount, hash))
+        end
+    end
+
+    function gadget:UnitCreated(unitID, unitDefID, unitTeam)
+        createdCount = createdCount + 1
+        PublishHash(Spring.GetGameFrame() or 0)
+    end
+
+    function gadget:UnitDestroyed(unitID, unitDefID, unitTeam)
+        destroyedCount = destroyedCount + 1
+        PublishHash(Spring.GetGameFrame() or 0)
+    end
+
+    function gadget:Shutdown()
+        Spring.Echo(LOG_TAG, "determinism gadget shutdown")
+    end
+    ```
+
+??? example "`LuaRules/draw.lua`"
+
+    ```lua
+    -- Unsynced-точка входа LuaRules (rts/Lua/LuaRules.cpp: LuaRules/draw.lua).
+    -- Обязательна для инициализации split-обработчика LuaRules.
+    VFS.Include("luagadgets/gadgets.lua", nil, VFS.BASE)
+    ```
+
+??? example "`LuaRules/main.lua`"
+
+    ```lua
+    -- Synced-точка входа LuaRules (rts/Lua/LuaRules.cpp: LuaRules/main.lua).
+    -- Обработчик гаджетов берём из basecontent (VFS.BASE -> springcontent.sdz).
+    VFS.Include("luagadgets/gadgets.lua", nil, VFS.BASE)
+    ```
+
+??? example "`LuaUI/Widgets/mp_status_widget.lua`"
+
+    ```lua
+    -- Unsynced-виджет: показывает публичный Lua-хэш synced-гаджета и движковый
+    -- sync checksum (Spring.GetPrevFrameSyncChecksum) и пишет их в infolog.
+    -- При сравнении логов клиентов значения frame/engine_sync/lua_hash должны
+    -- совпадать; расхождение свидетельствует о desync.
+
+    function widget:GetInfo()
+        return {
+            name = "MP Sync Status",
+            desc = "Мониторинг sync checksum и Lua-хэша для multiplayer-теста.",
+            author = "Recoil Engine Documentation",
+            date = "2026-12-19",
+            license = "GPL-3.0-or-later",
+            layer = 0,
+            enabled = true,
+        }
+    end
+
+    local LOG_TAG = "[mp-test]"
+    local LOG_INTERVAL_FRAMES = 150
+
+    local lastLoggedFrame = -1
+    local cached = {
+        frame = 0,
+        luaHash = 0,
+        units = 0,
+        syncChecksum = "n/a",
+        hasSyncChecksums = (Platform and Platform.hasSyncChecksums) and true or false,
+    }
+
+    local function ReadState()
+        local frame = Spring.GetGameFrame() or 0
+        cached.frame = frame
+        cached.luaHash = Spring.GetGameRulesParam("mp_lua_hash") or 0
+        cached.units = Spring.GetGameRulesParam("mp_units") or 0
+        if Spring.GetPrevFrameSyncChecksum then
+            cached.syncChecksum = Spring.GetPrevFrameSyncChecksum()
+        end
+    end
+
+    function widget:Initialize()
+        Spring.Echo("[mp-test] sync status widget initialized; hasSyncChecksums=" ..
+            tostring(cached.hasSyncChecksums))
+    end
+
+    function widget:GameFrame(frame)
+        if frame % LOG_INTERVAL_FRAMES ~= 0 or frame == lastLoggedFrame then
+            return
+        end
+        lastLoggedFrame = frame
+        ReadState()
+        -- Лог в infolog.txt/stdout: сравните строки между клиентами.
+        Spring.Echo(string.format("%s syncframe=%d engine_sync=%s lua_hash=%d units=%d",
+            LOG_TAG, frame, tostring(cached.syncChecksum), cached.luaHash, cached.units))
+    end
+
+    function widget:DrawScreen(viewSizeX, viewSizeY)
+        ReadState()
+        local lines = {
+            "Multiplayer Determinism Test",
+            string.format("Frame: %d   Units: %d", cached.frame, math.floor(cached.units)),
+            string.format("Lua hash (synced gadget): %d", math.floor(cached.luaHash)),
+            string.format("Engine sync checksum: %s", tostring(cached.syncChecksum)),
+            string.format("Platform.hasSyncChecksums: %s", tostring(cached.hasSyncChecksums)),
+            "Сравните engine_sync и lua_hash на всех клиентах — они должны совпадать.",
+        }
+        local panelW, panelH = 560, 18 + #lines * 21
+        local x, y = 16, viewSizeY - panelH - 16
+        gl.Color(0.02, 0.06, 0.08, 0.78)
+        gl.Rect(x, y, x + panelW, y + panelH)
+        gl.Color(0.25, 0.8, 0.8, 0.9)
+        gl.Rect(x, y + panelH - 2, x + panelW, y + panelH)
+        for i, line in ipairs(lines) do
+            gl.Color(i == 1 and 0.7 or 0.92, i == 1 and 0.95 or 0.96, i == 1 and 1.0 or 0.96, 0.95)
+            gl.Text(line, x + 12, y + panelH - 18 - (i - 1) * 21, i == 1 and 15 or 13, "so")
+        end
+    end
+
+    function widget:Shutdown()
+        Spring.Echo("[mp-test] sync status widget shutdown")
+    end
+    ```
+
+??? example "`LuaUI/main.lua`"
+
+    ```lua
+    --------------------------------------------------------------------------------
+    -- Точка входа LuaUI шаблона RTS Starter.
+    -- Адаптировано из RecoilExampleMod и basecontent:
+    --   rts/Lua/LuaUI.cpp
+    --   cont/base/springcontent/LuaHandler/handler.lua
+    -- Виджеты находятся в LuaUI/Widgets/*.lua.
+    --------------------------------------------------------------------------------
+
+    LUA_NAME    = Script.GetName()
+    LUA_DIRNAME = Script.GetName() .. "/"
+    LUA_VERSION = Script.GetName() .. " v1.0"
+
+    _G[("%s_DIRNAME"):format(LUA_NAME:upper())] = LUA_DIRNAME
+    _G[("%s_VERSION"):format(LUA_NAME:upper())] = LUA_VERSION
+
+    VFS.DEF_MODE = VFS.RAW_FIRST
+
+    if Spring.SetLogSectionFilterLevel then
+        Spring.SetLogSectionFilterLevel(LUA_NAME, "info")
+    else
+        local origSpringLog = Spring.Log
+        Spring.Log = function(name, level, ...)
+            if type(level) == "string" and level == "info" then
+                Spring.Echo(("[%s]"):format(name), ...)
+            else
+                origSpringLog(name, level, ...)
+            end
+        end
+    end
+
+    VFS.Include("LuaHandler/Utilities/utils.lua", nil, VFS.DEF_MODE)
+    include "LuaHandler/handler.lua"
+
+    Spring.Log(LUA_NAME, "info", LUA_VERSION .. " (" .. _VERSION .. ")")
+    ```
+
+??? example "`gamedata/modrules.lua`"
+
+    ```lua
+    return {
+        construction = {
+            constructionDecay = false,
+        },
+    }
+    ```
+
+??? example "`gamedata/movedefs.lua`"
+
+    ```lua
+    return {
+        {
+            name = "ground_small",
+            footprintx = 2,
+            footprintz = 2,
+            maxslope = 30,
+            maxwaterdepth = 12,
+            speedmodclass = 0,
+            crushstrength = 0,
+        },
+    }
+    ```
+
+??? example "`gamedata/sidedata.lua`"
+
+    ```lua
+    return {
+        {
+            name = "Test",
+            startUnit = "mp_probe",
+        },
+    }
+    ```
+
+??? example "`gamedata/unitdefs.lua`"
+
+    ```lua
+    local unitDefs = {
+        mp_probe = {
+            name = "MP Probe",
+            description = "Мобильный тестовый юнит для проверки синхронизации; двигается по детерминированным приказам.",
+            objectname = "mp_probe.s3o",
+            script = "none.lua",
+            health = 300,
+            metalcost = 50,
+            energycost = 50,
+            buildtime = 60,
+            canmove = true,
+            speed = 90,
+            turnrate = 850,
+            footprintx = 2,
+            footprintz = 2,
+            movementclass = "ground_small",
+            canattack = false,
+            canguard = true,
+            canpatrol = true,
+            sightdistance = 380,
+            collisionvolumescales = "26 18 32",
+            collisionvolumetype = "box",
+            explodeas = "noweapon",
+            selfdestructas = "noweapon",
+        },
+    }
+
+    return unitDefs
+    ```
+
+??? example "`gamedata/weapondefs.lua`"
+
+    ```lua
+    return {
+        noweapon = {
+            weapontype = "Cannon",
+            name = "No Weapon",
+            range = 1,
+            reloadtime = 1.0,
+            damage = { default = 0 },
+            weaponvelocity = 100,
+            size = 1,
+            rgbcolor = [[0.2 0.2 0.2]],
+        },
+    }
+    ```
+
+??? example "`modinfo.lua`"
+
+    ```lua
+    local modinfo = {
+        name        = "MP Determinism Test",
+        shortname   = "MPDT",
+        game        = "MP Determinism Test",
+        shortgame   = "MPDT",
+        description = "Пакет для проверки multiplayer-детерминизма: synced-гаджет, UI-лог sync checksum, start scripts.",
+        version     = "0.1.0",
+        modtype     = 1,
+
+        depend = {
+            "Spring Cursors",
+        },
+    }
+
+    return modinfo
+    ```
+
+??? info "Все файлы проекта и ресурсы"
+
+    - [`LuaRules/Gadgets/determinism_gadget.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/24-multiplayer-match/LuaRules/Gadgets/determinism_gadget.lua)
+    - [`LuaRules/draw.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/24-multiplayer-match/LuaRules/draw.lua)
+    - [`LuaRules/main.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/24-multiplayer-match/LuaRules/main.lua)
+    - [`LuaUI/Widgets/mp_status_widget.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/24-multiplayer-match/LuaUI/Widgets/mp_status_widget.lua)
+    - [`LuaUI/main.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/24-multiplayer-match/LuaUI/main.lua)
+    - [`README.md`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/24-multiplayer-match/README.md)
+    - [`assets.json`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/24-multiplayer-match/assets.json)
+    - [`gamedata/modrules.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/24-multiplayer-match/gamedata/modrules.lua)
+    - [`gamedata/movedefs.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/24-multiplayer-match/gamedata/movedefs.lua)
+    - [`gamedata/sidedata.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/24-multiplayer-match/gamedata/sidedata.lua)
+    - [`gamedata/unitdefs.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/24-multiplayer-match/gamedata/unitdefs.lua)
+    - [`gamedata/weapondefs.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/24-multiplayer-match/gamedata/weapondefs.lua)
+    - [`modinfo.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/24-multiplayer-match/modinfo.lua)
+    - [`objects3d/mp_probe.s3o`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/24-multiplayer-match/objects3d/mp_probe.s3o)
+    - [`pack.sh`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/24-multiplayer-match/pack.sh)
+    - [`start-scripts/client-alice.txt`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/24-multiplayer-match/start-scripts/client-alice.txt)
+    - [`start-scripts/client-bob.txt`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/24-multiplayer-match/start-scripts/client-bob.txt)
+    - [`start-scripts/dedicated-server.txt`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/24-multiplayer-match/start-scripts/dedicated-server.txt)
+    - [`start-scripts/host-player.txt`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/24-multiplayer-match/start-scripts/host-player.txt)
+    - [`start-scripts/single-headless.txt`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/24-multiplayer-match/start-scripts/single-headless.txt)
+    - [`tools/generate_assets.py`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/24-multiplayer-match/tools/generate_assets.py)
+    - [`unittextures/mp_probe.tga`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/24-multiplayer-match/unittextures/mp_probe.tga)
 
 <div class="lesson-nav" markdown>
 

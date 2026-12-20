@@ -2,7 +2,9 @@
 
 Страница описывает, откуда в Recoil Engine берутся `metal` и `energy`: какие теги `UnitDef` задают безусловный доход, upkeep, конверсию, добычу из металл-карты, ветер и приливы, а также какими Lua-функциями это читать и менять. Сначала идут практические поля и примеры, затем — формулы и C++-подробности в закрытых блоках.
 
-**Статус:** `VERIFIED_SOURCE` (Recoil Engine `2026.11.11`, commit `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`). Все формулы ниже взяты из `CUnit::SlowUpdate`, `CExtractorBuilding`, `EnvResourceHandler` и парсера `UnitDef`.
+??? info "Источники и проверка достоверности"
+
+    **Статус:** `VERIFIED_SOURCE` (Recoil Engine `2026.11.11`, commit `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`). Все формулы ниже взяты из `CUnit::SlowUpdate`, `CExtractorBuilding`, `EnvResourceHandler` и парсера `UnitDef`.
 
 ## Теги `UnitDef`
 

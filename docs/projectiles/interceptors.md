@@ -1,6 +1,8 @@
 # Перехват и щиты (со стороны снаряда)
 
-**Статус:** `VERIFIED_SOURCE` (`rts/Sim/Projectiles/WeaponProjectiles/WeaponProjectile.cpp`, `rts/Sim/Misc/InterceptHandler.cpp`, `rts/Sim/Projectiles/ProjectileHandler.cpp`, `rts/Sim/Weapons/PlasmaRepulser.cpp`, `rts/Game/Game.cpp`, `rts/Lua/LuaHandleSynced.cpp`).
+??? info "Источники и проверка достоверности"
+
+    **Статус:** `VERIFIED_SOURCE` (`rts/Sim/Projectiles/WeaponProjectiles/WeaponProjectile.cpp`, `rts/Sim/Misc/InterceptHandler.cpp`, `rts/Sim/Projectiles/ProjectileHandler.cpp`, `rts/Sim/Weapons/PlasmaRepulser.cpp`, `rts/Game/Game.cpp`, `rts/Lua/LuaHandleSynced.cpp`).
 
 Страница рассматривает перехват и щиты с точки зрения летящего снаряда: когда он может быть целью перехвата, как перехватчик его находит, что происходит при столкновении со щитом. Полная логика параметров оружия и щитов — в [weapons/interceptors-and-shields.md](../weapons/interceptors-and-shields.md).
 

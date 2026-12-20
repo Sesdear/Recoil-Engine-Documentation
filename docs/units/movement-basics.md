@@ -1,6 +1,8 @@
 # Основы движения
 
-**Статус:** `VERIFIED_SOURCE` (`UnitDef.cpp`, `MoveDefHandler.cpp`, `MoveTypeFactory.cpp`, `GroundMoveType.cpp`, `MoveMath/*.cpp`). Подробности физики пути и коллизий — в [разделе «Движение»](../movement/index.md), здесь — прикладная картина для `UnitDef` и `MoveDef`.
+??? info "Источники и проверка достоверности"
+
+    **Статус:** `VERIFIED_SOURCE` (`UnitDef.cpp`, `MoveDefHandler.cpp`, `MoveTypeFactory.cpp`, `GroundMoveType.cpp`, `MoveMath/*.cpp`). Подробности физики пути и коллизий — в [разделе «Движение»](../movement/index.md), здесь — прикладная картина для `UnitDef` и `MoveDef`.
 
 Страница объясняет, как задать юниту движение: какие поля `UnitDef` отвечают за скорость и поворот, зачем нужен `MoveDef`, как выбрать наземный, воздушный или водный тип движения и как проверить поведение из Lua.
 

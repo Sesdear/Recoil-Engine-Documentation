@@ -1,6 +1,10 @@
 # MoveDefs — классы движения
 
-**Статус:** `VERIFIED_SOURCE` (`cont/base/springcontent/gamedata/movedefs.lua`, `defs_post.lua`, `rts/Sim/MoveTypes/MoveDefHandler.cpp/.h`, `rts/Lua/LuaUnitDefs.cpp` (`MoveDefTable`)). Справочник 33 ключей и 14 Lua-полей — [`reference.md`](reference.md); машинный индекс — `inventory/movedefs.json`.
+Если юнит появляется, но не едет, проверьте два места: имя `movementClass` в его описании и запись с тем же именем в таблице классов движения. Сначала проверьте движение на ровной суше, потом добавляйте ограничения местности.
+
+??? info "Источники и проверка достоверности"
+
+    **Статус:** `VERIFIED_SOURCE` (`cont/base/springcontent/gamedata/movedefs.lua`, `defs_post.lua`, `rts/Sim/MoveTypes/MoveDefHandler.cpp/.h`, `rts/Lua/LuaUnitDefs.cpp` (`MoveDefTable`)). Справочник 33 ключей и 14 Lua-полей — [`reference.md`](reference.md); машинный индекс — `inventory/movedefs.json`.
 
 `MoveDef` (movement class) описывает, **как** юнит передвигается по карте: тип движения (танк, бот, ховер, корабль), проходимость по склонам и воде, футпринт, раздавливание и параметры pathfinding. В `UnitDef` на `MoveDef` ссылаются через `movementClass = "<имя>"`; без подходящего класса наземный движущийся юнит не загрузится. Страница объясняет формат, минимальный пример, ключевые параметры и как проверить класс в игре.
 

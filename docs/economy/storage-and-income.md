@@ -2,7 +2,9 @@
 
 Страница объясняет, как в Recoil Engine работают общий склад команды, лимиты `metal`/`energy`, переполнение и автоматическая раздача излишков союзникам. Вы увидите практические функции Lua для чтения и изменения склада, разберёте девять возвратов `Spring.GetTeamResources`, а технические детали `CTeam`/`CTeamHandler` спрятаны в закрытом блоке в конце.
 
-**Статус:** `VERIFIED_SOURCE` (Recoil Engine `2026.11.11`, commit `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`). Описаны поля `CTeam`, логика `Team::SlowUpdate`, `ResourceExcess`, Lua API `SetTeamResource`/`AddTeamResource`/`UseTeamResource`/`ShareTeamResource`/`SetTeamShareLevel`.
+??? info "Источники и проверка достоверности"
+
+    **Статус:** `VERIFIED_SOURCE` (Recoil Engine `2026.11.11`, commit `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`). Описаны поля `CTeam`, логика `Team::SlowUpdate`, `ResourceExcess`, Lua API `SetTeamResource`/`AddTeamResource`/`UseTeamResource`/`ShareTeamResource`/`SetTeamShareLevel`.
 
 ## Как устроен склад команды
 

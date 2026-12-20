@@ -1,6 +1,8 @@
 # Включить и выключить маскировку (cloak)
 
-**Статус:** `VERIFIED_SOURCE` для `Spring.SetUnitCloak`, `SetUnitStealth`, `SetUnitSonarStealth`, `GetUnitIsCloaked`, `AllowUnitCloak`/`AllowUnitDecloak`; пример проверен статически (`luac -p`), **в движке не запускался** (`PARTIAL`). Подробный разбор механики — [../units/cloaking-detection.md](../units/cloaking-detection.md).
+??? info "Источники и проверка достоверности"
+
+    **Статус:** `VERIFIED_SOURCE` для `Spring.SetUnitCloak`, `SetUnitStealth`, `SetUnitSonarStealth`, `GetUnitIsCloaked`, `AllowUnitCloak`/`AllowUnitDecloak`; пример проверен статически (`luac -p`), **в движке не запускался** (`PARTIAL`). Подробный разбор механики — [../units/cloaking-detection.md](../units/cloaking-detection.md).
 
 ## Задача
 

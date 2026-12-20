@@ -1,6 +1,8 @@
 # Сделать HUD-панель на RmlUi
 
-**Статус:** `VERIFIED_SOURCE` для `RmlUi` bindings и порядка отрисовки; пример проверен статически (`luac -p`), **в движке не запускался** (`PARTIAL`). Рабочий пример с ресурсами/выделением — [../user-interface/examples/rml-hud/README.md](../user-interface/examples/rml-hud/README.md).
+??? info "Источники и проверка достоверности"
+
+    **Статус:** `VERIFIED_SOURCE` для `RmlUi` bindings и порядка отрисовки; пример проверен статически (`luac -p`), **в движке не запускался** (`PARTIAL`). Рабочий пример с ресурсами/выделением — [../user-interface/examples/rml-hud/README.md](../user-interface/examples/rml-hud/README.md).
 
 ## Задача
 

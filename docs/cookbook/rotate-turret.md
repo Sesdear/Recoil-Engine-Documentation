@@ -1,6 +1,8 @@
 # Повернуть башню / навести оружие
 
-**Статус:** `VERIFIED_SOURCE` для LUS (`Spring.UnitScript.Turn`/`WaitForTurn`, `unit_script.lua`) и `Spring.SetUnitPieceMatrix`; пример проверен статически (`luac -p`), **в движке не запускался** (`PARTIAL`).
+??? info "Источники и проверка достоверности"
+
+    **Статус:** `VERIFIED_SOURCE` для LUS (`Spring.UnitScript.Turn`/`WaitForTurn`, `unit_script.lua`) и `Spring.SetUnitPieceMatrix`; пример проверен статически (`luac -p`), **в движке не запускался** (`PARTIAL`).
 
 ## Задача
 

@@ -1,5 +1,7 @@
 # Pathfinding (`IPathManager`)
 
+Поиск пути отвечает за маршрут до точки, а класс движения — за то, по какой местности вообще можно пройти. Прежде чем менять алгоритм, отдайте одному юниту две команды: по прямой на ровной карте и в обход одного препятствия.
+
 В этом разделе объясняется, как наземные юниты Recoil Engine `2026.11.11` (commit `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`) находят путь вокруг препятствий и рельефа. Вы узнаете, чем отличаются алгоритмы `HAPFS` и `QTPFS`, как настроить `MoveDef` и карту, как проверить маршрут из Lua и какие ограничения производительности учитывать.
 
 ## Что это такое
@@ -18,50 +20,62 @@ Pathfinding используют **только наземные юниты** (`
 
 ## Как это работает
 
-1. **`CGroundMoveType` запрашивает путь** у `pathManager`: `RequestPath(owner, owner->moveDef, owner->pos, goalPos, goalRadius + extraRadius, true)` и запоминает `pathID`/`nextPathId`.
-2. **Менеджер выбирает алгоритм** (`HAPFS` по умолчанию или `QTPFS` по modrule `system.pathFinderSystem`) и выполняет поиск по сетке/quadtree с учётом стоимости клеток из `CMoveMath::GetPosSpeedMod`.
-3. **Пока путь не готов**, менеджер возвращает временную точку впереди юнита с `y = -1`; `GroundMoveType` распознаёт её и продолжает ехать в направлении цели.
-4. **`NextWayPoint`** выдаёт следующую точку; `UpdatePreCollisions` вызывает `pathManager->UpdatePath(owner, pathID)` для учёта прогресса (heat map в HAPFS).
-5. **Перезапрос пути**: `SlowUpdate` считает «idling» (юнит не сдвигается, упёрся). При `numIdlingUpdates > SPRING_MAX_HEADING/turnRate` или отсутствии пути вызывается `ReRequestPath`, а при долгом idling (`numIdlingSlowUpdates >= MAX_IDLING_SLOWUPDATES = 16`) — `Fail`. Modrules: `pfRepathDelayInFrames = 60`, `pfRepathMaxRateInFrames = 150`.
-6. **`TerrainChange`** уведомляет pathfinder об изменении рельефа/блокировки (взрывы, стройка, `RecalcArea`, `SetMapSquareTerrainType`).
+Движок ищет маршрут с учётом класса движения и препятствий. Найденный маршрут может обновиться, если путь перекрыли. Lua-коду не нужно прокладывать путь для каждого юнита вручную.
+
+??? note "Подробности реализации"
+
+    1. **`CGroundMoveType` запрашивает путь** у `pathManager`: `RequestPath(owner, owner->moveDef, owner->pos, goalPos, goalRadius + extraRadius, true)` и запоминает `pathID`/`nextPathId`.
+    2. **Менеджер выбирает алгоритм** (`HAPFS` по умолчанию или `QTPFS` по modrule `system.pathFinderSystem`) и выполняет поиск по сетке/quadtree с учётом стоимости клеток из `CMoveMath::GetPosSpeedMod`.
+    3. **Пока путь не готов**, менеджер возвращает временную точку впереди юнита с `y = -1`; `GroundMoveType` распознаёт её и продолжает ехать в направлении цели.
+    4. **`NextWayPoint`** выдаёт следующую точку; `UpdatePreCollisions` вызывает `pathManager->UpdatePath(owner, pathID)` для учёта прогресса (heat map в HAPFS).
+    5. **Перезапрос пути**: `SlowUpdate` считает «idling» (юнит не сдвигается, упёрся). При `numIdlingUpdates > SPRING_MAX_HEADING/turnRate` или отсутствии пути вызывается `ReRequestPath`, а при долгом idling (`numIdlingSlowUpdates >= MAX_IDLING_SLOWUPDATES = 16`) — `Fail`. Modrules: `pfRepathDelayInFrames = 60`, `pfRepathMaxRateInFrames = 150`.
+    6. **`TerrainChange`** уведомляет pathfinder об изменении рельефа/блокировки (взрывы, стройка, `RecalcArea`, `SetMapSquareTerrainType`).
 
 ### Алгоритмы `HAPFS` и `QTPFS`
 
-`IPathManager::GetInstance(type)` создаёт один глобальный менеджер: `NOPFS_TYPE = -1` (null, редактор), `HAPFS_TYPE = 0`, `QTPFS_TYPE = 1`. По умолчанию в `CModInfo` — `HAPFS_TYPE`; переопределяется modrule `system.pathFinderSystem` (`0` — HAPFS, `1` — QTPFS, clamp `[-1, 1]`).
+Оставьте алгоритм по умолчанию, пока не получили повторяемую проблему. При сравнении меняйте только алгоритм, а карту, юниты и приказы оставьте прежними.
 
-| Свойство | HAPFS | QTPFS |
-|---|---|---|
-| Структура | 3 фиксированных уровня сетки: low (блок 32), med (16), max (1 клетка) | Quadtree-слои по одному на каждый `MoveDef` (`NodeLayer`) |
-| Поиск | A* по сетке (8 направлений/направленные стоимости) + оценка/уточнение | Двунаправленный A*/Dijkstra по quadtree-узлам, partial searches/path repair |
-| `AllowDirectionalPathing()` | `true` | `false` (base) |
-| `AllowShortestPath()` | `false` (base) | `true` |
-| `MoveDef.allowDirectionalPathing` | учитывается | принудительно `false` (`PostSimInit`) |
-| `MoveDef.preferShortestPath` | принудительно `false` | учитывается (`useShortestPath`) |
-| Extra node costs (Lua `SetPathNodeCosts`) | поддерживаются | **не реализовано** (base `IPathManager` возвращает `false`) |
-| Heat map | да (только max-res PF, при `MoveDef.heatMapping=true`) | нет |
-| Flow map | поля есть, фактически отключён | нет |
-| Кэш путей | `PathCache` + файлы `cache/paths/*.zip` | `PathCache` в памяти, dirty/dead paths |
-| Потоки | `ThreadPool::GetNumThreads()` копий pathfinder'ов (`pathFinderGroups`) | фоновые задачи `for_mt_background` в ThreadPool |
+??? note "Подробности реализации"
 
-> Важно (`VERIFIED_SOURCE`): `Spring.SetPathNodeCosts(overlayIndex)` вызывает `pathManager->SetNodeExtraCosts(...)`; под QTPFS этот метод не переопределён и возвращает `false`, а `Spring.GetPathNodeCost` возвращает `0`. Под HAPFS оверлеи работают.
+    `IPathManager::GetInstance(type)` создаёт один глобальный менеджер: `NOPFS_TYPE = -1` (null, редактор), `HAPFS_TYPE = 0`, `QTPFS_TYPE = 1`. По умолчанию в `CModInfo` — `HAPFS_TYPE`; переопределяется modrule `system.pathFinderSystem` (`0` — HAPFS, `1` — QTPFS, clamp `[-1, 1]`).
+
+    | Свойство | HAPFS | QTPFS |
+    |---|---|---|
+    | Структура | 3 фиксированных уровня сетки: low (блок 32), med (16), max (1 клетка) | Quadtree-слои по одному на каждый `MoveDef` (`NodeLayer`) |
+    | Поиск | A* по сетке (8 направлений/направленные стоимости) + оценка/уточнение | Двунаправленный A*/Dijkstra по quadtree-узлам, partial searches/path repair |
+    | `AllowDirectionalPathing()` | `true` | `false` (base) |
+    | `AllowShortestPath()` | `false` (base) | `true` |
+    | `MoveDef.allowDirectionalPathing` | учитывается | принудительно `false` (`PostSimInit`) |
+    | `MoveDef.preferShortestPath` | принудительно `false` | учитывается (`useShortestPath`) |
+    | Extra node costs (Lua `SetPathNodeCosts`) | поддерживаются | **не реализовано** (base `IPathManager` возвращает `false`) |
+    | Heat map | да (только max-res PF, при `MoveDef.heatMapping=true`) | нет |
+    | Flow map | поля есть, фактически отключён | нет |
+    | Кэш путей | `PathCache` + файлы `cache/paths/*.zip` | `PathCache` в памяти, dirty/dead paths |
+    | Потоки | `ThreadPool::GetNumThreads()` копий pathfinder'ов (`pathFinderGroups`) | фоновые задачи `for_mt_background` в ThreadPool |
+
+    > Важно (`VERIFIED_SOURCE`): `Spring.SetPathNodeCosts(overlayIndex)` вызывает `pathManager->SetNodeExtraCosts(...)`; под QTPFS этот метод не переопределён и возвращает `false`, а `Spring.GetPathNodeCost` возвращает `0`. Под HAPFS оверлеи работают.
 
 ### Интерфейс `IPathManager`
 
-| Метод | Назначение |
-|---|---|
-| `RequestPath(caller, moveDef, startPos, goalPos, goalRadius, synced, immediateResult=false)` | Запрос пути; `caller` — юнит/фича-владелец (или `nullptr` для Lua/временного); `goalRadius` — радиус области цели; возвращает `pathID >= 1` или `0` при ошибке |
-| `NextWayPoint(owner, pathID, numRetries, callerPos, radius, synced)` | Следующая точка пути; возвращает `(-1,-1,-1)` если пути нет; временные точки имеют `y=-1` |
-| `GetPathWayPoints(pathID, points, starts)` | Все точки и индексы начала сегментов (для разных уровней разрешения) |
-| `DeletePath(pathID, force=false)` | Освободить путь (вызывается `~CGroundMoveType`, `Path` `__gc`, `DeletePath`) |
-| `UpdatePath(owner, pathID)` | Уведомление о прогрессе (heat map HAPFS) |
-| `TerrainChange(x1,z1,x2,z2,type)` | Уведомление об изменении рельефа/блокировки |
-| `PathUpdated(pathID)`, `ClearPathUpdated(pathID)` | Флаг, что путь был перестроен/изменён |
-| `CurrentWaypointIsUnreachable`, `NextWayPointIsUnreachable` | Признак недостижимой цели/частичного пути |
-| `SetNodeExtraCosts`, `SetNodeExtraCost`, `GetNodeExtraCost(s)`, `SavePathCacheForPathId` | Extra costs и сохранение кэша (HAPFS; QTPFS — base no-op) |
-| `Update()` | Периодическое обновление (heat, обработка очередей поиска, node updates) |
-| `AllowDirectionalPathing()`, `AllowShortestPath()` | Возможности PFS для `MoveDefHandler::PostSimInit` |
+Это внутренний интерфейс C++, не список Lua-вызовов. Ниже показываем, как проверить маршрут из Lua.
 
-`synchronized`-режим важен: синхронизированные запросы (`synced=true`, `caller != nullptr`) идут через фоновый/ленивый механизм и могут менять состояние менеджера; несинхронизированные (`synced=false`) не должны влиять на будущие synced-пути. `NextWayPoint(..., synced=false)` не должен менять состояние (например, heat-mapping).
+??? note "Подробности реализации"
+
+    | Метод | Назначение |
+    |---|---|
+    | `RequestPath(caller, moveDef, startPos, goalPos, goalRadius, synced, immediateResult=false)` | Запрос пути; `caller` — юнит/фича-владелец (или `nullptr` для Lua/временного); `goalRadius` — радиус области цели; возвращает `pathID >= 1` или `0` при ошибке |
+    | `NextWayPoint(owner, pathID, numRetries, callerPos, radius, synced)` | Следующая точка пути; возвращает `(-1,-1,-1)` если пути нет; временные точки имеют `y=-1` |
+    | `GetPathWayPoints(pathID, points, starts)` | Все точки и индексы начала сегментов (для разных уровней разрешения) |
+    | `DeletePath(pathID, force=false)` | Освободить путь (вызывается `~CGroundMoveType`, `Path` `__gc`, `DeletePath`) |
+    | `UpdatePath(owner, pathID)` | Уведомление о прогрессе (heat map HAPFS) |
+    | `TerrainChange(x1,z1,x2,z2,type)` | Уведомление об изменении рельефа/блокировки |
+    | `PathUpdated(pathID)`, `ClearPathUpdated(pathID)` | Флаг, что путь был перестроен/изменён |
+    | `CurrentWaypointIsUnreachable`, `NextWayPointIsUnreachable` | Признак недостижимой цели/частичного пути |
+    | `SetNodeExtraCosts`, `SetNodeExtraCost`, `GetNodeExtraCost(s)`, `SavePathCacheForPathId` | Extra costs и сохранение кэша (HAPFS; QTPFS — base no-op) |
+    | `Update()` | Периодическое обновление (heat, обработка очередей поиска, node updates) |
+    | `AllowDirectionalPathing()`, `AllowShortestPath()` | Возможности PFS для `MoveDefHandler::PostSimInit` |
+
+    `synchronized`-режим важен: синхронизированные запросы (`synced=true`, `caller != nullptr`) идут через фоновый/ленивый механизм и могут менять состояние менеджера; несинхронизированные (`synced=false`) не должны влиять на будущие synced-пути. `NextWayPoint(..., synced=false)` не должен менять состояние (например, heat-mapping).
 
 ## Практическая реализация
 

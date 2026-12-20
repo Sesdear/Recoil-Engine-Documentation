@@ -1,6 +1,8 @@
 # S3O Texture Handler
 
-**Статус:** `VERIFIED_SOURCE` по [S3OTextureHandler.h](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Rendering/Textures/S3OTextureHandler.h), [S3OTextureHandler.cpp](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Rendering/Textures/S3OTextureHandler.cpp), [ModelDrawerHelpers.cpp](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Rendering/Common/ModelDrawerHelpers.cpp).
+??? info "Источники и проверка достоверности"
+
+    **Статус:** `VERIFIED_SOURCE` по [S3OTextureHandler.h](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Rendering/Textures/S3OTextureHandler.h), [S3OTextureHandler.cpp](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Rendering/Textures/S3OTextureHandler.cpp), [ModelDrawerHelpers.cpp](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Rendering/Common/ModelDrawerHelpers.cpp).
 
 Страница описывает, как движок загружает, кэширует и привязывает пару текстур моделей S3O/glTF/Assimp, что происходит при отсутствии файла и как перезагрузить/догрузить текстуры из Lua.
 

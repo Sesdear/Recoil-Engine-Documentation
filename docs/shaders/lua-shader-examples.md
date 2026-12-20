@@ -1,6 +1,8 @@
 # Примеры Lua-шейдеров
 
-**Статус:** примеры составлены по исходникам `2026.11.11` и официальным примерам движка (`gui_buildsquare_gl4.lua`, `gui_xray_shader.lua`, `making-shaders.md`); **в рантайме движка не запускались** (`PARTIAL`/`UNVERIFIED` для визуального результата). Проверяйте `gl.GetShaderLog()` и `Platform.glHaveGL4` в своей среде.
+??? info "Источники и проверка достоверности"
+
+    **Статус:** примеры составлены по исходникам `2026.11.11` и официальным примерам движка (`gui_buildsquare_gl4.lua`, `gui_xray_shader.lua`, `making-shaders.md`); **в рантайме движка не запускались** (`PARTIAL`/`UNVERIFIED` для визуального результата). Проверяйте `gl.GetShaderLog()` и `Platform.glHaveGL4` в своей среде.
 
 На странице — три рабочих шаблона Lua-шейдеров: legacy-совместимый экранный эффект, GL4-шейдер с UBO/SSBO/ModelsVBO и compute-шейдер с SSBO. Поддерживаемый учебный пример с VFS-загрузкой GLSL и переключением по клавише — в проекте [22-custom-shader](../projects/22-custom-shader.md).
 

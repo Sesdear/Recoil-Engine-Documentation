@@ -1,6 +1,10 @@
 # Материалы (Lua ObjectRendering)
 
-**Статус:** `VERIFIED_SOURCE` по `LuaMaterial.*`, `LuaObjectMaterial.h`, `LuaObjectRendering.cpp`, `LuaObjectDrawer.cpp`, `ModelDrawerState.cpp`; примеры не запускались в движке (`DOCUMENTED`).
+Материал определяет, как поверхность выглядит при отрисовке; текстура — только одно из его входных изображений. Сначала проверьте модель с обычным материалом, потом меняйте его настройки.
+
+??? info "Источники и проверка достоверности"
+
+    **Статус:** `VERIFIED_SOURCE` по `LuaMaterial.*`, `LuaObjectMaterial.h`, `LuaObjectRendering.cpp`, `LuaObjectDrawer.cpp`, `ModelDrawerState.cpp`; примеры не запускались в движке (`DOCUMENTED`).
 
 Здесь объясняется, что в Recoil называется «материалом», как через Lua назначить юниту или фиче свой шейдер, текстуры и uniforms и как проверить результат. API `Spring.UnitRendering`/`Spring.FeatureRendering` разобрано с фактическими сигнатурами и известными особенностями версии `2026.11.11`.
 

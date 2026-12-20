@@ -1,6 +1,8 @@
 # Смерть, обломки и самоуничтожение
 
-**Статус:** `VERIFIED_SOURCE` (`Unit.cpp`, `Feature.cpp`, `FeatureHandler.cpp`, `LuaSyncedCtrl.cpp`). Раздел о фичах-обломках см. также [features/wrecks.md](../features/wrecks.md).
+??? info "Источники и проверка достоверности"
+
+    **Статус:** `VERIFIED_SOURCE` (`Unit.cpp`, `Feature.cpp`, `FeatureHandler.cpp`, `LuaSyncedCtrl.cpp`). Раздел о фичах-обломках см. также [features/wrecks.md](../features/wrecks.md).
 
 Страница о том, что происходит, когда юнит погибает: какие бывают причины смерти, как работает взрыв и скрипт `Killed`, откуда берутся обломки и как запустить или отменить самоуничтожение из Lua.
 

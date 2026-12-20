@@ -2,7 +2,9 @@
 
 Страница объясняет нативные строительные действия Recoil Engine `2026.11.11`, кроме стройки и захвата: ремонт (`CMD_REPAIR`), реклейм (`CMD_RECLAIM`), ресёррект (`CMD_RESURRECT`) и assist/guard. Вы узнаете, какие флаги `UnitDef` их включают, как работают `CUnit::AddBuildPower`/`CFeature::AddBuildPower`, что можно и чего нельзя сделать из Lua, и найдёте примеры управления через команды. C++-подробности и источники вынесены в закрытые блоки.
 
-**Статус:** `VERIFIED_SOURCE` (Recoil Engine `2026.11.11`, commit `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`). Разобраны команды `CMD_REPAIR`/`CMD_RECLAIM`/`CMD_RESURRECT`/`CMD_GUARD`, `CUnit::AddBuildPower`, `CFeature::AddBuildPower`, `CBuilder::Update*`, `CBuilderCAI::Execute*`, `modrules.lua` и Lua API.
+??? info "Источники и проверка достоверности"
+
+    **Статус:** `VERIFIED_SOURCE` (Recoil Engine `2026.11.11`, commit `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`). Разобраны команды `CMD_REPAIR`/`CMD_RECLAIM`/`CMD_RESURRECT`/`CMD_GUARD`, `CUnit::AddBuildPower`, `CFeature::AddBuildPower`, `CBuilder::Update*`, `CBuilderCAI::Execute*`, `modrules.lua` и Lua API.
 
 ## Команды и флаги `UnitDef`
 

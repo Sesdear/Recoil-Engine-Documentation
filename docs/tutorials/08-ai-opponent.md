@@ -9,7 +9,9 @@ hide:
 
 Продолжайте работать с `minimal-game.sdd` после [уроков 02](02-first-unit.md), [03](03-first-weapon.md) и [04](04-first-gadget.md).
 
-**Статус:** API сверены с `LuaSyncedCtrl.cpp`, `LuaSyncedRead.cpp`; **в движке не запускалось** (`PARTIAL`).
+??? info "Источники и проверка достоверности"
+
+    **Статус:** API сверены с `LuaSyncedCtrl.cpp`, `LuaSyncedRead.cpp`; **в движке не запускалось** (`PARTIAL`).
 
 ## Что это такое
 

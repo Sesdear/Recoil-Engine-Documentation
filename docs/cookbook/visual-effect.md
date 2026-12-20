@@ -1,6 +1,8 @@
 # Визуальные эффекты: CEG, звук, маркер, декаль
 
-**Статус:** `VERIFIED_SOURCE` для `Spring.SpawnCEG`, `Spring.PlaySoundFile`, `Spring.MarkerAddPoint`, `Spring.CreateGroundDecal`; примеры проверены статически (`luac -p`), **в движке не запускались** (`PARTIAL`).
+??? info "Источники и проверка достоверности"
+
+    **Статус:** `VERIFIED_SOURCE` для `Spring.SpawnCEG`, `Spring.PlaySoundFile`, `Spring.MarkerAddPoint`, `Spring.CreateGroundDecal`; примеры проверены статически (`luac -p`), **в движке не запускались** (`PARTIAL`).
 
 ## Задача
 

@@ -1,6 +1,10 @@
 # Оружие: как добавить пушку юниту
 
-**Статус:** `VERIFIED_SOURCE` (`WeaponDef.h/.cpp`, `WeaponDefHandler.cpp`, `WeaponLoader.cpp`, `Weapon.h/.cpp`). Сгенерированный перечень 182 тегов — в [`../definitions/weapondefs/reference.md`](../definitions/weapondefs/reference.md) и `inventory/weapondefs.json` (данные `--list-def-tags` рантайма `2026.11.11` помечены `VERIFIED_RUNTIME`). Примеры на странице согласованы с проектами [`05-first-weapon-unit`](../projects/05-first-weapon-unit.md), [`06-tank-rotating-turret`](../projects/06-tank-rotating-turret.md) и шаблоном `rts-starter`.
+Здесь важнее всего различить два файла: определение игрового оружия описывает его свойства, а определение юнита указывает, что именно он использует. Отсутствие связи между файлами не исправляется изменением чисел в определении.
+
+??? info "Источники и проверка достоверности"
+
+    **Статус:** `VERIFIED_SOURCE` (`WeaponDef.h/.cpp`, `WeaponDefHandler.cpp`, `WeaponLoader.cpp`, `Weapon.h/.cpp`). Сгенерированный перечень 182 тегов — в [`../definitions/weapondefs/reference.md`](../definitions/weapondefs/reference.md) и `inventory/weapondefs.json` (данные `--list-def-tags` рантайма `2026.11.11` помечены `VERIFIED_RUNTIME`). Примеры на странице согласованы с проектами [`05-first-weapon-unit`](../projects/05-first-weapon-unit.md), [`06-tank-rotating-turret`](../projects/06-tank-rotating-turret.md) и шаблоном `rts-starter`.
 
 На этой странице вы шаг за шагом опишете оружие в `WeaponDef`, подключите его к юниту в `UnitDef` и проверите выстрел в игре. Попутно разберём, какие слои участвуют в выстреле и какие параметры за что отвечают.
 

@@ -2,7 +2,9 @@
 
 Страница объясняет, как в Recoil Engine `2026.11.11` устроены команды (`CTeam`), альянсы (`AllyTeam`) и дипломатия, чем отличается Lua `Spring.SetAlly` от сетевого `/ally`, как работать со стартовыми боксами, Gaia и обменом ресурсами/юнитами. Практические таблицы API и примеры идут первыми, C++-структуры и источники — в закрытых блоках.
 
-**Статус:** `VERIFIED_SOURCE` (Recoil Engine `2026.11.11`, commit `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`). Описаны структуры `CTeam`/`TeamBase`/`AllyTeam`/`CTeamHandler`, Lua API команд и альянсов, динамические альянсы (`Spring.SetAlly` vs сетевой `NETMSG_ALLIANCE`), `FixedAllies`, стартовые боксы и Gaia.
+??? info "Источники и проверка достоверности"
+
+    **Статус:** `VERIFIED_SOURCE` (Recoil Engine `2026.11.11`, commit `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`). Описаны структуры `CTeam`/`TeamBase`/`AllyTeam`/`CTeamHandler`, Lua API команд и альянсов, динамические альянсы (`Spring.SetAlly` vs сетевой `NETMSG_ALLIANCE`), `FixedAllies`, стартовые боксы и Gaia.
 
 ## Модель: team и allyteam
 

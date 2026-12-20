@@ -1,6 +1,8 @@
 # Публичный OpenGL API (`gl`)
 
-**Статус:** `VERIFIED_SOURCE` по `LuaOpenGL.cpp`, `LuaShaders.cpp`, `LuaVBO.cpp`, `LuaVAO.cpp`, `LuaFBOs.cpp`, `LuaRBOs.cpp`, `LuaFonts.cpp`, `LuaTextures.cpp`; полный сгенерированный справочник — [docs/lua-api/namespaces/gl-01.md](../lua-api/namespaces/gl-01.md), [gl-02.md](../lua-api/namespaces/gl-02.md), [gl-03.md](../lua-api/namespaces/gl-03.md), [vao.md](../lua-api/namespaces/vao.md), [vbo.md](../lua-api/namespaces/vbo.md), [luafont.md](../lua-api/namespaces/luafont.md); константы — [docs/lua-api/constants/gl-01.md](../lua-api/constants/gl-01.md)…`gl-03.md`.
+??? info "Источники и проверка достоверности"
+
+    **Статус:** `VERIFIED_SOURCE` по `LuaOpenGL.cpp`, `LuaShaders.cpp`, `LuaVBO.cpp`, `LuaVAO.cpp`, `LuaFBOs.cpp`, `LuaRBOs.cpp`, `LuaFonts.cpp`, `LuaTextures.cpp`; полный сгенерированный справочник — [docs/lua-api/namespaces/gl-01.md](../lua-api/namespaces/gl-01.md), [gl-02.md](../lua-api/namespaces/gl-02.md), [gl-03.md](../lua-api/namespaces/gl-03.md), [vao.md](../lua-api/namespaces/vao.md), [vbo.md](../lua-api/namespaces/vbo.md), [luafont.md](../lua-api/namespaces/luafont.md); константы — [docs/lua-api/constants/gl-01.md](../lua-api/constants/gl-01.md)…`gl-03.md`.
 
 Страница даёт обзор Lua-интерфейса `gl.*`: правила использования, группы функций, минимальный рабочий пример и типичные ошибки. Точные сигнатуры и параметры — в сгенерированном справочнике.
 

@@ -1,6 +1,10 @@
 # WeaponDefs — определения оружия
 
-**Статус:** `VERIFIED_SOURCE` для парсинга/тегов (`rts/Sim/Weapons/WeaponDef.cpp`, `WeaponDefHandler.cpp`, `WeaponLoader.cpp`, `gamedata/weapondefs.lua`, `weapondefs_post.lua`, `LuaWeaponDefs.cpp`) и `VERIFIED_RUNTIME` для метаданных тегов официального бинарника (`spring --list-def-tags`, `2026.11.11`). Полные таблицы: [`reference.md`](reference.md) (`182` тега), [Lua-прокси](reference-lua-01.md) (`130` полей, `13` getter'ов, `4` устаревших ключа); машинный индекс — `inventory/weapondefs.json`.
+Здесь собраны параметры игрового оружия. Чтобы разобраться в определении, отдельно проверьте его имя, ссылку на него в описании юнита и поведение в тестовом матче. Поля одной части системы не заменяют настройки другой.
+
+??? info "Источники и проверка достоверности"
+
+    **Статус:** `VERIFIED_SOURCE` для парсинга/тегов (`rts/Sim/Weapons/WeaponDef.cpp`, `WeaponDefHandler.cpp`, `WeaponLoader.cpp`, `gamedata/weapondefs.lua`, `weapondefs_post.lua`, `LuaWeaponDefs.cpp`) и `VERIFIED_RUNTIME` для метаданных тегов официального бинарника (`spring --list-def-tags`, `2026.11.11`). Полные таблицы: [`reference.md`](reference.md) (`182` тега), [Lua-прокси](reference-lua-01.md) (`130` полей, `13` getter'ов, `4` устаревших ключа); машинный индекс — `inventory/weapondefs.json`.
 
 `WeaponDefs` — таблица описаний оружия: пушки, лазеры, ракеты, торпеды, щиты и перехватчики. Каждый `WeaponDef` загружается из `weapons/*.lua` или `weapons/*.tdf` и привязывается к юниту через `UnitDef.weapons` (или встроенный `UnitDef.weaponDefs`). Страница объясняет формат, минимальный пример, основные соответствия тегов и подводные камни; полный список 182 тегов — в [`reference.md`](reference.md).
 

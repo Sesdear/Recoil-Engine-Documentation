@@ -1,6 +1,8 @@
 # Самолёты (Strafe Air)
 
-**Статус:** `VERIFIED_SOURCE` (`UnitDef.h`, `MoveTypeFactory.cpp`, `StrafeAirMoveType.cpp`, `AirCAI.cpp`, `BombDropper.cpp`). Про «винтокрылые»/гоншипы см. [unit-types-gunships-helicopters.md](unit-types-gunships-helicopters.md).
+??? info "Источники и проверка достоверности"
+
+    **Статус:** `VERIFIED_SOURCE` (`UnitDef.h`, `MoveTypeFactory.cpp`, `StrafeAirMoveType.cpp`, `AirCAI.cpp`, `BombDropper.cpp`). Про «винтокрылые»/гоншипы см. [unit-types-gunships-helicopters.md](unit-types-gunships-helicopters.md).
 
 Самолёт — летающий юнит, который не может висеть на месте: он постоянно движется вперёд, разворачивается через крен/тангаж и атакует заходами. Страница описывает, как задать такой юнит в `UnitDef`/`WeaponDef`, чем отличаются истребители и бомбардировщики и как проверить полёт из Lua.
 

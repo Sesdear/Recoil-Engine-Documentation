@@ -1,6 +1,10 @@
 # Шейдеры Recoil Engine: архитектура и способы создания
 
-**Статус:** `VERIFIED_SOURCE` по `Rendering/Shaders/*`, `Lua/LuaShaders.cpp`, `Rendering/Common/ModelDrawerState.cpp`, `cont/base/springcontent/shaders/**`, `doc/site/content/docs/guides/rendering/making-shaders.md`, changelog 2026-09; в рантайме движка примеры не запускались (`PARTIAL`).
+Шейдер меняет отрисовку, например цвет поверхности. Для первого теста используйте явно заметный цвет: если он не изменился, сначала читайте ошибку компиляции и проверьте, применяется ли этот шейдер.
+
+??? info "Источники и проверка достоверности"
+
+    **Статус:** `VERIFIED_SOURCE` по `Rendering/Shaders/*`, `Lua/LuaShaders.cpp`, `Rendering/Common/ModelDrawerState.cpp`, `cont/base/springcontent/shaders/**`, `doc/site/content/docs/guides/rendering/making-shaders.md`, changelog 2026-09; в рантайме движка примеры не запускались (`PARTIAL`).
 
 Здесь объясняется, что такое шейдер в Recoil, как подключить собственный GLSL-шейдер к Lua VBO/VAO и UBO движка, как проверить его работу и какие ограничения есть у загрузчика. Технические детали движковых шейдеров вынесены в раскрывающийся блок в конце.
 

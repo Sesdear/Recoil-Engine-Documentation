@@ -1,6 +1,10 @@
 # FeatureDefs — определения фич
 
-**Статус:** `VERIFIED_SOURCE` (`cont/base/springcontent/gamedata/featuredefs.lua`, `featuredefs_post.lua`, `rts/Sim/Features/FeatureDefHandler.cpp`, `FeatureDef.cpp/.h`, `rts/Lua/LuaFeatureDefs.cpp`). Полный справочник Lua-полей — [`reference.md`](reference.md) (`43` поля, `23` изменяемых, `10` getter'ов, `10` устаревших ключей); машинный индекс — `inventory/featuredefs.json`.
+Feature — это объект карты, который не управляется как обычный юнит: например дерево или декорация. Начните со [страницы объектов карты](../../features/index.md), если ещё не добавляли ни одного такого объекта.
+
+??? info "Источники и проверка достоверности"
+
+    **Статус:** `VERIFIED_SOURCE` (`cont/base/springcontent/gamedata/featuredefs.lua`, `featuredefs_post.lua`, `rts/Sim/Features/FeatureDefHandler.cpp`, `FeatureDef.cpp/.h`, `rts/Lua/LuaFeatureDefs.cpp`). Полный справочник Lua-полей — [`reference.md`](reference.md) (`43` поля, `23` изменяемых, `10` getter'ов, `10` устаревших ключей); машинный индекс — `inventory/featuredefs.json`.
 
 `FeatureDefs` — таблица определений **фич** (features): камней, деревьев, геотермальных источников, декораций и обломков юнитов. Каждая фича описывается в `features/*.lua` или `features/*.tdf`; на неё могут ссылаться карта, `UnitDef.corpse` и гаджеты. Страница объясняет формат, минимальный пример, основные поля и подводные камни (включая особенность `noSelect`).
 

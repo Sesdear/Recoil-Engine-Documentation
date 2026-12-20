@@ -1,6 +1,8 @@
 # Характеристики, броня и категории
 
-**Статус:** `VERIFIED_SOURCE`. Полный список полей — [`UnitDef` reference](../definitions/unitdefs/reference.md); машинно-читаемый индекс — `inventory/unitdefs.json`.
+??? info "Источники и проверка достоверности"
+
+    **Статус:** `VERIFIED_SOURCE`. Полный список полей — [`UnitDef` reference](../definitions/unitdefs/reference.md); машинно-читаемый индекс — `inventory/unitdefs.json`.
 
 Страница о том, как у юнита задаются здоровье, урон по классам брони, паралич и категории целей. Здесь вы найдёте практическую настройку `UnitDef`, `armor.txt` и `WeaponDef`, а технические подробности расчёта урона спрятаны в раскрывающемся блоке.
 

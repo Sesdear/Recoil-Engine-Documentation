@@ -123,6 +123,42 @@ def convert_links(text: str, doc_rel: str, project_rel: str, project_id: str) ->
     return "".join(out)
 
 
+def example_source_blocks(project: Path, files: list[Path]) -> list[str]:
+    """Show the actual game sources, without duplicating assets or build tools."""
+    paths = [p for p in files if p.is_relative_to(project)]
+    roots = {"gamedata", "units", "scripts", "weapons", "features", "LuaRules", "LuaUI", "effects"}
+    files = [
+        p for p in paths
+        if not p.is_symlink() and p.suffix.lower() in {".lua", ".rml", ".rcss"}
+        and (p.parent == project or p.relative_to(project).parts[0] in roots)
+    ]
+    if not files:
+        return []
+    out = [
+        "## Файлы примера на этой странице",
+        "",
+        "Все пути отсчитываются от папки с `modinfo.lua`. Для новой копии проекта сохраните пути как показано: "
+        "одноимённые файлы в разных каталогах выполняют разные задачи. "
+        "Для запуска нужны также модели, текстуры и прочие ресурсы из каталога проекта; их список и инструкции приведены на этой странице.",
+        "",
+    ]
+    for p in files:
+        source = read(p).rstrip("\n")
+        runs = re.findall(r"`+", source)
+        fence = "`" * max(3, 1 + max(map(len, runs), default=0))
+        language = {".lua": "lua", ".rml": "html", ".rcss": "css"}[p.suffix.lower()]
+        out.extend([
+            f'??? example "`{p.relative_to(project).as_posix()}`"',
+            "",
+            f"    {fence}{language}",
+            *["    " + re.sub(r"^[ \t]+", lambda m: m[0].expandtabs(4), line).rstrip()
+              if line.strip() else "" for line in source.splitlines()],
+            f"    {fence}",
+            "",
+        ])
+    return out
+
+
 def main() -> int:
     projects_dir = EXAMPLES / "projects"
     if not projects_dir.exists():
@@ -166,9 +202,14 @@ def main() -> int:
         page = [HEADER, f"# {title}", ""]
         page.append(f"**Каталог проекта:** [`examples/projects/{d.name}/`]({REPO}/tree/{EDIT_BRANCH}/examples/projects/{d.name}/) · **Статус:** {st_label}")
         page.append("")
-        page.append("**Файлы проекта:** " + ", ".join(f"[`{Path(f).name}`]({REPO}/blob/{EDIT_BRANCH}/{f})" for f in files_rel[:40]))
-        page.append("")
         page.append(body if body else "_README не найден._")
+        page.append("")
+        page.extend(example_source_blocks(d, files))
+        page.append('??? info "Все файлы проекта и ресурсы"')
+        page.append("")
+        for rel in files_rel:
+            project_path = (ROOT / rel).relative_to(d).as_posix()
+            page.append(f"    - [`{project_path}`]({REPO}/blob/{EDIT_BRANCH}/{quote(rel)})")
         page.append("")
         (DOCS / page_rel).write_text("\n".join(page), encoding="utf-8")
         entries.append({"path": page_rel, "title": title, "project": d.name})

@@ -1,6 +1,8 @@
 # Примеры оружия
 
-**Статус:** `VERIFIED_SOURCE` в части имён полей и API (сверено с `WeaponDef.cpp`, `WeaponLoader.cpp`, `inventory/weapondefs.json`). **Примеры не запускались в движке.** Полный список тегов — [`../definitions/weapondefs/reference.md`](../definitions/weapondefs/reference.md).
+??? info "Источники и проверка достоверности"
+
+    **Статус:** `VERIFIED_SOURCE` в части имён полей и API (сверено с `WeaponDef.cpp`, `WeaponLoader.cpp`, `inventory/weapondefs.json`). **Примеры не запускались в движке.** Полный список тегов — [`../definitions/weapondefs/reference.md`](../definitions/weapondefs/reference.md).
 
 Здесь собраны готовые заготовки `WeaponDef` для типовых ролей: баллистической пушки, лазера, ракеты, торпеды, перехватчика и щита. Все они иллюстративны: имена и значения можно использовать как основу, но проверяйте их в своей игре.
 

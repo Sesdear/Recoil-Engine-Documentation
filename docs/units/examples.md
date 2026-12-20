@@ -1,6 +1,8 @@
 # Примеры для юнитов
 
-**Статус:** `VERIFIED_SOURCE` в части имён полей и API (сверено с `UnitDef.cpp`, `LuaSyncedCtrl.cpp`, `LuaSyncedRead.cpp`). **Примеры не запускались в движке.** Полный перечень полей — [`../definitions/unitdefs/reference.md`](../definitions/unitdefs/reference.md) и `inventory/unitdefs.json`.
+??? info "Источники и проверка достоверности"
+
+    **Статус:** `VERIFIED_SOURCE` в части имён полей и API (сверено с `UnitDef.cpp`, `LuaSyncedCtrl.cpp`, `LuaSyncedRead.cpp`). **Примеры не запускались в движке.** Полный перечень полей — [`../definitions/unitdefs/reference.md`](../definitions/unitdefs/reference.md) и `inventory/unitdefs.json`.
 
 Страница содержит готовые шаблоны `UnitDef`/`WeaponDef` и синхронизированных гаджетов для типовых задач: описание юнита, создание, чтение состояния, обработка урона. Для первого пошагового юнита см. [урок 02](../tutorials/02-first-unit.md) и [проект 03-first-unit](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/03-first-unit/README.md); для полного каркаса — [`examples/templates/rts-starter`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/templates/rts-starter/README.md) и [`minimal-game`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/templates/minimal-game/README.md).
 

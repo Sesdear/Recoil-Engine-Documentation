@@ -1,6 +1,8 @@
 # Читать данные карты
 
-**Статус:** `VERIFIED_SOURCE` для `Game.*`, `Spring.GetGroundHeight`, `GetGroundNormal`, `GetGroundInfo`, `GetMetalMapSize`, `GetMetalAmount`, `GetTerrainTypeData`; пример проверен статически (`luac -p`), **в движке не запускался** (`PARTIAL`).
+??? info "Источники и проверка достоверности"
+
+    **Статус:** `VERIFIED_SOURCE` для `Game.*`, `Spring.GetGroundHeight`, `GetGroundNormal`, `GetGroundInfo`, `GetMetalMapSize`, `GetMetalAmount`, `GetTerrainTypeData`; пример проверен статически (`luac -p`), **в движке не запускался** (`PARTIAL`).
 
 ## Задача
 

@@ -9,7 +9,9 @@ hide:
 
 Продолжайте работать с `minimal-game.sdd` после [урока 02](02-first-unit.md) и [урока 05](05-first-widget.md).
 
-**Статус:** API сверены с `LuaUnsyncedRead.cpp`, `LuaUnsyncedCtrl.cpp`, `LuaHandle.cpp`; **в движке не запускалось** (`PARTIAL`).
+??? info "Источники и проверка достоверности"
+
+    **Статус:** API сверены с `LuaUnsyncedRead.cpp`, `LuaUnsyncedCtrl.cpp`, `LuaHandle.cpp`; **в движке не запускалось** (`PARTIAL`).
 
 ## Что это такое
 

@@ -1,6 +1,8 @@
 # Реагировать на создание и уничтожение юнита
 
-**Статус:** `VERIFIED_SOURCE` для call-in'ов `UnitCreated`, `UnitFinished`, `UnitDestroyed`, `AllowUnitCreation`; пример проверен статически (`luac -p`), **в движке не запускался** (`PARTIAL`).
+??? info "Источники и проверка достоверности"
+
+    **Статус:** `VERIFIED_SOURCE` для call-in'ов `UnitCreated`, `UnitFinished`, `UnitDestroyed`, `AllowUnitCreation`; пример проверен статически (`luac -p`), **в движке не запускался** (`PARTIAL`).
 
 ## Задача
 

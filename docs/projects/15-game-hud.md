@@ -5,8 +5,6 @@
 
 **Каталог проекта:** [`examples/projects/15-game-hud/`](https://github.com/Sesdear/Recoil-Engine-Documentation/tree/main/examples/projects/15-game-hud/) · **Статус:** headless runtime smoke пройден (2026.11.11); рендер и полный матч не проверялись
 
-**Файлы проекта:** [`hud_demo_gameplay.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/15-game-hud/LuaRules/Gadgets/hud_demo_gameplay.lua), [`draw.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/15-game-hud/LuaRules/draw.lua), [`main.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/15-game-hud/LuaRules/main.lua), [`hud_fallback.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/15-game-hud/LuaUI/Widgets/hud_fallback.lua), [`rml_hud.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/15-game-hud/LuaUI/Widgets/rml_hud.lua), [`rml_hud.rcss`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/15-game-hud/LuaUI/Widgets/rml_hud.rcss), [`rml_hud.rml`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/15-game-hud/LuaUI/Widgets/rml_hud.rml), [`main.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/15-game-hud/LuaUI/main.lua), [`rml_setup.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/15-game-hud/LuaUI/rml_setup.lua), [`README.md`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/15-game-hud/README.md), [`assets.json`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/15-game-hud/assets.json), [`modrules.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/15-game-hud/gamedata/modrules.lua), [`movedefs.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/15-game-hud/gamedata/movedefs.lua), [`sidedata.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/15-game-hud/gamedata/sidedata.lua), [`unitdefs.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/15-game-hud/gamedata/unitdefs.lua), [`weapondefs.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/15-game-hud/gamedata/weapondefs.lua), [`modinfo.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/15-game-hud/modinfo.lua), [`hud_commander.s3o`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/15-game-hud/objects3d/hud_commander.s3o), [`hud_generator.s3o`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/15-game-hud/objects3d/hud_generator.s3o), [`hud_tank.s3o`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/15-game-hud/objects3d/hud_tank.s3o), [`pack.sh`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/15-game-hud/pack.sh), [`generate_assets.py`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/15-game-hud/tools/generate_assets.py), [`hud_unit.tga`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/15-game-hud/unittextures/hud_unit.tga)
-
 Проект для Recoil Engine `2026.11.11`
 (`bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`): HUD на RmlUi (`.rml` + `.rcss`
 + LuaUI) с панелью ресурсов, выбранных юнитов, команд/подсказок и минимальный
@@ -255,6 +253,803 @@ python3 -m json.tool assets.json >/dev/null
 См. также [руководство RmlUi](../user-interface/rmlui.md) и
 шаблоны [minimal-game](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/templates/minimal-game/README.md),
 [rts-starter](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/templates/rts-starter/README.md).
+
+## Файлы примера на этой странице
+
+Все пути отсчитываются от папки с `modinfo.lua`. Для новой копии проекта сохраните пути как показано: одноимённые файлы в разных каталогах выполняют разные задачи. Для запуска нужны также модели, текстуры и прочие ресурсы из каталога проекта; их список и инструкции приведены на этой странице.
+
+??? example "`LuaRules/Gadgets/hud_demo_gameplay.lua`"
+
+    ```lua
+    -- Простой synced-гаджет демо-игры для проекта 15: спавнит командира и
+    -- выдаёт стартовые ресурсы, чтобы HUD было что показывать.
+
+    function gadget:GetInfo()
+        return {
+            name = "Rml HUD Demo Gameplay",
+            desc = "Стартовый командир и ресурсы для демонстрации HUD.",
+            author = "Recoil Engine Documentation",
+            date = "2026-12-19",
+            license = "GPL-3.0-or-later",
+            layer = 0,
+            enabled = true,
+        }
+    end
+
+    if not gadgetHandler:IsSyncedCode() then
+        return false
+    end
+
+    local LOG_TAG = "[rml-hud]"
+
+    local function Snap(x, z)
+        return 16 * math.floor((x + 8) / 16), 16 * math.floor((z + 8) / 16)
+    end
+
+    function gadget:GameStart()
+        if #Spring.GetAllUnits() > 0 then
+            return
+        end
+
+        local gaiaTeam = Spring.GetGaiaTeamID()
+        for _, teamID in ipairs(Spring.GetTeamList()) do
+            if teamID ~= gaiaTeam then
+                local x, _, z = Spring.GetTeamStartPosition(teamID)
+                if x and z then
+                    x, z = Snap(x, z)
+                    local y = Spring.GetGroundHeight(x, z)
+                    Spring.CreateUnit("hud_commander", x, y, z, "east", teamID)
+                end
+                Spring.SetTeamResource(teamID, "ms", 1000)
+                Spring.SetTeamResource(teamID, "m", 0)
+                Spring.AddTeamResource(teamID, "m", 1000)
+                Spring.SetTeamResource(teamID, "es", 1000)
+                Spring.SetTeamResource(teamID, "e", 0)
+                Spring.AddTeamResource(teamID, "e", 1000)
+            end
+        end
+        Spring.Echo(LOG_TAG, "gameplay gadget started, units:", #Spring.GetAllUnits())
+    end
+    ```
+
+??? example "`LuaRules/draw.lua`"
+
+    ```lua
+    -- Unsynced-точка входа LuaRules (rts/Lua/LuaRules.cpp: LuaRules/draw.lua).
+    -- Обязательна для инициализации split-обработчика LuaRules.
+    VFS.Include("luagadgets/gadgets.lua", nil, VFS.BASE)
+    ```
+
+??? example "`LuaRules/main.lua`"
+
+    ```lua
+    -- Synced-точка входа LuaRules (rts/Lua/LuaRules.cpp: LuaRules/main.lua).
+    -- Обработчик гаджетов берём из basecontent (VFS.BASE -> springcontent.sdz).
+    VFS.Include("luagadgets/gadgets.lua", nil, VFS.BASE)
+    ```
+
+??? example "`LuaUI/Widgets/hud_fallback.lua`"
+
+    ```lua
+    -- Минимальный OpenGL-виджет (запасной HUD без RmlUi).
+    -- Если RmlUi доступен, виджет отключается в Initialize; иначе рисует
+    -- компактную строку ресурсов через gl.Color/gl.Text.
+
+    function widget:GetInfo()
+        return {
+            name = "Minimal HUD Fallback",
+            desc = "Минимальный OpenGL HUD, если RmlUi недоступен.",
+            author = "Recoil Engine Documentation",
+            date = "2026-12-19",
+            license = "GPL-3.0-or-later",
+            layer = 1,
+            enabled = true,
+        }
+    end
+
+    function widget:Initialize()
+        if RmlUi then
+            widgetHandler:RemoveWidget()
+            return
+        end
+        Spring.Echo("[rml-hud] fallback OpenGL HUD active")
+    end
+
+    function widget:DrawScreen(viewSizeX, viewSizeY)
+        local teamID = Spring.GetMyTeamID()
+        if not teamID then
+            return
+        end
+        local metal, mStore = Spring.GetTeamResources(teamID, "metal")
+        local energy, eStore = Spring.GetTeamResources(teamID, "energy")
+        local text = string.format("Metal %.0f/%.0f   Energy %.0f/%.0f   t=%ds",
+            metal or 0, mStore or 0, energy or 0, eStore or 0,
+            math.floor(Spring.GetGameSeconds() or 0))
+        gl.Color(0.04, 0.07, 0.1, 0.7)
+        gl.Rect(12, viewSizeY - 44, 12 + 500, viewSizeY - 12)
+        gl.Color(0.85, 0.95, 1.0, 0.95)
+        gl.Text(text, 22, viewSizeY - 34, 15, "so")
+    end
+    ```
+
+??? example "`LuaUI/Widgets/rml_hud.lua`"
+
+    ```lua
+    -- RmlUi HUD-виджет проекта 15.
+    -- Использует документ luaui/widgets/rml_hud.rml и стили rml_hud.rcss,
+    -- обновляет DataModel через RmlUi.Context:OpenDataModel.
+    -- ВАЖНО: результат OpenDataModel обязательно сохраняется в переменной
+    -- (см. getting-started-with-rmlui.md), иначе движок может упасть при
+    -- обращении RML к модели.
+
+    function widget:GetInfo()
+        return {
+            name = "Rml HUD",
+            desc = "Панель ресурсов, выбранных юнитов и команд на RmlUi.",
+            author = "Recoil Engine Documentation",
+            date = "2026-12-19",
+            license = "GPL-3.0-or-later",
+            layer = 0,
+            enabled = true,
+        }
+    end
+
+    local MODEL_NAME = "hud_model"
+    local UPDATE_INTERVAL = 0.1
+    local model = {
+        metal = "0 / 0",
+        metal_flow = "+0.0/s",
+        energy = "0 / 0",
+        energy_flow = "+0.0/s",
+        game_time = "0:00",
+        selected_count = 0,
+        selected_name = "—",
+        selected_health = "—",
+        selected_status = "—",
+        command_text = "Выберите юнита или постройте генератор.",
+        help_visible = true,
+        help_text = "ЛКМ — выбор; ПКМ — приказ; B — открыть меню строительства. HUD управляется RML/RCSS.",
+    }
+
+    local document
+    local dataHandle
+    local helpVisible = true
+    local accumulator = 0
+
+    local function FormatTime(seconds)
+        seconds = math.floor(seconds or 0)
+        local m = math.floor(seconds / 60)
+        local s = seconds % 60
+        return string.format("%d:%02d", m, s)
+    end
+
+    local function GetUnitDisplayName(defID)
+        local ud = UnitDefs[defID]
+        if not ud then
+            return "Юнит #" .. tostring(defID)
+        end
+        return ud.humanName or ud.name or ("Юнит #" .. tostring(defID))
+    end
+
+    local function CollectCommandNames(unitID)
+        local descs = Spring.GetUnitCmdDescs(unitID)
+        if not descs then
+            return nil
+        end
+        local names = {}
+        for _, desc in ipairs(descs) do
+            if desc.name and desc.name ~= "" and not desc.hidden then
+                names[#names + 1] = desc.name
+                if #names >= 5 then
+                    break
+                end
+            end
+        end
+        if #names == 0 then
+            return nil
+        end
+        return table.concat(names, ", ")
+    end
+
+    function widget:Initialize()
+        if not RmlUi then
+            Spring.Echo("[rml-hud] RmlUi API unavailable; disabled")
+            widgetHandler:RemoveWidget()
+            return
+        end
+
+        VFS.Include("luaui/rml_setup.lua", nil, VFS.RAW_FIRST)
+
+        widget.rmlContext = RmlUi.GetContext("shared")
+        if not widget.rmlContext then
+            widget.rmlContext = RmlUi.CreateContext("shared")
+        end
+        if not widget.rmlContext then
+            Spring.Echo("[rml-hud] failed to get/create RmlUi context 'shared'")
+            widgetHandler:RemoveWidget()
+            return
+        end
+
+        dataHandle = widget.rmlContext:OpenDataModel(MODEL_NAME, model, widget)
+        if not dataHandle then
+            Spring.Echo("[rml-hud] OpenDataModel failed:", MODEL_NAME)
+            widgetHandler:RemoveWidget()
+            return
+        end
+
+        document = widget.rmlContext:LoadDocument("luaui/widgets/rml_hud.rml", widget)
+        if not document then
+            Spring.Echo("[rml-hud] failed to load luaui/widgets/rml_hud.rml")
+            widget.rmlContext:RemoveDataModel(MODEL_NAME)
+            widgetHandler:RemoveWidget()
+            return
+        end
+
+        document:ReloadStyleSheet()
+        document:Show()
+        Spring.Echo("[rml-hud] RmlUi HUD initialized")
+    end
+
+    function widget:ToggleHelp()
+        helpVisible = not helpVisible
+        if dataHandle then
+            dataHandle.help_visible = helpVisible
+        end
+    end
+
+    function widget:Update(dt)
+        accumulator = accumulator + (dt or 0)
+        if accumulator < UPDATE_INTERVAL then
+            return
+        end
+        accumulator = 0
+
+        if not dataHandle then
+            return
+        end
+
+        local teamID = Spring.GetMyTeamID()
+        if not teamID then
+            return
+        end
+
+        local metal, mStore, _, mIncome = Spring.GetTeamResources(teamID, "metal")
+        local energy, eStore, _, eIncome = Spring.GetTeamResources(teamID, "energy")
+
+        dataHandle.metal = string.format("%d / %d", math.floor(metal or 0), math.floor(mStore or 0))
+        dataHandle.metal_flow = string.format("%+.1f/s", mIncome or 0)
+        dataHandle.energy = string.format("%d / %d", math.floor(energy or 0), math.floor(eStore or 0))
+        dataHandle.energy_flow = string.format("%+.1f/s", eIncome or 0)
+        dataHandle.game_time = FormatTime(Spring.GetGameSeconds())
+
+        local selected = Spring.GetSelectedUnits()
+        local count = selected and #selected or 0
+        dataHandle.selected_count = count
+
+        if count == 0 then
+            dataHandle.selected_name = "—"
+            dataHandle.selected_health = "—"
+            dataHandle.selected_status = "—"
+            dataHandle.command_text = "Выберите юнита или постройте генератор (HUD Generator)."
+            return
+        end
+
+        local unitID = selected[1]
+        local defID = Spring.GetUnitDefID(unitID)
+        dataHandle.selected_name = GetUnitDisplayName(defID) ..
+            (count > 1 and string.format(" (+%d)", count - 1) or "")
+
+        local health, maxHealth = Spring.GetUnitHealth(unitID)
+        if health and maxHealth and maxHealth > 0 then
+            dataHandle.selected_health = string.format("HP: %.0f / %.0f (%.0f%%)",
+                health, maxHealth, 100 * health / maxHealth)
+        else
+            dataHandle.selected_health = "HP: —"
+        end
+
+        local beingBuilt = Spring.GetUnitIsBeingBuilt(unitID)
+        local cloaked = Spring.GetUnitIsCloaked(unitID)
+        local status = {}
+        status[#status + 1] = beingBuilt and "строится" or "готов"
+        if cloaked then
+            status[#status + 1] = "замаскирован"
+        end
+        if count > 1 then
+            status[#status + 1] = "выбрана группа"
+        end
+        dataHandle.selected_status = table.concat(status, ", ")
+
+        local cmdText = CollectCommandNames(unitID)
+        if cmdText then
+            dataHandle.command_text = "Команды: " .. cmdText
+        else
+            dataHandle.command_text = "Нет доступных команд (юнит без приказов)."
+        end
+    end
+
+    function widget:Shutdown()
+        if widget.rmlContext then
+            if document then
+                document:Close()
+                document = nil
+            end
+            widget.rmlContext:RemoveDataModel(MODEL_NAME)
+        end
+        dataHandle = nil
+        Spring.Echo("[rml-hud] RmlUi HUD shutdown")
+    end
+    ```
+
+??? example "`LuaUI/Widgets/rml_hud.rcss`"
+
+    ```css
+    /*
+     * Стили RmlUi HUD проекта 15.
+     * Напоминание: в Recoil RmlUi цвет задаётся в RGBA с альфой 0..255,
+     * border — без обязательного стиля (только толщина и цвет), единицы dp.
+     */
+
+    body {
+        width: 100%;
+        height: 100%;
+    }
+
+    #hud-root {
+        pointer-events: auto;
+        position: absolute;
+        left: 0dp;
+        top: 0dp;
+        width: 100%;
+        height: 100%;
+    }
+
+    #topbar {
+        position: absolute;
+        left: 12dp;
+        top: 12dp;
+        width: 1040dp;
+    }
+
+    .panel {
+        background-color: rgba(8, 16, 26, 200);
+        border: 1dp #4e8fb0;
+        border-radius: 6dp;
+        padding: 8dp 10dp;
+        color: #edf6ff;
+    }
+
+    .panel-title {
+        font-size: 15dp;
+        color: #8fd7ff;
+        margin-bottom: 4dp;
+    }
+
+    #resource-panel {
+        position: absolute;
+        left: 0dp;
+        top: 0dp;
+        width: 280dp;
+    }
+
+    #selected-panel {
+        position: absolute;
+        left: 292dp;
+        top: 0dp;
+        width: 340dp;
+        min-height: 86dp;
+    }
+
+    #command-panel {
+        position: absolute;
+        left: 644dp;
+        top: 0dp;
+        width: 380dp;
+        min-height: 86dp;
+    }
+
+    .row {
+        margin-bottom: 3dp;
+    }
+
+    .label {
+        color: #a9c3d6;
+        margin-right: 8dp;
+    }
+
+    .value {
+        font-size: 17dp;
+        color: #ffffff;
+    }
+
+    .flow {
+        color: #7dffae;
+        margin-left: 8dp;
+        font-size: 13dp;
+    }
+
+    .name {
+        font-size: 17dp;
+        color: #ffffff;
+        margin-bottom: 3dp;
+    }
+
+    .small {
+        font-size: 13dp;
+        color: #c6d9e8;
+    }
+
+    .text {
+        font-size: 14dp;
+        color: #e4f1fb;
+    }
+
+    .toggle-button {
+        margin-top: 6dp;
+        font-size: 13dp;
+        color: #08121c;
+        background-color: #8fd7ff;
+        border-radius: 4dp;
+        padding: 4dp 8dp;
+    }
+
+    .toggle-button:hover {
+        background-color: #c1ebff;
+    }
+
+    #help-panel {
+        position: absolute;
+        left: 12dp;
+        top: 132dp;
+        width: 520dp;
+    }
+
+    #time-panel {
+        position: absolute;
+        right: 12dp;
+        bottom: 12dp;
+        width: 150dp;
+        text-align: center;
+    }
+    ```
+
+??? example "`LuaUI/Widgets/rml_hud.rml`"
+
+    ```html
+    <rml>
+    <head>
+        <title>Recoil Rml HUD</title>
+        <link type="text/rcss" href="rml_hud.rcss"/>
+    </head>
+    <body>
+    <div id="hud-root" data-model="hud_model">
+        <div id="topbar">
+            <div id="resource-panel" class="panel">
+                <div class="panel-title">Ресурсы команды</div>
+                <div class="row">
+                    <span class="label">Metal</span>
+                    <span class="value">{{metal}}</span>
+                    <span class="flow">{{metal_flow}}</span>
+                </div>
+                <div class="row">
+                    <span class="label">Energy</span>
+                    <span class="value">{{energy}}</span>
+                    <span class="flow">{{energy_flow}}</span>
+                </div>
+            </div>
+
+            <div id="selected-panel" class="panel">
+                <div class="panel-title">Выбранные юниты: {{selected_count}}</div>
+                <div class="name">{{selected_name}}</div>
+                <div class="small">{{selected_health}}</div>
+                <div class="small">{{selected_status}}</div>
+            </div>
+
+            <div id="command-panel" class="panel">
+                <div class="panel-title">Команды и подсказка</div>
+                <div class="text">{{command_text}}</div>
+                <button class="toggle-button" onclick="widget:ToggleHelp()">Показать/скрыть справку</button>
+            </div>
+        </div>
+
+        <div id="help-panel" class="panel" data-if="help_visible">
+            <div class="panel-title">Справка</div>
+            <div class="text">{{help_text}}</div>
+        </div>
+
+        <div id="time-panel" class="panel">
+            <span class="label">Время:</span>
+            <span class="value">{{game_time}}</span>
+        </div>
+    </div>
+    </body>
+    </rml>
+    ```
+
+??? example "`LuaUI/main.lua`"
+
+    ```lua
+    --------------------------------------------------------------------------------
+    -- Точка входа LuaUI шаблона RTS Starter.
+    -- Адаптировано из RecoilExampleMod и basecontent:
+    --   rts/Lua/LuaUI.cpp
+    --   cont/base/springcontent/LuaHandler/handler.lua
+    -- Виджеты находятся в LuaUI/Widgets/*.lua.
+    --------------------------------------------------------------------------------
+
+    LUA_NAME    = Script.GetName()
+    LUA_DIRNAME = Script.GetName() .. "/"
+    LUA_VERSION = Script.GetName() .. " v1.0"
+
+    _G[("%s_DIRNAME"):format(LUA_NAME:upper())] = LUA_DIRNAME
+    _G[("%s_VERSION"):format(LUA_NAME:upper())] = LUA_VERSION
+
+    VFS.DEF_MODE = VFS.RAW_FIRST
+
+    if Spring.SetLogSectionFilterLevel then
+        Spring.SetLogSectionFilterLevel(LUA_NAME, "info")
+    else
+        local origSpringLog = Spring.Log
+        Spring.Log = function(name, level, ...)
+            if type(level) == "string" and level == "info" then
+                Spring.Echo(("[%s]"):format(name), ...)
+            else
+                origSpringLog(name, level, ...)
+            end
+        end
+    end
+
+    VFS.Include("LuaHandler/Utilities/utils.lua", nil, VFS.DEF_MODE)
+    include "LuaHandler/handler.lua"
+
+    Spring.Log(LUA_NAME, "info", LUA_VERSION .. " (" .. _VERSION .. ")")
+    ```
+
+??? example "`LuaUI/rml_setup.lua`"
+
+    ```lua
+    -- Настройка RmlUi для LuaUI (адаптировано из doc/site/content/docs/guides/
+    -- getting-started/getting-started-with-rmlui.md и cont/LuaUI/rml_setup.lua).
+    -- Создаёт общий контекст "shared" и масштабирование dp_ratio.
+    if RmlGuard or not RmlUi then
+        return
+    end
+    RmlGuard = true
+
+    local function GetOrCreateSharedContext()
+        local ctx = RmlUi.GetContext("shared")
+        if not ctx then
+            ctx = RmlUi.CreateContext("shared")
+        end
+        return ctx
+    end
+
+    local shared = GetOrCreateSharedContext()
+    if shared then
+        local viewSizeX, viewSizeY = Spring.GetViewGeometry()
+        local userScale = Spring.GetConfigFloat("ui_scale", 1)
+        local resFactor = math.min(viewSizeX / 1920, viewSizeY / 1080)
+        shared.dp_ratio = math.floor(resFactor * userScale * 100) / 100
+        if shared.dp_ratio < 0.5 then
+            shared.dp_ratio = 0.5
+        end
+    end
+
+    -- Алиасы курсоров: CSS-имена -> курсоры движка.
+    RmlUi.SetMouseCursorAlias("default", "cursornormal")
+    RmlUi.SetMouseCursorAlias("pointer", "Move")
+    ```
+
+??? example "`gamedata/modrules.lua`"
+
+    ```lua
+    return {
+        construction = {
+            constructionDecay = false,
+        },
+    }
+    ```
+
+??? example "`gamedata/movedefs.lua`"
+
+    ```lua
+    return {
+        {
+            name = "ground_small",
+            footprintx = 2,
+            footprintz = 2,
+            maxslope = 30,
+            maxwaterdepth = 12,
+            speedmodclass = 0,
+            crushstrength = 0,
+        },
+    }
+    ```
+
+??? example "`gamedata/sidedata.lua`"
+
+    ```lua
+    return {
+        {
+            name = "HudDemo",
+            startUnit = "hud_commander",
+        },
+    }
+    ```
+
+??? example "`gamedata/unitdefs.lua`"
+
+    ```lua
+    -- Минимальный набор юнитов для демонстрации HUD:
+    -- командир-строитель, генератор и танк.
+    local unitDefs = {
+        hud_commander = {
+            name = "HUD Commander",
+            description = "Строитель: генератор и танк.",
+            objectname = "hud_commander.s3o",
+            script = "none.lua",
+            health = 600,
+            metalcost = 100,
+            energycost = 100,
+            buildtime = 100,
+            builddistance = 150,
+            workertime = 25,
+            buildoptions = { "hud_generator", "hud_tank" },
+            canmove = true,
+            speed = 75,
+            turnrate = 800,
+            footprintx = 2,
+            footprintz = 2,
+            movementclass = "ground_small",
+            canattack = false,
+            canguard = true,
+            canpatrol = true,
+            canrepair = true,
+            canreclaim = true,
+            canassist = true,
+            shownanospray = true,
+            sightdistance = 420,
+            collisionvolumescales = "26 24 32",
+            collisionvolumetype = "box",
+            explodeas = "noweapon",
+            selfdestructas = "noweapon",
+        },
+
+        hud_generator = {
+            name = "HUD Generator",
+            description = "Генератор 2x2: +6 энергии/с, +2 металла/с.",
+            objectname = "hud_generator.s3o",
+            script = "none.lua",
+            health = 700,
+            metalcost = 120,
+            energycost = 80,
+            buildtime = 160,
+            canmove = false,
+            builder = false,
+            footprintx = 2,
+            footprintz = 2,
+            yardmap = "oooo",
+            metalmake = 2,
+            energymake = 6,
+            metalstorage = 500,
+            energystorage = 500,
+            sightdistance = 280,
+            collisionvolumescales = "44 34 44",
+            collisionvolumetype = "box",
+            explodeas = "noweapon",
+            selfdestructas = "noweapon",
+        },
+
+        hud_tank = {
+            name = "HUD Tank",
+            description = "Лёгкий танк с hud_cannon.",
+            objectname = "hud_tank.s3o",
+            script = "none.lua",
+            health = 460,
+            metalcost = 140,
+            energycost = 120,
+            buildtime = 160,
+            canmove = true,
+            speed = 90,
+            turnrate = 700,
+            footprintx = 2,
+            footprintz = 2,
+            movementclass = "ground_small",
+            canattack = true,
+            canguard = true,
+            canpatrol = true,
+            weapons = {
+                { name = "hud_cannon" },
+            },
+            sightdistance = 450,
+            collisionvolumescales = "32 18 40",
+            collisionvolumetype = "box",
+            explodeas = "noweapon",
+            selfdestructas = "noweapon",
+        },
+    }
+
+    return unitDefs
+    ```
+
+??? example "`gamedata/weapondefs.lua`"
+
+    ```lua
+    return {
+        noweapon = {
+            weapontype = "Cannon",
+            name = "No Weapon",
+            range = 1,
+            reloadtime = 1.0,
+            damage = { default = 0 },
+            weaponvelocity = 100,
+            size = 1,
+            rgbcolor = [[0.2 0.2 0.2]],
+        },
+
+        hud_cannon = {
+            weapontype = "LaserCannon",
+            name = "HUD Tank Cannon",
+            range = 300,
+            reloadtime = 1.1,
+            weaponvelocity = 820,
+            duration = 0.03,
+            damage = { default = 35 },
+            areaofeffect = 0,
+            turret = true,
+            tolerance = 5000,
+            targetmoveerror = 0.1,
+            avoidfeature = false,
+            rgbcolor = [[0.3 0.9 0.8]],
+        },
+    }
+    ```
+
+??? example "`modinfo.lua`"
+
+    ```lua
+    -- Метаданные игры «Rml HUD Demo» для Recoil Engine 2026.11.11.
+    local modinfo = {
+        name        = "Rml HUD Demo",
+        shortname   = "RMLHUD",
+        game        = "Rml HUD Demo",
+        shortgame   = "RMLHUD",
+        description = "Игровой HUD на RmlUi (.rml/.rcss + Lua) и минимальный OpenGL-виджет-заглушка.",
+        version     = "0.1.0",
+        modtype     = 1,
+
+        depend = {
+            "Spring Cursors",
+        },
+    }
+
+    return modinfo
+    ```
+
+??? info "Все файлы проекта и ресурсы"
+
+    - [`LuaRules/Gadgets/hud_demo_gameplay.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/15-game-hud/LuaRules/Gadgets/hud_demo_gameplay.lua)
+    - [`LuaRules/draw.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/15-game-hud/LuaRules/draw.lua)
+    - [`LuaRules/main.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/15-game-hud/LuaRules/main.lua)
+    - [`LuaUI/Widgets/hud_fallback.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/15-game-hud/LuaUI/Widgets/hud_fallback.lua)
+    - [`LuaUI/Widgets/rml_hud.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/15-game-hud/LuaUI/Widgets/rml_hud.lua)
+    - [`LuaUI/Widgets/rml_hud.rcss`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/15-game-hud/LuaUI/Widgets/rml_hud.rcss)
+    - [`LuaUI/Widgets/rml_hud.rml`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/15-game-hud/LuaUI/Widgets/rml_hud.rml)
+    - [`LuaUI/main.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/15-game-hud/LuaUI/main.lua)
+    - [`LuaUI/rml_setup.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/15-game-hud/LuaUI/rml_setup.lua)
+    - [`README.md`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/15-game-hud/README.md)
+    - [`assets.json`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/15-game-hud/assets.json)
+    - [`gamedata/modrules.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/15-game-hud/gamedata/modrules.lua)
+    - [`gamedata/movedefs.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/15-game-hud/gamedata/movedefs.lua)
+    - [`gamedata/sidedata.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/15-game-hud/gamedata/sidedata.lua)
+    - [`gamedata/unitdefs.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/15-game-hud/gamedata/unitdefs.lua)
+    - [`gamedata/weapondefs.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/15-game-hud/gamedata/weapondefs.lua)
+    - [`modinfo.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/15-game-hud/modinfo.lua)
+    - [`objects3d/hud_commander.s3o`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/15-game-hud/objects3d/hud_commander.s3o)
+    - [`objects3d/hud_generator.s3o`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/15-game-hud/objects3d/hud_generator.s3o)
+    - [`objects3d/hud_tank.s3o`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/15-game-hud/objects3d/hud_tank.s3o)
+    - [`pack.sh`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/15-game-hud/pack.sh)
+    - [`tools/generate_assets.py`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/15-game-hud/tools/generate_assets.py)
+    - [`unittextures/hud_unit.tga`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/15-game-hud/unittextures/hud_unit.tga)
 
 <div class="lesson-nav" markdown>
 

@@ -5,8 +5,6 @@
 
 **Каталог проекта:** [`examples/projects/25-benchmark-project/`](https://github.com/Sesdear/Recoil-Engine-Documentation/tree/main/examples/projects/25-benchmark-project/) · **Статус:** headless runtime smoke пройден (2026.11.11); рендер и полный матч не проверялись
 
-**Файлы проекта:** [`benchmark_synced.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/25-benchmark-project/LuaRules/Gadgets/benchmark_synced.lua), [`benchmark_unsynced.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/25-benchmark-project/LuaRules/Gadgets/benchmark_unsynced.lua), [`draw.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/25-benchmark-project/LuaRules/draw.lua), [`main.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/25-benchmark-project/LuaRules/main.lua), [`main.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/25-benchmark-project/LuaUI/main.lua), [`README.md`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/25-benchmark-project/README.md), [`assets.json`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/25-benchmark-project/assets.json), [`modrules.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/25-benchmark-project/gamedata/modrules.lua), [`movedefs.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/25-benchmark-project/gamedata/movedefs.lua), [`unitdefs.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/25-benchmark-project/gamedata/unitdefs.lua), [`weapondefs.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/25-benchmark-project/gamedata/weapondefs.lua), [`modinfo.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/25-benchmark-project/modinfo.lua), [`bench_unit.s3o`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/25-benchmark-project/objects3d/bench_unit.s3o), [`pack.sh`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/25-benchmark-project/pack.sh), [`start-script.txt`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/25-benchmark-project/start-script.txt), [`generate_assets.py`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/25-benchmark-project/tools/generate_assets.py), [`bench_unit.tga`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/25-benchmark-project/unittextures/bench_unit.tga)
-
 Учебный проект для Recoil Engine `2026.11.11`
 (`bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`): synced-гаджет создаёт
 настраиваемое число юнитов `bench_unit` через `Spring.CreateUnit`, выдаёт
@@ -337,6 +335,632 @@ python3 -m json.tool assets.json >/dev/null
 См. также [CLI движка](../getting-started/cli.md) и шаблоны
 [minimal-game](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/templates/minimal-game/README.md),
 [rts-starter](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/templates/rts-starter/README.md).
+
+## Файлы примера на этой странице
+
+Все пути отсчитываются от папки с `modinfo.lua`. Для новой копии проекта сохраните пути как показано: одноимённые файлы в разных каталогах выполняют разные задачи. Для запуска нужны также модели, текстуры и прочие ресурсы из каталога проекта; их список и инструкции приведены на этой странице.
+
+??? example "`LuaRules/Gadgets/benchmark_synced.lua`"
+
+    ```lua
+    -- Synced-гаджет нагрузочного теста.
+    -- Параметры берутся из [MODOPTIONS] start script (Spring.GetModOptions):
+    --   bench_units    — число юнитов (по умолчанию 200, 1..5000);
+    --   bench_duration — длительность в секундах (по умолчанию 30, 1..600);
+    --   bench_unit     — имя UnitDef (по умолчанию bench_unit);
+    --   bench_action   — "attack" (CMD.FIGHT, по умолчанию) или "move" (CMD.MOVE).
+    --
+    -- Важно: Spring.GetTimer/DiffTimers недоступны в synced LuaRules, поэтому
+    -- синхронный гаджет измеряет кадры (Spring.GetGameFrame) и шлёт события в
+    -- unsynced через SendToUnsynced; wall-clock/FPS/CSV пишет benchmark_unsynced.
+
+    function gadget:GetInfo()
+        return {
+            name = "Benchmark (Synced)",
+            desc = "Спавн N юнитов, выдача приказов и кадровые метрики.",
+            author = "Recoil Engine Documentation",
+            date = "2026-12-19",
+            license = "GPL-3.0-or-later",
+            layer = 0,
+            enabled = true,
+        }
+    end
+
+    if not gadgetHandler:IsSyncedCode() then
+        return false
+    end
+
+    local LOG_TAG = "[benchmark]"
+    local SPAWN_SPACING = 40
+    local SPAWN_COLS = 24
+    local STATUS_FRAMES = 300
+
+    local config = nil
+    local spawnedUnits = {}
+    local stats = {
+        planned = 0,
+        spawned = 0,
+        failed = 0,
+        startFrame = 0,
+        durationFrames = 0,
+        ordersFrame = nil,
+        finished = false,
+    }
+
+    local function ToInt(value, default, minValue, maxValue)
+        local n = tonumber(value)
+        if not n then
+            n = default
+        end
+        n = math.floor(n)
+        if n < minValue then
+            n = minValue
+        end
+        if maxValue and n > maxValue then
+            n = maxValue
+        end
+        return n
+    end
+
+    local function ReadConfig()
+        local opts = Spring.GetModOptions() or {}
+        local planned = ToInt(opts.bench_units, 200, 1, 5000)
+        local duration = ToInt(opts.bench_duration, 30, 1, 600)
+        local unitName = type(opts.bench_unit) == "string" and opts.bench_unit ~= "" and opts.bench_unit or "bench_unit"
+        if not UnitDefNames[unitName] then
+            unitName = "bench_unit"
+        end
+        local action = type(opts.bench_action) == "string" and string.lower(opts.bench_action) or "attack"
+        if action ~= "move" and action ~= "attack" then
+            action = "attack"
+        end
+        if Game.maxUnits and planned > Game.maxUnits - 16 then
+            planned = math.max(1, Game.maxUnits - 16)
+        end
+        return {
+            planned = planned,
+            durationFrames = duration * 30,
+            unitName = unitName,
+            action = action,
+        }
+    end
+
+    local function GetTeams()
+        local teams = {}
+        local gaiaTeam = Spring.GetGaiaTeamID()
+        for _, teamID in ipairs(Spring.GetTeamList()) do
+            if teamID ~= gaiaTeam then
+                teams[#teams + 1] = teamID
+            end
+        end
+        table.sort(teams)
+        return teams
+    end
+
+    local function GiveResources(teams)
+        for _, teamID in ipairs(teams) do
+            Spring.SetTeamResource(teamID, "ms", 100000)
+            Spring.SetTeamResource(teamID, "m", 0)
+            Spring.AddTeamResource(teamID, "m", 100000)
+            Spring.SetTeamResource(teamID, "es", 100000)
+            Spring.SetTeamResource(teamID, "e", 0)
+            Spring.AddTeamResource(teamID, "e", 100000)
+        end
+    end
+
+    local function SpawnUnits(teams)
+        local unitName = config.unitName
+        local mapW, mapZ = Game.mapSizeX, Game.mapSizeZ
+        local perTeam = {}
+        for i = 1, #teams do
+            perTeam[i] = 0
+        end
+
+        for i = 0, config.planned - 1 do
+            local teamIndex = (i % #teams) + 1
+            local teamID = teams[teamIndex]
+            local k = perTeam[teamIndex]
+            perTeam[teamIndex] = k + 1
+            local sx, _, sz = Spring.GetTeamStartPosition(teamID)
+            if not sx or not sz then
+                sx, sz = mapW * 0.5, mapZ * 0.5
+            end
+            local col = k % SPAWN_COLS
+            local row = math.floor(k / SPAWN_COLS)
+            local x = sx + (col - SPAWN_COLS * 0.5) * SPAWN_SPACING
+            local z = sz + (row - 4) * SPAWN_SPACING
+            x = math.max(64, math.min(mapW - 64, x))
+            z = math.max(64, math.min(mapZ - 64, z))
+            local y = Spring.GetGroundHeight(x, z) or 0
+
+            local uid = Spring.CreateUnit(unitName, x, y, z, 0, teamID)
+            if uid then
+                spawnedUnits[#spawnedUnits + 1] = uid
+                stats.spawned = stats.spawned + 1
+            else
+                stats.failed = stats.failed + 1
+            end
+        end
+    end
+
+    local function IssueOrders(teams)
+        local action = config.action
+        local enemyX, enemyZ = Game.mapSizeX * 0.5, Game.mapSizeZ * 0.5
+        if #teams >= 2 then
+            local ex, _, ez = Spring.GetTeamStartPosition(teams[2])
+            if ex and ez then
+                enemyX, enemyZ = ex, ez
+            end
+        end
+
+        for i, unitID in ipairs(spawnedUnits) do
+            if Spring.ValidUnitID(unitID) and not Spring.GetUnitIsDead(unitID) then
+                if action == "attack" then
+                    local ty = Spring.GetGroundHeight(enemyX, enemyZ) or 0
+                    Spring.GiveOrderToUnit(unitID, CMD.FIGHT, { enemyX, ty, enemyZ }, {})
+                else
+                    local tx = math.max(64, math.min(Game.mapSizeX - 64, enemyX + ((i % 8) - 4) * 48))
+                    local tz = math.max(64, math.min(Game.mapSizeZ - 64, enemyZ + ((i % 5) - 2) * 48))
+                    local ty = Spring.GetGroundHeight(tx, tz) or 0
+                    Spring.GiveOrderToUnit(unitID, CMD.MOVE, { tx, ty, tz }, {})
+                end
+            end
+        end
+    end
+
+    local function CountAlive()
+        local alive = 0
+        for _, unitID in ipairs(spawnedUnits) do
+            if Spring.ValidUnitID(unitID) and not Spring.GetUnitIsDead(unitID) then
+                alive = alive + 1
+            end
+        end
+        return alive
+    end
+
+    local function PublishState(state, alive)
+        Spring.SetGameRulesParam("bench_state", state)
+        Spring.SetGameRulesParam("bench_units_planned", stats.planned)
+        Spring.SetGameRulesParam("bench_units_spawned", stats.spawned)
+        Spring.SetGameRulesParam("bench_units_failed", stats.failed)
+        Spring.SetGameRulesParam("bench_units_alive", alive or 0)
+        Spring.SetGameRulesParam("bench_start_frame", stats.startFrame)
+        Spring.SetGameRulesParam("bench_duration_frames", stats.durationFrames)
+    end
+
+    function gadget:Initialize()
+        Spring.Echo(LOG_TAG, "synced gadget initialized")
+    end
+
+    function gadget:GameStart()
+        config = ReadConfig()
+        local frame = Spring.GetGameFrame() or 0
+        stats = {
+            planned = config.planned,
+            spawned = 0,
+            failed = 0,
+            startFrame = frame,
+            durationFrames = config.durationFrames,
+            ordersFrame = nil,
+            finished = false,
+        }
+        spawnedUnits = {}
+
+        local teams = GetTeams()
+        if #teams == 0 then
+            Spring.Echo(LOG_TAG, "no teams to benchmark")
+            return
+        end
+
+        Spring.Echo(string.format(
+            "%s config units=%d duration_s=%d unit=%s action=%s map=%s teams=%d",
+            LOG_TAG, config.planned, config.durationFrames / 30, config.unitName,
+            config.action, tostring(Game.mapName), #teams))
+
+        GiveResources(teams)
+        SendToUnsynced("bench_start", config.planned, config.durationFrames / 30,
+            config.unitName, config.action, frame)
+
+        SpawnUnits(teams)
+        SendToUnsynced("bench_spawned", stats.spawned, stats.failed, frame)
+        PublishState("running", stats.spawned)
+
+        Spring.Echo(string.format("%s spawn frame=%d spawned=%d failed=%d planned=%d",
+            LOG_TAG, frame, stats.spawned, stats.failed, stats.planned))
+    end
+
+    function gadget:GameFrame(frame)
+        if not config or stats.finished then
+            return
+        end
+
+        if stats.ordersFrame == nil and frame >= stats.startFrame + 2 then
+            stats.ordersFrame = frame
+            IssueOrders(GetTeams())
+            SendToUnsynced("bench_orders", frame, #spawnedUnits)
+            Spring.Echo(string.format("%s orders issued frame=%d count=%d action=%s",
+                LOG_TAG, frame, #spawnedUnits, config.action))
+        end
+
+        if frame % STATUS_FRAMES == 0 then
+            local alive = CountAlive()
+            PublishState("running", alive)
+            Spring.Echo(string.format("%s status frame=%d alive=%d spawned=%d failed=%d",
+                LOG_TAG, frame, alive, stats.spawned, stats.failed))
+        end
+
+        if frame >= stats.startFrame + stats.durationFrames then
+            local alive = CountAlive()
+            local elapsed = frame - stats.startFrame
+            stats.finished = true
+            PublishState("finished", alive)
+            Spring.Echo(string.format(
+                "%s finished frame=%d elapsed_frames=%d clamped_fps=%.1f alive=%d spawned=%d failed=%d",
+                LOG_TAG, frame, elapsed, elapsed / (config.durationFrames / 30),
+                alive, stats.spawned, stats.failed))
+            SendToUnsynced("bench_end", alive, elapsed, stats.spawned, stats.failed)
+        end
+    end
+
+    function gadget:Shutdown()
+        Spring.Echo(LOG_TAG, "synced gadget shutdown")
+    end
+    ```
+
+??? example "`LuaRules/Gadgets/benchmark_unsynced.lua`"
+
+    ```lua
+    -- Unsynced-гаджет нагрузочного теста.
+    -- Принимает события synced-гаджета через RecvFromSynced, измеряет реальное
+    -- время через Spring.GetTimer/Spring.DiffTimers, логирует FPS/кадры в
+    -- infolog/stdout и (при доступности io) дописывает CSV-строку в
+    -- benchmark_results.csv в write-dir/рабочем каталоге.
+    -- Функции Spring.GetTimer/DiffTimers недоступны в synced LuaRules, поэтому
+    -- замеры реального времени вынесены сюда.
+
+    function gadget:GetInfo()
+        return {
+            name = "Benchmark (Unsynced)",
+            desc = "Wall-clock таймеры, FPS-лог и CSV для нагрузочного теста.",
+            author = "Recoil Engine Documentation",
+            date = "2026-12-19",
+            license = "GPL-3.0-or-later",
+            layer = 0,
+            enabled = true,
+        }
+    end
+
+    if gadgetHandler:IsSyncedCode() then
+        return false
+    end
+
+    local LOG_TAG = "[benchmark]"
+    local LOG_INTERVAL_FRAMES = 60
+    local CSV_FILE = "benchmark_results.csv"
+
+    local run = {
+        active = false,
+        finished = false,
+        startTimer = nil,
+        spawnTimer = nil,
+        startFrame = 0,
+        lastLogFrame = -1,
+        config = {},
+        spawned = 0,
+        failed = 0,
+    }
+
+    local function AppendCsv(line)
+        local ok, result = pcall(function()
+            local f = io.open(CSV_FILE, "a")
+            if not f then
+                return false
+            end
+            f:write(line .. "\n")
+            f:close()
+            return true
+        end)
+        return ok and result
+    end
+
+    local function ElapsedMs(startTimer)
+        if not startTimer then
+            return 0
+        end
+        local now = Spring.GetTimer()
+        if not now then
+            return 0
+        end
+        return Spring.DiffTimers(now, startTimer, true) or 0
+    end
+
+    function gadget:Initialize()
+        Spring.Echo(LOG_TAG, "unsynced benchmark logger initialized")
+    end
+
+    function gadget:RecvFromSynced(magic, ...)
+        if magic == "bench_start" then
+            local planned, duration, unitName, action, frame = ...
+            run.active = true
+            run.finished = false
+            run.startFrame = tonumber(frame) or (Spring.GetGameFrame() or 0)
+            run.startTimer = Spring.GetTimer()
+            run.spawnTimer = nil
+            run.spawned = 0
+            run.failed = 0
+            run.lastLogFrame = run.startFrame
+            run.config = {
+                planned = tonumber(planned) or 0,
+                duration = tonumber(duration) or 0,
+                unitName = tostring(unitName or "?"),
+                action = tostring(action or "?"),
+            }
+            Spring.Echo(string.format(
+                "%s unsynced start frame=%d planned=%d duration_s=%.0f unit=%s action=%s",
+                LOG_TAG, run.startFrame, run.config.planned, run.config.duration,
+                run.config.unitName, run.config.action))
+            return true
+        elseif magic == "bench_spawned" then
+            local spawned, failed, frame = ...
+            run.spawned = tonumber(spawned) or 0
+            run.failed = tonumber(failed) or 0
+            local spawnMs = ElapsedMs(run.startTimer)
+            Spring.Echo(string.format(
+                "%s spawn_done frame=%s spawned=%d failed=%d wall_ms=%.1f",
+                LOG_TAG, tostring(frame), run.spawned, run.failed, spawnMs))
+            return true
+        elseif magic == "bench_orders" then
+            local frame, count = ...
+            Spring.Echo(string.format("%s orders_sent frame=%s count=%s wall_ms=%.1f",
+                LOG_TAG, tostring(frame), tostring(count), ElapsedMs(run.startTimer)))
+            return true
+        elseif magic == "bench_end" then
+            local alive, elapsedFrames, spawned, failed = ...
+            local elapsedMs = ElapsedMs(run.startTimer)
+            local wallSeconds = math.max(0.001, elapsedMs / 1000)
+            local simFps = (tonumber(elapsedFrames) or 0) / wallSeconds
+            local engineFps = Spring.GetFPS() or 0
+            run.active = false
+            run.finished = true
+
+            local summary = string.format(
+                "%s summary planned=%d spawned=%d failed=%d alive=%d elapsed_frames=%d wall_ms=%.1f avg_sim_fps=%.1f engine_fps=%d",
+                LOG_TAG, run.config.planned or 0, tonumber(spawned) or run.spawned,
+                tonumber(failed) or run.failed, tonumber(alive) or 0,
+                tonumber(elapsedFrames) or 0, elapsedMs, simFps, engineFps)
+            Spring.Echo(summary)
+            Spring.Log(LOG_TAG, LOG.INFO, summary)
+
+            local csvLine = string.format(
+                "%.3f,%d,%d,%d,%d,%d,%.1f,%.2f,%d,%s,%s,%s",
+                os.time(), run.config.planned or 0, tonumber(spawned) or 0,
+                tonumber(failed) or 0, tonumber(alive) or 0,
+                tonumber(elapsedFrames) or 0, elapsedMs, simFps, engineFps,
+                run.config.unitName or "?", run.config.action or "?",
+                tostring(Game and Game.mapName or "?"))
+            local wrote = AppendCsv(csvLine)
+            if wrote then
+                Spring.Echo(LOG_TAG, "CSV строка добавлена в", CSV_FILE)
+            else
+                Spring.Echo(LOG_TAG, "CSV не записан (io недоступен); итог есть в infolog/stdout")
+            end
+            return true
+        end
+        return false
+    end
+
+    function gadget:Update()
+        if not run.active or run.finished then
+            return
+        end
+        local frame = Spring.GetGameFrame() or 0
+        if frame == run.lastLogFrame or frame % LOG_INTERVAL_FRAMES ~= 0 then
+            return
+        end
+        run.lastLogFrame = frame
+        local elapsedMs = ElapsedMs(run.startTimer)
+        local wallSeconds = math.max(0.001, elapsedMs / 1000)
+        local fps = Spring.GetFPS() or 0
+        local elapsedFrames = frame - run.startFrame
+        Spring.Echo(string.format(
+            "%s progress frame=%d elapsed_frames=%d wall_ms=%.1f engine_fps=%d avg_sim_fps=%.1f",
+            LOG_TAG, frame, elapsedFrames, elapsedMs, fps, elapsedFrames / wallSeconds))
+    end
+
+    function gadget:Shutdown()
+        Spring.Echo(LOG_TAG, "unsynced benchmark logger shutdown")
+    end
+    ```
+
+??? example "`LuaRules/draw.lua`"
+
+    ```lua
+    -- Unsynced-точка входа LuaRules (rts/Lua/LuaRules.cpp: LuaRules/draw.lua).
+    -- Обязательна для инициализации split-обработчика LuaRules.
+    VFS.Include("luagadgets/gadgets.lua", nil, VFS.BASE)
+    ```
+
+??? example "`LuaRules/main.lua`"
+
+    ```lua
+    -- Synced-точка входа LuaRules (rts/Lua/LuaRules.cpp: LuaRules/main.lua).
+    -- Обработчик гаджетов берём из basecontent (VFS.BASE -> springcontent.sdz).
+    VFS.Include("luagadgets/gadgets.lua", nil, VFS.BASE)
+    ```
+
+??? example "`LuaUI/main.lua`"
+
+    ```lua
+    --------------------------------------------------------------------------------
+    -- Точка входа LuaUI шаблона RTS Starter.
+    -- Адаптировано из RecoilExampleMod и basecontent:
+    --   rts/Lua/LuaUI.cpp
+    --   cont/base/springcontent/LuaHandler/handler.lua
+    -- Виджеты находятся в LuaUI/Widgets/*.lua.
+    --------------------------------------------------------------------------------
+
+    LUA_NAME    = Script.GetName()
+    LUA_DIRNAME = Script.GetName() .. "/"
+    LUA_VERSION = Script.GetName() .. " v1.0"
+
+    _G[("%s_DIRNAME"):format(LUA_NAME:upper())] = LUA_DIRNAME
+    _G[("%s_VERSION"):format(LUA_NAME:upper())] = LUA_VERSION
+
+    VFS.DEF_MODE = VFS.RAW_FIRST
+
+    if Spring.SetLogSectionFilterLevel then
+        Spring.SetLogSectionFilterLevel(LUA_NAME, "info")
+    else
+        local origSpringLog = Spring.Log
+        Spring.Log = function(name, level, ...)
+            if type(level) == "string" and level == "info" then
+                Spring.Echo(("[%s]"):format(name), ...)
+            else
+                origSpringLog(name, level, ...)
+            end
+        end
+    end
+
+    VFS.Include("LuaHandler/Utilities/utils.lua", nil, VFS.DEF_MODE)
+    include "LuaHandler/handler.lua"
+
+    Spring.Log(LUA_NAME, "info", LUA_VERSION .. " (" .. _VERSION .. ")")
+    ```
+
+??? example "`gamedata/modrules.lua`"
+
+    ```lua
+    return {
+        construction = {
+            constructionDecay = false,
+        },
+    }
+    ```
+
+??? example "`gamedata/movedefs.lua`"
+
+    ```lua
+    return {
+        {
+            name = "ground_small",
+            footprintx = 2,
+            footprintz = 2,
+            maxslope = 30,
+            maxwaterdepth = 12,
+            speedmodclass = 0,
+            crushstrength = 0,
+        },
+    }
+    ```
+
+??? example "`gamedata/unitdefs.lua`"
+
+    ```lua
+    -- Тестовый юнит нагрузочного стенда. Бенчмарк-гаджет создаёт его сам через
+    -- Spring.CreateUnit, поэтому sidedata/startUnit для него не используется.
+    local unitDefs = {
+        bench_unit = {
+            name = "Benchmark Unit",
+            description = "Мобильный юнит с лёгким лазером для нагрузочного теста.",
+            objectname = "bench_unit.s3o",
+            script = "none.lua",
+            health = 500,
+            metalcost = 50,
+            energycost = 50,
+            buildtime = 60,
+            canmove = true,
+            speed = 90,
+            turnrate = 850,
+            footprintx = 2,
+            footprintz = 2,
+            movementclass = "ground_small",
+            canattack = true,
+            canguard = true,
+            canpatrol = true,
+            weapons = { { name = "bench_laser" } },
+            sightdistance = 420,
+            collisionvolumescales = "26 18 32",
+            collisionvolumetype = "box",
+            explodeas = "noweapon",
+            selfdestructas = "noweapon",
+        },
+    }
+
+    return unitDefs
+    ```
+
+??? example "`gamedata/weapondefs.lua`"
+
+    ```lua
+    return {
+        noweapon = {
+            weapontype = "Cannon",
+            name = "No Weapon",
+            range = 1,
+            reloadtime = 1.0,
+            damage = { default = 0 },
+            weaponvelocity = 100,
+            size = 1,
+            rgbcolor = [[0.2 0.2 0.2]],
+        },
+
+        bench_laser = {
+            weapontype = "LaserCannon",
+            name = "Benchmark Laser",
+            range = 320,
+            reloadtime = 1.2,
+            weaponvelocity = 850,
+            duration = 0.03,
+            damage = { default = 20 },
+            areaofeffect = 0,
+            turret = true,
+            tolerance = 5000,
+            targetmoveerror = 0.1,
+            avoidfeature = false,
+            rgbcolor = [[1.0 0.35 0.25]],
+        },
+    }
+    ```
+
+??? example "`modinfo.lua`"
+
+    ```lua
+    local modinfo = {
+        name        = "Benchmark Suite",
+        shortname   = "BENCH",
+        game        = "Benchmark Suite",
+        shortgame   = "BENCH",
+        description = "Воспроизводимый нагрузочный тест: спавн N юнитов, приказы, замер frame/FPS/времени и лог.",
+        version     = "0.1.0",
+        modtype     = 1,
+
+        depend = {
+            "Spring Cursors",
+        },
+    }
+
+    return modinfo
+    ```
+
+??? info "Все файлы проекта и ресурсы"
+
+    - [`LuaRules/Gadgets/benchmark_synced.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/25-benchmark-project/LuaRules/Gadgets/benchmark_synced.lua)
+    - [`LuaRules/Gadgets/benchmark_unsynced.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/25-benchmark-project/LuaRules/Gadgets/benchmark_unsynced.lua)
+    - [`LuaRules/draw.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/25-benchmark-project/LuaRules/draw.lua)
+    - [`LuaRules/main.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/25-benchmark-project/LuaRules/main.lua)
+    - [`LuaUI/main.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/25-benchmark-project/LuaUI/main.lua)
+    - [`README.md`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/25-benchmark-project/README.md)
+    - [`assets.json`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/25-benchmark-project/assets.json)
+    - [`gamedata/modrules.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/25-benchmark-project/gamedata/modrules.lua)
+    - [`gamedata/movedefs.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/25-benchmark-project/gamedata/movedefs.lua)
+    - [`gamedata/unitdefs.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/25-benchmark-project/gamedata/unitdefs.lua)
+    - [`gamedata/weapondefs.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/25-benchmark-project/gamedata/weapondefs.lua)
+    - [`modinfo.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/25-benchmark-project/modinfo.lua)
+    - [`objects3d/bench_unit.s3o`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/25-benchmark-project/objects3d/bench_unit.s3o)
+    - [`pack.sh`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/25-benchmark-project/pack.sh)
+    - [`start-script.txt`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/25-benchmark-project/start-script.txt)
+    - [`tools/generate_assets.py`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/25-benchmark-project/tools/generate_assets.py)
+    - [`unittextures/bench_unit.tga`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/25-benchmark-project/unittextures/bench_unit.tga)
 
 <div class="lesson-nav" markdown>
 

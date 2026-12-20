@@ -5,8 +5,6 @@
 
 **Каталог проекта:** [`examples/projects/01-hello-world/`](https://github.com/Sesdear/Recoil-Engine-Documentation/tree/main/examples/projects/01-hello-world/) · **Статус:** headless runtime smoke пройден (2026.11.11); рендер и полный матч не проверялись
 
-**Файлы проекта:** [`hello_world.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/01-hello-world/LuaRules/Gadgets/hello_world.lua), [`draw.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/01-hello-world/LuaRules/draw.lua), [`main.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/01-hello-world/LuaRules/main.lua), [`hello_hud.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/01-hello-world/LuaUI/Widgets/hello_hud.lua), [`main.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/01-hello-world/LuaUI/main.lua), [`README.md`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/01-hello-world/README.md), [`modrules.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/01-hello-world/gamedata/modrules.lua), [`modinfo.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/01-hello-world/modinfo.lua), [`pack.sh`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/01-hello-world/pack.sh)
-
 ## Назначение
 
 Минимальный самостоятельный проект для Recoil Engine `2026.11.11`
@@ -150,6 +148,222 @@ find . -name '*.lua' -print0 | xargs -0 -n1 luac -p
 - [LuaRules и Gadgets](../lua/luarules.md)
 - [LuaUI и виджеты](../lua/luaui.md), [Widgets](../widgets/index.md)
 - [Spring.Echo](../lua-api/index.md)
+
+## Файлы примера на этой странице
+
+Все пути отсчитываются от папки с `modinfo.lua`. Для новой копии проекта сохраните пути как показано: одноимённые файлы в разных каталогах выполняют разные задачи. Для запуска нужны также модели, текстуры и прочие ресурсы из каталога проекта; их список и инструкции приведены на этой странице.
+
+??? example "`LuaRules/Gadgets/hello_world.lua`"
+
+    ```lua
+    -- Synced-гаджет проекта 01-hello-world.
+    -- Обработчик basecontent (LuaGadgets/gadgets.lua) вызывает GetInfo(),
+    -- Initialize(), GameStart(), GameFrame() и Shutdown().
+    -- Гаджет только для synced-части LuaRules: в unsynced он тихо не грузится.
+
+    function gadget:GetInfo()
+        return {
+            name    = "Hello World",
+            desc    = "Печатает Hello World при старте и периодически — номер кадра.",
+            author  = "Recoil Engine Documentation",
+            date    = "2026-12-19",
+            license = "GPL-3.0-or-later",
+            layer   = 0,
+            enabled = true,
+        }
+    end
+
+    if not gadgetHandler:IsSyncedCode() then
+        return false
+    end
+
+    local LOG_TAG = "[01-hello-world]"
+    local STATUS_INTERVAL_FRAMES = 30 * 5 -- каждые 5 секунд симуляции (30 FPS)
+    local framesSeen = 0
+
+    function gadget:Initialize()
+        Spring.Echo(LOG_TAG, "synced gadget initialized")
+    end
+
+    function gadget:GameStart()
+        local teams = Spring.GetTeamList()
+        Spring.Echo(LOG_TAG, "Hello World! GameStart; teams:", #teams, "units:", #Spring.GetAllUnits())
+    end
+
+    function gadget:GameFrame(frame)
+        framesSeen = framesSeen + 1
+
+        if frame % STATUS_INTERVAL_FRAMES ~= 0 then
+            return
+        end
+
+        Spring.Echo(string.format(
+            "%s frame=%d time=%.1fs frames_seen=%d units=%d",
+            LOG_TAG, frame, Spring.GetGameSeconds() or 0, framesSeen, #Spring.GetAllUnits()
+        ))
+    end
+
+    function gadget:Shutdown()
+        Spring.Echo(LOG_TAG, "synced gadget shutdown")
+    end
+    ```
+
+??? example "`LuaRules/draw.lua`"
+
+    ```lua
+    -- Несинхронизированная точка входа LuaRules (draw.lua).
+    -- CSplitLuaHandle требует обе точки входа: без draw.lua LuaRules целиком
+    -- не инициализируется (rts/Lua/LuaHandleSynced.cpp).
+    -- Гаджеты загружаются тем же обработчиком; для synced-логики используется
+    -- gadgetHandler:IsSyncedCode().
+    VFS.Include("luagadgets/gadgets.lua", nil, VFS.BASE)
+    ```
+
+??? example "`LuaRules/main.lua`"
+
+    ```lua
+    -- Синхронизированная точка входа LuaRules.
+    -- Движок загружает этот файл с режимом VFS.GAME .. VFS.BASE (rts/Lua/LuaRules.cpp).
+    -- Подключаем стандартный обработчик гаджетов из basecontent
+    -- (cont/base/springcontent/LuaGadgets/gadgets.lua).
+    VFS.Include("luagadgets/gadgets.lua", nil, VFS.BASE)
+    ```
+
+??? example "`LuaUI/Widgets/hello_hud.lua`"
+
+    ```lua
+    -- Unsynced HUD-виджет проекта 01-hello-world.
+    -- Менеджер LuaHandler из basecontent вызывает GetInfo(), Initialize(),
+    -- DrawScreen(viewSizeX, viewSizeY) и Shutdown().
+    -- API: Spring.GetMyTeamID, Spring.GetTeamResources, Spring.GetGameSeconds (LuaSyncedRead),
+    -- gl.Color/gl.Text (LuaOpenGL; только внутри DrawScreen).
+
+    function widget:GetInfo()
+        return {
+            name    = "Hello HUD",
+            desc    = "Выводит приветствие и базовое состояние команды на экран.",
+            author  = "Recoil Engine Documentation",
+            date    = "2026-12-19",
+            license = "GPL-3.0-or-later",
+            layer   = 0,
+            enabled = true,
+        }
+    end
+
+    function widget:Initialize()
+        Spring.Echo("[01-hello-world] LuaUI widget initialized")
+    end
+
+    function widget:DrawScreen(viewSizeX, viewSizeY)
+        local teamID = Spring.GetMyTeamID()
+        local metal = Spring.GetTeamResources(teamID, "metal") or 0
+        local energy = Spring.GetTeamResources(teamID, "energy") or 0
+        local seconds = Spring.GetGameSeconds() or 0
+
+        gl.Color(0.55, 0.85, 1.0, 0.95)
+        gl.Text("Hello World from LuaUI!", viewSizeX * 0.5, 28, 20, "cs")
+
+        gl.Color(1.0, 1.0, 1.0, 0.9)
+        gl.Text(string.format(
+            "[01-hello-world] t=%ds  metal=%d  energy=%d",
+            math.floor(seconds), math.floor(metal), math.floor(energy)
+        ), viewSizeX * 0.5, 58, 14, "cs")
+    end
+
+    function widget:Shutdown()
+        Spring.Echo("[01-hello-world] LuaUI widget shutdown")
+    end
+    ```
+
+??? example "`LuaUI/main.lua`"
+
+    ```lua
+    --------------------------------------------------------------------------------
+    -- Точка входа LuaUI для минимального шаблона.
+    -- Адаптировано из точки входа RecoilExampleMod и basecontent:
+    --   rts/Lua/LuaUI.cpp (загрузка luaui.lua или LuaUI/main.lua)
+    --   cont/base/springcontent/LuaHandler/handler.lua (универсальный обработчик)
+    -- Движок сам по себе не считает этот файл виджетом: он лишь запускает
+    -- окружение LuaUI. Виджеты лежат в LuaUI/Widgets/*.lua.
+    --------------------------------------------------------------------------------
+
+    LUA_NAME    = Script.GetName()
+    LUA_DIRNAME = Script.GetName() .. "/"
+    LUA_VERSION = Script.GetName() .. " v1.0"
+
+    _G[("%s_DIRNAME"):format(LUA_NAME:upper())] = LUA_DIRNAME
+    _G[("%s_VERSION"):format(LUA_NAME:upper())] = LUA_VERSION
+
+    VFS.DEF_MODE = VFS.RAW_FIRST
+
+    if Spring.SetLogSectionFilterLevel then
+        Spring.SetLogSectionFilterLevel(LUA_NAME, "info")
+    else
+        local origSpringLog = Spring.Log
+        Spring.Log = function(name, level, ...)
+            if type(level) == "string" and level == "info" then
+                Spring.Echo(("[%s]"):format(name), ...)
+            else
+                origSpringLog(name, level, ...)
+            end
+        end
+    end
+
+    -- Утилиты и универсальный addon-обработчик из basecontent (springcontent.sdz).
+    VFS.Include("LuaHandler/Utilities/utils.lua", nil, VFS.DEF_MODE)
+    include "LuaHandler/handler.lua"
+
+    Spring.Log(LUA_NAME, "info", LUA_VERSION .. " (" .. _VERSION .. ")")
+    ```
+
+??? example "`gamedata/modrules.lua`"
+
+    ```lua
+    -- Минимальный пример собственных mod rules.
+    -- Движок читает gamedata/modrules.lua в CModInfo::Init()
+    -- (rts/Sim/Misc/ModInfo.cpp). В basecontent есть fallback-версия, которая
+    -- разбирает legacy modrules.tdf; этот файл её переопределяет.
+    -- Все поля необязательны и читаются через SubTable с значениями по умолчанию.
+    return {
+        construction = {
+            constructionDecay = false,
+        },
+    }
+    ```
+
+??? example "`modinfo.lua`"
+
+    ```lua
+    -- Метаданные игры 'Hello World Project' для Recoil Engine 2026.11.11.
+    -- Обязательные теги modinfo.lua: name и modtype (ArchiveScanner.cpp).
+    local modinfo = {
+        name        = "Hello World Project",
+        shortname   = "HELLO01",
+        game        = "Hello World Project",
+        shortgame   = "HELLO01",
+        description = "Проверка окружения: минимальные LuaRules/LuaUI.",
+        version     = "0.1.0",
+        modtype     = 1, -- primary game; движок сам добавляет зависимость "Spring content v1"
+
+        depend = {
+            "Spring Cursors",
+        },
+    }
+
+    return modinfo
+    ```
+
+??? info "Все файлы проекта и ресурсы"
+
+    - [`LuaRules/Gadgets/hello_world.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/01-hello-world/LuaRules/Gadgets/hello_world.lua)
+    - [`LuaRules/draw.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/01-hello-world/LuaRules/draw.lua)
+    - [`LuaRules/main.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/01-hello-world/LuaRules/main.lua)
+    - [`LuaUI/Widgets/hello_hud.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/01-hello-world/LuaUI/Widgets/hello_hud.lua)
+    - [`LuaUI/main.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/01-hello-world/LuaUI/main.lua)
+    - [`README.md`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/01-hello-world/README.md)
+    - [`gamedata/modrules.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/01-hello-world/gamedata/modrules.lua)
+    - [`modinfo.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/01-hello-world/modinfo.lua)
+    - [`pack.sh`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/01-hello-world/pack.sh)
 
 <div class="lesson-nav" markdown>
 

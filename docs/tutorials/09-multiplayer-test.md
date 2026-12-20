@@ -9,7 +9,9 @@ hide:
 
 Продолжайте после [уроков 01–08](08-ai-opponent.md); ваша игра должна собираться в `.sdz`/`.sd7` или работать как каталог `.sdd`.
 
-**Статус:** команды и форматы сверены с `inventory/commands.json`, `doc/uikeys`, `rts/Lua/LuaHandleSynced.cpp`; конкретные запуски не выполнялись (`PARTIAL`).
+??? info "Источники и проверка достоверности"
+
+    **Статус:** команды и форматы сверены с `inventory/commands.json`, `doc/uikeys`, `rts/Lua/LuaHandleSynced.cpp`; конкретные запуски не выполнялись (`PARTIAL`).
 
 ## Что это такое
 

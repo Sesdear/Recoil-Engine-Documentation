@@ -1,5 +1,7 @@
 # Lua Unit Scripts
 
+Если редактор подчёркивает `script`, это ещё не ошибка игры: таблицу создаёт загрузчик для экземпляра юнита. Сначала проверьте подключение по [минимальному примеру](../animations/lua-unit-scripts.md#первый-скрипт-проверка-загрузки); ниже можно сверить полный контракт.
+
 Lua Unit Script — скрипт анимации и оружия конкретного юнита. В отличие от гаджета/виджета, он выполняется **внутри synced-состояния `LuaRules` или `LuaGaia`** и использует таблицу `Spring.UnitScript` (C++ API) плюс обвязку базового гаджета `unit_script.lua`. [VERIFIED_SOURCE]
 
 На этой странице объясняется, как подключить Lua-скрипт к юниту, какие call-in'ы и функции доступны, как написать поворот башни с ожиданием анимации и чем Lua-скрипты отличаются от COB.
@@ -25,15 +27,19 @@ Lua unit script делает это через call-in'ы и `Turn`/`WaitForTurn
 
 ### Назначение и место в архитектуре
 
-```mermaid
-flowchart TB
-    UD["UnitDef.scriptName = 'scripts/' + script"] --> USF["CUnitScriptFactory::CreateScript"]
-    USF -->|".cob"| COB["CCobInstance (COB-скрипт)"]
-    USF -->|"не .cob (например, .lua)"| NULL["CNullUnitScript (пока не создан Lua-скрипт)"]
-    NULL --> GADGET["unit_script.lua (base gadget, synced)"]
-    GADGET -->|"UnitCreated -> load chunk -> callins table"| LUS["Spring.UnitScript.CreateScript(unitID, callins)\n-> CLuaUnitScript в synced handle"]
-    LUS --> ENGINE["CUnitScript call-ins / анимации / оружие"]
-```
+Связь простая: описание юнита указывает Lua-файл, загрузчик подставляет таблицу `script`, а файл заполняет её обработчиками. Если загрузчик не подключён, само имя файла в описании ничего не запустит.
+
+??? note "Подробности реализации"
+
+    ```mermaid
+    flowchart TB
+        UD["UnitDef.scriptName = 'scripts/' + script"] --> USF["CUnitScriptFactory::CreateScript"]
+        USF -->|".cob"| COB["CCobInstance (COB-скрипт)"]
+        USF -->|"не .cob (например, .lua)"| NULL["CNullUnitScript (пока не создан Lua-скрипт)"]
+        NULL --> GADGET["unit_script.lua (base gadget, synced)"]
+        GADGET -->|"UnitCreated -> load chunk -> callins table"| LUS["Spring.UnitScript.CreateScript(unitID, callins)\n-> CLuaUnitScript в synced handle"]
+        LUS --> ENGINE["CUnitScript call-ins / анимации / оружие"]
+    ```
 
 ### `script` в `UnitDef` и `.lua` vs `.cob`
 
@@ -44,16 +50,20 @@ flowchart TB
 
 ### Как устроен `unit_script.lua`
 
-1. Гаджет работает только в synced: `if (not gadgetHandler:IsSyncedCode()) then return false end`. [VERIFIED_SOURCE]
-2. `VFSMODE = VFS.ZIP_ONLY`, в dev Lua — `VFS.RAW_ONLY`; `UNITSCRIPT_DIR = (UNITSCRIPT_DIR or "scripts/"):lower()`. [VERIFIED_SOURCE]
-3. `gadget:Initialize()` рекурсивно собирает `*.lua` из `UNITSCRIPT_DIR`, загружает только используемые `UnitDefs[].scriptName` (с ранним обнаружением синтаксических ошибок) и вызывает фейковые `UnitCreated` для уже существующих юнитов (для reload). [VERIFIED_SOURCE]
-4. Для каждого чанка скрипта подставляется `scriptHeader = gamedata/unit_script_header.lua` (без комментариев/переводов строк, чтобы не сбивать номера строк в traceback); заголовок локализует `unitID`, `unitDefID`, `UnitDef`, `UnitScript`, `EmitSfx`, `Move`, `Turn`, `Spin`, `Hide`, `Show`, `WaitFor*`, `Sleep`, `StartThread`, `Signal`, `SetSignalMask` и оси `x_axis=1, y_axis=2, z_axis=3`. [VERIFIED_SOURCE]
-5. На `UnitCreated(unitID, unitDefID)` создаётся отдельное окружение `env` с `unitID`, `unitDefID`, `script = {}`, `_G = env`, `include`, `piece(name...)` (переводит имена в 1-based индексы через `Spring.GetUnitPieceMap`), метатаблица с `__index = prototypeEnv` (копия `System` + `GG`). [VERIFIED_SOURCE]
-6. Чанк выполняется через `CallAsUnitNoReturn(unitID, chunk)` (с `PushActiveUnitID`); ожидается, что скрипт заполнит `env.script` (обычно `function script.Create()`, `function script.AimWeapon(...)` и т.д.). [VERIFIED_SOURCE]
-7. Фреймворк добавляет в `callins` свои `MoveFinished`, `TurnFinished`, `ScaleFinished`, `Destroy`, обрабатывает оружейные `...1/...2/...3` dispatch (если нет общего `AimWeapon`, но есть `AimWeapon1` и т.д.), оборачивает выбранные call-in'ы в `StartThread`, а `AimWeapon`/`AimShield`/`Killed` — в специальные обёртки, затем регистрирует всё через `Spring.UnitScript.CreateScript(unitID, callins)`. [VERIFIED_SOURCE]
-8. После регистрации запускается поток `Create()` (если функция задана): `CallAsUnitNoReturn(unitID, StartThread, callins.Create)`. [VERIFIED_SOURCE]
+Для каждого экземпляра юнита создаётся отдельный набор переменных и обработчиков. Поэтому два одинаковых юнита не делят локальную переменную анимации. Если хотите детали загрузки, раскройте блок.
 
-> `CLuaUnitScript::Create()` в C++ пуст: «There is no use for Create (Lua code can just call it after Spring.UnitScript.CreateScript)». Запуск `script.Create()` — обязанность фреймворка. [VERIFIED_SOURCE]
+??? note "Подробности реализации"
+
+    1. Гаджет работает только в synced: `if (not gadgetHandler:IsSyncedCode()) then return false end`. [VERIFIED_SOURCE]
+    2. `VFSMODE = VFS.ZIP_ONLY`, в dev Lua — `VFS.RAW_ONLY`; `UNITSCRIPT_DIR = (UNITSCRIPT_DIR or "scripts/"):lower()`. [VERIFIED_SOURCE]
+    3. `gadget:Initialize()` рекурсивно собирает `*.lua` из `UNITSCRIPT_DIR`, загружает только используемые `UnitDefs[].scriptName` (с ранним обнаружением синтаксических ошибок) и вызывает фейковые `UnitCreated` для уже существующих юнитов (для reload). [VERIFIED_SOURCE]
+    4. Для каждого чанка скрипта подставляется `scriptHeader = gamedata/unit_script_header.lua` (без комментариев/переводов строк, чтобы не сбивать номера строк в traceback); заголовок локализует `unitID`, `unitDefID`, `UnitDef`, `UnitScript`, `EmitSfx`, `Move`, `Turn`, `Spin`, `Hide`, `Show`, `WaitFor*`, `Sleep`, `StartThread`, `Signal`, `SetSignalMask` и оси `x_axis=1, y_axis=2, z_axis=3`. [VERIFIED_SOURCE]
+    5. На `UnitCreated(unitID, unitDefID)` создаётся отдельное окружение `env` с `unitID`, `unitDefID`, `script = {}`, `_G = env`, `include`, `piece(name...)` (переводит имена в 1-based индексы через `Spring.GetUnitPieceMap`), метатаблица с `__index = prototypeEnv` (копия `System` + `GG`). [VERIFIED_SOURCE]
+    6. Чанк выполняется через `CallAsUnitNoReturn(unitID, chunk)` (с `PushActiveUnitID`); ожидается, что скрипт заполнит `env.script` (обычно `function script.Create()`, `function script.AimWeapon(...)` и т.д.). [VERIFIED_SOURCE]
+    7. Фреймворк добавляет в `callins` свои `MoveFinished`, `TurnFinished`, `ScaleFinished`, `Destroy`, обрабатывает оружейные `...1/...2/...3` dispatch (если нет общего `AimWeapon`, но есть `AimWeapon1` и т.д.), оборачивает выбранные call-in'ы в `StartThread`, а `AimWeapon`/`AimShield`/`Killed` — в специальные обёртки, затем регистрирует всё через `Spring.UnitScript.CreateScript(unitID, callins)`. [VERIFIED_SOURCE]
+    8. После регистрации запускается поток `Create()` (если функция задана): `CallAsUnitNoReturn(unitID, StartThread, callins.Create)`. [VERIFIED_SOURCE]
+
+    > `CLuaUnitScript::Create()` в C++ пуст: «There is no use for Create (Lua code can just call it after Spring.UnitScript.CreateScript)». Запуск `script.Create()` — обязанность фреймворка. [VERIFIED_SOURCE]
 
 ### Среда unit-скрипта
 

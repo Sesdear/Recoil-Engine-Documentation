@@ -1,6 +1,8 @@
 # Назначить игрока команде
 
-**Статус:** `VERIFIED_SOURCE` для `Spring.AssignPlayerToTeam` и `CTeam::AddPlayer`; пример проверен статически (`luac -p`), **в движке не запускался** (`PARTIAL`).
+??? info "Источники и проверка достоверности"
+
+    **Статус:** `VERIFIED_SOURCE` для `Spring.AssignPlayerToTeam` и `CTeam::AddPlayer`; пример проверен статически (`luac -p`), **в движке не запускался** (`PARTIAL`).
 
 ## Задача
 

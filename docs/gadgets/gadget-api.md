@@ -1,6 +1,8 @@
 # API гаджетов (`LuaGadgets/gadgets.lua`)
 
-**Статус:** `VERIFIED_SOURCE` для basecontent-менеджера `cont/base/springcontent/LuaGadgets/gadgets.lua` и официальных примеров. В движке примеры не запускались (`PARTIAL`).
+??? info "Источники и проверка достоверности"
+
+    **Статус:** `VERIFIED_SOURCE` для basecontent-менеджера `cont/base/springcontent/LuaGadgets/gadgets.lua` и официальных примеров. В движке примеры не запускались (`PARTIAL`).
 
 Страница описывает, какие методы реально доступны гаджету в `LuaRules`, как устроены `GetInfo()`, окружение `gadget`, обёртка `gadgetHandler`, чат-команды, синхронизация и регистрация `CMD_ID` в Recoil `2026.11.11`.
 

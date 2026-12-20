@@ -1,6 +1,8 @@
 # Текстурные атласы
 
-**Статус:** `VERIFIED_SOURCE` по `TextureAtlas.*`, `LuaAtlasTextures.*`, `LuaOpenGL.cpp`, `ProjectileDrawer.cpp`, `GroundDecalHandler.cpp`.
+??? info "Источники и проверка достоверности"
+
+    **Статус:** `VERIFIED_SOURCE` по `TextureAtlas.*`, `LuaAtlasTextures.*`, `LuaOpenGL.cpp`, `ProjectileDrawer.cpp`, `GroundDecalHandler.cpp`.
 
 Страница описывает, как в Recoil устроены атласы текстур: класс `CTextureAtlas`, Lua API для собственных атласов, встроенные атласы движка (CEG, иконки, декали, 3DO) и их ограничения.
 

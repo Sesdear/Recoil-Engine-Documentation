@@ -1,6 +1,8 @@
 # Пайплайн отрисовки кадра
 
-**Статус:** `VERIFIED_SOURCE` по `WorldDrawer.cpp`, `Game.cpp`, `ModelDrawer*`, `LuaObjectDrawer.cpp`, `SceneTarget.cpp`; визуально в движке не проверялось (`PARTIAL`).
+??? info "Источники и проверка достоверности"
+
+    **Статус:** `VERIFIED_SOURCE` по `WorldDrawer.cpp`, `Game.cpp`, `ModelDrawer*`, `LuaObjectDrawer.cpp`, `SceneTarget.cpp`; визуально в движке не проверялось (`PARTIAL`).
 
 Страница описывает, в каком порядке движок рисует кадр: от теней и мира до интерфейса. Она нужна, чтобы выбрать правильный draw call-in и понимать, что происходит с FBO/моделями/декалями/постобработкой.
 

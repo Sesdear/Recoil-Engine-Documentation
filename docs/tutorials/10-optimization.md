@@ -9,7 +9,9 @@ hide:
 
 Продолжайте после [уроков 06–08](08-ai-opponent.md). Полезные справочники: [Производительность виджетов](../widgets/performance.md), [Производительность гаджетов](../gadgets/performance.md), [Обзор производительности](../performance/index.md).
 
-**Статус:** рекомендации основаны на исходниках (`LuaHandle.cpp`, `widgets.lua`, `LuaOpenGL.cpp`, `RmlUi_Backend.cpp`); численных замеров не проводилось (`PARTIAL`/`UNVERIFIED` для производительности).
+??? info "Источники и проверка достоверности"
+
+    **Статус:** рекомендации основаны на исходниках (`LuaHandle.cpp`, `widgets.lua`, `LuaOpenGL.cpp`, `RmlUi_Backend.cpp`); численных замеров не проводилось (`PARTIAL`/`UNVERIFIED` для производительности).
 
 ## Что это такое
 

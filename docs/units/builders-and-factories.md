@@ -1,6 +1,8 @@
 # Строители и фабрики
 
-**Статус:** `VERIFIED_SOURCE` (`UnitDef.cpp`, `Builder.cpp`, `BuilderCAI.cpp`, `Factory.cpp`, `FactoryCAI.cpp`, `Unit.cpp`).
+??? info "Источники и проверка достоверности"
+
+    **Статус:** `VERIFIED_SOURCE` (`UnitDef.cpp`, `Builder.cpp`, `BuilderCAI.cpp`, `Factory.cpp`, `FactoryCAI.cpp`, `Unit.cpp`).
 
 Строитель (`CBuilder`) вкладывает рабочую силу в постройку зданий, ремонт и реклейм, а фабрика (`CFactory`) создаёт готовых юнитов из очереди. Страница объясняет, какими полями `UnitDef` включаются эти роли и как заказать стройку или производство из Lua.
 
