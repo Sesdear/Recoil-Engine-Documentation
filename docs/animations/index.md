@@ -1,309 +1,528 @@
 # Анимации и Unit Scripts
 
-**Статус:** `VERIFIED_SOURCE` (`rts/Sim/Units/Scripts/*`, `cont/base/springcontent/LuaGadgets/Gadgets/unit_script.lua`, `LuaSyncedCtrl.cpp`, `LuaSyncedRead.cpp`). Описание относится к Recoil Engine `2026.11.11` (commit `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`).
+В этом уроке мы научим танк поворачивать башню к противнику, поднимать ствол и воспроизводить отдачу. Затем разберём, как анимировать колёса, роторы и другие части модели.
 
-Здесь объясняется, как заставить части модели двигаться и реагировать на события: как подключить Lua Unit Script, как работает `Create`/`AimWeapon`, как проверить анимацию в игре. Для внутреннего устройства COB/Lua VM и полного списка call-in'ов — ссылки на остальные страницы раздела.
+Вам понадобятся уже запускаемая игра Recoil и модель с отдельными частями. Если вы ещё не создали свой первый юнит, начните с [урока о создании юнита](../tutorials/02-first-unit.md).
+
+Для урока используется Recoil Engine **2026.11.11**. Все необходимые Lua-примеры находятся на этой странице. Знать C++ для их использования не нужно.
 
 ## Что это такое
 
-**Unit Script** (скрипт юнита) — программа, управляющая анимацией частей модели (`piece`) и реакцией юнита на события симуляции: движение, повороты, выстрелы, постройку, транспорт, смерть.
+В Recoil модель юнита может состоять из нескольких частей — **pieces**. Например, у танка корпус, башня и ствол являются разными частями одной модели. Их можно вращать и перемещать независимо.
 
-В Recoil Engine одновременно поддерживаются два вида скриптов:
-
-1. **COB (TA-совместимый бинарный байткод)** — интерпретируется `CCobEngine`/`CCobThread`; загружается только для `UnitDef.scriptName`, расширение которого `.cob`. Исходники BOS в движке не компилируются: нужен готовый `.cob`.
-2. **Lua Unit Scripts (LUS)** — Lua-функции, зарегистрированные через `Spring.UnitScript.CreateScript(unitID, callIns)` в synced-контексте (`LuaRules`/`LuaGaia`). Штатный путь — гаджет `unit_script.lua`, который загружает `scripts/*.lua`, создаёт окружение юнита, оборачивает call-in'ы в корутины и предоставляет `piece()`, `WaitForTurn`, `Sleep`, `StartThread` и т. д.
-
-Оба вида реализуют общий интерфейс `CUnitScript` (`rts/Sim/Units/Scripts/UnitScript.h`).
-
-## Зачем это нужно
-
-Без скрипта юнит статичен: даже если у модели есть башня и ствол, они не будут наводиться на цель и откатываться при выстреле. Unit Script нужен, чтобы:
-
-- вращать башню и наклонять ствол по направлению к цели (`AimWeapon`, `Turn`);
-- прятать/показывать части (`Hide`/`Show`) — например, стойки шасси или рампу;
-- запускать отдачу при выстреле (`FireWeapon`) и возвращать орудие в исходное положение;
-- реагировать на движение, активацию, строительство, транспорт и гибель (`StartMoving`, `Activate`, `Killed` и т. д.);
-- проигрывать зацикленные анимации (вращение ротора, шаг пехоты, открытие дверей).
-
-Учебные примеры: [06-tank-rotating-turret](../projects/06-tank-rotating-turret.md) (башня и `AimWeapon`), [07-animated-unit](../projects/07-animated-unit.md) (ротор, `Spin`, `StartThread`, `Move`/`Turn`).
+**Unit Script (скрипт юнита)** — обычный Lua-файл, в котором мы описываем, как эти части должны вести себя при различных событиях. Движок сам сообщает скрипту, что юнит начал двигаться, навёл оружие или погиб.
 
 ## Как это работает
 
+Представьте, что игрок приказал танку атаковать противника:
+
 ```mermaid
 flowchart TD
-  UD["UnitDef.script = tank.lua"] --> F["CUnitScriptFactory::CreateScript"]
-  F -->|".cob найден"| COB["CCobInstance"]
-  F -->|"расширение .lua / иное"| N["CNullUnitScript"]
-  G["Гаджет LuaRules/Gadgets/unit_script.lua"] -->|"UnitCreated → scripts/tank.lua"| LUS["CLuaUnitScript"]
-  G -->|"Spring.UnitScript.CreateScript"| LUS
-  LUS --> E["CUnitScriptEngine"]
-  COB --> E
-  E --> T["TickAllAnims: обновление pos/rot/scale частей"]
+    A[Игрок приказал атаковать] --> B[Движок вычисляет направление до цели]
+    B --> C[Lua: script.AimWeapon]
+    C --> D[Turn поворачивает башню и ствол]
+    D --> E[WaitForTurn ждёт окончания поворота]
+    E --> F[return true: можно стрелять]
+    F --> G[Движок выполняет выстрел по WeaponDef]
+    G --> H[Lua: script.FireWeapon — анимация отдачи]
 ```
 
-1. В `UnitDef` задаётся имя скрипта: `script = "tank.lua"` (движок формирует `scripts/tank.lua`).
-2. Для `.lua` движковый `CUnitScriptFactory` сразу возвращает `CNullUnitScript`; Lua-скрипт подключает **гаджет-фреймворк** `unit_script.lua` из basecontent.
-3. При `UnitCreated` фреймворк выполняет файл скрипта, находит таблицу `script`, регистрирует её call-in'ы через `Spring.UnitScript.CreateScript` и запускает `script.Create()` в отдельном потоке (корутине).
-4. Движок вызывает call-in'ы по событиям (`AimWeapon`, `FireWeapon`, `StartMoving`, `Killed` и др.). Скрипт меняет локальные трансформации частей (`Turn`, `Move`, `Spin`, `Scale`, `Hide`), а движок каждый тик пересчитывает матрицы частей.
-5. Анимациями обоих видов тикает `CUnitScriptEngine` (`UnitScriptEngine.cpp#L130-L170`): многопоточная фаза `TickAllAnims` двигает `anims`, затем в одном потоке `TickAnimFinished` снимает завершённые анимации и вызывает `AnimFinished` (для Lua — `MoveFinished`/`TurnFinished`/`ScaleFinished`).
+Здесь важно разделять три вещи:
 
-## Практическая реализация
+| Что мы хотим изменить | Где это делается |
+| --- | --- |
+| Здоровье, скорость движения танка, модель и набор оружия | `units/tank.lua` (UnitDef) |
+| Дальность, урон и перезарядка пушки | `weapons/tank_cannon.lua` (WeaponDef) |
+| Поворот башни, наклон ствола, отдача | `scripts/tank.lua` (Unit Script) |
 
-### 1. Подготовьте модель с именованными частями
+Не нужно самостоятельно рассчитывать траекторию движения танка, выбирать противника или создавать снаряд в `AimWeapon`. Для обычного оружия это делает движок. Скрипт отвечает за наведение частей модели и сообщает, когда оружие готово.
 
-Модель должна содержать части, к которым будет обращаться скрипт. Для танка нужны как минимум `base`, `turret`, `barrel` (имена задаются в S3O/glTF). Pivot части — её локальный origin; вращение башни идёт вокруг origin части `turret`.
+## 1. Подготовьте модель
 
-Пример S3O из проекта 06: `base → turret (offset 0,10,-2) → barrel (offset 0,4,6)`.
+### Части и их иерархия
 
-### 2. Подключите фреймворк
+Откройте модель в редакторе S3O. Создайте следующую иерархию частей:
 
-Скопируйте обёртку из проекта 07/06 в `LuaRules/Gadgets/unit_script.lua`:
+```text
+base                 ← корпус танка, корневая часть
+└── turret           ← башня, дочерняя часть корпуса
+    └── barrel       ← ствол, дочерняя часть башни
+        └── muzzle   ← необязательная точка на конце ствола
+```
+
+Если повернуть `turret`, ствол и дуло повернутся вместе с ней. Если повернуть `barrel`, корпус и башня останутся на месте. Геометрия всех деталей, объединённая в одну часть `base`, не даст возможности отдельно вращать башню.
+
+У каждой части есть **pivot** — точка, относительно которой она вращается. У башни pivot должен быть на оси вращения башни, а у ствола — в месте крепления ствола к башне. Точку `muzzle`, если она есть, поместите у дульного среза и сделайте дочерней частью ствола.
+
+Для стандартно ориентированной S3O-модели вертикальной осью является Y; в этом уроке передняя сторона модели направлена вдоль +Z.
+
+| Ось | Для чего используем в примере |
+| --- | --- |
+| `x_axis` | Наклон ствола вверх и вниз, вращение колёс при соответствующей ориентации |
+| `y_axis` | Поворот башни влево и вправо |
+| `z_axis` | Продольное смещение, например простая отдача ствола |
+
+Если модель была экспортирована с другой ориентацией, проверьте оси и знаки в игре. Не пытайтесь исправить неправильный pivot изменением кода наведения.
+
+### Можно взять готовую модель
+
+Для проверки используйте ресурсы учебного проекта [06-tank-rotating-turret](https://github.com/Sesdear/Recoil-Engine-Documentation/tree/main/examples/projects/06-tank-rotating-turret):
+
+- [tank.s3o](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/06-tank-rotating-turret/objects3d/tank.s3o) — модель с частями `base`, `turret`, `barrel` (без `muzzle`);
+- [tank.tga](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/06-tank-rotating-turret/unittextures/tank.tga) — её текстура.
+
+Скрипт ниже поддерживает как эту модель, так и собственную модель с дополнительной точкой `muzzle`.
+
+## 2. Создайте файлы проекта
+
+Все пути ниже указаны **от корня вашей игры** (`.sdd` или игровой архив), где уже лежит `modinfo.lua`.
+
+```text
+MyGame.sdd/
+├── modinfo.lua                    # уже существует
+├── LuaRules/
+│   ├── main.lua                   # обработчик гаджетов
+│   └── Gadgets/
+│       └── unit_script.lua        # загрузчик скриптов юнитов
+├── gamedata/
+│   └── movedefs.lua                # правила движения танка
+├── objects3d/
+│   └── tank.s3o                   # модель
+├── unittextures/
+│   └── tank.tga                   # текстура учебной модели
+├── units/
+│   └── tank.lua                   # характеристики юнита
+├── weapons/
+│   ├── tank_cannon.lua             # параметры пушки
+│   └── no_weapon.lua               # безопасная заглушка взрыва
+└── scripts/
+    └── tank.lua                   # анимации именно этого танка
+```
+
+Это не новая игра с нуля, а набор файлов, которые нужно добавить в **существующую** работающую игру. Если файл уже есть, добавьте недостающую часть, не затирая остальной код проекта.
+
+### Подключаем систему Lua Unit Scripts (один раз для всей игры)
+
+**Файл `LuaRules/main.lua`** — необходим, если игра ещё не подключала стандартный обработчик гаджетов:
 
 ```lua
--- Загрузчик штатного Lua Unit Script framework из basecontent.
--- UNITSCRIPT_DIR — каталог, в котором framework ищет scripts/*.lua.
+VFS.Include("luagadgets/gadgets.lua", nil, VFS.BASE)
+```
+
+**Файл `LuaRules/Gadgets/unit_script.lua`:**
+
+```lua
 UNITSCRIPT_DIR = "scripts/"
 return VFS.Include("luagadgets/gadgets/unit_script.lua", gadget, VFS.BASE)
 ```
 
-Без этой обёртки файл `scripts/tank.lua` сам по себе не загрузится: `unit_script.lua` есть в basecontent, но подключается гаджетом игры.
+Эти две строки подключают готовую систему из базовых ресурсов Recoil. Она загружает файлы из `scripts/`, создаёт таблицу `script` и предоставляет функции `piece`, `Turn`, `Move`, `Sleep` и другие. Для каждого нового танка не нужно писать собственный загрузчик.
 
-### 3. Опишите `UnitDef` и скрипт
+!!! tip "Не путайте два файла с одинаковым названием"
+    `units/tank.lua` описывает юнит. `scripts/tank.lua` управляет его поведением и анимациями. Это два отдельных файла в разных каталогах.
 
-Файл `units/tank.lua`:
+### Настраиваем движение — `gamedata/movedefs.lua`
+
+Если в игре уже есть MoveDef танка, можете воспользоваться им. Иначе создайте определение `tank_small` (добавьте таблицу в существующий массив, если он уже есть):
+
+```lua
+return {
+    {
+        name = "tank_small",
+        footprintx = 2,
+        footprintz = 2,
+        maxslope = 25,
+        maxwaterdepth = 8,
+        speedmodclass = 0, -- тип передвижения Tank
+        crushstrength = 20,
+    },
+}
+```
+
+### Описываем юнит — `units/tank.lua`
 
 ```lua
 return {
     tank = {
-        name = "Tutorial Tank",
+        name = "Учебный танк",
         description = "Танк с вращающейся башней",
         objectname = "tank.s3o",
-        script = "tank.lua", -- ищется в scripts/
+        script = "tank.lua", -- файл из scripts/, НЕ из units/
 
         health = 900,
         metalcost = 180,
         energycost = 120,
         buildtime = 18,
+        mass = 900,
+
+        footprintx = 2,
+        footprintz = 2,
         canmove = true,
         speed = 85,
+        rspeed = 35,
+        maxacc = 0.2,
+        maxdec = 0.25,
         turnrate = 900,
+        turninplace = true,
         movementclass = "tank_small",
+
         canattack = true,
-        weapons = { { name = "tank_cannon" } },
         sightdistance = 420,
+        firestate = 2,
+        weapons = {
+            { name = "tank_cannon" },
+        },
         explodeas = "noweapon",
         selfdestructas = "noweapon",
     },
 }
 ```
 
-Файл `scripts/tank.lua` (полный пример — ниже).
+`script = "tank.lua"` связывает юнит со скриптом, а `weapons[1]` — с первым оружием. Название `tank_cannon` должно совпасть с ключом в WeaponDef.
 
-### 4. Проверка в игре
-
-1. Запустите проект (например, [06-tank-rotating-turret](../projects/06-tank-rotating-turret.md)) на карте с двумя командами.
-2. Спавните танк (`/give tank`) и прикажите атаковать цель. Ожидаемый результат: башня поворачивается к цели, ствол наклоняется по углу места; после выстрела срабатывает `FireWeapon`.
-3. Проверьте `infolog.txt`: не должно быть `piece not found: ...`, синтаксических ошибок Lua или `attempt to yield across metamethod/C-call boundary`.
-4. Список частей можно вывести из гаджета:
+### Описываем оружие — `weapons/tank_cannon.lua`
 
 ```lua
-local pieces = Spring.GetUnitPieceList(unitID)
-Spring.Echo("pieces:", pieces and table.concat(pieces, ", ") or "none")
+return {
+    tank_cannon = {
+        name = "Учебная пушка",
+        weapontype = "Cannon",
+        turret = true,     -- оружие может наводиться независимо от корпуса
+        range = 380,
+        reloadtime = 1.8,
+        weaponvelocity = 420,
+        damage = { default = 70 },
+        areaofeffect = 16,
+        avoidfeature = false,
+        avoidground = false,
+    },
+}
 ```
 
-5. В консоли LuaUI можно отладить имена/индексы частей через `Spring.GetUnitPieceMap(unitID)`.
-
-## Пример кода
-
-Полный скрипт танка с `Create` и `AimWeapon` (аналогичен `scripts/tank.lua` проекта 06). Файл лежит в `scripts/tank.lua`; окружение с `piece`, `Turn`, `WaitForTurn`, `Sleep`, `StartThread`, `Signal`, `x_axis`, `y_axis`, `z_axis` создаёт фреймворк.
-
-### Часть 1. Кэширование частей
+Если определения `noweapon` ещё нет в игре, создайте **`weapons/no_weapon.lua`**:
 
 ```lua
--- piece() вызывается один раз при загрузке файла, индексы кэшируются
+return {
+    noweapon = {
+        name = "No Weapon",
+        weapontype = "Cannon",
+        range = 1,
+        reloadtime = 1,
+        weaponvelocity = 100,
+        damage = { default = 0 },
+    },
+}
+```
+
+## 3. Первая анимация: просто повернуть башню
+
+Перед настройкой стрельбы проверим, что скрипт вообще загружается и вращение работает. Вставьте этот короткий пример в **`scripts/tank.lua`**:
+
+```lua
+local turret = piece("turret")
+
+function script.Create()
+    Spring.Echo("Tank script loaded", unitID)
+    Turn(turret, y_axis, math.rad(90), math.rad(45))
+end
+```
+
+Запустите игру и создайте танк. При появлении юнита башня должна повернуться на 90 градусов за примерно две секунды (45 градусов в секунду). `Spring.Echo` выводит диагностическое сообщение в лог.
+
+Как читается `Turn`:
+
+```text
+Turn(часть, ось, угол, скорость)
+```
+
+- `piece("turret")` — находит часть модели по имени и возвращает её числовой индекс. Это не объект, у которого можно вызвать метод вращения.
+- `y_axis` — вращаем вокруг вертикальной оси.
+- `math.rad(90)` — переводим градусы в радианы, которые ожидает API.
+- `math.rad(45)` — скорость вращения в радианах в секунду.
+
+`Turn` задаёт **целевой угол**, а не прибавляет угол к текущему. Два одинаковых вызова `Turn(..., math.rad(90), ...)` не повернут башню на 180 градусов. При нулевой или отсутствующей скорости поворот будет мгновенным.
+
+Это диагностический пример, а не готовый боевой скрипт. Пока он работает, оружие может не стрелять: ещё нет `AimWeapon`.
+
+## 4. Полный скрипт танка: наведение и отдача
+
+Теперь замените весь файл `scripts/tank.lua` на код ниже. Его не нужно собирать из отдельных фрагментов.
+
+```lua
 local turret = piece("turret")
 local barrel = piece("barrel")
 
-local SIG_AIM = 2
-local AIM_SPEED = 4.0 -- рад/с
-```
+-- Для своей модели используем muzzle, если он существует.
+-- На учебной модели такой части нет: используем barrel.
+local muzzle = Spring.GetUnitPieceMap(unitID).muzzle or barrel
 
-`piece("turret")` возвращает **1-based** номер части из `Spring.GetUnitPieceMap(unitID)`. Если части нет в модели, при загрузке скрипта возникнет ошибка `piece not found: turret`.
+local SIG_AIM = 1
+local TURRET_SPEED = math.rad(90)
+local BARREL_SPEED = math.rad(60)
 
-### Часть 2. `Create`
-
-```lua
 function script.Create()
-    -- Начальная ориентация задана моделью; можно запустить Spin/скрыть части
-end
-```
-
-Фреймворк вызывает `Create` после регистрации call-in'ов и запускает его в потоке — поэтому внутри `Create` можно использовать `WaitForTurn`/`Sleep`/`StartThread`. Сам движок `Create` для Lua-скрипта не вызывает.
-
-### Часть 3. `AimWeapon` и возврат в исходное положение
-
-```lua
-local function RestoreAfterDelay()
-    Sleep(1500)
-    Turn(turret, y_axis, 0, AIM_SPEED)
-    Turn(barrel, x_axis, 0, AIM_SPEED)
-    WaitForTurn(turret, y_axis)
-    WaitForTurn(barrel, x_axis)
+    -- Исходная ориентация берётся из модели.
 end
 
-function script.AimWeapon(weaponNum, heading, pitch)
-    Signal(SIG_AIM)
-    SetSignalMask(SIG_AIM)
-
-    -- heading — вокруг Y, pitch — вокруг X (радианы, система координат юнита)
-    Turn(turret, y_axis, heading, AIM_SPEED)
-    Turn(barrel, x_axis, -pitch, AIM_SPEED)
-    WaitForTurn(turret, y_axis)
-    WaitForTurn(barrel, x_axis)
-
-    StartThread(RestoreAfterDelay)
-    return true -- framework выставит aimReady = 1
-end
-```
-
-Фреймворк оборачивает `AimWeapon` в поток и после возврата вызывает `Spring.SetUnitWeaponState(unitID, weaponNum, "aimReady", result and 1 or 0)`. Возврат `true` означает, что орудие наведено.
-
-### Часть 4. Точки выстрела и `FireWeapon`
-
-```lua
-function script.QueryWeapon(weaponNum)
-    return barrel -- откуда вылетает снаряд
-end
-
+-- Опорная точка, от которой движок рассчитывает наведение.
 function script.AimFromWeapon(weaponNum)
-    return turret -- откуда строится линия наведения
+    return turret
 end
 
+-- Часть, используемая для точки выстрела.
+function script.QueryWeapon(weaponNum)
+    return muzzle
+end
+
+-- Движок сам передаёт нужные углы в радианах.
+function script.AimWeapon(weaponNum, heading, pitch)
+    if weaponNum ~= 1 then
+        return false
+    end
+
+    Signal(SIG_AIM)        -- отменяем ожидание старого наведения
+    SetSignalMask(SIG_AIM)  -- отмечаем текущее наведение
+
+    Turn(turret, y_axis, heading, TURRET_SPEED)
+    Turn(barrel, x_axis, -pitch, BARREL_SPEED)
+
+    -- Обе части уже поворачиваются. Ждём окончания обеих анимаций.
+    WaitForTurn(turret, y_axis)
+    WaitForTurn(barrel, x_axis)
+
+    return true            -- оружие наведено, движок может стрелять
+end
+
+-- Простая визуальная отдача при выстреле.
 function script.FireWeapon(weaponNum)
-    -- Вызывается в потоке framework: можно ждать анимацию отдачи
+    if weaponNum ~= 1 then
+        return
+    end
+
+    Move(barrel, z_axis, -2)    -- мгновенное смещение назад
+    Move(barrel, z_axis, 0, 12) -- плавный возврат
+end
+
+function script.Killed(recentDamage, maxHealth)
+    return -1 -- не создаём обломок по wreckLevel
 end
 ```
 
-`QueryWeapon`/`AimFromWeapon` должны возвращать валидные 1-based номера частей (или `-1`, если точки нет). Для многопушечных юнитов можно определять обобщённые `QueryWeapon(weaponNum)` или по-оружейные `QueryWeapon1`, `AimWeapon1` и т. д.
+### Что происходит при наведении
 
-### Часть 5. `Killed`
+Допустим, противник находится справа от корпуса танка. Движок рассчитывает `heading` (горизонтальный угол) и `pitch` (угол по высоте), затем передаёт их в `AimWeapon`. Углы уже выражены в радианах — повторно вызывать `math.rad(heading)` не нужно.
+
+1. `Turn(turret, y_axis, heading, TURRET_SPEED)` начинает поворот башни.
+2. `Turn(barrel, x_axis, -pitch, BARREL_SPEED)` одновременно начинает наклон ствола. Минус подходит для ориентации учебной модели.
+3. `WaitForTurn` приостанавливает только текущий поток скрипта, пока часть поворачивается. Остальная игра не останавливается.
+4. `return true` сообщает системе оружия, что наведение завершено. Это не команда немедленно создать снаряд: дальность, перезарядку и остальные условия всё ещё проверяет движок.
+5. При выстреле `FireWeapon` запускает отдачу. `Move` работает с локальным смещением от исходного положения части; значение `0` возвращает её на место.
+
+Пример отдачи упрощён: ствол перемещается вдоль Z родительской системы координат. Для точной отдачи вдоль наклонённого ствола сделайте дочернюю часть `recoil` внутри наклоняемой части `barrel`, а `muzzle` поместите внутрь `recoil`; перемещайте `recoil` вместо `barrel`.
+
+### Зачем нужны `Signal` и `SetSignalMask`
+
+Представьте, что танк ещё разворачивает башню к первой цели, но игрок уже указал вторую. Движок может вызвать `AimWeapon` повторно, пока предыдущий вызов ждёт `WaitForTurn`.
+
+`Signal(SIG_AIM)` удаляет предыдущий ожидающий поток с этой маской. После него `SetSignalMask(SIG_AIM)` отмечает новый поток. Новый `Turn` задаёт новую цель для анимации. Это не отдельные потоки ОС, а кооперативные Lua-корутины, которыми управляет стандартный загрузчик.
+
+Благодаря этому старый вызов не продолжит наведение и не сообщит о готовности оружия раньше нового. Сам сигнал не останавливает вращение модели — новую цель задаёт `Turn`.
+
+!!! note "Башня после стрельбы остаётся в последнем положении"
+    В базовом примере это сделано намеренно. Для возврата в исходное положение можно добавить отдельный поток с задержкой, но важно отменять его при новом наведении, чтобы он не мешал активной атаке.
+
+### Когда вызываются функции `script.*`
+
+Это **call-in'ы** — функции, вызываемые движком или стандартным загрузчиком, а не нами вручную.
+
+| Функция | Когда срабатывает | Что возвращать |
+| --- | --- | --- |
+| `script.Create()` | После создания юнита и подключения его скрипта | Ничего |
+| `script.StartMoving()` | Юнит начал движение | Ничего |
+| `script.StopMoving()` | Юнит остановился | Ничего |
+| `script.AimWeapon(weaponNum, heading, pitch)` | Оружие наводится | `true` — готово, `false` — не готово |
+| `script.AimFromWeapon(weaponNum)` | Нужна опорная точка наведения | Индекс части |
+| `script.QueryWeapon(weaponNum)` | Нужна часть для выстрела | Индекс части |
+| `script.FireWeapon(weaponNum)` | Событие начала стрельбы оружия | Ничего |
+| `script.Shot(weaponNum)` | Событие отдельного выстрела (важно для очередей) | Ничего |
+| `script.Killed(recentDamage, maxHealth)` | Юнит погиб | Уровень обломка или `-1`, если без него |
+
+`weaponNum` — номер оружия в массиве `weapons` (нумерация с 1). Если у танка две пушки, можно проверить `weaponNum` и поворачивать разные части. Полный перечень необязательных событий находится в [справочнике call-in'ов](events-callins.md).
+
+## 5. Проверьте танк в игре
+
+Если у вас пока нет готовой игры, скачайте репозиторий и откройте [учебный проект 06](../projects/06-tank-rotating-turret.md). В нём уже предусмотрены танк, модель, текстура, мишень и гаджет для тестового запуска.
+
+В своей игре:
+
+1. Запустите локальный тестовый матч с вражеским юнитом или мишенью другой команды.
+2. Включите читы командой `/cheat` и создайте юнит командой `/give tank` (при необходимости используйте собственный механизм спавна).
+3. Выберите танк и прикажите ему атаковать цель в пределах дальности пушки.
+4. Убедитесь, что башня и ствол поворачиваются до выстрела, затем видна отдача. Измените цель во время наведения и проверьте повторное наведение.
+5. Откройте `infolog.txt`: проверьте, нет ли ошибок Lua или `piece not found`.
+
+Вставьте на время отладки в `script.Create()` строку ниже, чтобы узнать реальные имена частей вашей модели. После проверки удалите вывод из массово создаваемых юнитов.
 
 ```lua
-function script.Killed(recentDamage, maxHealth)
-    return 1 -- wreckLevel: 1 — первый обломок; -1/nil — без обломка
+Spring.Echo("Parts:", table.concat(Spring.GetUnitPieceList(unitID), ", "))
+```
+
+## 6. Другие анимации — готовые примеры
+
+Следующие мини-скрипты самостоятельны: они предназначены для других юнитов с указанными частями модели. Не заменяйте ими скрипт танка, если хотите сохранить его стрельбу.
+
+### Вращение колёс при движении
+
+Модель машины должна иметь части `wheel_left` и `wheel_right`, каждая с pivot в центре колеса. В UnitDef должны быть включены движение и подключение `scripts/car.lua` через `script = "car.lua"`.
+
+**Файл `scripts/car.lua`:**
+
+```lua
+local left = piece("wheel_left")
+local right = piece("wheel_right")
+local speed = math.rad(360) -- один оборот в секунду
+
+function script.StartMoving()
+    Spin(left, x_axis, speed, math.rad(720))
+    Spin(right, x_axis, speed, math.rad(720))
+end
+
+function script.StopMoving()
+    StopSpin(left, x_axis, math.rad(720))
+    StopSpin(right, x_axis, math.rad(720))
+end
+
+function script.Killed()
+    return -1
 end
 ```
 
-Фреймворк сам вызовет `SetDeathScriptFinished(wreckLevel)` после возврата. Не смешивайте возврат числа и ручной вызов `SetDeathScriptFinished` в одном `Killed`.
+`Spin` запускает непрерывное вращение, а `StopSpin` останавливает его. Скорость здесь фиксированная для простоты. Для реалистичного вращения нужно связать её с фактической скоростью движения и радиусом колеса. Если колёса ориентированы иначе, измените ось или знак скорости.
 
-## Описание параметров
+### Вращение радара или ротора
 
-### Ключевые call-in'ы Lua Unit Scripts
+Модель должна иметь часть `rotor`. Этот пример запускает один оборот за две секунды сразу после создания юнита.
 
-| Call-in | Аргументы | Возврат | Когда вызывается |
-| --- | --- | --- | --- |
-| `Create` | — | — | Фреймворк после регистрации скрипта (не движок); выполняется в потоке |
-| `AimWeapon` | `weaponNum, heading, pitch` | `true/false` | Наведение орудия; `heading`/`pitch` в радианах |
-| `AimShield` | `weaponNum` | `true/false` | Управление щитом |
-| `FireWeapon` | `weaponNum` | — | Выстрел (в потоке framework) |
-| `Shot` | `weaponNum` | — | Перед каждым снарядом очереди |
-| `EndBurst` | `weaponNum` | — | Конец очереди |
-| `BlockShot` | `weaponNum, targetUnitID, userTarget` | `true` — блокировать | Перед выстрелом |
-| `QueryWeapon` | `weaponNum` | `piece` (1-based) | Точка дула |
-| `AimFromWeapon` | `weaponNum` | `piece` (1-based) | Точка наведения |
-| `Killed` | `recentDamage, maxHealth` | `wreckLevel` или `nil` | Гибель юнита (в потоке framework) |
-| `StartMoving` / `StopMoving` | `reversing` / — | — | Синхронные, **не** в потоке |
-| `Activate` / `Deactivate` | — | — | Включение/выключение (не в потоке) |
-| `StartBuilding` / `StopBuilding` | `heading, pitch` / — | — | Строительство (в потоке) |
-| `TransportDrop` и др. | см. [events-callins.md](events-callins.md) | — | Транспорт (в потоке) |
+**Файл `scripts/radar.lua`:**
 
-Полный список 40 call-in'ов и точные условия вызова — [events-callins.md](events-callins.md).
+```lua
+local rotor = piece("rotor")
 
-### Параметры анимаций (`Turn`/`Move`/`Spin`/`Scale`)
+function script.Create()
+    Spin(rotor, y_axis, math.rad(180))
+end
 
-| Параметр | Тип | По умолчанию | Назначение | Пример |
-| --- | --- | --- | --- | --- |
-| `piece` | number | — | 1-based индекс части из `piece()` | `piece("turret")` |
-| `axis` | number | — | `x_axis=1`, `y_axis=2`, `z_axis=3` | `Turn(turret, y_axis, heading, 4.0)` |
-| `dest` | number | — | Цель: радианы для `Turn`, elmo для `Move`, масштаб для `Scale` | `Move(arm, y_axis, 5.0, 1.0)` |
-| `speed` | number | `0` (мгновенно) | Скорость изменения; при `0`/отсутствии — `*Now` без анимации и без ожидания | `Spin(rotor, y_axis, math.rad(90))` |
-| `accel`/`decel` | number | — | Ускорение/замедление для `Spin`/`StopSpin` | `StopSpin(rotor, y_axis, 5.0)` |
+function script.Killed()
+    return -1
+end
+```
 
-### Файлы и каталоги
+Писать `while true` и прибавлять градусы вручную не нужно. `Spin` продолжает вращение без отдельного Lua-цикла.
 
-| Путь | Назначение |
-| --- | --- |
-| `units/<unit>.lua` | `UnitDef.script = "<name>.lua"` |
-| `scripts/<name>.lua` | Lua Unit Script (ищется в `UNITSCRIPT_DIR`) |
-| `LuaRules/Gadgets/unit_script.lua` | Обёртка-загрузчик фреймворка из basecontent |
-| `objects3d/*.s3o` | Модель с именованными pieces |
+### Открытие и закрытие двери с ожиданием
+
+Модель активируемого здания должна иметь часть `door`. Для теста добавьте в его UnitDef `onoffable = true`, `activatewhenbuilt = false` и `script = "door.lua"`.
+
+**Файл `scripts/door.lua`:**
+
+```lua
+local door = piece("door")
+local SIG_DOOR = 2
+
+local function AnimateDoor(target)
+    Signal(SIG_DOOR)
+    SetSignalMask(SIG_DOOR)
+    Move(door, y_axis, target, 8)
+    WaitForMove(door, y_axis)
+    -- Здесь можно добавить действие после окончания анимации.
+end
+
+function script.Activate()
+    StartThread(AnimateDoor, 5)
+    return 1
+end
+
+function script.Deactivate()
+    StartThread(AnimateDoor, 0)
+    return 0
+end
+
+function script.Killed()
+    return -1
+end
+```
+
+`Activate` и `Deactivate` не могут ждать завершения анимации напрямую. `StartThread` запускает функцию в корутине, где разрешён `WaitForMove`. Это пример визуальной двери: он не изменяет коллизию здания и не блокирует проход автоматически.
+
+## 7. Шпаргалка по функциям анимации
+
+Внутри `scripts/*.lua` стандартный загрузчик предоставляет следующие функции без префикса `Spring.UnitScript`:
+
+| Функция | Что делает | Пример |
+| --- | --- | --- |
+| `piece(name)` | Получить индекс части по имени | `piece("turret")` |
+| `Turn(piece, axis, angle, speed)` | Повернуть до угла (рад; рад/с) | `Turn(turret, y_axis, math.rad(90), 2)` |
+| `Move(piece, axis, distance, speed)` | Переместить на локальное смещение (elmo; elmo/с) | `Move(door, y_axis, 5, 8)` |
+| `Spin(piece, axis, speed, accel)` | Непрерывное вращение (рад/с; рад/с²) | `Spin(rotor, y_axis, 3, 5)` |
+| `StopSpin(piece, axis, decel)` | Остановить вращение (рад/с²) | `StopSpin(rotor, y_axis, 5)` |
+| `WaitForTurn(piece, axis)` | Ждать окончания поворота | `WaitForTurn(turret, y_axis)` |
+| `WaitForMove(piece, axis)` | Ждать окончания перемещения | `WaitForMove(door, y_axis)` |
+| `Sleep(milliseconds)` | Приостановить текущую корутину | `Sleep(1000)` |
+| `Hide(piece)` / `Show(piece)` | Скрыть / показать часть | `Hide(door)` |
+| `StartThread(fn, ...)` | Запустить функцию в отдельной корутине | `StartThread(AnimateDoor, 5)` |
+| `Signal(mask)` | Отменить ожидающие корутины с совпадающей маской | `Signal(2)` |
+| `SetSignalMask(mask)` | Задать маску текущей корутины | `SetSignalMask(2)` |
+
+`Turn` и `Move` запускают анимацию и сразу возвращают управление. `WaitForTurn`, `WaitForMove` и `Sleep` приостанавливают корутину. Они разрешены, например, внутри `Create`, `AimWeapon`, `FireWeapon`, `Killed` и функций, запущенных через `StartThread`. Нельзя вставлять их напрямую в `StartMoving`, `StopMoving`, `Activate`, `Deactivate`, `Shot` или в функции, которые сразу должны вернуть индекс части.
+
+Числовые маски сигналов относятся к одному юниту. Для независимо отменяемых действий используйте разные биты, например `1`, `2`, `4`, `8`.
 
 ## Типичные ошибки
 
-| Симптом | Причина | Как проверить и исправить |
-| --- | --- | --- |
-| `piece not found: turret` | В модели нет части с таким именем | Сверить `Spring.GetUnitPieceList(unitID)` и имена в S3O/glTF |
-| Скрипт не выполняется | Нет обёртки `LuaRules/Gadgets/unit_script.lua` или неверный `UNITSCRIPT_DIR` | Скопировать обёртку; проверить `script = "tank.lua"` в `UnitDef` |
-| `attempt to yield` / ошибка корутины | `WaitFor*`/`Sleep` вызваны вне потока (например, в `StartMoving`) | Запускать такие вызовы через `StartThread` или из `Create`/`AimWeapon`/`thread_wrap`-call-in'ов |
-| Башня вращается вокруг неправильной точки | Геометрия части смещена от её origin/pivot | Сделать pivot отдельной частью с offset; вершины относительно origin |
-| `AimWeapon` не наводит | Не возвращён `true` или неверный знак/оси | Проверить возврат и `Turn(turret, y_axis, heading)`, `Turn(barrel, x_axis, -pitch)` |
-| Орудие «застревает» после выстрела | `RestoreAfterDelay` не прерывается новым `AimWeapon` | Использовать `Signal(SIG_AIM)` + `SetSignalMask(SIG_AIM)` |
-| `Destroy` не вызывается | Фреймворк перезаписывает `Destroy` своей очисткой | Не определяйте `script.Destroy` |
-| `Killed` возвращает число и вызывает `SetDeathScriptFinished` | Двойное завершение | Использовать что-то одно |
-| `Spin`/`Turn` в цикле без `Sleep` вешает симуляцию | Бесконечный цикл без yield | Добавить `Sleep(ms)` или `WaitFor*` |
+| Симптом | Что проверить |
+| --- | --- |
+| `piece not found: turret` | Имя детали должно точно совпадать с именем в модели. Проверьте `Spring.GetUnitPieceList(unitID)` и экспорт S3O. |
+| Башня не движется, никаких сообщений нет | Подключён ли `LuaRules/main.lua` и загрузчик `LuaRules/Gadgets/unit_script.lua`? Указано ли `script = "tank.lua"` в UnitDef? |
+| Башня вращается вокруг корпуса или ствол смещён | Проверьте pivot, иерархию и локальные координаты детали в редакторе модели. |
+| Наведение в неправильную сторону | Проверьте ориентацию модели, оси и знак угла наклона. |
+| Танк видит врага, но не стреляет | Проверьте WeaponDef, `canattack`, `turret = true` и наличие `return true` в `AimWeapon`. Убедитесь, что цель достижима и в пределах дальности. |
+| Выстрел происходит из неверной точки | Проверьте часть, которую возвращает `QueryWeapon`, и расположение `muzzle`. Учебная модель использует `barrel` как упрощённый вариант. |
+| `attempt to yield` | Вызывайте функции ожидания из разрешённой корутины, например через `StartThread`. |
+| Игра зависает при анимации | Не создавайте бесконечный Lua-цикл без `Sleep` или другого реального ожидания. Для непрерывного вращения используйте `Spin`. |
 
-## Технические подробности
+## Производительность
+
+Для RTS с большим количеством юнитов старайтесь использовать встроенные `Turn`, `Move` и `Spin` вместо постоянных Lua-циклов. Сохраняйте индексы частей в `local` при создании скрипта, не ищите каждую часть заново в каждом `AimWeapon`. Запускайте корутины только тогда, когда это действительно нужно, и отменяйте устаревшие ожидания сигналами. Не выводите сообщения в лог при каждом выстреле в релизной версии.
+
+Подробные рекомендации: [производительность Unit Scripts](performance.md).
+
+## Дополнительные материалы
+
+Все разделы ниже — справочник для случаев, когда урока уже недостаточно:
+
+- [Части модели и трансформации](model-pieces.md) — устройство и координаты частей.
+- [Lua Unit Scripts](lua-unit-scripts.md) — полный API загрузчика и анимации.
+- [Call-in'ы](events-callins.md) — события, аргументы и возвращаемые значения.
+- [Потоки и сигналы](signals-threads.md) — ожидание, корутины, отмена анимаций.
+- [Больше примеров](examples.md) — в том числе пехота, транспорт и строительство.
+- [COB и BOS](cob-bos.md) — альтернативный старый формат скриптов совместимых игр; для этого урока не нужен.
 
 ??? note "Внутреннее устройство движка (C++)"
-    **Архитектура скриптов**
+    `CUnitScriptFactory::CreateScript` загружает COB для `.cob`, а Lua-скрипты подключаются штатным гаджетом `unit_script.lua`: при создании юнита он регистрирует таблицу колбэков через `Spring.UnitScript.CreateScript`. `CLuaUnitScript` вызывает эти Lua-функции, а `CUnitScriptEngine` обновляет трансформации частей и уведомляет ожидающие потоки о завершении анимаций.
 
-    - `CUnitScriptFactory::CreateScript` создаёт `CCobInstance` только при расширении `.cob` и наличии файла; иначе возвращает `CNullUnitScript`. Для Lua-скриптов используется `CUnitScriptFactory::CreateLuaScript` через `Spring.UnitScript.CreateScript`.
-    - `CUnitScript` (`UnitScript.h`) — общий интерфейс: `rootPiece`, `pieces`, `SafeGetPiece`, `anims`, `GetUnitVal`/`SetUnitVal`, `EmitSfx`/`Explode`, транспортные хуки.
-    - `CUnitScriptEngine` (`UnitScriptEngine.cpp`): `TickAllAnims` (MT-фаза, обновляет анимации и «грязные» матрицы) и `TickAnimFinished` (ST-фаза, вызывает `AnimFinished` и удаляет скрипт из списка анимируемых при отсутствии анимаций).
-    - `CLuaUnitScript` (`LuaUnitScript.cpp`) вызывает Lua-функции, зарегистрированные в `CreateScript`; движковый `Create` для Lua — no-op (его вызывает только фреймворк `unit_script.lua`).
-
-    **COB и Lua**
-
-    - COB: `CCobThread` — стековая VM с опкодами из `CobOpCodes.h`, состояниями `Run`/`Sleep`/`WaitTurn`/`WaitMove`/`WaitScale`/`Dead`, единицы `COBSCALE = 65536`; потоки исполняются в симуляционном потоке через `CCobEngine::Tick`.
-    - Lua: `unit_script.lua` на `Initialize` сканирует `UNITSCRIPT_DIR` (`VFS.DirList(..., true)`), для каждого `UnitDef` ищет файл по `scriptName` (точное имя, basename, замена `.cob`→`.lua`), при `UnitCreated` выполняет скрипт в окружении юнита (`unitID`, `unitDefID`, `UnitDef`, `script`, `_G`, `piece`, `include`, `System`/`GG`), регистрирует call-in'ы и запускает `Create` в корутине.
-    - `thread_wrap` во фреймворке: `RockUnit`, `Falling`, `Landed`, `BeginTransport`, `TransportPickup`, `StartUnload`, `EndTransport`, `TransportDrop`, `StartBuilding`, `StopBuilding`, `FireWeapon`. Отдельно оборачиваются `Create`, `Killed`, `AimWeapon`, `AimShield`. `StartMoving`, `StopMoving`, `Activate`, `Deactivate`, `Shot`, `EndBurst`, `QueryWeapon`, `AimFromWeapon`, `BlockShot`, `TargetWeight` синхронные.
-    - `Wrap_Killed` вызывает `SetOnError(Spring.UnitScript.SetDeathScriptFinished)` до вызова и `SetDeathScriptFinished(wreckLevel)` после возврата; `Wrap_AimWeapon`/`Wrap_AimShield` вызывают `SetUnitWeaponState(..., "aimReady", ...)`/`SetUnitShieldState`.
-    - Потоки Lua кооперативные: `Sleep` кладёт поток в `sleepers[frame + floor(ms/33)]`, `WaitFor*` — в `waitingForMove/Turn/Scale` по ключу `piece*3+axis`; `StartThread` запускает корутину немедленно; `Signal` удаляет ожидающие потоки по `signal_mask` (числовому — побитово, иному — по равенству).
-
-    **Ключевые исходники**
-
-    - [`rts/Sim/Units/Scripts/UnitScript.h#L15`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/Scripts/UnitScript.h#L15) — интерфейс и типы анимаций.
-    - [`rts/Sim/Units/Scripts/UnitScriptFactory.cpp#L28-L53`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/Scripts/UnitScriptFactory.cpp#L28) — выбор COB/Lua/Null.
-    - [`rts/Sim/Units/Scripts/UnitScriptEngine.cpp#L130-L170`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/Scripts/UnitScriptEngine.cpp#L130) — тик анимаций.
-    - [`rts/Sim/Units/Scripts/LuaUnitScript.cpp#L1033-L1090`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/Scripts/LuaUnitScript.cpp#L1033) — таблица `Spring.UnitScript`.
-    - [`cont/base/springcontent/LuaGadgets/Gadgets/unit_script.lua#L25`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/cont/base/springcontent/LuaGadgets/Gadgets/unit_script.lua#L25) — Lua unit-script framework.
+    Для подробного устройства движка смотрите [Lua Unit Scripts](lua-unit-scripts.md) и [потоки и сигналы](signals-threads.md).
 
 ??? info "Источники и проверка достоверности"
-    - Статус `VERIFIED_SOURCE`: исходники `rts/Sim/Units/Scripts/*`, `cont/base/springcontent/LuaGadgets/Gadgets/unit_script.lua`, `LuaSyncedCtrl.cpp`, `LuaSyncedRead.cpp`.
-    - Примеры: [06-tank-rotating-turret](../projects/06-tank-rotating-turret.md) и [07-animated-unit](../projects/07-animated-unit.md) — статически проверены и прогнаны в headless-режиме (`VERIFIED_RUNTIME` для загрузки); визуальная анимация в графическом матче не проверялась (`PARTIAL`).
-
-## Карта раздела
-
-| Страница | Содержание |
-| --- | --- |
-| [cob-bos.md](cob-bos.md) | Формат COB, BOS, opcodes, Recoil-расширения, отличия от Lua |
-| [lua-unit-scripts.md](lua-unit-scripts.md) | `Spring.UnitScript`, низкоуровневый API и штатный framework `unit_script.lua` |
-| [model-pieces.md](model-pieces.md) | `LocalModelPiece`, иерархия частей, индексация, трансформации, API |
-| [signals-threads.md](signals-threads.md) | Потоки COB (`START`, `SLEEP`, `WAIT_*`, `SIGNAL`) и корутины Lua |
-| [events-callins.md](events-callins.md) | Все 40 call-in'ов Lua Unit Scripts: аргументы, возвраты, моменты вызова |
-| [examples.md](examples.md) | Примеры Lua-скриптов: турель, шасси, пехота, двери, транспорт, смерть |
-| [performance.md](performance.md) | Архитектурные факторы производительности и рекомендации |
-
-## Связанные материалы
-
-- [Сгенерированный справочник `Spring.UnitScript`](../lua-api/namespaces/spring-unitscript.md) · [Таблица call-in'ов](../lua-api/call-ins/unit-script-callins.md)
-- [Оружие: скриптовая логика](../weapons/custom-logic.md) · [Юниты: движение](../units/movement-basics.md) · [Транспорт](../units/transports.md) · [Смерть и обломки](../units/wrecks-and-death.md)
-- [Определения `UnitDef`: `script`, `scriptName`](../definitions/unitdefs/index.md)
-- [Модели и pieces](../models/model-pieces.md) · [Проект 06](../projects/06-tank-rotating-turret.md) · [Проект 07](../projects/07-animated-unit.md)
+    - `VERIFIED_SOURCE`: API и жизненный цикл сверены с Recoil Engine версии 2026.11.11, commit `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`.
+    - [Штатный загрузчик `unit_script.lua`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/cont/base/springcontent/LuaGadgets/Gadgets/unit_script.lua#L532-L790) — `piece`, потоки, регистрация и обёртки call-in'ов.
+    - [`LuaUnitScript.cpp`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/Scripts/LuaUnitScript.cpp#L1523-L1645) — аргументы и возвращаемые значения Lua API.
+    - [`UnitScript.cpp`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/Scripts/UnitScript.cpp#L456-L570) — реализация `Turn`, `Move`, `Spin` и локальных трансформаций.
+    - `VERIFIED_TEST`: Lua-блоки проверены на синтаксис с помощью `luac -p`.
+    - `PARTIAL`: исходный [проект 06](../projects/06-tank-rotating-turret.md) ранее прошёл headless-проверку загрузки. Новые примеры необходимо дополнительно проверить в движке и визуально в графическом матче.
 
 ## Следующий шаг
 
-Чтобы анимации корректно сталкивались и выделялись, изучите объёмы столкновения частей и юнита — переходите к разделу [Коллизии](../collision/index.md).
+Теперь, когда части танка умеют двигаться, разберём, как настроить физические объёмы модели, чтобы попадания и столкновения работали корректно.
 
 <div class="lesson-nav" markdown>
 
