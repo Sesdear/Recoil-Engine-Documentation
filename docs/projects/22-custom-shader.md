@@ -3,9 +3,9 @@
 
 # 22-custom-shader — пользовательский GLSL-шейдер в LuaUI
 
-**Каталог проекта:** [`examples/projects/22-custom-shader/`](https://github.com/Sesdear/Recoil-Engine-Documentation-/tree/main/examples/projects/22-custom-shader/) · **Статус:** headless runtime smoke пройден (2026.11.11); рендер и полный матч не проверялись
+**Каталог проекта:** [`examples/projects/22-custom-shader/`](https://github.com/Sesdear/Recoil-Engine-Documentation/tree/main/examples/projects/22-custom-shader/) · **Статус:** headless runtime smoke пройден (2026.11.11); рендер и полный матч не проверялись
 
-**Файлы проекта:** [`draw.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation-/blob/main/examples/projects/22-custom-shader/LuaRules/draw.lua), [`main.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation-/blob/main/examples/projects/22-custom-shader/LuaRules/main.lua), [`shader_overlay.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation-/blob/main/examples/projects/22-custom-shader/LuaUI/Widgets/shader_overlay.lua), [`main.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation-/blob/main/examples/projects/22-custom-shader/LuaUI/main.lua), [`README.md`](https://github.com/Sesdear/Recoil-Engine-Documentation-/blob/main/examples/projects/22-custom-shader/README.md), [`modrules.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation-/blob/main/examples/projects/22-custom-shader/gamedata/modrules.lua), [`modinfo.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation-/blob/main/examples/projects/22-custom-shader/modinfo.lua), [`pack.sh`](https://github.com/Sesdear/Recoil-Engine-Documentation-/blob/main/examples/projects/22-custom-shader/pack.sh), [`overlay.frag.glsl`](https://github.com/Sesdear/Recoil-Engine-Documentation-/blob/main/examples/projects/22-custom-shader/shaders/overlay.frag.glsl), [`overlay.vert.glsl`](https://github.com/Sesdear/Recoil-Engine-Documentation-/blob/main/examples/projects/22-custom-shader/shaders/overlay.vert.glsl)
+**Файлы проекта:** [`draw.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/22-custom-shader/LuaRules/draw.lua), [`main.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/22-custom-shader/LuaRules/main.lua), [`shader_overlay.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/22-custom-shader/LuaUI/Widgets/shader_overlay.lua), [`main.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/22-custom-shader/LuaUI/main.lua), [`README.md`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/22-custom-shader/README.md), [`modrules.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/22-custom-shader/gamedata/modrules.lua), [`modinfo.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/22-custom-shader/modinfo.lua), [`pack.sh`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/22-custom-shader/pack.sh), [`overlay.frag.glsl`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/22-custom-shader/shaders/overlay.frag.glsl), [`overlay.vert.glsl`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/22-custom-shader/shaders/overlay.vert.glsl)
 
 Учебный проект для Recoil Engine `2026.11.11`
 (`bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`): LuaUI-виджет
@@ -286,3 +286,11 @@ find . -name '*.lua' -print0 | xargs -0 -n1 luac -p
 
 См. также [файл о шейдерах и шрифтах](../file-formats/shaders-and-fonts.md)
 и [CLI движка](../getting-started/cli.md).
+
+<div class="lesson-nav" markdown>
+
+[← 21-tech-tree — технологическое дерево](21-tech-tree.md){ .md-button }
+
+[Далее: 23-simple-game-ai — простой игровой AI (Lua AI) →](23-simple-game-ai.md){ .md-button .md-button--primary .lesson-next }
+
+</div>

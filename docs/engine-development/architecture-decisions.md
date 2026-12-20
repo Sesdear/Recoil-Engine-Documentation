@@ -1,10 +1,8 @@
 # Ключевые архитектурные решения и компромиссы
 
-> Источники: `rts/Game/Game.cpp`, `rts/Net/**`, `rts/System/Net/**`, `doc/site/content/articles/netcode-overview.markdown`,
-> `rts/System/Sync/SyncChecker.*`, `rts/Lua/LuaHandle*`, `rts/Lua/LuaGarbageCollectCtrl.h`,
-> `rts/System/Threading/ThreadPool.*`, `rts/System/MemPoolTypes.h`, `rts/Sim/**`,
-> `rts/System/FileSystem/**`, `rts/System/LoadSave/**`, `rts/Game/PreGame.cpp`, `rts/System/SpringApp.cpp`.
-> Pinned commit `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`.
+Страница собирает основные архитектурные решения Recoil Engine (lockstep-сеть, relay-сервер, детерминизм, пулы памяти, VFS, реплеи, сохранения и т.д.) и показывает, какие ограничения из них следуют для разработчика. Она нужна C++-разработчику перед крупным изменением, чтобы понять, почему нельзя точечно поменять сеть, симуляцию или память без учёта остальной архитектуры.
+
+Версия движка: `2026.11.11`, pinned commit `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`.
 
 ## 1. Сводная таблица решений
 
@@ -72,3 +70,36 @@ flowchart TB
 - `LoadingMT`/`glThreadSupport` — экспериментальные; транспорт не шифруется; античита нет; mid-game join
   ограничен spectator-догоном.
 - Сборка/тесты/бенчмарки при подготовке не запускались; выводы о производительности не измерялись.
+
+## 5. Типичные ошибки
+
+| Ошибка | Последствие | Как избежать |
+|---|---|---|
+| Точечно добавить снапшот/репликацию состояния | Затрагивает `CGameSetup`, `CGameServer`, `CGame::Load`, демо, Lua-сериализацию и безопасность | Не пытайтесь без пересмотра архитектуры сети/реплеев; см. [modifying-simulation.md](modifying-simulation.md) |
+| Оптимизировать, нарушая модель «один main-поток + гомогенный `for_mt`» | Гонки/десинк/сложность синхронизации | Сверяйтесь с `coding-agents/ENGINE_PERFORMANCE.md` и [../multithreading/index.md](../multithreading/index.md) |
+| Полагаться на `fullRead`/LOS как на защиту | В RTS lockstep все клиенты знают состояние; maphack возможен | См. [../multiplayer/security.md](../multiplayer/security.md) |
+| Считать `SYNCCHECK` полной проверкой всех synced-данных | Проверяются только присваивания обёрнутых `SyncedPrimitive`; сырые поля могут не попадать в checksum | Проверяйте новые synced-поля и используйте обёртки/тесты, см. [../networking/desync.md](../networking/desync.md) |
+| Менять `DEFTAG`/`UnitDef` без учёта состояния | `DEFTAG` внедрён только для `WeaponDef`; `UnitDef`/`FeatureDef`/`MoveDef` читают `LuaTable` вручную | См. [adding-definition-tag.md](adding-definition-tag.md) |
+| Забыть про `StaticMemPool`/`packetCache` | Переполнение/рост памяти в длинных матчах | Учитывайте лимиты пулов и `packetCache` (`VERIFIED_SOURCE`/`DOCUMENTED`) |
+
+## 6. Связанные материалы
+
+- [../introduction/architecture-overview.md](../introduction/architecture-overview.md) — вводный обзор архитектуры.
+- [../engine-internals/index.md](../engine-internals/index.md) и [../engine-internals/subsystem-interactions.md](../engine-internals/subsystem-interactions.md) — карта подсистем и их взаимодействие.
+- [modifying-simulation.md](modifying-simulation.md), [modifying-rendering.md](modifying-rendering.md), [modifying-pathfinding.md](modifying-pathfinding.md) — практические ограничения по подсистемам.
+- [backward-compatibility.md](backward-compatibility.md) — следствия для версионирования и совместимости.
+- [../networking/desync.md](../networking/desync.md), [../multiplayer/security.md](../multiplayer/security.md), [../multiplayer/architecture.md](../multiplayer/architecture.md).
+- [../multithreading/index.md](../multithreading/index.md), [../memory-management/index.md](../memory-management/index.md).
+
+## Следующий шаг
+
+[Изучить структуру исходников и цели сборки →](source-organization.md)
+
+??? info "Источники и проверка достоверности"
+    Pinned commit `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00` (`2026.11.11`).
+
+    Файлы-источники: `rts/Game/Game.cpp`, `rts/Net/**`, `rts/System/Net/**`, `doc/site/content/articles/netcode-overview.markdown`, `rts/System/Sync/SyncChecker.*`, `rts/Lua/LuaHandle*`, `rts/Lua/LuaGarbageCollectCtrl.h`, `rts/System/Threading/ThreadPool.*`, `rts/System/MemPoolTypes.h`, `rts/Sim/**`, `rts/System/FileSystem/**`, `rts/System/LoadSave/**`, `rts/Game/PreGame.cpp`, `rts/System/SpringApp.cpp`.
+
+    Ключевые ссылки: [GameServer.cpp:1239](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Net/GameServer.cpp#L1239), [NetCommands.cpp:607](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Net/NetCommands.cpp#L607), [dedicated/main.cpp:111](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/builds/dedicated/main.cpp#L111), [GameServer.cpp:1067](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Net/GameServer.cpp#L1067), [LocalConnection.h:18](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/Net/LocalConnection.h#L18), [SpringApp.cpp:884](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/SpringApp.cpp#L884), [Game.cpp:2074](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/Game.cpp#L2074), [GlobalConstants.h:114](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Misc/GlobalConstants.h#L114), [UDPConnection.cpp:524](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/Net/UDPConnection.cpp#L524), [VFSHandler.cpp:132](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/FileSystem/VFSHandler.cpp#L132), [PreGame.cpp:485](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/PreGame.cpp#L485), [IActionExecutor.h:35](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/IActionExecutor.h#L35), [IGameCommands.h:16](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/IGameCommands.h#L16), [CommandAI.h:19](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/CommandAI/CommandAI.h#L19), [WeaponDef.cpp:22](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L22), [UnitDef.cpp:274](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/UnitDef.cpp#L274), [MemoryOverride.cpp:125](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/MemoryOverride.cpp#L125), [LuaMemPool.h:53](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaMemPool.h#L53), [SyncChecker.h:20](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/Sync/SyncChecker.h#L20), [LuaHandleSynced.cpp:444](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandleSynced.cpp#L444), [GameServer.cpp:617](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Net/GameServer.cpp#L617), [LuaHandleSynced.h:18](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandleSynced.h#L18), [LuaHandle.cpp:147](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandle.cpp#L147), [LuaHandle.cpp:4442](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandle.cpp#L4442), [GameServer.cpp:2662](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Net/GameServer.cpp#L2662), [NetCommands.cpp:161](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Net/NetCommands.cpp#L161), [ThreadPool.h:770](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/Threading/ThreadPool.h#L770), [WeaponMemPool.h:15](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponMemPool.h#L15), [GameServer.cpp:303](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Net/GameServer.cpp#L303), [LoadSaveHandler.cpp:13](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/LoadSave/LoadSaveHandler.cpp#L13), [SpringApp.cpp:704](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/SpringApp.cpp#L704), [AutohostInterface.cpp:24](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Net/AutohostInterface.cpp#L24), [ArchiveScanner.h:130](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/FileSystem/ArchiveScanner.h#L130).
+
+    Статус: архитектурные решения и ссылки — `VERIFIED_SOURCE`; обзорные материалы (`netcode-overview`, `ENGINE_PERFORMANCE`, `BACKWARDS_COMPATIBILITY`) — `DOCUMENTED`; сборка/тесты/бенчмарки не запускались.

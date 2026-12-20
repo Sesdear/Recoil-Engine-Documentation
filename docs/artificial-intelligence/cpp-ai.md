@@ -1,5 +1,7 @@
 # Разработка внешнего AI на C/C++
 
+Страница объясняет, как собрать и установить собственный внешний Skirmish AI для Recoil Engine `2026.11.11` на C или C++: какие файлы и экспортируемые функции нужны (`libSkirmishAI.so`/`SkirmishAI.dll`, `AIInfo.lua`, `AIOptions.lua`), как использовать интерфейс `C 0.1` и C++ wrapper, как настроить CMake и проверить загрузку. C-скелет и примеры wrapper'а приведены для иллюстрации (не компилировались); внутреннее устройство ABI и источники — в закрытых блоках.
+
 **Статус:** `VERIFIED_SOURCE` (Recoil Engine `2026.11.11`, commit `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`) для ABI/интерфейса, метаданных, CMake-макроса и примеров `NullAI`/`CppTestAI`. Примеры кода ниже **не компилировались и не запускались в движке** (`PARTIAL`); перед использованием сверяйте заголовки из pinned-версии.
 
 ## Что нужно для внешнего AI
@@ -215,26 +217,77 @@ configure_native_skirmish_ai(mySourceDirRel additionalSources additionalCompileF
 
 Полная последовательность сборки движка с AI — в [../installation/build-from-source.md](../installation/build-from-source.md); для собственного AI вне дерева движка придётся повторить те же шаги вручную: скомпилировать `libSkirmishAI.so` с `EXPORT`-функциями, положить `AIInfo.lua`/`AIOptions.lua` в `AI/Skirmish/<Name>/<Version>/` и убедиться, что интерфейс `C 0.1` установлен.
 
-## Проверка загрузки и отладка
+## Описание параметров
 
-- Запустите игру/headless с AI в стартовом скрипте; проверьте `infolog.txt`: `AILibraryManager` пишет ошибки при отсутствии интерфейса/дубликатах, `CSkirmishAIWrapper` — ошибки `EVENT_INIT`/`init` (код 5 = failed init) ([`SkirmishAIWrapper.cpp#L190-L203`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/ExternalAI/SkirmishAIWrapper.cpp#L190-L203), `VERIFIED_SOURCE`).
-- В `Log_log` пишите короткие сообщения (идут в `infolog.txt`); не спамьте каждый кадр.
-- Проверяйте, что имя/версия в `AIInfo.lua` совпадают с `[AI]` стартового скрипта и что `interfaceShortName`/`interfaceVersion` совместимы с `C 0.1`.
-- Если AI не получает врагов — проверьте LOS/радар (события фильтруются) и не включайте читы без необходимости ([skirmish-ai.md](skirmish-ai.md)).
-- Для отладки проще начать с Lua AI ([lua-ai.md](lua-ai.md)): у него нет ABI/сборки, а логика проверяется в `LuaRules`.
+| Параметр | Тип | По умолчанию | Назначение | Пример использования |
+|---|---|---|---|---|
+| `EXPORT(int) init(...)` | функция | опционально | Инициализация экземпляра; `0` — успех | `EXPORT(int) init(int id, const SSkirmishAICallback* cb)` |
+| `EXPORT(int) handleEvent(...)` | функция | **обязательна** | Обработка `EVENT_*`; `0` — успех | `EXPORT(int) handleEvent(int id, int topic, const void* data)` |
+| `EXPORT(int) release(...)` | функция | опционально | Освобождение экземпляра | `EXPORT(int) release(int id) { return 0; }` |
+| `getLevelOfSupportFor` | функция | опционально | Уровень поддержки (`LOS_*`) | `return LOS_Working;` |
+| `AIInfo.lua` поля | table | — | `shortName`, `version`, `name`, `description`, `url`, `loadSupported`, `interfaceShortName`, `interfaceVersion` | см. пример выше |
+| `loadSupported` | string | — | `'yes'`/`'no'` — поддержка `EVENT_SAVE`/`EVENT_LOAD` | `'no'` |
+| `AIOptions.lua` поля | table | — | `key`, `name`, `desc`, `type`, `def`, `min`, `max`, `step`, `maxlen`, `items` | `{ key='aggression', type='number' }` |
+| `SBuildUnitCommand.timeOut` | int | `MAX_INT` для «не отменять» | Кадр отмены команды | `0x7fffffff` |
+| `SBuildUnitCommand.facing` | int | `UNIT_COMMAND_BUILD_NO_FACING` | Направление здания | `UNIT_COMMAND_BUILD_NO_FACING` |
+| `configure_native_skirmish_ai` | CMake macro | — | Сборка и установка AI | `configure_native_skirmish_ai(src extraSrc flags libs)` |
+| `AI_TYPES` | string | `NATIVE` | Что собирать (`ALL`/`NATIVE`/`NONE`) | `-DAI_TYPES=ALL` |
+| `AI_LIBS_DIR` / `AI_DATA_DIR` | path | `${DATADIR}` / `${AI_LIBS_DIR}` | Директории установки библиотек/data | `-DAI_LIBS_DIR=...` |
+| `BUILD_Cpp_AIWRAPPER` | bool | — | Включает C++ wrapper и `CppTestAI` | `-DBUILD_Cpp_AIWRAPPER=ON` |
 
-## Ограничения
+## Проверка в игре
 
-| Ограничение | Детали | Статус |
+- **Сборка:** убедитесь, что `libSkirmishAI.so`/`SkirmishAI.dll` лежит в `AI/Skirmish/<Name>/<Version>/`, а `AIInfo.lua`/`AIOptions.lua` — в `AI/Skirmish/<Name>/<Version>/data/` или соответствующем data-каталоге, который сканирует `AILibraryManager`.
+- **Запуск:** добавьте AI в стартовый скрипт (`[AI0] ShortName=MyAI; Version=1.0; Team=1`) или создайте через `/aicontrol teamToControl MyAI 1.0`; выполните `/ailist` — AI должен отобразиться в списке (ID, команда, имя, short name/version) ([`UnsyncedGameCommands.cpp#L924-L1085`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/UnsyncedGameCommands.cpp#L924-L1085), `VERIFIED_SOURCE`).
+- **Лог:** проверьте `infolog.txt`:
+  - ошибки `AILibraryManager` при отсутствии интерфейса/дубликатах;
+  - ошибки `CSkirmishAIWrapper` `EVENT_INIT`/`init` (код 5 = failed init) ([`SkirmishAIWrapper.cpp#L190-L203`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/ExternalAI/SkirmishAIWrapper.cpp#L190-L203), `VERIFIED_SOURCE`);
+  - строки `Log_log` от вашего AI (короткие сообщения, не каждый кадр).
+- **Команды:** проверьте, что `Engine_handleCommand` возвращает `0` при принятой команде, а `EVENT_UNIT_CREATED`/`EVENT_UNIT_FINISHED` приходят для ваших юнитов; помните о фильтрации врагов по LOS/радару.
+- **Сохранение:** если `loadSupported=yes`, проверьте `EVENT_SAVE`/`EVENT_LOAD` на `.ssf`-сохранении; иначе AI должен корректно переинициализироваться по досланным событиям.
+- **Отладка:** начните с [Lua AI](lua-ai.md) — там нет ABI/сборки; для внешнего AI используйте `Log_log`, `/ailist`, `/aicontrol`, `/aireload`, `/aikill`.
+
+## Типичные ошибки и ограничения
+
+| Ограничение / ошибка | Детали | Статус |
 |---|---|---|
 | Один ABI `C 0.1` | Изменения структур ломают совместимость; не меняйте `AISCommands.h`/`AISEvents.h` значения | `VERIFIED_SOURCE` [`AISCommands.h#L31-L35`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/ExternalAI/Interface/AISCommands.h#L31-L35) |
 | `loadSupported=no` | После загрузки сохранения AI получит только «досланные» события юнитов, а не своё внутреннее состояние | `VERIFIED_SOURCE` [`SkirmishAIWrapper.cpp#L108-L118`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/ExternalAI/SkirmishAIWrapper.cpp#L108-L118) |
 | Вызовы callback синхронны | Не блокируйте поток и не делайте долгих операций в `handleEvent` | `VERIFIED_SOURCE` (см. [performance.md](performance.md)) |
 | Нет готового примера сборки вне дерева | CMake-макрос живёт в `AI/Interfaces/C/CMakeLists.txt`; для внешнего проекта нужно повторить флаги/имя библиотеки вручную | `PARTIAL` (инструкция не проверялась) |
 | C++ wrapper требует сборки движка | `BUILD_Cpp_AIWRAPPER`/`Cpp_AIWRAPPER_TARGET`; без него `CppTestAI` не собирается | `VERIFIED_SOURCE` [`CppTestAI/CMakeLists.txt#L10-L15`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/AI/Skirmish/CppTestAI/CMakeLists.txt#L10-L15) |
+| Нет экспорта `handleEvent` | Интерфейс не сможет загрузить AI (`reportInterfaceFunctionError`) | `VERIFIED_SOURCE` |
+| `init`/`handleEvent` вернули ненулевое значение | Движок считает инициализацию проваленной (`EVENT_INIT` failed init) | `VERIFIED_SOURCE` |
+| AI не получает врагов | События врагов фильтруются по LOS/радару без cheat-events | `VERIFIED_SOURCE` — см. [skirmish-ai.md](skirmish-ai.md) |
+| Падение AI роняет хост | Библиотека исполняется в процессе хоста | `VERIFIED_SOURCE` |
+| `AIInfo.lua` с ключами в верхнем регистре | Парсер ищет ключи в нижнем регистре | `VERIFIED_SOURCE` |
+| Загрузка старого AI после обновления движка | Проверяйте `interfaceVersion` и `getLevelOfSupportFor` | `VERIFIED_SOURCE` |
+| Спам `Log_log` каждый кадр | Логи пишутся в `infolog.txt`, могут тормозить | `VERIFIED_SOURCE` (практика) |
+| `EVENT_UNIT_FINISHED` содержит конструктор-вызов `UnitDef_isBuilder(g_aiId, defId)` | Это имя функции C-интерфейса из примера; сверяйте фактическую подпись в `SSkirmishAICallback.h` своей pinned-версии | `PARTIAL` (пример не компилировался) |
 
-## Связанные разделы
+## Технические подробности
+
+??? note "Внутреннее устройство движка (C++)"
+
+    **ABI и загрузка.** `CInterface::LoadSkirmishAILibrary` загружает `libSkirmishAI.so`/`SkirmishAI.dll` из `dataDir`, ищет `getLevelOfSupportFor`/`init`/`release` (опционально) и `handleEvent` (обязателен; при отсутствии — `reportInterfaceFunctionError`). Экспорт функций объявляется через `EXPORT(type)`, соглашение вызова — `CALLING_CONV` (`ExportDefines.h`). `SkirmishAIWrapper` вызывает `init(id, callback)` (если есть), затем `EVENT_INIT`; `HandleEvent` передаёт события напрямую в библиотеку и замеряет время `AI::{id=... team=... name=... version=...}` через `CTimeProfiler` ([`Interface.cpp#L31-L177`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/AI/Interfaces/C/src/Interface.cpp#L31-L177), [`SkirmishAIWrapper.cpp#L59-L465`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/ExternalAI/SkirmishAIWrapper.cpp#L59-L465), [`ExportDefines.h#L51-L76`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/ExportDefines.h#L51-L76), `VERIFIED_SOURCE`).
+
+    **Метаданные и CMake.** `AILibraryManager::GatherSkirmishAILibInfoFromLuaFiles` читает `AI/Skirmish/<Name>/<Version>/data/AIInfo.lua` (или эквивалентный data-dir), строит `SkirmishAIKey` и проверяет `interfaceShortName`/`interfaceVersion`; `configure_native_skirmish_ai` собирает `MODULE` с `OUTPUT_NAME "SkirmishAI"`, ставит data-файлы и библиотеку в `SKIRMISH_AI_LIBS`/`SKIRMISH_AI_DATA` ([`AILibraryManager.cpp#L137-L208`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/ExternalAI/AILibraryManager.cpp#L137-L208), [`AI/Interfaces/C/CMakeLists.txt#L14-L63`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/AI/Interfaces/C/CMakeLists.txt#L14-L63), `VERIFIED_SOURCE`).
+
+    **Логи и ошибки.** `init`/`release`/`handleEvent` возвращают `int`; код `5` в `EVENT_RELEASE.reason` — failed init; `CSkirmishAIWrapper` пишет ошибки загрузки в `infolog.txt`. `AIInfo.lua` — массив таблиц `{key = '...', value = '...'}` с ключами `shortName`, `version`, `name`, `description`, `url`, `loadSupported`, `interfaceShortName`, `interfaceVersion` ([`SSkirmishAILibrary.h#L16-L82`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/ExternalAI/Interface/SSkirmishAILibrary.h#L16-L82), [`SkirmishAIWrapper.cpp#L120-L203`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/ExternalAI/SkirmishAIWrapper.cpp#L120-L203), `VERIFIED_SOURCE`).
+
+??? info "Источники и проверка достоверности"
+
+    - ABI и интерфейс: [`SSkirmishAILibrary.h#L16-L217`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/ExternalAI/Interface/SSkirmishAILibrary.h#L16-L217), [`AISEvents.h#L98-L208`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/ExternalAI/Interface/AISEvents.h#L98-L208), [`AISCommands.h#L31-L35`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/ExternalAI/Interface/AISCommands.h#L31-L35), [`ExportDefines.h#L51-L76`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/ExportDefines.h#L51-L76), [`Interface.cpp#L31-L177`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/AI/Interfaces/C/src/Interface.cpp#L31-L177), [`InterfaceExport.cpp#L15-L50`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/AI/Interfaces/C/src/InterfaceExport.cpp#L15-L50).
+    - Загрузка, сохранение и примеры: [`SkirmishAIWrapper.cpp#L59-L465`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/ExternalAI/SkirmishAIWrapper.cpp#L59-L465), [`AILibraryManager.cpp#L74-L220`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/ExternalAI/AILibraryManager.cpp#L74-L220), [`NullAI/src/AIExport.c#L1-L97`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/AI/Skirmish/NullAI/src/AIExport.c#L1-L97), [`NullAI/data/AIInfo.lua`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/AI/Skirmish/NullAI/data/AIInfo.lua), [`NullAI/data/AIOptions.lua#L1-L110`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/AI/Skirmish/NullAI/data/AIOptions.lua#L1-L110), [`CppTestAI/CMakeLists.txt#L1-L15`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/AI/Skirmish/CppTestAI/CMakeLists.txt#L1-L15), [`CppTestAI/src/CppTestAI.cpp`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/AI/Skirmish/CppTestAI/src/CppTestAI.cpp), [`AI/Interfaces/C/CMakeLists.txt#L14-L63`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/AI/Interfaces/C/CMakeLists.txt#L14-L63), [`CMakeLists.txt#L202-L207`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/CMakeLists.txt#L202-L207), [`CMakeLists.txt#L680-L682`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/CMakeLists.txt#L680-L682).
+    - `VERIFIED_SOURCE`: ABI, метаданные, CMake-макрос и исходные примеры `NullAI`/`CppTestAI` подтверждены по pinned-исходникам; `PARTIAL`: C-скелет и C++-фрагмент не компилировались и не запускались; сборка AI вне дерева движка не проверялась.
+
+## Связанные материалы
 
 - [index.md](index.md), [skirmish-ai.md](skirmish-ai.md), [bot-examples.md](bot-examples.md), [performance.md](performance.md).
+- [lua-ai.md](lua-ai.md) — более простой путь для первого бота без ABI/сборки.
 - [../installation/build-from-source.md](../installation/build-from-source.md) — сборка движка/опции CMake.
 - [../game-mechanics/missions-campaigns-save.md](../game-mechanics/missions-campaigns-save.md) — сохранения и `EVENT_SAVE`/`EVENT_LOAD`.
+
+## Следующий шаг
+
+[Примеры ботов: Lua AI и внешний AI →](bot-examples.md)

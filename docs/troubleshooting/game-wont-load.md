@@ -2,18 +2,21 @@
 
 Симптомы: после выбора игры/карты или запуска start script появляется ошибка
 (`caught content_error(s)` / диалог / запись в логе), игра возвращается в меню
-или завершается.
+или завершается. Страница помогает локализовать стадию загрузки и найти
+причину в Recoil Engine **2026.11.11** (commit
+`bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`). Проверки сверены с
+pinned-исходниками (`VERIFIED_SOURCE`); реальные запуски с битыми архивами в
+этом окружении не выполнялись (`PARTIAL`).
 
 ## Стадии загрузки, на которых возникает ошибка
 
 `CGame::Load` последовательно выполняет `LoadMap` → `LoadDefs` →
 `PreLoadSimulation` → `PreLoadRendering` → `PostLoadSimulation` →
-`PostLoadRendering` → `LoadInterface` → `LoadFinalize` → `LoadLua` → `LoadSkirmishAIs`;
-каждая стадия ловит `content_error` и пишет
+`PostLoadRendering` → `LoadInterface` → `LoadFinalize` → `LoadLua` →
+`LoadSkirmishAIs`; каждая стадия ловит `content_error` и пишет
 `[Game::Load][N] forced quit with exception "..."` в `infolog.txt`, затем
-показывает `"Recoil: caught content_error(s)"`
-([`Game.cpp`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/Game.cpp#L365-L545)).
-По номеру стадии можно локализовать проблему:
+показывает `"Recoil: caught content_error(s)"`. По номеру стадии можно
+локализовать проблему:
 
 | Стадия | Что загружается | Типичные ошибки |
 |---|---|---|
@@ -37,8 +40,6 @@
     with non-solid compression` — `.sd7` с солидным сжатием;
   - `Dependent archive "..." not found` — отсутствует зависимость из
     `depend`.
-  ([`ArchiveScanner.cpp`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/FileSystem/ArchiveScanner.cpp#L741-L825),
-  [`ArchiveScanner.cpp:1533-1620`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/FileSystem/ArchiveScanner.cpp#L1533-L1620)).
 - `modinfo.lua`: `name` и `modtype` должны быть заданы; для primary-игры
   `modtype = 1` (иначе она hidden/не попадает в primary-список); для карты
   `mapinfo.lua`/`.smf` определяется автоматически (`modType=3`). См.
@@ -88,6 +89,30 @@ LogFlushLevel = 40
 удобно сверить `MapName`, `Gametype`, `IsHost`, игроков/команды. Для ручного
 запуска см. [../configuration/start-scripts.md](../configuration/start-scripts.md).
 
+## Типичные ошибки
+
+| Симптом | Причина | Решение |
+|---|---|---|
+| Архив не виден сканером | Расширение `.zip`/`.7z` вместо `.sd7`/`.sdz`/`.sdd` | Переименуйте/перепакуйте; см. [../tools/game-archives.md](../tools/game-archives.md) |
+| `missing modinfo.lua/mapinfo.lua` | Метафайл не в корне архива (лишняя папка) | Упакуйте содержимое каталога, а не сам каталог |
+| `reading primary meta-file ... too expensive` | Солидный `.sd7` | Перепакуйте с `-ms=off` |
+| Игра не появляется в списке primary | `modtype` не `1` или ошибка в `modinfo.lua` | Исправьте `modtype = 1`, проверьте `name`/`depend` |
+| `Dependent archive "..." not found` | Нет архива из `depend` | Добавьте зависимость в data-dir, сверьте имя/версию |
+| `Failed to load gamedata/modrules.lua` | Синтаксическая ошибка/неверная таблица `modrules.lua` | Проверьте `luac -p`, `return`-таблицу и секции |
+| `Error loading UnitDefs/...` / `Defs-Parser` | Ошибка в `gamedata/*Defs.lua` | Запустите с `LogSections`, найдите файл/строку в traceback |
+| Модель не загружается (`[FATAL ERROR]: could not load model`) | С 2025.01 отсутствующая/битая модель — фатальная ошибка | См. [model-not-loading.md](model-not-loading.md), [invalid-s3o.md](invalid-s3o.md) |
+| `MapInfo: info-parser ... invalid` | Ошибка в `mapinfo.lua`/`mapfile` | Проверьте возвращаемую таблицу и путь к `.smf` |
+| Отказ подключения/desync при загрузке | Разные версии/архивы у клиентов | Сравните `--sync-version` и checksums |
+
+??? note "Внутреннее устройство движка (C++)"
+    - Последовательность стадий `CGame::Load` и `[Game::Load][N]`:
+      [`Game.cpp`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/Game.cpp#L365-L545).
+    - Сообщения `ArchiveScanner` о метафайлах/зависимостях:
+      [`ArchiveScanner.cpp`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/FileSystem/ArchiveScanner.cpp#L741-L825),
+      [`ArchiveScanner.cpp:1533-1620`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/FileSystem/ArchiveScanner.cpp#L1533-L1620).
+    - Проверка архива при подключении:
+      `ArchiveScanner::CheckArchive` (SHA-512 checksum).
+
 ## Гипотезы и ограничения
 
 - Некоторые ошибки (несовместимость версии игры/карты, отсутствие Lua-файлов)
@@ -103,3 +128,16 @@ LogFlushLevel = 40
 - [../configuration/modinfo.md](../configuration/modinfo.md),
   [../configuration/modrules.md](../configuration/modrules.md)
 - [../tools/game-archives.md](../tools/game-archives.md)
+
+??? info "Источники и проверка достоверности"
+    - `rts/Game/Game.cpp`, `rts/System/FileSystem/ArchiveScanner.cpp`,
+      `rts/Map/MapParser.cpp`, `rts/Game/GameSetup.cpp`,
+      `doc/site/content/changelogs/changelog-2026-07.markdown`,
+      `inventory/runtime/help.txt`.
+    - Стадии и сообщения подтверждены по pinned-исходникам (`VERIFIED_SOURCE`);
+      запуски с проблемными архивами не выполнялись (`PARTIAL`).
+
+## Следующий шаг
+
+Если стадия загрузки указывает на модель, переходите к
+[model-not-loading.md](model-not-loading.md).

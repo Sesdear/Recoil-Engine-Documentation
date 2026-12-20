@@ -4,15 +4,44 @@
 
 Unit Scripts — событийно-управляемые программы. Вызов call-in'а может запустить длительную анимацию и несколько потоков. В Recoil Engine `2026.11.11` потоки COB и Lua-скриптов устроены по-разному, хотя набор операций (`Sleep`, `WaitForTurn/Move/Scale`, `Signal`) похож.
 
+## Коротко для практики
+
+- В **Lua** (с `unit_script.lua`) `Sleep`/`WaitFor*` можно вызывать только внутри корутины: в `Create`, в `thread_wrap`-call-in'ах (`FireWeapon`, `TransportDrop`, ...), в `AimWeapon`/`AimShield`/`Killed` или в функциях, запущенных `StartThread`. В синхронных call-in'ах (`StartMoving`, `Activate`, `Shot`) они дадут ошибку yield.
+- `StartThread` в Lua запускает корутину **немедленно**; COB `START` откладывает запуск до следующего тика.
+- `Signal(mask)` в Lua убирает ожидающие потоки из контейнеров `sleepers`/`waitingFor*`; он не прерывает уже выполняющийся поток. В COB `SIGNAL` помечает поток `Dead`.
+- Маска сигнала наследуется новыми потоками (`SetSignalMask`/`SET_SIGNAL_MASK`).
+
+Пример Lua-шаблона «долгоживущий поток + сигнал»:
+
+```lua
+local SIG_LOOP = 1
+
+local function loop()
+    SetSignalMask(SIG_LOOP)
+    while true do
+        -- сделать что-то
+        Sleep(250)
+    end
+end
+
+function script.Create()
+    StartThread(loop)
+end
+
+function script.Deactivate()
+    Signal(SIG_LOOP) -- поток будет удалён из sleepers при следующем Signal
+end
+```
+
 ## COB: `CCobEngine` и `CCobThread`
 
-`CCobThread` — поток стековой VM с состояниями `Init`, `Run`, `Sleep`, `Dead`, `WaitTurn`, `WaitMove`, `WaitScale` ([`CobThread.h#L42`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/Scripts/CobThread.h#L42)). Поток исполняется в главном (симуляционном) потоке; планировщик `CCobEngine`:
+`CCobThread` — поток стековой VM с состояниями `Init`, `Run`, `Sleep`, `Dead`, `WaitTurn`, `WaitMove`, `WaitScale`. Поток исполняется в главном (симуляционном) потоке; планировщик `CCobEngine`:
 
 ```mermaid
 flowchart TD
   T[CCobEngine::Tick deltaTime] --> R[TickRunningThreads]
   R --> P1[ProcessQueuedThreads]
-  P1 --> S[WakeSleepingThreads: wakeTime &lt; currentTime]
+  P1 --> S[WakeSleepingThreads: wakeTime < currentTime]
   S --> P2[ProcessQueuedThreads]
   P2 --> X[swap running/waiting]
 ```
@@ -27,7 +56,7 @@ flowchart TD
 
 ### `START`/`SIGNAL`/`WAIT` в COB-байткоде
 
-Соответствующие опкоды — `START` (`0x10061000`), `SLEEP` (`0x10013000`), `WAIT_TURN`/`WAIT_MOVE`/`WAIT_SCALE`, `SIGNAL` (`0x10067000`), `SET_SIGNAL_MASK` (`0x10068000`) (см. [`CobOpCodes.h`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/Scripts/CobOpCodes.h#L10) и [`CobThread.cpp#L259-L271`, `#L372-L388`, `#L532-L541`, `#L631-L662`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/Scripts/CobThread.cpp#L259)).
+Соответствующие опкоды — `START` (`0x10061000`), `SLEEP` (`0x10013000`), `WAIT_TURN`/`WAIT_MOVE`/`WAIT_SCALE`, `SIGNAL` (`0x10067000`), `SET_SIGNAL_MASK` (`0x10068000`).
 
 ## Lua: `unit_script.lua` и корутины
 
@@ -35,7 +64,7 @@ flowchart TD
 
 ### Данные framework
 
-Для каждого юнита `units[unitID]` содержит ([`unit_script.lua#L155-L180`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/cont/base/springcontent/LuaGadgets/Gadgets/unit_script.lua#L155)):
+Для каждого юнита `units[unitID]` содержит:
 
 - `env` — окружение скрипта (глобальные переменные юнита);
 - `threads` — **weak-таблица** `[coroutine] = threadInfo` (сборщик мусора освобождает завершённые потоки);
@@ -67,7 +96,7 @@ flowchart TD
 ## Сравнение
 
 | Аспект | COB | Lua (`unit_script.lua`) |
-|---|---|---|
+| --- | --- | --- |
 | Единица планирования | `CCobThread` (VM-поток) | Корутина Lua (`thread_info`) |
 | `START` / `StartThread` | Откладывается до следующего тика/`ProcessQueuedThreads` | Запускается немедленно |
 | `SLEEP` / `Sleep` | `wakeTime = currentTime + ms` в priority queue | `frame = currentFrame + max(1, floor(ms/33))`, LIFO в `GameFrame` |
@@ -76,10 +105,33 @@ flowchart TD
 | Маска сигнала | `signalMask` наследуется при `START` | `signal_mask` наследуется при `StartThread` |
 | Завершение call-in'а | `RealCall` возвращает результат, если поток умер; иначе продолжает в движке | Обычный вызов Lua-функции; потоки framework независимы |
 
-## Ссылки
+## Типичные ошибки
 
-- [`rts/Sim/Units/Scripts/CobEngine.cpp#L40-L210`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/Scripts/CobEngine.cpp#L40)
-- [`rts/Sim/Units/Scripts/CobThread.cpp#L140-L280`, `#L372-L388`, `#L631-L662`, `#L770-L855`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/Scripts/CobThread.cpp#L140)
-- [`rts/Sim/Units/Scripts/CobInstance.cpp#L560-L700`, `#L744-L770`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/Scripts/CobInstance.cpp#L560)
-- [`cont/base/springcontent/LuaGadgets/Gadgets/unit_script.lua#L90-L450`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/cont/base/springcontent/LuaGadgets/Gadgets/unit_script.lua#L90)
-- [Lua Unit Scripts](lua-unit-scripts.md) · [COB](cob-bos.md) · [Call-in'ы](events-callins.md) · [Производительность](performance.md)
+| Симптом | Причина | Как проверить и исправить |
+| --- | --- | --- |
+| `attempt to yield` | `Sleep`/`WaitFor*` в синхронном call-in'е (`StartMoving`) | Использовать `StartThread` или `Create`/`thread_wrap` |
+| `Signal` не останавливает поток | Поток выполняется или не находится в контейнере; маска не совпадает | Дать потоку ждать (`Sleep`/`WaitFor*`) с нужной маской; проверить `SetSignalMask` |
+| Поток «навсегда» остался в памяти | Ссылка в `threads`/контейнере не удалена, корутина крутится | Использовать `Signal` для ожидающих потоков; не держать бесконечный цикл без ожиданий |
+| Игра зависла | Бесконечный цикл без `Sleep`/`WaitFor*` | Добавить точку отдачи управления |
+| В `Signal` передан не тот тип маски | Строки/таблицы сравниваются на равенство, числа — побитово | Использовать целые числа для масок |
+| COB-поток не стартует сразу | `START` откладывает запуск | Не рассчитывать на немедленный запуск; учитывать тик |
+
+## Связанные разделы
+
+- [Анимации: обзор](index.md)
+- [Lua Unit Scripts](lua-unit-scripts.md)
+- [COB и BOS](cob-bos.md)
+- [Call-in'ы](events-callins.md)
+- [Производительность](performance.md)
+
+## Следующий шаг
+
+Оптимизируйте скрипты: [Производительность Unit Scripts](performance.md).
+
+??? info "Источники и проверка достоверности"
+    - [`rts/Sim/Units/Scripts/CobEngine.cpp#L40-L210`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/Scripts/CobEngine.cpp#L40)
+    - [`rts/Sim/Units/Scripts/CobThread.cpp#L140-L280`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/Scripts/CobThread.cpp#L140), [`CobThread.cpp#L259-L271`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/Scripts/CobThread.cpp#L259), [`CobThread.cpp#L372-L388`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/Scripts/CobThread.cpp#L372), [`CobThread.cpp#L532-L541`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/Scripts/CobThread.cpp#L532), [`CobThread.cpp#L631-L662`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/Scripts/CobThread.cpp#L631), [`CobThread.cpp#L770-L855`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/Scripts/CobThread.cpp#L770)
+    - [`rts/Sim/Units/Scripts/CobInstance.cpp#L560-L700`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/Scripts/CobInstance.cpp#L560), [`CobInstance.cpp#L744-L770`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/Scripts/CobInstance.cpp#L744), [`CobInstance.cpp#L221-L233`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/Scripts/CobInstance.cpp#L221)
+    - [`rts/Sim/Units/Scripts/CobOpCodes.h`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/Scripts/CobOpCodes.h#L10), [`rts/Sim/Units/Scripts/CobThread.h#L42`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/Scripts/CobThread.h#L42)
+    - [`cont/base/springcontent/LuaGadgets/Gadgets/unit_script.lua#L90-L450`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/cont/base/springcontent/LuaGadgets/Gadgets/unit_script.lua#L90), [`unit_script.lua#L155-L180`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/cont/base/springcontent/LuaGadgets/Gadgets/unit_script.lua#L155)
+    - Статус `VERIFIED_SOURCE`; пример Lua — иллюстративный (`DOCUMENTED`).

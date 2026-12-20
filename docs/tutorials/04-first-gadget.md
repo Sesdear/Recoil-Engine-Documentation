@@ -5,23 +5,70 @@ hide:
 
 # Урок 04. Первый гаджет
 
-**Цели:** понять, как `LuaRules` загружает гаджеты, написать synced-гаджет с `GetInfo`, `Initialize`, `GameFrame`, `Shutdown`, добавить чат-команду `/luarules` и перезагрузить его.  
+**Результат:** вы напишете synced-гаджет `tutorial_gadget.lua`, который пишет события в журнал, считает юнитов и добавляет чат-команду `/luarules hello`. Вы научитесь перезагружать гаджет без перезапуска игры.
+
+Продолжайте работать с `minimal-game.sdd` из [урока 01](01-first-game.md).
+
 **Статус:** сверено с `LuaRules.cpp`, `LuaGadgets/gadgets.lua`, `LuaGadgets/actions.lua`; **в движке не запускалось** (`PARTIAL`).
 
-## Предварительные знания
+## Что это такое
 
-- Урок [01-first-game.md](01-first-game.md).
-- Понимание разницы synced/unsynced: [../gadgets/synced-vs-unsynced.md](../gadgets/synced-vs-unsynced.md), [../lua/index.md](../lua/index.md).
+**Гаджет** — это Lua-скрипт в `LuaRules/Gadgets/`, который выполняется в **synced**-окружении и меняет правила игры. Движок не вызывает гаджеты напрямую: он запускает обработчик `gadgets.lua` из basecontent, а тот загружает файлы из папки `Gadgets` и передаёт им игровые события.
+
+Гаджет — обычный Lua-файл с глобальной таблицей `gadget` и функциями-обработчиками: `GetInfo`, `Initialize`, `GameStart`, `GameFrame`, `Shutdown` и другими.
+
+## Зачем это нужно
+
+Гаджет нужен для правил, которые не описать одним статическим `UnitDef`:
+
+- начислять ресурсы или опыт по таймеру;
+- реагировать на создание и уничтожение юнитов;
+- добавлять консольные команды для тестирования;
+- управлять производством, волнами противника или условиями победы.
+
+В отличие от виджета, synced-гаджет должен одинаково работать у всех участников сетевой игры — только детерминированные операции.
 
 ## Как это работает
 
-- Движок исполняет `LuaRules/main.lua` (synced) и `LuaRules/draw.lua` (unsynced) как обычные Lua-скрипты; **оба обязательны** ([`LuaRules.cpp#L22`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaRules.cpp#L22), [`LuaHandleSynced.cpp#L2405`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandleSynced.cpp#L2405)).
-- В шаблоне оба файла вызывают `VFS.Include("luagadgets/gadgets.lua", nil, VFS.BASE)` — это менеджер из basecontent. Он создаёт глобальный `gadgetHandler`, сканирует `LuaRules/Gadgets/*.lua`, загружает каждый файл в отдельное окружение с таблицей `gadget` и вызывает `GetInfo()` / `Initialize()` / call-in'ы ([`gadgets.lua#L145`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/cont/base/springcontent/LuaGadgets/gadgets.lua#L145), [`gadgets.lua#L197`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/cont/base/springcontent/LuaGadgets/gadgets.lua#L197)).
-- Возврат `false` из файла — «тихо не загружать» этот экземпляр; стандартный приём для файла, который должен работать только в synced- или только в unsynced-части ([`gadgets.lua#L218`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/cont/base/springcontent/LuaGadgets/gadgets.lua#L218)).
+1. Движок запускает `LuaRules/main.lua` (synced) и `LuaRules/draw.lua` (unsynced). **Оба файла обязательны** для split-обработчика LuaRules.
+2. В шаблоне оба файла подключают `VFS.Include("luagadgets/gadgets.lua", nil, VFS.BASE)` — менеджер гаджетов из basecontent.
+3. Менеджер создаёт `gadgetHandler`, сканирует `LuaRules/Gadgets/*.lua` и загружает каждый файл в отдельное окружение с таблицей `gadget`.
+4. Если файл возвращает `false`, экземпляр тихо не загружается. Это стандартный способ сделать файл только synced- или только unsynced.
+5. Менеджер вызывает `GetInfo()`, `Initialize()`, затем игровые call-in'ы. В synced-окружении доступны synced-функции `Spring.*` и `UnitDefs`.
 
-## Шаги
+??? note "Внутреннее устройство движка (C++)"
+    - [`LuaRules.cpp` L22](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaRules.cpp#L22) — точки входа `LuaRules/main.lua` и `LuaRules/draw.lua`.
+    - [`LuaHandleSynced.cpp` L2405](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandleSynced.cpp#L2405) — требование обеих точек входа split-обработчика.
+    - [`gadgets.lua` L145](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/cont/base/springcontent/LuaGadgets/gadgets.lua#L145) — загрузка менеджера и таблицы `gadget`; [L197](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/cont/base/springcontent/LuaGadgets/gadgets.lua#L197) — вызовы `GetInfo`/`Initialize`; [L218](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/cont/base/springcontent/LuaGadgets/gadgets.lua#L218) — обработка возврата `false`.
+    - [`SyncedGameCommands.cpp` L311](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/SyncedGameCommands.cpp#L311) — реализация `/luarules reload` (требует cheat и запуска после первого кадра).
+    - [`actions.lua` L125](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/cont/base/springcontent/LuaGadgets/actions.lua#L125) и [L201](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/cont/base/springcontent/LuaGadgets/actions.lua#L201) — регистрация и вызов чат-команд.
 
-### 1. Создайте `LuaRules/Gadgets/tutorial_gadget.lua`
+## Практическая реализация
+
+1. Создайте файл `LuaRules/Gadgets/tutorial_gadget.lua` с кодом из раздела [«Пример кода»](#пример-кода).
+2. Запустите игру с `minimal-game` (урок 01).
+3. В чате матча выполните `/luarules hello world` — гаджет должен ответить `[tutorial] hello from player ... args: world`.
+4. Подождите 10 секунд симуляции — появится строка `frame=300 ... units=...`.
+5. Измените файл и перезагрузите LuaRules: сначала `/cheat`, затем `/luarules reload`. Эта команда перезагружает весь `LuaRules`, включая synced и unsynced, и требует cheat; запускать её нужно после первого кадра.
+
+### Как проверить без движка
+
+```bash
+luac -p LuaRules/Gadgets/tutorial_gadget.lua
+```
+
+### Ожидаемый результат
+
+В `infolog.txt` должны появиться:
+
+- строка загрузки `Tutorial Gadget` с пометкой `SYNCED gadget`;
+- `[tutorial] gadget initialized` и `[tutorial] GameStart; teams: ... units: ...`;
+- периодические строки `frame=... t=... units=... ticks=...`;
+- ответ на `/luarules hello`, а при перезагрузке — `gadget shutdown` и повторная инициализация.
+
+## Пример кода
+
+### `LuaRules/Gadgets/tutorial_gadget.lua`
 
 ```lua
 -- LuaRules/Gadgets/tutorial_gadget.lua
@@ -78,45 +125,69 @@ function gadget:Shutdown()
 end
 ```
 
-### 2. Запустите и проверьте
+### Как устроен код
 
-1. Запустите игру с `minimal-game` (урок 01).
-2. В консоли введите `/luarules hello world` — гаджет должен ответить `[tutorial] hello from player ... args: world`.
-3. Подождите 10 секунд симуляции — появится строка `frame=300 ... units=...`.
-4. Измените файл и перезагрузите: `/cheat`, затем `/luarules reload` (перезагружает весь `LuaRules`, включая synced и unsynced; требует cheat и не до первого кадра, [`SyncedGameCommands.cpp#L311`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/SyncedGameCommands.cpp#L311)).
+- `gadget:GetInfo()` возвращает описание гаджета: имя, описание, автора, слой загрузки и флаг `enabled`. Без `name` менеджер использует имя файла.
+- `if not gadgetHandler:IsSyncedCode() then return false end` отключает копию гаджета в unsynced-части `LuaRules/draw.lua`.
+- `Initialize` вызывается один раз при загрузке. Здесь гаджет пишет сообщение и регистрирует чат-команду `hello` через `AddChatAction`.
+- `AddChatAction(cmd, func, help)` регистрирует команду в `actions.lua`. Движок вызывает `GotChatMsg` для `/luarules <cmd> ...`; функция получает `(cmd, msg, words, playerID)` и возвращает `true`, если обработала команду. `AddChatAction` работает и в unsynced-части, но `GotChatMsg` для synced-команды приходит в synced-состояние.
+- `GameStart` вызывается при старте матча, `GameFrame(frame)` — каждый симуляционный кадр (30 fps). Проверка `frame % LOG_INTERVAL_FRAMES ~= 0` делает тяжёлую работу раз в 10 секунд.
+- `UnitCreated` получает ID нового юнита, ID его определения и команду; `UnitDefs[unitDefID]` даёт имя юнита.
+- `Shutdown` снимает чат-команду, чтобы после перезагрузки не осталось старой регистрации.
 
-## Ожидаемый результат
+## Описание параметров
 
-В `infolog.txt`:
-- `Tutorial Gadget` загружается с пометкой `SYNCED gadget`;
-- `[tutorial] gadget initialized`, `[tutorial] GameStart; teams: ... units: ...`;
-- периодические строки `frame=... t=... units=... ticks=...`;
-- команда `/luarules hello` работает, при перезагрузке выводится `gadget shutdown` и повторная инициализация.
+### Поля `GetInfo()`
 
-## Как работает `AddChatAction`
+| Параметр | Тип | По умолчанию | Назначение | Пример использования |
+|---|---|---|---|---|
+| `name` | string | имя файла | Отображаемое имя гаджета в логах | `"Tutorial Gadget"` |
+| `desc` | string | — | Описание для менеджера и пользователя | `"Логирует события..."` |
+| `author` | string | — | Автор гаджета | `"Me"` |
+| `date` | string | — | Дата или версия | `"2026"` |
+| `license` | string | — | Лицензия кода | `"GPL-3.0-or-later"` |
+| `layer` | number | — | Порядок загрузки относительно других гаджетов | `0` |
+| `enabled` | bool | — | Загружать ли гаджет | `true` |
 
-`gadgetHandler:AddChatAction(cmd, func, help)` регистрирует команду в `actions.lua`; `GotChatMsg` вызывается движком для `/luarules <cmd> ...`; функция получает `(cmd, msg, words, playerID)` и возвращает `true`, если обработала команду ([`actions.lua#L125`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/cont/base/springcontent/LuaGadgets/actions.lua#L125), [`actions.lua#L201`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/cont/base/springcontent/LuaGadgets/actions.lua#L201)). `AddChatAction` работает и в unsynced-части, но `GotChatMsg` для synced-команды приходит в synced-состояние — в примере гаджет загружается только synced.
+### Параметры примера
 
-## Как проверить без движка
-
-```bash
-luac -p LuaRules/Gadgets/tutorial_gadget.lua
-```
+| Параметр | Тип | По умолчанию | Назначение | Пример использования |
+|---|---|---|---|---|
+| `LOG_INTERVAL_FRAMES` | number | — | Интервал логирования в симуляционных кадрах (30 кадров = 1 секунда) | `30 * 10` |
+| `counter` | number | `0` в примере | Счётчик срабатываний периодического вывода | `counter = counter + 1` |
+| `AddChatAction(cmd, func, help)` | string, function, string | — | Регистрирует команду `/luarules <cmd>` | `AddChatAction("hello", ..., " [text]: prints a greeting")` |
+| `RemoveChatAction(cmd)` | string | — | Убирает ранее зарегистрированную команду | `RemoveChatAction("hello")` |
 
 ## Типичные ошибки
 
-| Проблема | Причина | Решение |
+| Симптом | Причина | Как проверить и исправить |
 |---|---|---|
-| гаджет не загружается | ошибка синтаксиса/`return false` в synced | смотрите `Failed to load: ...` в `infolog.txt`; проверьте `gadgetHandler:IsSyncedCode()` |
-| `/luarules hello` не отвечает | гаджет только в unsynced или `AddChatAction` не вызван в `Initialize` | проверьте `IsSyncedCode()` и вызов в `Initialize` |
-| `gadget:GetInfo` без имени | нет `name` | задайте `name`, иначе используется basename файла |
-| ошибка при `GetAllUnits` в unsynced | запуск в `draw.lua` | `if not gadgetHandler:IsSyncedCode() then return false end` |
-| изменения не подхватываются | нужен reload/cheat | `/cheat`, `/luarules reload`; в dev-режиме доступны raw-файлы, иначе VFS `ZIP_ONLY` |
+| Гаджет не загружается | ошибка синтаксиса или `return false` в synced-части | найдите `Failed to load: ...` в `infolog.txt`; проверьте `gadgetHandler:IsSyncedCode()` |
+| `/luarules hello` не отвечает | гаджет загружен только в unsynced или `AddChatAction` не вызван в `Initialize` | проверьте `IsSyncedCode()` и вызов регистрации в `Initialize` |
+| В логе нет имени гаджета | в `GetInfo` не задано `name` | задайте `name`; иначе используется basename файла |
+| Ошибка при `GetAllUnits` в unsynced | код попал в `draw.lua` | добавьте `if not gadgetHandler:IsSyncedCode() then return false end` |
+| Изменения не подхватываются | не выполнен reload/cheat | введите `/cheat`, затем `/luarules reload`; в dev-режиме доступны raw-файлы, иначе VFS `ZIP_ONLY` |
 
-## Ссылки
+## Технические подробности
 
-- [../gadgets/index.md](../gadgets/index.md) · [../gadgets/lifecycle.md](../gadgets/lifecycle.md) · [../gadgets/gadget-api.md](../gadgets/gadget-api.md) · [../gadgets/synced-vs-unsynced.md](../gadgets/synced-vs-unsynced.md)
-- [../cookbook/read-rules-params.md](../cookbook/read-rules-params.md) · [../cookbook/detect-unit-created.md](../cookbook/detect-unit-created.md)
+??? info "Источники и проверка достоверности"
+    - Сверено с `LuaRules.cpp`, `LuaGadgets/gadgets.lua`, `LuaGadgets/actions.lua`.
+    - Запуск в движке не выполнялся (`PARTIAL`).
+    - Связанные внутренние ссылки: [gadgets.lua](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/cont/base/springcontent/LuaGadgets/gadgets.lua) и [actions.lua](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/cont/base/springcontent/LuaGadgets/actions.lua).
+
+## Связанные материалы
+
+- [Гаджеты](../gadgets/index.md)
+- [Жизненный цикл гаджета](../gadgets/lifecycle.md)
+- [Gadget API](../gadgets/gadget-api.md)
+- [Synced и unsynced](../gadgets/synced-vs-unsynced.md)
+- [Lua и контексты выполнения](../lua/index.md)
+- [Читать RulesParams](../cookbook/read-rules-params.md)
+- [Реагировать на создание и уничтожение юнита](../cookbook/detect-unit-created.md)
+
+## Следующий шаг
+
+Теперь создайте элемент интерфейса игрока: переходите к [уроку 05 «Первый виджет»](05-first-widget.md).
 
 <div class="lesson-nav" markdown>
 

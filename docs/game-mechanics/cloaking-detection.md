@@ -1,5 +1,7 @@
 # Маскировка (cloak) и обнаружение
 
+Страница объясняет, как в Recoil Engine `2026.11.11` работает маскировка юнитов: поля `UnitDef`, переключение `CMD_CLOAK`, проверки `AllowUnitCloak`/`AllowUnitDecloak`, `Spring.SetUnitCloak`, а также её взаимодействие с LOS, радаром, сонаром и `alwaysVisible`. Практические поля, API и примеры идут первыми, C++-механизм и источники — в закрытых блоках.
+
 **Статус:** `VERIFIED_SOURCE` (Recoil Engine `2026.11.11`, commit `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`). Разобраны поля `UnitDef`, `wantCloak`/`isCloaked`, `CMD_CLOAK`, `SlowUpdateCloak`, `AllowUnitCloak`/`AllowUnitDecloak`, `Spring.SetUnitCloak`, обнаружение и проверенные ограничения. Ключевые особенности: **`cloakCost`/`cloakCostMoving` не списываются симуляцией**, а **`minCloakDistance` сам по себе не снимает маскировку** без Lua-колбэка `AllowUnitCloak`.
 
 ## Поля `UnitDef`
@@ -155,7 +157,7 @@ function AllowUnitCloak(unitID, enemyID)
 end
 ```
 
-`Spring.GetUnitVelocity(unitID)` возвращает `vx, vy, vz, speed` ([`LuaSyncedRead.cpp#L508-L518`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedRead.cpp#L508-L518), `VERIFIED_SOURCE`). `UseTeamResource` возвращает `false`, если ресурса не хватает ([`LuaSyncedCtrl.cpp#L1246-L1320`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L1246-L1320), `VERIFIED_SOURCE`). При каждом `SlowUpdateCloak` вызывается `AllowUnitCloak`, даже если `isCloaked` уже `true` и `wantCloak` не менялся, — поэтому списание идёт периодически, пока маскировка активна (и даже при `wantCloak=false` вызов `GetNewCloakState` не происходит из-за `&&`, так что `AllowUnitCloak` не вызывается; проверьте: `newCloak = wantCloak && GetNewCloakState(stunCheck)` — да, при `wantCloak=false` колбэк не вызывается).
+`Spring.GetUnitVelocity(unitID)` возвращает `vx, vy, vz, speed` ([`LuaSyncedRead.cpp#L508-L518`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedRead.cpp#L508-L518), `VERIFIED_SOURCE`). `UseTeamResource` возвращает `false`, если ресурса не хватает ([`LuaSyncedCtrl.cpp#L1246-L1320`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L1246-L1320), `VERIFIED_SOURCE`). При каждом `SlowUpdateCloak` вызывается `AllowUnitCloak`, даже если `isCloaked` уже `true` и `wantCloak` не менялся, — поэтому списание идёт периодически, пока маскировка активна (но при `wantCloak=false` вызов `GetNewCloakState` не происходит из-за `&&`, так что `AllowUnitCloak` не вызывается).
 
 > Замечание к примеру: `AllowUnitCloak` вызывается на каждом `SlowUpdateCloak`, но `wantCloak` может остаться `true` после `ScriptDecloak` при выстреле — на следующем `SlowUpdate` маскировка вернётся, если хватает энергии. Для «снятия до конца боя» управляйте `wantCloak` через `Spring.SetUnitCloak` в `AllowUnitDecloak`/`UnitDecloaked`.
 
@@ -188,6 +190,34 @@ function AllowUnitCloak(unitID, enemyID)
 end
 ```
 
+## Описание параметров
+
+| Параметр | Тип | По умолчанию | Назначение | Пример использования |
+|---|---|---|---|---|
+| `canCloak` | bool | `cloakCost != 0` | Разрешает маскировку и `CMD_CLOAK` | `canCloak = true` |
+| `cloakCost` | number | `0` | Метаданные стоимости покоя (энергия/с); движок не списывает | `cloakCost = 10` |
+| `cloakCostMoving` | number | `cloakCost` | Метаданные стоимости движения | `cloakCostMoving = 20` |
+| `initCloaked` (`startCloaked`) | bool | `false` | Стартовать с `wantCloak = true` | `initCloaked = true` |
+| `minCloakDistance` (`decloakDistance`) | number | `0` | Радиус поиска ближайшего врага для `AllowUnitCloak` | `minCloakDistance = 200` |
+| `decloakSpherical` | bool | `true` (парсер) | Сферическая или 2D-проверка дистанции | `decloakSpherical = true` |
+| `decloakOnFire` | bool | `true` (парсер) | Вызывать `ScriptDecloak` при выстреле | `decloakOnFire = true` |
+| `Spring.SetUnitCloak(unitID, cloak [, arg])` | bool/number | — | Булев/числовой `wantCloak`; `arg` меняет `decloakDistance` | `Spring.SetUnitCloak(unitID, true)` |
+| `AllowUnitCloak(unitID, enemyID?)` | возврат bool | `true` при отсутствии колбэка | Разрешение маскировки; `enemyID == unitID` при стане | `return enemyID == nil or enemyID == unitID` |
+| `AllowUnitDecloak(unitID, objectID?, weaponNum?)` | возврат bool | `true` | Разрешение снятия маски | `return true` |
+| `SetUnitStealth` / `SetUnitSonarStealth` | bool | — | Скрытность от радара/сонара | `Spring.SetUnitStealth(unitID, true)` |
+| `modrules.sensors.alwaysVisibleOverridesCloaked` | bool | `false` | `alwaysVisible` перекрывает маску | `alwaysVisibleOverridesCloaked = false` |
+| `modrules.sensors.decloakRequiresLineOfSight` | bool | `false` | LOS-проверка при поиске врага в `decloakDistance` | `decloakRequiresLineOfSight = false` |
+
+## Проверка в игре
+
+1. Создайте юнит с `canCloak = true`, `cloakCost = 10`, `minCloakDistance = 200`; добавьте synced-гаджет с `AllowUnitCloak`, возвращающим `false` при `enemyID ~= nil` и списывающим энергию.
+2. Запустите локальный матч с читами, создайте юнита (`/give <имя>`) и включите маскировку (`CMD.CLOAK` или `Spring.SetUnitCloak(unitID, true)`).
+3. Проверьте `Spring.GetUnitIsCloaked(unitID)` (свой юнит) и `Spring.GetUnitLosState(unitID, enemyAllyTeam)` для врага: прямой LOS должен пропасть, если `AllowUnitCloak` разрешил.
+4. Подведите врага в радиус `minCloakDistance`: при вашем колбэке `AllowUnitCloak` маска снимется; без колбэка она останется — убедитесь в этом, сравнив поведение с стандартным `true`.
+5. Включите `decloakOnFire = true` и выстрелите: должен сработать `AllowUnitDecloak`/`UnitDecloaked`; проверьте, возвращается ли маска после `SlowUpdate`.
+6. Добавьте `SetUnitStealth(unitID, true)` и проверьте, что радар перестаёт видеть юнит на поверхности; без `stealth` замаскированный юнит остаётся видимым радаром.
+7. Проверьте `SetUnitCloak(unitID, 2)`: число трактуется как `!= 0`, режимы 1–4 не реализованы.
+
 ## Типичные ошибки
 
 | Ошибка | Факт / решение | Статус |
@@ -200,11 +230,36 @@ end
 | Забыть про `decloakOnFire` | `Weapon.cpp` вызывает `ScriptDecloak` при выстреле; `AllowUnitDecloak` может запретить снятие | `VERIFIED_SOURCE` [`Weapon.cpp#L593-L595`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/Weapon.cpp#L593-L595) |
 | Вызывать `GetUnitIsCloaked` для врага | Функция использует `ParseAllyUnit` — вернёт `nil` | `VERIFIED_SOURCE` [`LuaSyncedRead.cpp#L3840-L3852`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedRead.cpp#L3840-L3852) |
 | Искать `Spring.SetUnitCloak` режим «недеклассируемая» | Реализуйте через `AllowUnitDecloak` (возвращать `true`/`false` по условию) и `AllowUnitCloak` | `EXPERIMENTAL` (Lua-логика) |
+| Вызывать `SetUnitCloak` из LuaUI | Синхронизированная функция; вызывайте из `LuaRules`/`LuaGaia` | `VERIFIED_SOURCE` (регистрация в `LuaSyncedCtrl`) |
 
-## Связанные разделы
+## Технические подробности
+
+??? note "Внутреннее устройство движка (C++)"
+
+    **`SlowUpdateCloak`/`GetNewCloakState`.** `CUnit::SlowUpdateCloak(stunCheck)` сравнивает `oldCloak = isCloaked` с `newCloak = wantCloak && AllowUnitCloak(this, closestEnemy)`, вызывает `UnitCloaked`/`UnitDecloaked` при изменении и обновляет `isCloaked`. `GetNewCloakState(stunCheck)` при стане возвращает `closestEnemy = this`, иначе ищет ближайшего врага через `CGameHelper::GetClosestEnemyUnitNoLosTest(this, midPos, decloakDistance, allyteam, unitDef->decloakSpherical, modInfo.decloakRequiresLineOfSight)` и возвращает `eventHandler.AllowUnitCloak(this, closestEnemy)` ([`Unit.cpp#L2505-L2541`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/Unit.cpp#L2505-L2541), [`GameHelper.cpp#L823-L847`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/GameHelper.cpp#L823-L847), `VERIFIED_SOURCE`).
+
+    **`AllowUnitCloak`/`AllowUnitDecloak`.** Оба колбэка `CSyncedLuaHandle` при отсутствии глобальной функции возвращают `true`; `AllowUnitCloak` получает `(unitID, enemyID?)` (`nil`, если враг не найден), результат читается как boolean (`luaL_optboolean(..., true)`). `AllowUnitDecloak` получает `(unitID, objectID?, weaponNum?)`, `objectID`/`weaponNum` могут быть `nil` ([`LuaHandleSynced.cpp#L954-L1024`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandleSynced.cpp#L954-L1024), `VERIFIED_SOURCE`).
+
+    **`ScriptDecloak` и `decloakOnFire`.** `CUnit::ScriptDecloak(object, weapon)` при `!isCloaked` возвращает `(!wantCloak || AllowUnitDecloak(this, object, weapon))`, состояние не меняет; при `isCloaked` при `AllowUnitDecloak == false` оставляет маску, при `true` ставит `isCloaked = false`, вызывает `UnitDecloaked`; `wantCloak` не сбрасывается (закомментированная строка), поэтому маска может вернуться на следующем `SlowUpdate` ([`Unit.cpp#L2563-L2585`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/Unit.cpp#L2563-L2585), `VERIFIED_SOURCE`). Вызовы `ScriptDecloak` происходят из `CWeapon::Fire` при `decloakOnFire`, из `Builder.cpp` (стройка/ремонт/реклейм/терраформинг), из `CUnit::SlowUpdate` для недостроенных юнитов ([`Weapon.cpp#L593-L595`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/Weapon.cpp#L593-L595), [`Builder.cpp#L343`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/UnitTypes/Builder.cpp#L343), [`Unit.cpp#L1137`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/Unit.cpp#L1137), `VERIFIED_SOURCE`).
+
+    **`Spring.SetUnitCloak`.** Булево `cloak` записывает `wantCloak = cloak`; число — `wantCloak = (number != 0)` (режимы 1–4 из doc-комментария не реализованы). Третий аргумент: число → `decloakDistance = value`; `true` → `abs(unitDef->decloakDistance)`; `false` → `unitDef->decloakDistance`. Изменение применяется на следующем `SlowUpdate` ([`LuaSyncedCtrl.cpp#L3005-L3051`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L3005-L3051), `VERIFIED_SOURCE`).
+
+??? info "Источники и проверка достоверности"
+
+    - Поля и парсинг `UnitDef`: [`UnitDef.cpp#L229-L234`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/UnitDef.cpp#L229-L234), [`UnitDef.cpp#L387`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/UnitDef.cpp#L387), [`UnitDef.cpp#L500-L511`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/UnitDef.cpp#L500-L511), [`LuaUnitDefs.cpp#L782`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnitDefs.cpp#L782), [`LuaUnitDefs.cpp#L851-L856`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnitDefs.cpp#L851-L856).
+    - Состояние/команды/колбэки: [`Unit.h#L533-L535`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/Unit.h#L533-L535), [`Unit.cpp#L305-L308`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/Unit.cpp#L305-L308), [`CommandAI.cpp#L355-L370`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/CommandAI/CommandAI.cpp#L355-L370), [`CommandAI.cpp#L808-L926`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/CommandAI/CommandAI.cpp#L808-L926), [`Unit.cpp#L2505-L2585`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/Unit.cpp#L2505-L2585), [`LuaHandleSynced.cpp#L954-L1024`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandleSynced.cpp#L954-L1024).
+    - Взаимодействие с обнаружением: [`LosHandler.cpp#L870-L976`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Misc/LosHandler.cpp#L870-L976), [`GameHelper.cpp#L823-L847`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/GameHelper.cpp#L823-L847), [`Weapon.cpp#L593-L595`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/Weapon.cpp#L593-L595), [`Builder.cpp#L343`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/UnitTypes/Builder.cpp#L343), [`Unit.cpp#L1137`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/Unit.cpp#L1137).
+    - Lua API: [`LuaSyncedCtrl.cpp#L3005-L3087`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L3005-L3087), [`LuaSyncedCtrl.cpp#L3169-L3178`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L3169-L3178), [`LuaSyncedRead.cpp#L3840-L3852`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedRead.cpp#L3840-L3852), [`LuaSyncedRead.cpp#L508-L518`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedRead.cpp#L508-L518).
+    - `VERIFIED_SOURCE`: поведение, ограничения и API подтверждены по pinned-исходникам; `PARTIAL`: примеры Lua и расхождение `minCloakDistance` с комментарием `UnitDef.h` задокументированы по коду, но примеры платной маскировки не запускались в движке.
+
+## Связанные материалы
 
 - [visibility-fog-of-war-los-radar-sonar.md](visibility-fog-of-war-los-radar-sonar.md) — LOS/радар/сонар/джаммеры/сейсмика.
 - [../units/cloaking-detection.md](../units/cloaking-detection.md) — обзорная страница (уточнение по `minCloakDistance` — выше).
 - [index.md](index.md), [support-matrix.md](support-matrix.md), [experience-veterancy-statuses.md](experience-veterancy-statuses.md).
 - [../configuration/modrules.md](../configuration/modrules.md) — `sensors.alwaysVisibleOverridesCloaked`, `decloakRequiresLineOfSight`.
 - [../economy/storage-and-income.md](../economy/storage-and-income.md) — `UseTeamResource` для оплаты маскировки.
+
+## Следующий шаг
+
+[Опыт, ветеранство и статусы →](experience-veterancy-statuses.md)

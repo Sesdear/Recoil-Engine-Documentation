@@ -2,11 +2,20 @@
 
 **Статус:** `VERIFIED_SOURCE` (`MoveDefHandler.cpp`, `ShipMoveMath.cpp`, `MoveMath.cpp`, `UnitDef.cpp`, `GroundMoveType.cpp`).
 
+Корабль — наземный по классификации движка юнит с классом движения `Ship`: он ходит только по воде, использует `minWaterDepth` как глубину проходимости и обычно имеет торпеды/орудия. Страница описывает, как собрать корабль в `UnitDef`/`MoveDef`, какие оружия работают против подлодок и как проверить плавание из Lua.
+
 ## Как движок определяет корабль
 
 Корабль — наземный юнит (`canMove=true`, `speed>0`, `canFly=false`, есть `movementClass`), чей `MoveDef::speedModClass = Ship (3)`. Класс задаётся в `moveinfo.tdf` (`speedModClass = 3`) либо угадывается по имени `name`: подстроки `"ship"` или `"boat"` → `Ship` (`ParseSpeedModClass`, [`MoveDefHandler.cpp#L86`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/MoveTypes/MoveDefHandler.cpp#L86)). `followGround=false` для Ship, `depth = minWaterDepth`, `maxSlope` не рассчитывается (`// maxSlope = "n/a"`).
 
 `MoveTypeFactory::GetMoveType` создаёт `CGroundMoveType` (корабль — `IsGroundUnit()`, поскольку `pathType != -1 && !canfly`). `CUnitLoader::NewCommandAI` даёт `CMobileCAI` или `CBuilderCAI`.
+
+```lua
+local ud = UnitDefs[unitDefID]
+if ud.moveDef and ud.moveDef.smClass == 3 then
+    Spring.Echo(ud.name, "is a Ship; depth:", ud.moveDef.depth, "submarine:", ud.moveDef.isSubmarine)
+end
+```
 
 ## Движение по воде и ограничения
 
@@ -108,9 +117,47 @@ return {
 
 Тег `weaponType="Shield"` для щита описан отдельно; в `UnitDef` его указывают как отдельный элемент `weapons`.
 
-## Ссылки
+### Проверка в игре
 
-- [`rts/Sim/MoveTypes/MoveMath/ShipMoveMath.cpp`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/MoveTypes/MoveMath/ShipMoveMath.cpp#L11)
-- [`rts/Sim/MoveTypes/MoveDefHandler.cpp#L208-L349`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/MoveTypes/MoveDefHandler.cpp#L208)
-- [`rts/Sim/Weapons/TorpedoLauncher.cpp`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/TorpedoLauncher.cpp#L28)
-- [Подлодки](unit-types-submarines.md) · [Торпеды](../weapons/weapon-types.md) · [MoveDef](../definitions/movedefs/index.md)
+1. Создайте `MoveDef` с `name = "Ship3"`, `speedModClass = 3`, `minWaterDepth = -20` и поместите корабль на воду (или создайте через `Spring.CreateUnit` в воде).
+2. Проверьте `GetUnitMoveTypeData(unitID).name == "ground"`, что юнит не выходит на сушу и тормозит в мелководье согласно `minWaterDepth`.
+3. Проверьте, что торпеды (`TorpedoLauncher`) не стреляют по наземным целям, а `depth_charge` с `waterweapon=true` может поражать подводные.
+
+## Типичные ошибки
+
+| Симптом | Причина | Как проверить и исправить |
+|---|---|---|
+| Корабль идёт по суше | `minWaterDepth` слишком мал (слишком отрицательный) или `speedModClass` не Ship | Задайте `speedModClass = 3` и `minWaterDepth` по глубине карты; `maxSlope` для Ship не работает |
+| Корабль застрял на мели | `minWaterDepth` больше локальной глубины (клетка мельче) | Уменьшите `minWaterDepth` (сделайте более отрицательным) или создайте корабль на глубокой воде |
+| Торпеда не стреляет по подлодке | `submissile=false` и цель не в воде; `TorpedoLauncher` от надводного корабля требует цель в воде | Проверьте `smClass`, `waterweapon`, `fireSubmersed`; для надводных целей используйте `submissile=true` только если нужно |
+| `canSubmerge = true` не погружает корабль | `canSubmerge` работает только при `canFly=true` | Для подлодки задайте `MoveDef.subMarine = true`; см. [unit-types-submarines.md](unit-types-submarines.md) |
+| `waterline` в `UnitDef` не влияет | `MoveDef.overrideUnitWaterline=true` по умолчанию | Установите `overrideUnitWaterline = false` в `MoveDef` или задайте `waterline` в `MoveDef` |
+| Щит не появляется | Неверный `weaponType` или отсутствуют поля `shield.*` | Используйте `weaponType = "Shield"` и вложенную таблицу `shield`; см. [interceptors-and-shields](../weapons/interceptors-and-shields.md) |
+
+## Технические подробности
+
+??? note "Внутреннее устройство движка (C++)"
+    - `MoveDefHandler.cpp#L208-L349`: `speedModClass = Ship (3)`; `FloatOnWater()` = `Hover || Ship`; `followGround` = `Tank || KBot`; `depth = minWaterDepth` для Ship; `waterline` по умолчанию `1`; `overrideUnitWaterline` default `true`; `hasUnderwaterCollision = isSubmarine || (followGround && depth > height) || (waterline > 0 && maxWaterDepth > waterline)`.
+    - `ShipMoveMath.cpp#L11`: `ShipSpeedMod` проверяет `-height >= depth` и в направленном варианте запрещает `height >= 0`; `maxSlope` не используется (`MoveDefHandler.cpp`: `// maxSlope = "n/a"`).
+    - `GroundMoveType.cpp#L520-L523`: `turnAccel = turnRate * 0.033` для Ship; `#L3277`: выбор `waterline` (`overrideUnitWaterline ? moveDef->waterline : unitDef->waterline`).
+    - `MoveDefHandler.cpp#L586-L588`: `speedModMults.*` default `1.0` (комментарии: старые `0.35`/`0.10`/`0.65`); `shipSpeed` из `MapInfo::TerrainType`; флаги pathfinding (`allowTerrainCollisions`, `allowRawMovement`, `avoidMobilesOnPath`, `allowDirectionalPathing`, `preferShortestPath`, `heatMapping/flowMapping`) описаны в [movedefs](../definitions/movedefs/index.md).
+    - `TorpedoLauncher.cpp#L28`: `CTorpedoLauncher::TestTarget` — при `weaponMuzzlePos.y > 0` цель обязана быть в воде (`TargetInWater`); при `y <= 0` и `submissile=false` тоже; `TorpedoLauncher` принудительно выставляет `waterweapon=true` (`WeaponDef.cpp#L518-L520`).
+    - `WeaponProjectile.cpp#L108`: `waterweapon` → `ignoreWater = true`; `CheckGroundCollisions` всё равно сталкивается с дном при `belowGround`; `Weapon.cpp#L1094-L1100`: запрет неподходящих целей (надводный по подводным, подводный по надводным); `fireSubmersed` fallback на `waterweapon` (`WeaponDef.cpp#L100-L102`).
+    - `UnitDef.cpp#L519`: `canSubmerge = table.GetBool("canSubmerge", false) && canfly`; `UnitDef.waterline` default `0` (`UnitDef.cpp#L432`); `floatOnWater` для юнитов без `MoveDef` из `floater`/`WaterLine`.
+
+??? info "Источники и проверка достоверности"
+    - [`rts/Sim/MoveTypes/MoveMath/ShipMoveMath.cpp`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/MoveTypes/MoveMath/ShipMoveMath.cpp#L11)
+    - [`rts/Sim/MoveTypes/MoveDefHandler.cpp#L208-L349`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/MoveTypes/MoveDefHandler.cpp#L208)
+    - [`rts/Sim/Weapons/TorpedoLauncher.cpp`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/TorpedoLauncher.cpp#L28)
+    - [Подлодки](unit-types-submarines.md) · [Торпеды](../weapons/weapon-types.md) · [MoveDef](../definitions/movedefs/index.md)
+    - Примеры `destroyer`/`destroyer_weapons` иллюстративные, не запускались; поля сверены с `UnitDef.cpp`/`WeaponDef.cpp`.
+
+## Связанные материалы
+
+- [Подводные лодки](unit-types-submarines.md) · [Движение](movement-basics.md) · [MoveDefs](../definitions/movedefs/index.md)
+- [Оружие: наведение](../weapons/targeting-and-aiming.md) · [Перехватчики и щиты](../weapons/interceptors-and-shields.md) · [Оружие: виды](../weapons/weapon-types.md)
+- [Маскировка и сенсоры](cloaking-detection.md) · [Примеры для юнитов](examples.md)
+
+## Следующий шаг
+
+Изучите [подводные лодки](unit-types-submarines.md).

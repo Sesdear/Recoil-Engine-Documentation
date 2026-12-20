@@ -10,6 +10,7 @@
 
 - Только **synced** (`LuaRules`/гаджеты): `SetUnitHealth`, `SetUnitMaxHealth`, `AddUnitDamage` зарегистрированы в `LuaSyncedCtrl` ([`LuaSyncedCtrl.cpp#L2346`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L2346)).
 - `Spring.GetUnitHealth(unitID)` доступен и в `LuaUI` (с учётом LOS), но для вражеских юнитов с `hideDamage` значения могут быть `nil` ([`LuaSyncedRead.cpp#L4184`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedRead.cpp#L4184)).
+- В synced `LuaRules` у `GetUnitHealth` полные данные; в LuaUI для скрытого врага первые три значения могут отсутствовать, а `captureProgress`/`buildProgress` возвращаются.
 
 ## Минимальный пример
 
@@ -52,7 +53,7 @@ function gadget:GameFrame(frame)
 end
 ```
 
-Более практичный вариант — лечить только союзников рядом с заданной точкой и не трогать Gaia:
+Каждые 30 кадров (1 секунда при 30 Гц) гаджет перебирает команды и их юнитов, читает текущее и максимальное здоровье и лечит раненых на 25 HP, не превышая `maxHealth`. Второй вариант лечит только союзников рядом с точкой:
 
 ```lua
 local function HealAround(x, y, z, radius, amount, allyTeamID)
@@ -68,6 +69,15 @@ local function HealAround(x, y, z, radius, amount, allyTeamID)
     end
 end
 ```
+
+`HealAround` использует пространственную выборку `GetUnitsInCylinder` вместо полного перебора и проверяет `GetUnitAllyTeam`, чтобы лечить только нужную сторону. Параметр `y` в сигнатуре оставлен для совместимости с координатами точки, но `GetUnitsInCylinder` работает в 2D по X/Z.
+
+## Проверка результата
+
+1. Запустите матч с гаджетом, создайте юнит и повредите его (например, уроном от другого юнита или временным вызовом `Spring.AddUnitDamage(unitID, 100)`).
+2. Каждую секунду в synced-контексте здоровье раненого юнита должно расти на 25 HP до `maxHealth`. Проверьте через HUD/`Spring.GetUnitHealth` или наблюдаемую полоску HP.
+3. Для `HealAround` временно вызовите функцию из synced-гаджета с координатами базы и `allyTeamID`; юниты союзной команды в радиусе 300 должны восстановиться, враги — нет.
+4. У юнита с полным здоровьем значение не меняется; для `nil`/несуществующего `unitID` цикл не должен падать.
 
 ## Пояснение
 
@@ -92,7 +102,7 @@ Spring.SetUnitMaxHealth(unitID, newMax)
 Spring.SetUnitHealth(unitID, newMax) -- вылечить до нового максимума (если нужно)
 ```
 
-`SetUnitMaxHealth` ограничивает новый максимум снизу значением `0.1f`, а текущее здоровье обрезается до нового максимума ([`LuaSyncedCtrl.cpp#L2409`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L2409)). Чтобы поднять и максимум, и текущее HP, вызывайте функции именно в таком порядке.
+`SetUnitMaxHealth` ограничивает новый максимум снизу значением `0.1f`, а текущее здоровье обрезается до нового максимума ([`LuaSyncedCtrl.cpp#L2409`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L2409)). Чтобы поднять и максимум, и текущее HP, вызывайте функции именно в таком порядке: сначала `SetUnitMaxHealth`, затем `SetUnitHealth`. При понижении максимума текущее здоровье автоматически уменьшится до нового предела.
 
 ### Нанесение урона
 
@@ -108,13 +118,37 @@ Spring.AddUnitDamage(unitID, 120, 0, attackerID, weaponDefID)
 
 `Spring.GetUnitHealth(unitID)` возвращает `health, maxHealth, paralyzeDamage, captureProgress, buildProgress` ([`LuaSyncedRead.cpp#L4184`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedRead.cpp#L4184)). В LuaUI для скрытого врага первые три значения могут быть `nil` из-за `hideDamage`/decoy-логики; проверяйте `health ~= nil`.
 
+??? note "Внутреннее устройство движка (C++): SetUnitHealth, SetUnitMaxHealth, AddUnitDamage"
+    - `SetUnitHealth` (`LuaSyncedCtrl.cpp` L2358–L2410): при `number` — `unit->health = std::min(unit->maxHealth, value)`; при таблице перебирает строковые ключи `health`, `capture`, `paralyze`, `build`. Для `paralyze` вычисляет `argValue`, `refValue = modInfo.paralyzeOnMaxHealth ? maxHealth : health`, пишет `paralyzeDamage = max(0, argValue)`; если значение > `refValue` — `SetStunned(true)`, если `argValue < 0` — `SetStunned(false)`. Для `build`: `buildProgress = value`; при `>= 1.0` — `FinishedBuilding(false)`, иначе `TurnIntoNanoframe()`. Неизвестные ключи/нечисловые значения пропускаются.
+    - `SetUnitMaxHealth` (`L2409–L2425`): `unit->maxHealth = std::max(0.1f, luaL_checkfloat(L, 2)); unit->health = std::min(unit->maxHealth, unit->health);`.
+    - `AddUnitDamage` (`L4478–L4515`): `ParseDamageParams` читает `damage, paralyze, attacker, weaponDefID, impulse`; создаёт `DamageArray damages; damages.Set(unit->armorType, damage); if (paralyze) damages.paralyzeDamageTime = paralyze; unit->DoDamage(damages, impulse, attacker, weaponDefID, -1)`.
+    - `GetUnitHealth` (`LuaSyncedRead.cpp` L4192–L4227): для `ud->hideDamage && enemyUnit` выталкивает три `nil`, иначе `health/maxHealth/paralyzeDamage` (для decoy масштабирует по `decoyDef->health / ud->health`), затем всегда `captureProgress` и `buildProgress`; возвращает 5 значений.
+    - Примечание источника: `SetUnitHealth` с `build` не отрисует возврат в нанофрейм корректно, если кастомный шейдерный фреймворк игры не поддерживает это (комментарий `LuaSyncedCtrl.cpp` L2349–L2350).
+    - Статус: `VERIFIED_SOURCE`.
+
+## Типичные ошибки
+
+| Симптом | Причина | Как проверить и исправить |
+|---|---|---|
+| Здоровье не поднимается выше максимума | `SetUnitHealth` с числом обрезает значение по `maxHealth` | Сначала увеличьте `SetUnitMaxHealth`, затем установите `health` |
+| После уменьшения максимума текущее HP «прыгает» | `SetUnitMaxHealth` автоматически обрезает `health` до нового максимума | Учитывайте это при изменении максимума; при необходимости восстановите здоровье после |
+| `SetUnitHealth` не убивает юнит | Присваивание `health` не вызывает `KillUnit`/`UnitDestroyed` | Используйте `Spring.AddUnitDamage` с достаточным уроном или `Spring.DestroyUnit` |
+| Урон не учитывает броню/эффекты | Использован `SetUnitHealth` вместо `AddUnitDamage` | Для штатного урона используйте `AddUnitDamage` |
+| В LuaUI `health` равен `nil` | Враг скрыт `hideDamage`/decoy-логикой или вне LOS | Проверяйте `health ~= nil`; для точной логики используйте synced-гаджет |
+| Ошибка при вызове из `DrawScreen` | `SetUnitHealth`/`AddUnitDamage` недоступны в LuaUI | Перенесите изменение в synced-гаджет; из UI отправьте `SendLuaRulesMsg` |
+
 ## Ограничения
 
 - `SetUnitHealth` только присваивает поле `health` (с ограничением сверху `maxHealth`) и не вызывает `KillUnit`/`UnitDestroyed`. Для гарантированной смерти используйте `Spring.AddUnitDamage` с достаточным уроном или `Spring.DestroyUnit` (см. [destroy-unit.md](destroy-unit.md)).
 - `AddUnitDamage` и `SetUnitHealth` синхронны — вызывайте только из synced-кода в детерминированном порядке.
 - Не изменяйте здоровье в `DrawScreen` LuaUI: эти функции там отсутствуют.
+- Возврат в нанофрейм через `SetUnitHealth({ build = ... })` зависит от поддержки кастомного шейдерного фреймворка игры.
 
 ## Связанные разделы
 
 - [../units/lifecycle.md](../units/lifecycle.md) · [../units/stats-armor-categories.md](../units/stats-armor-categories.md) · [../weapons/damage-and-armor.md](../weapons/damage-and-armor.md)
 - [destroy-unit.md](destroy-unit.md) · [../lua-api/synced-control/spring-01.md](../lua-api/synced-control/spring-01.md)
+
+??? info "Источники и проверка достоверности"
+    - `rts/Lua/LuaSyncedCtrl.cpp` L2338–L2425, L4477–L4515; `rts/Lua/LuaSyncedRead.cpp` L4184–L4227.
+    - Статус: `VERIFIED_SOURCE`; пример проверен статически (`luac -p`), в движке не запускался (`PARTIAL`).

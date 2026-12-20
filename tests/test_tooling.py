@@ -72,6 +72,44 @@ class TestBuildInventoryHelpers(unittest.TestCase):
         self.assertEqual(self.bi.normalize_function_names("Spring.CallAsTeam", "x")[0][0], "CallAsTeam")
 
 
+class TestGenerateDocsRendering(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.gd = load_script("generate_docs.py")
+
+    def test_function_entry_separates_sections_and_sources(self):
+        fn = {
+            "name": "Spring.Example", "kind": "callable", "overload_index": 0,
+            "params": [{"name": "unitID", "type": "number", "description": "ID юнита"}],
+            "returns": [{"type": "boolean", "name": "ok", "description": ""}],
+            "contexts": ["rules.synced"], "status": "VERIFIED_SOURCE",
+            "description": "Проверяет юнита.",
+            "source": {"file": "rts/Lua/Example.cpp", "line": 10, "url": "https://example.invalid/Example.cpp#L10"},
+        }
+        text = self.gd.render_function_entry(fn)
+        for heading in ("#### Сигнатура", "#### Аргументы", "#### Возвращаемые значения",
+                        "#### Контекст выполнения", "#### Практический пример"):
+            self.assertIn(heading, text)
+        self.assertIn('??? info "Технические подробности и источники"', text)
+        self.assertIn("local ok = Spring.Example(unitID)", text)
+
+    def test_method_and_callin_examples(self):
+        method = {
+            "name": "LuaFont:Print", "kind": "method", "overload_index": 0,
+            "params": [{"name": "text", "type": "string"}, {"name": "x", "type": "number"}],
+            "returns": [], "contexts": ["ui"], "status": "VERIFIED_SOURCE",
+        }
+        self.assertIn("object:Print(text, x)", "\n".join(self.gd.lua_call_example(method)))
+        callin = {
+            "name": "Callins:GameFrame", "event": "GameFrame", "kind": "callin",
+            "class": "Callins", "overload_index": 0,
+            "params": [{"name": "frame", "type": "number"}],
+            "returns": [], "contexts": ["rules.synced"], "status": "VERIFIED_SOURCE",
+        }
+        example = "\n".join(self.gd.lua_call_example(callin))
+        self.assertIn("function handler:GameFrame(frame)", example)
+
+
 class TestCompareVersions(unittest.TestCase):
     def test_compare_tiny_inventories(self):
         with tempfile.TemporaryDirectory() as td:

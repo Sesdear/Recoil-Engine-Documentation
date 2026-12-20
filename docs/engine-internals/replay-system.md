@@ -1,10 +1,8 @@
 # Replay-система (внутреннее устройство)
 
-> Источники: `rts/System/LoadSave/Demo.h`, `demofile.h`, `DemoRecorder.{h,cpp}`, `DemoReader.{h,cpp}`,
-> `DemoFileExtension.{h,cpp}`, `rts/Net/Protocol/NetProtocol.cpp`, `rts/Net/GameServer.cpp`,
-> `rts/Game/PreGame.cpp`, `rts/Game/Game.cpp`, `rts/Game/LoadScreen.cpp`, `rts/Lua/LuaUnsyncedRead.cpp`.
-> Pinned commit `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`. Пользовательское руководство —
-> [../multiplayer/replays.md](../multiplayer/replays.md).
+Страница описывает внутреннее устройство записи и воспроизведения демо-реплеев Recoil Engine: классы `CDemoRecorder`/`CDemoReader`, формат `.sdfz`, клиентскую и серверную запись, поток `SendDemoData` и ограничения. Она нужна разработчику движка, который меняет формат демо, сетевой протокол или функцию воспроизведения.
+
+Версия движка: `2026.11.11`, pinned commit `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`. Пользовательское руководство — [../multiplayer/replays.md](../multiplayer/replays.md).
 
 ## 1. Компоненты
 
@@ -139,3 +137,36 @@ sequenceDiagram
 `tools/DemoTool/DemoTool.cpp` — цель `demotool` (`EXCLUDE_FROM_ALL`), собирается с `-DTOOLS` и линкует
 `DemoReader`/`Demo`/`DemoFileExtension`/сетевые `RawPacket`/gflags/fmt/zlib. Умеет `--dump`, `--stats`, `--header`,
 `--playerstats`, `--teamstats`, `--team`, `--teamsstatcsv`; не является частью бинарника движка.
+
+## 7. Типичные ошибки
+
+| Симптом | Причина | Как проверить/исправить |
+|---|---|---|
+| Демо не воспроизводится/ошибка версии | `versionString` не совпадает с `SpringVersion::GetSync()` (release) | Проверьте `DisableDemoVersionCheck` (возможны crash/UB), версию движка и контента; см. [backward-compatibility.md](../engine-development/backward-compatibility.md) |
+| «End of demo reached» раньше времени/не доходит до конца | Поток пакетов обрывается, `demoStreamSize=0` (аварийное завершение) или фильтрация сообщений | Проверьте лог/файл `CDemoReader`, наличие статистики; при анализе учитывайте `GetData`/`Broadcast`-фильтрацию |
+| `SendDemoData` не отправляет нужное сообщение | Сообщения `GAMEDATA`/`SETPLAYERNUM`/`USER_SPEED`/`INTERNAL_SPEED` намеренно не пересылаются | Сверьте `SendDemoData`/`BindConnection`; не ожидайте их в потоке демо |
+| Desync/странное поведение при просмотре | Несовпадение версии/архивов или `DemoFromDemo` с godmode | Сверьте checksum'ы (`SYNCRESPONSE`), `DemoFromDemo`/`DisableDemoVersionCheck`; смотрите [../networking/desync.md](../networking/desync.md) |
+| Падение при reload/выходе | `CGame`/`clientNet` уничтожены до записи демо | `ResetDemoRecorder()` вызывается в `SpringApp::Kill`/`Reload` до разрушения `CGame` |
+| `demotool` не находится | Цель `demotool` исключена из all (`EXCLUDE_FROM_ALL`) | Соберите `cmake --build build --target demotool` |
+
+## 8. Связанные материалы
+
+- [../multiplayer/replays.md](../multiplayer/replays.md) — пользовательская работа с реплеями.
+- [../multiplayer/protocol.md](../multiplayer/protocol.md), [network-subsystem.md](network-subsystem.md) — сеть и поток пакетов.
+- [application-lifecycle.md](application-lifecycle.md) — загрузка демо/сохранений в `CPreGame`.
+- [game-loop.md](game-loop.md) — кадры и `ClientReadNet`.
+- [../engine-development/backward-compatibility.md](../engine-development/backward-compatibility.md) — версии сети/демо.
+- [../configuration/engine-config.md](../configuration/engine-config.md) — `DemoFileExtension`, `ServerRecordDemos`, `DisableDemoVersionCheck`, `DemoFromDemo`.
+
+## Следующий шаг
+
+[Изучить взаимодействие подсистем →](subsystem-interactions.md)
+
+??? info "Источники и проверка достоверности"
+    Pinned commit `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00` (`2026.11.11`).
+
+    Файлы-источники: `rts/System/LoadSave/Demo.h`, `demofile.h`, `DemoRecorder.{h,cpp}`, `DemoReader.{h,cpp}`, `DemoFileExtension.{h,cpp}`, `rts/Net/Protocol/NetProtocol.cpp`, `rts/Net/GameServer.cpp`, `rts/Game/PreGame.cpp`, `rts/Game/Game.cpp`, `rts/Game/LoadScreen.cpp`, `rts/Lua/LuaUnsyncedRead.cpp`, `tools/DemoTool/DemoTool.cpp`.
+
+    Ключевые ссылки: [demofile.h:36](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/LoadSave/demofile.h#L36), [DemoRecorder.cpp:34](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/LoadSave/DemoRecorder.cpp#L34), [DemoRecorder.cpp:83](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/LoadSave/DemoRecorder.cpp#L83), [DemoRecorder.cpp:141](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/LoadSave/DemoRecorder.cpp#L141), [DemoReader.cpp:55](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/LoadSave/DemoReader.cpp#L55), [DemoReader.cpp:97](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/LoadSave/DemoReader.cpp#L97), [DemoReader.cpp:117](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/LoadSave/DemoReader.cpp#L117), [NetProtocol.cpp:119](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Net/Protocol/NetProtocol.cpp#L119), [PreGame.cpp:485](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/PreGame.cpp#L485), [PreGame.cpp:539](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/PreGame.cpp#L539), [PreGame.cpp:660](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/PreGame.cpp#L660), [GameServer.cpp:268](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Net/GameServer.cpp#L268), [GameServer.cpp:336](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Net/GameServer.cpp#L336), [GameServer.cpp:480](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Net/GameServer.cpp#L480), [SpringApp.cpp:1010](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/SpringApp.cpp#L1010), [Game.cpp:2074](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/Game.cpp#L2074), [LuaUnsyncedRead.cpp:515](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L515), [NetCommands.cpp:259](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Net/NetCommands.cpp#L259).
+
+    Статус: формат/классы/поток данных — `VERIFIED_SOURCE` по pinned commit; `StartSkip`/`EndSkip` отключены (`#if 0`), серверный `SkipTo` не даёт полноценного seek (`EXPERIMENTAL`); сборка/запуск не выполнялись.

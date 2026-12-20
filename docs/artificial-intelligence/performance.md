@@ -1,5 +1,7 @@
 # Производительность AI
 
+Страница объясняет, как измерять и оптимизировать нагрузку от AI в Recoil Engine `2026.11.11`: с какой частотой вызываются внешние AI и Lua AI, какие таймеры и профилировщики доступны, как правильно троттлить `GameFrame`, кэшировать данные и избегать тяжёлых вызовов callback в горячих путях. Практические рекомендации идут первыми, внутренние детали таймеров и источники — в закрытых блоках.
+
 **Статус:** `VERIFIED_SOURCE` для фактов о частоте вызовов, таймерах и синхронности (Recoil Engine `2026.11.11`, commit `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`); рекомендации по оптимизации — `DOCUMENTED` (общие практики, не результаты бенчмарков; конкретные цифры не замерялись).
 
 ## Что происходит каждый кадр
@@ -9,12 +11,6 @@
 - **Lua AI** отдельного вызова `EVENT_UPDATE` не получает (wrapper для LuaAI не создаётся — [`EngineOutHandler.cpp#L533-L536`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/ExternalAI/EngineOutHandler.cpp#L533-L536)); её «цикл» — `GameFrame(frame)` в `LuaRules`/гаджетах, который также вызывается каждый симулированный кадр.
 - Внешние события (`EVENT_UNIT_CREATED`, `EVENT_UNIT_DESTROYED`, `EVENT_ENEMY_*`, `EVENT_UNIT_DAMAGED`, …) вызываются синхронно в момент события симуляции; `CSkirmishAIWrapper::HandleEvent` вызывает `library->HandleEvent(...)` напрямую ([`SkirmishAIWrapper.cpp#L457-L465`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/ExternalAI/SkirmishAIWrapper.cpp#L457-L465), `VERIFIED_SOURCE`).
 - **Следствие:** любой долгий расчёт в `EVENT_UPDATE`/обработчике события внешнего AI или в `GameFrame` Lua AI напрямую увеличивает время симуляционного кадра. Для внешнего AI это происходит на хосте (клиент игрока/сервер) и задерживает остальных участников; для Lua AI — на **всех** клиентах, т.к. synced-Lua исполняется везде.
-
-## Встроенные таймеры и профилирование
-
-- События внешних AI обёрнуты `AI_SCOPED_TIMER()`: при пустом `activeSkirmishAIs` макрос сразу выходит, иначе создаёт `SCOPED_TIMER("AI")` (группа «AI» в профайлере/Tracy) ([`EngineOutHandler.cpp#L79-L88`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/ExternalAI/EngineOutHandler.cpp#L79-L88), `VERIFIED_SOURCE`).
-- Каждый `CSkirmishAIWrapper::HandleEvent` создаёт `ScopedTimer` с индивидуальным именем `AI::{id=<skirmishAIId> team=<teamId> name=<shortName> version=<version>}`; таймер регистрируется в `CTimeProfiler` ([`SkirmishAIWrapper.cpp#L59-L94`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/ExternalAI/SkirmishAIWrapper.cpp#L59-L94), [`SkirmishAIWrapper.cpp#L457-L465`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/ExternalAI/SkirmishAIWrapper.cpp#L457-L465), `VERIFIED_SOURCE`). Это позволяет увидеть вклад конкретного AI в общий бюджет кадра (в сборках с Tracy/профайлером).
-- Для Lua AI профайлер покажет время Lua-вызовов/гаджетов; смотрите [../performance/profiling.md](../performance/profiling.md), [../debugging/profilers.md](../debugging/profilers.md), [../lua/debugging-performance.md](../lua/debugging-performance.md) и [../gadgets/performance.md](../gadgets/performance.md).
 
 ## Практические рекомендации: внешний AI
 
@@ -52,9 +48,65 @@
 - Не используйте читы/cheat-events как «оптимизацию» — они увеличивают объём событий и могут привести к desync.
 - Если AI не успевает, сначала сокращайте частоту планирования и объём запросов к callback/Lua API, затем оптимизируйте структуры данных; перенос вычислений в отдельный поток для внешнего AI возможен только средствами самого AI (callback вызывается в потоке движка, доступ к нему из других потоков не гарантируется и не документирован — `UNVERIFIED`/`PARTIAL`, не полагайтесь на это без отдельной проверки).
 
-## Связанные разделы
+## Описание параметров
+
+| Параметр | Тип | По умолчанию | Назначение | Пример использования |
+|---|---|---|---|---|
+| `GAME_SPEED` / `Game.gameSpeed` | int | `30` | Номинальная частота симуляции (кадров/с) | `if frame % Game.gameSpeed == 0 then ... end` |
+| `EVENT_UPDATE.frame` | int | — | Номер кадра у внешнего AI | `if ((evt->frame % 30) == 0)` |
+| `GameFrame(frame)` интервал | int | — | Троттлинг Lua AI; 30 — 1 с, 15 — 0.5 с, 150–300 — 5–10 с | `if frame % 150 ~= 0 then return end` |
+| `Script.DelayByFrames(delay, fn)` | int, function | — | Отложенный вызов; `delay > 0` | `Script.DelayByFrames(30, fn)` |
+| `loadSupported` (`AIInfo.lua`) | string | — | `'yes'`/`'no'`; влияет на досыл событий при загрузке | `'yes'` |
+| `groupId` в `S*UnitCommand` | int | — | Групповой приказ; `-1` для одиночного | `cmd.groupId = -1` |
+| `AllowWeaponTarget` частота | call-in | — | Вызывается при каждом переборе целей (при watch-регистрации) | держите проверку дешёвой |
+| `AllowUnitBuildStep` частота | call-in | — | Каждый шаг каждого строителя | O(1)-проверка |
+
+## Проверка в игре
+
+1. Запустите матч с большим числом юнитов/активным боем (или загрузкой сохранения) и откройте профайлер/логи; сравните время симуляции/таймеры `AI`/`AI::{...}` до и после изменений.
+2. Для внешнего AI проверьте, что `handleEvent(EVENT_UPDATE)` не делает тяжёлых расчётов каждый кадр (добавьте счётчик/лог времени выполнения на репрезентативном матче).
+3. Для Lua AI проверьте `GameFrame`-троттлинг и отсутствие тяжёлых вызовов в `Allow*`; при необходимости используйте `DebugDrawAI`/профайлеры Lua ([../debugging/profilers.md](../debugging/profilers.md)).
+4. Проверьте, что `GetEnemyUnits`/события врагов не пытаются обходить LOS без необходимости и что читы отключены в мультиплеере.
+5. При сохранении/загрузке `.ssf` сравните нагрузку с `loadSupported=yes` и `no` на вашем AI.
+
+## Типичные ошибки
+
+| Симптом | Причина | Как проверить и исправить |
+|---|---|---|
+| Лаги симуляции в мультиплеере при работе Lua AI | Synced Lua AI выполняется на всех клиентах; тяжёлый `GameFrame`/`Allow*` | Троттлите `GameFrame`, вынесите тяжёлое в редкие задачи, кэшируйте данные; проверьте профайлером |
+| Лаги у хоста при внешнем AI | Долгий `EVENT_UPDATE`/обработчик события блокирует симуляцию хоста | Планируйте раз в N кадров, кэшируйте `UnitDef`/списки, не блокируйте поток |
+| Много времени в `Allow*` колбэках | Поиск по карте/тяжёлые расчёты в `AllowCommand`/`AllowUnitBuildStep`/`AllowUnitCloak` | Держите O(1)-проверки по кэшу/`RulesParam` |
+| Постоянные вызовы `GetUnitsInCylinder`/`GetAllUnits` | Запросы каждый кадр создают таблицы и обходят `QuadField` | Кэшируйте результаты/списки, обновляйте по событиям и раз в N кадров |
+| Спам логов в `infolog.txt` | `Log_log`/`Spring.Echo` каждый кадр | Логируйте коротко и редко (по событиям/раз в секунду) |
+| `loadSupported=no` даёт всплеск событий после загрузки | Движок досылает события юнитов (`SendUnitEvents`) | Реализуйте `EVENT_SAVE`/`EVENT_LOAD` и `loadSupported=yes` |
+| Читы включены «для скорости/полной карты» | Cheat-events увеличивают поток событий и ломают мультиплеер | Не используйте читы; стройте разведку сенсорами |
+| `Script.DelayByFrames` с нулевой задержкой/тысячами замыканий | Функция требует положительную задержку; замыкания сериализуются и накапливаются | Проверяйте `delay > 0`, ограничивайте число отложенных вызовов |
+| Недетерминированный Lua AI приводит к desync | Использование `os.time`/`os.clock`, unsynced-данных, разного порядка вызовов | Используйте `GameFrame`/`GetGameFrame()`, детерминированные операции; в synced Lua `math.random` подменяется на `gsRNG` |
+| Потоковая оптимизация внешнего AI ломает callback | Callback вызывается в потоке движка; доступ из других потоков не гарантируется | Не обращайтесь к callback из других потоков без проверки; оптимизируйте алгоритмы/частоту |
+
+## Технические подробности
+
+??? note "Внутреннее устройство движка (C++)"
+
+    **Таймеры и профилирование.** События внешних AI обёрнуты `AI_SCOPED_TIMER()`: при пустом `activeSkirmishAIs` макрос сразу выходит, иначе создаёт `SCOPED_TIMER("AI")` (группа «AI» в профайлере/Tracy) ([`EngineOutHandler.cpp#L79-L88`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/ExternalAI/EngineOutHandler.cpp#L79-L88), `VERIFIED_SOURCE`). Каждый `CSkirmishAIWrapper::HandleEvent` создаёт `ScopedTimer` с индивидуальным именем `AI::{id=<skirmishAIId> team=<teamId> name=<shortName> version=<version>}`; таймер регистрируется в `CTimeProfiler` ([`SkirmishAIWrapper.cpp#L59-L94`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/ExternalAI/SkirmishAIWrapper.cpp#L59-L94), [`SkirmishAIWrapper.cpp#L457-L465`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/ExternalAI/SkirmishAIWrapper.cpp#L457-L465), `VERIFIED_SOURCE`). Это позволяет увидеть вклад конкретного AI в общий бюджет кадра (в сборках с Tracy/профайлером). Для Lua AI профайлер покажет время Lua-вызовов/гаджетов; смотрите [../performance/profiling.md](../performance/profiling.md), [../debugging/profilers.md](../debugging/profilers.md), [../lua/debugging-performance.md](../lua/debugging-performance.md) и [../gadgets/performance.md](../gadgets/performance.md).
+
+    **Потоки и синхронность.** `CEngineOutHandler::Update()` вызывается из `CGame::SimFrame` каждый кадр; `CSkirmishAIWrapper::HandleEvent` напрямую вызывает `library->HandleEvent`; callback и команды синхронны относительно симуляции. Перенос вычислений в отдельный поток возможен только средствами самого AI, но доступ к callback из других потоков не документирован и не гарантируется (`UNVERIFIED`/`PARTIAL`).
+
+??? info "Источники и проверка достоверности"
+
+    - Частота вызовов и синхронность: [`Game.cpp#L1792`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/Game.cpp#L1792), [`EngineOutHandler.cpp#L79-L131`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/ExternalAI/EngineOutHandler.cpp#L79-L131), [`EngineOutHandler.cpp#L523-L537`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/ExternalAI/EngineOutHandler.cpp#L523-L537), [`SkirmishAIWrapper.cpp#L108-L465`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/ExternalAI/SkirmishAIWrapper.cpp#L108-L465).
+    - Таймеры/профилирование: [`EngineOutHandler.cpp#L79-L88`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/ExternalAI/EngineOutHandler.cpp#L79-L88), [`SkirmishAIWrapper.cpp#L59-L94`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/ExternalAI/SkirmishAIWrapper.cpp#L59-L94).
+    - Lua-производительность: [`LuaHandle.cpp#L4681-L4708`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandle.cpp#L4681-L4708), [`LuaSyncedRead.cpp#L1833-L1887`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedRead.cpp#L1833-L1887), [`LuaSyncedRead.cpp#L2431-L2470`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedRead.cpp#L2431-L2470).
+    - `VERIFIED_SOURCE`: частота вызовов, таймеры и синхронность подтверждены по pinned-исходникам; `DOCUMENTED`: рекомендации — общие практики без замеров; `UNVERIFIED`/`PARTIAL`: многопоточность внешнего AI и доступ к callback из других потоков не проверялись.
+
+## Связанные материалы
 
 - [index.md](index.md), [unit-ai.md](unit-ai.md), [skirmish-ai.md](skirmish-ai.md), [lua-ai.md](lua-ai.md), [cpp-ai.md](cpp-ai.md), [bot-examples.md](bot-examples.md).
+- [../tutorials/08-ai-opponent.md](../tutorials/08-ai-opponent.md), [../projects/23-simple-game-ai.md](../projects/23-simple-game-ai.md).
 - [../performance/index.md](../performance/index.md), [../performance/level2-lua.md](../performance/level2-lua.md), [../performance/profiling.md](../performance/profiling.md).
 - [../gadgets/performance.md](../gadgets/performance.md), [../lua/debugging-performance.md](../lua/debugging-performance.md).
 - [../debugging/profilers.md](../debugging/profilers.md), [../debugging/desync-debugging.md](../debugging/desync-debugging.md).
+
+## Следующий шаг
+
+[Вернуться к обзору раздела «Искусственный интеллект» →](index.md)

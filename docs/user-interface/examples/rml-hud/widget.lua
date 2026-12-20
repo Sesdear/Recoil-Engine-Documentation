@@ -6,7 +6,7 @@
 -- Статус: статическая проверка luac -p; в движке не запускался.
 
 if not RmlUi then
-    return
+    return false
 end
 
 local widget = widget

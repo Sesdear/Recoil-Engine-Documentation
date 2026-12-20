@@ -1,12 +1,16 @@
 # Примеры: энергосеть, топливо, цепочки, склады, торговля, налоги, tech tree
 
+На этой странице собраны семь иллюстративных Lua-примеров для механик, которых нет в Recoil Engine `2026.11.11` нативно: энергосеть, топливо, производственная цепочка, склад, торговля, налоги и минимальное tech tree. Все примеры показывают, как использовать `RulesParams`, `customParams` и call-in'ы `LuaRules`; это учебные заготовки, а не готовые к продакшену системы.
+
 **Статус:** `DOCUMENTED` (иллюстративные примеры; **в движке не запускались**). Все использованные API существуют в Recoil Engine `2026.11.11` (commit `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`), но это **не нативные механики**, а Lua-реализация поверх `RulesParams` и call-in'ов. Перед использованием в реальной игре проверьте баланс, производительность и совместимость с сохранениями.
 
-Общие предпосылки для всех примеров (если не указано иное):
-- код размещается в `LuaRules/main.lua` (synced-контекст); в типовой игре `LuaRules/main.lua` подключает gadget-фреймворк, тогда call-in'ы имеют вид `function gadget:GameFrame(frame)` и т. д.; ниже показаны прямые глобальные call-in'ы движка (`function GameFrame(frame)`), которые валидны для `LuaRules`;
-- `UnitDefs[id].customParams` содержит строковые значения, поэтому числа извлекаются через `tonumber`;
-- `Game.gameSpeed == 30` ([`LuaConstGame.cpp#L45-L46`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaConstGame.cpp#L45-L46), `VERIFIED_SOURCE`), `UNIT_SLOWUPDATE_RATE == 15` кадров ([`GlobalConstants.h#L52-L60`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Misc/GlobalConstants.h#L52-L60), `VERIFIED_SOURCE`);
-- правила доступа к `RulesParams` описаны в [custom-resources.md](custom-resources.md) (раздел «RulesParams»).
+## Общие предпосылки
+
+- Код размещается в `LuaRules/main.lua` (synced-контекст). В типовой игре `LuaRules/main.lua` подключает gadget-фреймворк, тогда call-in'ы имеют вид `function gadget:GameFrame(frame)` и т. д.; ниже показаны прямые глобальные call-in'ы движка (`function GameFrame(frame)`), которые валидны для `LuaRules` без обёртки.
+- `UnitDefs[id].customParams` содержит строковые значения, поэтому числа извлекаются через `tonumber`.
+- `Game.gameSpeed == 30` ([`LuaConstGame.cpp#L45-L46`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaConstGame.cpp#L45-L46), `VERIFIED_SOURCE`), `UNIT_SLOWUPDATE_RATE == 15` кадров ([`GlobalConstants.h#L52-L60`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Misc/GlobalConstants.h#L52-L60), `VERIFIED_SOURCE`).
+- Правила доступа к `RulesParams` описаны в [custom-resources.md](custom-resources.md); без `public = true` параметры команды видны только своей команде/союзникам и `LuaRules` (FullRead).
+- Для проверки в игре добавляйте `Spring.Echo("[tag] ...")` в начало каждого обработчика и ищите эти строки в `infolog.txt`.
 
 ## 1. Энергосеть (нативный энергобаланс + отдельная мощность)
 
@@ -57,7 +61,9 @@ function UnitDestroyed(unitID, unitDefID, teamID)
 end
 ```
 
-Отключение стройки при дефиците мощности можно сделать через `AllowUnitBuildStep`: если у строящегося здания есть `powerUse`, а `powerBalance` команды отрицателен — вернуть `false`. Помните, что `AllowUnitBuildStep` вызывается на каждом шаге каждого строителя, поэтому держите проверку максимально дешёвой и не блокируйте критически важные здания без альтернативы ([`LuaHandleSynced.cpp#L739-L774`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandleSynced.cpp#L739-L774), [`Unit.cpp#L2093-L2109`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/Unit.cpp#L2093-L2109), `VERIFIED_SOURCE`).
+**Как это работает.** При постройке здания с `customParams.powerOut` или `powerUse` гаджет регистрирует его в таблице и пересчитывает суммарные значения. При уничтожении запись удаляется. Флаг `brownout` можно показывать в UI через `GetTeamRulesParam` или использовать в `AllowUnitBuildStep`.
+
+**Отключение стройки при дефиците мощности.** Можно сделать через `AllowUnitBuildStep`: если у строящегося здания есть `powerUse`, а `powerBalance` команды отрицателен — вернуть `false`. Помните, что `AllowUnitBuildStep` вызывается на каждом шаге каждого строителя, поэтому держите проверку максимально дешёвой и не блокируйте критически важные здания без альтернативы ([`LuaHandleSynced.cpp#L739-L774`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandleSynced.cpp#L739-L774), [`Unit.cpp#L2093-L2109`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/Unit.cpp#L2093-L2109), `VERIFIED_SOURCE`).
 
 ## 2. Топливо юнита
 
@@ -122,7 +128,9 @@ function AllowCommand(unitID, unitDefID, unitTeam, cmdID, cmdParams,
 end
 ```
 
-Пояснения: `Spring.GetUnitVelocity` возвращает `vx, vy, vz, speed` ([`LuaSyncedRead.cpp#L508-L518`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedRead.cpp#L508-L518), `VERIFIED_SOURCE`); `AllowCommand` получает 10 аргументов, включая `playerID`, `fromSynced`, `fromLua` (см. [../game-mechanics/custom-commands-and-events.md](../game-mechanics/custom-commands-and-events.md)). Для заправки добавьте здания с `customParams.refuelRate` и раз в секунду ищите юниты в радиусе через `Spring.GetUnitsInCylinder(x, z, radius, teamID)` ([`LuaSyncedRead.cpp#L3086-L3110`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedRead.cpp#L3086-L3110), `VERIFIED_SOURCE`). Нативного топлива в движке нет ([`LuaSyncedRead.cpp#L5890`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedRead.cpp#L5890), `UNSUPPORTED`).
+**Пояснения.** `Spring.GetUnitVelocity` возвращает `vx, vy, vz, speed` ([`LuaSyncedRead.cpp#L508-L518`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedRead.cpp#L508-L518), `VERIFIED_SOURCE`); `AllowCommand` получает 10 аргументов, включая `playerID`, `fromSynced`, `fromLua` (см. [../game-mechanics/custom-commands-and-events.md](../game-mechanics/custom-commands-and-events.md)). Для заправки добавьте здания с `customParams.refuelRate` и раз в секунду ищите юниты в радиусе через `Spring.GetUnitsInCylinder(x, z, radius, teamID)` ([`LuaSyncedRead.cpp#L3086-L3110`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedRead.cpp#L3086-L3110), `VERIFIED_SOURCE`). Нативного топлива в движке нет ([`LuaSyncedRead.cpp#L5890`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedRead.cpp#L5890), `UNSUPPORTED`).
+
+**Что проверить.** Выдайте юниту с `maxFuel = "100"`, `fuelBurn = "4"`, прикажите двигаться: значение `fuel` в `GetUnitRulesParam` должно уменьшаться примерно на 4 в секунду и по достижении нуля юнит остановится, а `CMD.MOVE` начнёт отклоняться в `AllowCommand`.
 
 ## 3. Производственная цепочка (руда → слитки)
 
@@ -186,9 +194,11 @@ end
 
 Для отображения в UI прочитайте `Spring.GetTeamRulesParam(myTeamID, "ore")` из LuaUI (своя команда видит приватные параметры) или `Spring.GetTeamRulesParam(teamID, "ingots")` из LuaRules. См. также [custom-resources.md](custom-resources.md).
 
+**Что проверить.** Постройте добытчик `oreRate = "2"` и плавильню `ingotRate = "1"`, `smeltCostOre = "2"`; раз в секунду `ore` должен расти на 2 и сразу тратиться на выплавку, а `ingots` — увеличиваться на 1, пока не достигнет `INGOT_CAP`.
+
 ## 4. Склад и переполнение
 
-Нативные склады `metal`/`energy` меняются через `Spring.SetTeamResource(teamID, "ms"|"es", value)` (([`LuaSyncedCtrl.cpp#L1329-L1370`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L1329-L1370), `VERIFIED_SOURCE`)). Для собственного ресурса храните `cap` и теряйте излишек:
+Нативные склады `metal`/`energy` меняются через `Spring.SetTeamResource(teamID, "ms"|"es", value)` ([`LuaSyncedCtrl.cpp#L1329-L1370`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L1329-L1370), `VERIFIED_SOURCE`). Для собственного ресурса храните `cap` и теряйте излишек:
 
 ```lua
 -- Иллюстративно (не запускалось): склад для ресурса ingots с учётом зданий-складов.
@@ -313,9 +323,65 @@ end
 
 Полноценный вариант с кнопкой исследования, прогрессом, `InsertUnitCmdDesc`/`RemoveUnitCmdDesc` и бонусами юнитов — в [../game-mechanics/tech-tree-research-upgrades.md](../game-mechanics/tech-tree-research-upgrades.md). `AllowCommand` блокирует любой build-заказ с отрицательным `cmdID` до получения технологии; `UseTeamResource` списывает стоимость ([`LuaHandleSynced.cpp#L610-L652`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandleSynced.cpp#L610-L652), [`LuaSyncedCtrl.cpp#L1246-L1320`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L1246-L1320), `VERIFIED_SOURCE`).
 
-## Связанные разделы
+## Описание параметров
 
-- [custom-resources.md](custom-resources.md) — правила доступа, типы и ограничения `RulesParams`.
-- [resources-metal-energy.md](resources-metal-energy.md), [storage-and-income.md](storage-and-income.md), [construction-costs.md](construction-costs.md), [production.md](production.md).
-- [../game-mechanics/tech-tree-research-upgrades.md](../game-mechanics/tech-tree-research-upgrades.md)
-- [../game-mechanics/custom-commands-and-events.md](../game-mechanics/custom-commands-and-events.md)
+| Параметр | Тип | По умолчанию | Назначение | Пример использования |
+|---|---|---|---|---|
+| `customParams.powerOut` | string | — | Мощность генератора | `"50"` |
+| `customParams.powerUse` | string | — | Потребление потребителя | `"20"` |
+| `customParams.maxFuel` | string | — | Максимальный запас топлива | `"100"` |
+| `customParams.fuelBurn` | string | `"1"` в примере | Расход топлива в секунду при движении | `"4"` |
+| `customParams.oreRate` | string | — | Добыча руды в секунду | `"2"` |
+| `customParams.ingotRate` | string | — | Выплавка слитков в секунду | `"1"` |
+| `customParams.smeltCostOre` | string | `"1"` в примере | Сколько руды на единицу слитка | `"2"` |
+| `customParams.ingotStorage` | string | — | Прибавка к складу слитков | `"500"` |
+| `customParams.requiresTech` | string | — | Технология, требуемая для постройки | `"adv_factory"` |
+| `TICK` / интервал `GameFrame` | int | `15`/`30` кадров | Период обновления (0.5/1 с при 30 Гц) | `if frame % 30 ~= 0 then return end` |
+| `PRICE_METAL_PER_INGOT`, `TAX_RATE`, `FUND_TEAM` | number/int | задаются в коде | Параметры торговли и налога | `TAX_RATE = 0.10`, `FUND_TEAM = 0` |
+
+## Проверка в игре
+
+1. Скопируйте нужный фрагмент в `LuaRules/main.lua` или оформите отдельным synced-гаджетом.
+2. Добавьте тестовым зданиям в `units/*.lua` соответствующие `customParams` (помните, что значения — строки).
+3. Запустите матч, создайте здания через `/cheat` + `/give`, наблюдайте в `infolog.txt` значения, которые печатает ваш обработчик, или откройте их в LuaUI через `Spring.GetTeamRulesParam`.
+4. Проверьте каждую механику отдельно: изменение `powerBalance`/`brownout` при постройке и уничтожении потребителей; убыль `fuel` при движении; рост `ore`/`ingots`; срабатывание лимита `ingotsCap`; успешный и неуспешный `SellIngots`; списание налога и запрет `AllowCommand` для закрытого tech tree.
+5. После перезапуска `.ssf`-сохранения значения `RulesParams` должны восстановиться; для `.slsf` добавьте сериализацию Lua-таблиц (`aiTeams`, `producers` и т. п.) через `Callins:Save`/`Load` (см. [../game-mechanics/missions-campaigns-save.md](../game-mechanics/missions-campaigns-save.md)).
+
+## Типичные ошибки
+
+| Симптом | Причина | Как проверить и исправить |
+|---|---|---|
+| `tonumber(customParams[key])` возвращает `nil` | Значение в `customParams` хранится как строка, но ключ отсутствует или назван с другим регистром | Проверьте точное имя ключа и наличие `UnitDefs[id].customParams`; задавайте значение по умолчанию |
+| Параметры не видны в LuaUI | `TeamRulesParam`/`UnitRulesParam` по умолчанию приватны; к тому же UI не имеет FullRead | Для UI своей команды приватный параметр виден; для чужих добавляйте `public` только если это безопасно |
+| `TeamRulesParam` «теряется» после сохранения `.slsf` | Lua-таблицы и часть состояния не сериализуются старым форматом автоматически | Используйте `.ssf` или реализуйте `Callins:Save`/`Load` |
+| Тяжёлые лаги в матче | Перебор всех юнитов/команд в `GameFrame` каждый кадр или запись параметров каждый кадр | Троттлите `GameFrame` (`frame % 30`), поддерживайте списки по `UnitFinished`/`UnitDestroyed`, кэшируйте `UnitDefs` |
+| Торговля/налог оставляет команду без ресурсов | Списание процентной доли остатка в `GameFrame` | Списывайте долю дохода или проверяйте `UseTeamResource`; для двух ресурсов используйте табличную форму |
+| `AllowCommand` получает не 9 аргументов | В движке фактически 10 аргументов, `playerID` — 8-й | Объявляйте функцию с 10 параметрами, как в примерах выше |
+| `Spring.GetUnitFuel` не работает | Нативного топлива нет, функция — заглушка | Реализуйте топливо через `UnitRulesParam` |
+| Desync из-за `math.random`/`os.time` | В synced-коде нельзя использовать реальное время и несинхронизированные источники | Используйте `GameFrame(frame)`/`GetGameFrame()`, детерминированный порядок обхода; `math.random` в synced Lua подменяется движком на `gsRNG` |
+
+## Технические подробности
+
+??? note "Внутреннее устройство движка (C++)"
+
+    **`RulesParams` и сохраняемость.** `TeamRulesParam`/`GameRulesParam`/`UnitRulesParam` хранят `std::variant<bool, float, std::string>` и имеют маску `losAccess` (`PRIVATE`, `ALLIED`, `INLOS`, `TYPED`, `INRADAR`, `PUBLIC`). В `.ssf` они сериализуются через `creg` (`modParams` в `CSolidObject`/`CTeam`/`CPlayer`, `gameParams` в `CGameStateCollector`), поэтому значения переживают загрузку нативного сохранения ([`LuaRulesParams.h#L10-L35`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaRulesParams.h#L10-L35), [`Team.cpp#L47-L57`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Misc/Team.cpp#L47-L57), [`CregLoadSaveHandler.cpp#L113-L114`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/LoadSave/CregLoadSaveHandler.cpp#L113-L114), `VERIFIED_SOURCE`).
+
+    **Почему все примеры требуют Lua.** В C++ жёстко зашиты только `metal` и `energy` (`SResourcePack::MAX_RESOURCES = 2`); топливо, рынок, налоги, мощности и исследования не имеют нативных структур и реализуются в `LuaRules` поверх `RulesParams` и call-in'ов ([`Resource.h#L11-L24`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Misc/Resource.h#L11-L24), `VERIFIED_SOURCE`).
+
+??? info "Источники и проверка достоверности"
+
+    - `RulesParams` и сериализация: [`LuaRulesParams.h`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaRulesParams.h#L10-L35), [`LuaSyncedCtrl.cpp`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L1557-L1607), [`LuaSyncedRead.cpp`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedRead.cpp#L1007-L1202), [`CregLoadSaveHandler.cpp`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/LoadSave/CregLoadSaveHandler.cpp#L113-L114).
+    - API экономики и команд: [`LuaSyncedCtrl.cpp#L1190-L1370`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L1190-L1370), [`LuaSyncedCtrl.cpp#L1455-L1527`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L1455-L1527), [`LuaSyncedRead.cpp#L508-L518`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedRead.cpp#L508-L518), [`LuaHandleSynced.cpp#L610-L774`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandleSynced.cpp#L610-L774).
+    - `VERIFIED_SOURCE`: API, типы и ограничения подтверждены по pinned-исходникам; `DOCUMENTED`: все семь примеров — иллюстративные Lua-механики, не являющиеся частью движка и не запускавшиеся в нём.
+
+## Связанные материалы
+
+- [custom-resources.md](custom-resources.md) — правила доступа, типы и ограничения `RulesParams`, базовый шаблон ресурса.
+- [resources-metal-energy.md](resources-metal-energy.md), [storage-and-income.md](storage-and-income.md), [construction-costs.md](construction-costs.md), [production.md](production.md) — нативная экономика.
+- [../game-mechanics/tech-tree-research-upgrades.md](../game-mechanics/tech-tree-research-upgrades.md) — полноценное tech tree с кнопками и улучшениями.
+- [../game-mechanics/custom-commands-and-events.md](../game-mechanics/custom-commands-and-events.md) — пользовательские команды и `AllowCommand`.
+- [../game-mechanics/missions-campaigns-save.md](../game-mechanics/missions-campaigns-save.md) — сохранение пользовательского состояния.
+
+## Следующий шаг
+
+[Перейти к разделу «Строительство» →](../construction/index.md)

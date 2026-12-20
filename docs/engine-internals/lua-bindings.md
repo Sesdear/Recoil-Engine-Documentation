@@ -1,10 +1,8 @@
 # Lua-биндинги и контексты
 
-> Источники: `rts/Lua/LuaHandle.{h,cpp}`, `LuaHandleSynced.{h,cpp}`, `LuaRules.*`, `LuaGaia.*`, `LuaUI.*`,
-> `LuaMenu.*`, `LuaIntro.*`, `LuaContextData.h`, `LuaUtils.{h,cpp}`, `LuaDefs.h`, `LuaSyncedTable.*`,
-> `LuaInterCall.*`, `LuaMemPool.*`, `LuaAllocState.h`, `LuaGarbageCollectCtrl.h`, `LuaCallInCheck.h`,
-> `LuaUnsyncedCtrl.cpp`, `LuaSyncedCtrl.cpp`, `LuaUnsyncedRead.cpp`, `LuaSyncedRead.cpp`.
-> Pinned commit `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`.
+Страница описывает контексты Lua в Recoil Engine (`LuaRules`, `LuaGaia`, `LuaUI`, `LuaMenu`, `LuaIntro`), классы `CLuaHandle`/`CSplitLuaHandle`/`CUnsyncedLuaHandle`/`CSyncedLuaHandle`, регистрацию API через `PushEntries`/`REGISTER_LUA_CFUNC` и ограничения synced-состояния. Она нужна C++-разработчику, который добавляет Lua API или разбирается с правами/контекстом/ошибками Lua-вызова.
+
+Версия движка: `2026.11.11`, pinned commit `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`. Практическое добавление функции — в [../engine-development/adding-lua-api.md](../engine-development/adding-lua-api.md), память/GC — в [../memory-management/lua-gc.md](../memory-management/lua-gc.md).
 
 ## 1. Контексты (хэндлы) Lua
 
@@ -16,13 +14,11 @@
 | LuaMenu | `CLuaMenu : CLuaHandle` | `LuaMenu/main.lua` | 4000 | нет | `userMode=true`, `LoadUnsyncedCtrlFunctions`/`LoadUnsyncedReadFunctions` (урезанный набор), `LuaSocketEnabled`, доступ к `Spring.Restart`/`Reload`/`Quit`/`Start` | [LuaMenu.cpp:55](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaMenu.cpp#L55) |
 | LuaIntro | `CLuaIntro : CLuaHandle` | `LuaIntro/main.lua` | 3000 | нет | `userMode=true`, вызывается во время загрузки в главном потоке с secondary GL-контекстом; `RemoveSomeOpenGLFunctions` | [LuaIntro.cpp:53](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaIntro.cpp#L53), [LuaIntro.cpp:101](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaIntro.cpp#L101), [LoadScreen.cpp:138](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/LoadScreen.cpp#L138) |
 
-`CSplitLuaHandle` создаёт два `CLuaHandle`: `syncedLuaHandle` (order) и `unsyncedLuaHandle` (order+1), связывает их
-через `base`; оба регистрируются в `eventHandler` (synced/unsynced). Исходные файлы загружаются в
-`InitSynced`/`InitUnsynced` через `LoadFile(file, GetInitFileModes())`; оба `Init` включают `LuaLibs::OpenSynced`/
-`OpenUnsynced` и набор модулей (`LuaContextData`, `LuaSyncedCtrl`, `LuaUnsyncedCtrl`, `LuaSyncedRead`,
-`LuaUnsyncedRead`, `LuaUnitDefs`, `LuaWeaponDefs`, `LuaFeatureDefs`, `LuaVFS`, `LuaOpenGL` (unsynced),
-`LuaConst*`, `LuaInterCall`, и т.д.). `LuaRules::AddSyncedCode`/`AddUnsyncedCode` добавляют специфичные функции
-(`Script.PermitHelperAIs`, `Spring.UnitRendering`/`FeatureRendering` в unsynced) ([LuaRules.cpp:81](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaRules.cpp#L81) — `VERIFIED_SOURCE`).
+### 1.1 Как устроены `CSplitLuaHandle` и общие контексты
+
+- `CSplitLuaHandle` создаёт два `CLuaHandle`: `syncedLuaHandle` (order) и `unsyncedLuaHandle` (order+1), связывает их через `base`; оба регистрируются в `eventHandler` (synced/unsynced).
+- Исходные файлы загружаются в `InitSynced`/`InitUnsynced` через `LoadFile(file, GetInitFileModes())`; оба `Init` включают `LuaLibs::OpenSynced`/`OpenUnsynced` и набор модулей (`LuaContextData`, `LuaSyncedCtrl`, `LuaUnsyncedCtrl`, `LuaSyncedRead`, `LuaUnsyncedRead`, `LuaUnitDefs`, `LuaWeaponDefs`, `LuaFeatureDefs`, `LuaVFS`, `LuaOpenGL` (unsynced), `LuaConst*`, `LuaInterCall`, и т.д.).
+- `LuaRules::AddSyncedCode`/`AddUnsyncedCode` добавляют специфичные функции (`Script.PermitHelperAIs`, `Spring.UnitRendering`/`FeatureRendering` в unsynced) ([LuaRules.cpp:81](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaRules.cpp#L81) — `VERIFIED_SOURCE`).
 
 ## 2. Диаграмма классов
 
@@ -123,9 +119,10 @@ int LuaUnsyncedRead::GetReplayFilePath(lua_State* L) {
   через userdata с метатаблицей `__index`/`__call`; `Script.LuaRules.Func(args)` вызывает `XCall` на
   соответствующем хэндле (в synced-контексте — synced-сторона, в unsynced — unsynced), `__metatable="can't touch
   this"` ([LuaInterCall.cpp:52](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaInterCall.cpp#L52) — `VERIFIED_SOURCE`).
-- `Spring.CallAsTeam(teamID|options, func, ...)` временно выставляет `ctrl/read/select`-права, вызывает
-  `lua_pcall`, восстанавливает права; см. [../multiplayer/security.md](../multiplayer/security.md) (это не
-  повышение привилегий, а переключение видимости/управления).
+- Глобальная функция `CallAsTeam(teamID|options, func, ...)` (не `Spring.CallAsTeam`) временно выставляет
+  `ctrl/read/select`-права, вызывает `lua_pcall` и восстанавливает права; см.
+  [../multiplayer/security.md](../multiplayer/security.md) (это не повышение привилегий, а переключение
+  видимости/управления).
 
 ## 5. Обработка ошибок и call-in
 
@@ -177,3 +174,37 @@ int LuaUnsyncedRead::GetReplayFilePath(lua_State* L) {
 - Lua call-in'ы не потокобезопасны; не вызывайте Lua-хэндлы из рабочих потоков ThreadPool без внешней
   синхронизации.
 - Ошибки в именах call-in'ов молча приводят к отсутствию вызова (см. [event-system.md](event-system.md)).
+
+## 9. Типичные ошибки
+
+| Симптом | Причина | Как проверить/исправить |
+|---|---|---|
+| Функция `Spring.*` не видна из LuaUI/гаджета | Зарегистрирована в `PushEntries` другого контекста/таблицы или не зарегистрирована | Сверьте `CSyncedLuaHandle`/`CUnsyncedLuaHandle`/`LuaUI`/`LuaMenu`/`LuaIntro` init-наборы и `PushEntries`; см. §3 |
+| Ошибка `lua paniced`/panic-handler | Lua panic (необработанная ошибка вне `lua_pcall`) или ошибка в call-in | Смотрите `handlepanic`/`RunCallInTraceback`; исправьте Lua-код и проверьте traceback |
+| Стек Lua повреждён/мусор в результатах | C-функция вернула неверное число значений или оставила значения на стеке | Возвращайте точное число результатов; проверяйте `CheckStack()` и предупреждения в логе |
+| Synced Lua не видит `dofile`/`loadfile`/`collectgarbage` | Они намеренно удалены/заменены в synced-состоянии | Используйте разрешённые API (`SendToUnsynced`, `Spring.Create*`, `Script.*`), см. §4 и §6 |
+| `Attempt to write to SYNCED table` | Попытка записи в synced-таблицу из unsynced-контекста | Используйте `SendToUnsynced`/явные synced-вызовы; см. `LuaSyncedTable` §4 |
+| Desync из-за Lua-функции | Функция читает `gu->*`/время/ввод или недетерминированный порядок `pairs` | Проверяйте `GetHandleSynced`/`LUA_CALL_IN_CHECK`, используйте `gsRNG`/synced-API, см. [../networking/desync.md](../networking/desync.md) |
+| `sizeof`/раскладка `luaContextData` различаются с unitsync | В `DEDICATED`/`UNITSYNC` нет графических полей | Учитывайте условную компиляцию; не сериализуйте/не смешивайте `LuaContextData` между сборками |
+
+## 10. Связанные материалы
+
+- [../engine-development/adding-lua-api.md](../engine-development/adding-lua-api.md) — пошаговое добавление функции Lua API.
+- [event-system.md](event-system.md) — события и call-in'ы.
+- [../lua/index.md](../lua/index.md), [../lua-api/index.md](../lua-api/index.md) — руководство и справочник Lua.
+- [../memory-management/lua-gc.md](../memory-management/lua-gc.md) — GC, `LuaMemPool`, `LuaGarbageCollectCtrl`.
+- [../multiplayer/security.md](../multiplayer/security.md), [../networking/desync.md](../networking/desync.md) — права, `CallAsTeam`, детерминизм.
+- [class-hierarchy.md](class-hierarchy.md) — иерархия `CLuaHandle`/`CEventClient`.
+
+## Следующий шаг
+
+[Перейти к виртуальной файловой системе (VFS) →](vfs.md)
+
+??? info "Источники и проверка достоверности"
+    Pinned commit `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00` (`2026.11.11`).
+
+    Файлы-источники: `rts/Lua/LuaHandle.{h,cpp}`, `LuaHandleSynced.{h,cpp}`, `LuaRules.*`, `LuaGaia.*`, `LuaUI.*`, `LuaMenu.*`, `LuaIntro.*`, `LuaContextData.h`, `LuaUtils.{h,cpp}`, `LuaDefs.h`, `LuaSyncedTable.*`, `LuaInterCall.*`, `LuaMemPool.*`, `LuaAllocState.h`, `LuaGarbageCollectCtrl.h`, `LuaCallInCheck.h`, `LuaUnsyncedCtrl.cpp`, `LuaSyncedCtrl.cpp`, `LuaUnsyncedRead.cpp`, `LuaSyncedRead.cpp`, `.github/workflows/check-lua.yml`.
+
+    Ключевые ссылки: [LuaRules.cpp:38](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaRules.cpp#L38), [LuaRules.cpp:81](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaRules.cpp#L81), [LuaGaia.cpp:18](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaGaia.cpp#L18), [LuaGaia.cpp:58](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaGaia.cpp#L58), [LuaUI.cpp:73](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUI.cpp#L73), [LuaUI.cpp:117](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUI.cpp#L117), [LuaMenu.cpp:55](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaMenu.cpp#L55), [LuaMenu.cpp:77](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaMenu.cpp#L77), [LuaIntro.cpp:53](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaIntro.cpp#L53), [LuaIntro.cpp:101](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaIntro.cpp#L101), [LoadScreen.cpp:138](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/LoadScreen.cpp#L138), [LuaHandle.h:18](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandle.h#L18), [LuaHandle.h:52](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandle.h#L52), [LuaHandleSynced.h:18](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandleSynced.h#L18), [LuaHandleSynced.cpp:85](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandleSynced.cpp#L85), [LuaHandleSynced.cpp:427](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandleSynced.cpp#L427), [LuaHandleSynced.cpp:444](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandleSynced.cpp#L444), [LuaHandleSynced.cpp:468](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandleSynced.cpp#L468), [LuaHandleSynced.cpp:2035](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandleSynced.cpp#L2035), [LuaHandle.cpp:140](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandle.cpp#L140), [LuaHandle.cpp:147](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandle.cpp#L147), [LuaHandle.cpp:176](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandle.cpp#L176), [LuaHandle.cpp:288](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandle.cpp#L288), [LuaHandle.cpp:354](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandle.cpp#L354), [LuaContextData.h:31](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaContextData.h#L31), [LuaContextData.h:104](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaContextData.h#L104), [LuaUtils.h:340](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUtils.h#L340), [LuaUtils.h:372](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUtils.h#L372), [LuaSyncedTable.cpp:16](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedTable.cpp#L16), [LuaInterCall.cpp:52](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaInterCall.cpp#L52), [LuaConstEngine.cpp:59](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaConstEngine.cpp#L59), [LuaConstEngine.cpp:71](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaConstEngine.cpp#L71), [check-lua.yml](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/.github/workflows/check-lua.yml).
+
+    Статус: контексты, порядок, регистрация API, защита synced-состояния, ошибки и GC — `VERIFIED_SOURCE` по pinned commit; сборка/запуск не выполнялись.

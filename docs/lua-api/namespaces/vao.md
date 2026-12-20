@@ -11,29 +11,50 @@
 
 **метод** · **VERIFIED_SOURCE**
 
+#### Сигнатура
+
 ```lua
 VAO:AddFeatureDefsToSubmission(featureDefIDs: FeatureDefID|FeatureDefID[]) -> integer submittedCount
 ```
 
-**Параметры**
+#### Аргументы
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `featureDefIDs` | `FeatureDefID\|FeatureDefID[]` | да | — |  |
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `featureDefIDs` | `FeatureDefID\|FeatureDefID[]` | да | — |  |
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-**Возвращаемые значения**
+#### Возвращаемые значения
 
 | Тип | Имя | Описание |
 |---|---|---|
 | `integer` | `submittedCount` |  |
 
-**Контексты:** LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (unsynced), LuaUI
+#### Контекст выполнения
 
-**Источник:** [rts/Lua/LuaVAOImpl.cpp:497](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaVAOImpl.cpp#L497)
+- **Доступно в контекстах:** LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (unsynced), LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+#### Ограничения и примечания
+
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+-- object — экземпляр объекта VAO (получите его в своём коде).
+local submittedCount = object:AddFeatureDefsToSubmission(featureDefIDs)
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaVAOImpl.cpp:497](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaVAOImpl.cpp#L497)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -41,29 +62,50 @@ VAO:AddFeatureDefsToSubmission(featureDefIDs: FeatureDefID|FeatureDefID[]) -> in
 
 **метод** · **VERIFIED_SOURCE**
 
+#### Сигнатура
+
 ```lua
 VAO:AddFeaturesToSubmission(featureIDs: FeatureID|FeatureID[]) -> integer submittedCount
 ```
 
-**Параметры**
+#### Аргументы
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `featureIDs` | `FeatureID\|FeatureID[]` | да | — |  |
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `featureIDs` | `FeatureID\|FeatureID[]` | да | — |  |
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-**Возвращаемые значения**
+#### Возвращаемые значения
 
 | Тип | Имя | Описание |
 |---|---|---|
 | `integer` | `submittedCount` |  |
 
-**Контексты:** LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (unsynced), LuaUI
+#### Контекст выполнения
 
-**Источник:** [rts/Lua/LuaVAOImpl.cpp:477](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaVAOImpl.cpp#L477)
+- **Доступно в контекстах:** LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (unsynced), LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+#### Ограничения и примечания
+
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+-- object — экземпляр объекта VAO (получите его в своём коде).
+local submittedCount = object:AddFeaturesToSubmission(featureIDs)
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaVAOImpl.cpp:477](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaVAOImpl.cpp#L477)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -71,29 +113,50 @@ VAO:AddFeaturesToSubmission(featureIDs: FeatureID|FeatureID[]) -> integer submit
 
 **метод** · **VERIFIED_SOURCE**
 
+#### Сигнатура
+
 ```lua
 VAO:AddUnitDefsToSubmission(unitDefIDs: UnitDefID|UnitDefID[]) -> integer submittedCount
 ```
 
-**Параметры**
+#### Аргументы
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `unitDefIDs` | `UnitDefID\|UnitDefID[]` | да | — |  |
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `unitDefIDs` | `UnitDefID\|UnitDefID[]` | да | — |  |
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-**Возвращаемые значения**
+#### Возвращаемые значения
 
 | Тип | Имя | Описание |
 |---|---|---|
 | `integer` | `submittedCount` |  |
 
-**Контексты:** LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (unsynced), LuaUI
+#### Контекст выполнения
 
-**Источник:** [rts/Lua/LuaVAOImpl.cpp:487](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaVAOImpl.cpp#L487)
+- **Доступно в контекстах:** LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (unsynced), LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+#### Ограничения и примечания
+
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+-- object — экземпляр объекта VAO (получите его в своём коде).
+local submittedCount = object:AddUnitDefsToSubmission(unitDefIDs)
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaVAOImpl.cpp:487](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaVAOImpl.cpp#L487)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -101,29 +164,50 @@ VAO:AddUnitDefsToSubmission(unitDefIDs: UnitDefID|UnitDefID[]) -> integer submit
 
 **метод** · **VERIFIED_SOURCE**
 
+#### Сигнатура
+
 ```lua
 VAO:AddUnitsToSubmission(unitIDs: UnitID|UnitID[]) -> integer submittedCount
 ```
 
-**Параметры**
+#### Аргументы
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `unitIDs` | `UnitID\|UnitID[]` | да | — |  |
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `unitIDs` | `UnitID\|UnitID[]` | да | — |  |
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-**Возвращаемые значения**
+#### Возвращаемые значения
 
 | Тип | Имя | Описание |
 |---|---|---|
 | `integer` | `submittedCount` |  |
 
-**Контексты:** LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (unsynced), LuaUI
+#### Контекст выполнения
 
-**Источник:** [rts/Lua/LuaVAOImpl.cpp:467](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaVAOImpl.cpp#L467)
+- **Доступно в контекстах:** LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (unsynced), LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+#### Ограничения и примечания
+
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+-- object — экземпляр объекта VAO (получите его в своём коде).
+local submittedCount = object:AddUnitsToSubmission(unitIDs)
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaVAOImpl.cpp:467](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaVAOImpl.cpp#L467)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -131,31 +215,52 @@ VAO:AddUnitsToSubmission(unitIDs: UnitID|UnitID[]) -> integer submittedCount
 
 **метод** · **VERIFIED_SOURCE**
 
+**Назначение.**
+
+Attaches a VBO to be used as an index buffer
+
+#### Сигнатура
+
 ```lua
 VAO:AttachIndexBuffer(vbo: VBO) -> nil
 ```
 
-Attaches a VBO to be used as an index buffer
+#### Аргументы
 
-**Параметры**
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `vbo` | `VBO` | да | — |  |
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `vbo` | `VBO` | да | — |  |
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+#### Возвращаемые значения
 
-**Возвращаемые значения**
+Не возвращает значений (`nil`).
 
-| Тип | Имя | Описание |
-|---|---|---|
-| `nil` | — |  |
+#### Контекст выполнения
 
-**Контексты:** LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (unsynced), LuaUI
+- **Доступно в контекстах:** LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (unsynced), LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-**Источник:** [rts/Lua/LuaVAOImpl.cpp:118](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaVAOImpl.cpp#L118)
+#### Ограничения и примечания
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+-- object — экземпляр объекта VAO (получите его в своём коде).
+object:AttachIndexBuffer(vbo)
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaVAOImpl.cpp:118](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaVAOImpl.cpp#L118)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -163,31 +268,52 @@ Attaches a VBO to be used as an index buffer
 
 **метод** · **VERIFIED_SOURCE**
 
+**Назначение.**
+
+Attaches a VBO to be used as an instance buffer
+
+#### Сигнатура
+
 ```lua
 VAO:AttachInstanceBuffer(vbo: VBO) -> nil
 ```
 
-Attaches a VBO to be used as an instance buffer
+#### Аргументы
 
-**Параметры**
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `vbo` | `VBO` | да | — |  |
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `vbo` | `VBO` | да | — |  |
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+#### Возвращаемые значения
 
-**Возвращаемые значения**
+Не возвращает значений (`nil`).
 
-| Тип | Имя | Описание |
-|---|---|---|
-| `nil` | — |  |
+#### Контекст выполнения
 
-**Контексты:** LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (unsynced), LuaUI
+- **Доступно в контекстах:** LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (unsynced), LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-**Источник:** [rts/Lua/LuaVAOImpl.cpp:106](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaVAOImpl.cpp#L106)
+#### Ограничения и примечания
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+-- object — экземпляр объекта VAO (получите его в своём коде).
+object:AttachInstanceBuffer(vbo)
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaVAOImpl.cpp:106](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaVAOImpl.cpp#L106)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -195,31 +321,52 @@ Attaches a VBO to be used as an instance buffer
 
 **метод** · **VERIFIED_SOURCE**
 
+**Назначение.**
+
+Attaches a VBO to be used as a vertex buffer
+
+#### Сигнатура
+
 ```lua
 VAO:AttachVertexBuffer(vbo: VBO) -> nil
 ```
 
-Attaches a VBO to be used as a vertex buffer
+#### Аргументы
 
-**Параметры**
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `vbo` | `VBO` | да | — |  |
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `vbo` | `VBO` | да | — |  |
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+#### Возвращаемые значения
 
-**Возвращаемые значения**
+Не возвращает значений (`nil`).
 
-| Тип | Имя | Описание |
-|---|---|---|
-| `nil` | — |  |
+#### Контекст выполнения
 
-**Контексты:** LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (unsynced), LuaUI
+- **Доступно в контекстах:** LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (unsynced), LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-**Источник:** [rts/Lua/LuaVAOImpl.cpp:94](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaVAOImpl.cpp#L94)
+#### Ограничения и примечания
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+-- object — экземпляр объекта VAO (получите его в своём коде).
+object:AttachVertexBuffer(vbo)
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaVAOImpl.cpp:94](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaVAOImpl.cpp#L94)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -227,21 +374,44 @@ Attaches a VBO to be used as a vertex buffer
 
 **метод** · **VERIFIED_SOURCE**
 
+#### Сигнатура
+
 ```lua
 VAO:Delete() -> nil
 ```
 
-**Возвращаемые значения**
+#### Аргументы
 
-| Тип | Имя | Описание |
-|---|---|---|
-| `nil` | — |  |
+Функция не принимает аргументов (кроме неявного `self` для методов).
 
-**Контексты:** LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (unsynced), LuaUI
+#### Возвращаемые значения
 
-**Источник:** [rts/Lua/LuaVAOImpl.cpp:40](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaVAOImpl.cpp#L40)
+Не возвращает значений (`nil`).
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+#### Контекст выполнения
+
+- **Доступно в контекстах:** LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (unsynced), LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
+
+#### Ограничения и примечания
+
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+-- object — экземпляр объекта VAO (получите его в своём коде).
+object:Delete()
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaVAOImpl.cpp:40](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaVAOImpl.cpp#L40)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -249,33 +419,52 @@ VAO:Delete() -> nil
 
 **метод** · **VERIFIED_SOURCE**
 
+#### Сигнатура
+
 ```lua
 VAO:DrawArrays(glEnum: GL, vertexCount: integer?, vertexFirst: integer?, instanceCount: integer?, instanceFirst: integer?) -> nil
 ```
 
-**Параметры**
+#### Аргументы
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `glEnum` | `GL` | да | — | primitivesMode |
-| 2 | `vertexCount` | `integer?` | нет | — |  |
-| 3 | `vertexFirst` | `integer?` | нет | — |  |
-| 4 | `instanceCount` | `integer?` | нет | — |  |
-| 5 | `instanceFirst` | `integer?` | нет | — |  |
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `glEnum` | `GL` | да | — | primitivesMode |
+| `vertexCount` | `integer?` | нет | — |  |
+| `vertexFirst` | `integer?` | нет | — |  |
+| `instanceCount` | `integer?` | нет | — |  |
+| `instanceFirst` | `integer?` | нет | — |  |
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-**Возвращаемые значения**
+#### Возвращаемые значения
 
-| Тип | Имя | Описание |
-|---|---|---|
-| `nil` | — |  |
+Не возвращает значений (`nil`).
 
-**Контексты:** LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (unsynced), LuaUI
+#### Контекст выполнения
 
-**Источник:** [rts/Lua/LuaVAOImpl.cpp:368](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaVAOImpl.cpp#L368)
+- **Доступно в контекстах:** LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (unsynced), LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+#### Ограничения и примечания
+
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+-- object — экземпляр объекта VAO (получите его в своём коде).
+object:DrawArrays(glEnum, vertexCount, vertexFirst, instanceCount, instanceFirst)
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaVAOImpl.cpp:368](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaVAOImpl.cpp#L368)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -283,34 +472,53 @@ VAO:DrawArrays(glEnum: GL, vertexCount: integer?, vertexFirst: integer?, instanc
 
 **метод** · **VERIFIED_SOURCE**
 
+#### Сигнатура
+
 ```lua
 VAO:DrawElements(glEnum: GL, drawCount: integer?, baseIndex: integer?, instanceCount: integer?, baseVertex: integer?, baseInstance: integer?) -> nil
 ```
 
-**Параметры**
+#### Аргументы
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `glEnum` | `GL` | да | — | primitivesMode |
-| 2 | `drawCount` | `integer?` | нет | — |  |
-| 3 | `baseIndex` | `integer?` | нет | — |  |
-| 4 | `instanceCount` | `integer?` | нет | — |  |
-| 5 | `baseVertex` | `integer?` | нет | — |  |
-| 6 | `baseInstance` | `integer?` | нет | — |  |
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `glEnum` | `GL` | да | — | primitivesMode |
+| `drawCount` | `integer?` | нет | — |  |
+| `baseIndex` | `integer?` | нет | — |  |
+| `instanceCount` | `integer?` | нет | — |  |
+| `baseVertex` | `integer?` | нет | — |  |
+| `baseInstance` | `integer?` | нет | — |  |
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-**Возвращаемые значения**
+#### Возвращаемые значения
 
-| Тип | Имя | Описание |
-|---|---|---|
-| `nil` | — |  |
+Не возвращает значений (`nil`).
 
-**Контексты:** LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (unsynced), LuaUI
+#### Контекст выполнения
 
-**Источник:** [rts/Lua/LuaVAOImpl.cpp:405](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaVAOImpl.cpp#L405)
+- **Доступно в контекстах:** LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (unsynced), LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+#### Ограничения и примечания
+
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+-- object — экземпляр объекта VAO (получите его в своём коде).
+object:DrawElements(glEnum, drawCount, baseIndex, instanceCount, baseVertex, baseInstance)
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaVAOImpl.cpp:405](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaVAOImpl.cpp#L405)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -318,29 +526,48 @@ VAO:DrawElements(glEnum: GL, drawCount: integer?, baseIndex: integer?, instanceC
 
 **метод** · **VERIFIED_SOURCE**
 
+#### Сигнатура
+
 ```lua
 VAO:RemoveFromSubmission(index: integer) -> nil
 ```
 
-**Параметры**
+#### Аргументы
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `index` | `integer` | да | — |  |
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `index` | `integer` | да | — |  |
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-**Возвращаемые значения**
+#### Возвращаемые значения
 
-| Тип | Имя | Описание |
-|---|---|---|
-| `nil` | — |  |
+Не возвращает значений (`nil`).
 
-**Контексты:** LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (unsynced), LuaUI
+#### Контекст выполнения
 
-**Источник:** [rts/Lua/LuaVAOImpl.cpp:507](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaVAOImpl.cpp#L507)
+- **Доступно в контекстах:** LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (unsynced), LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+#### Ограничения и примечания
+
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+-- object — экземпляр объекта VAO (получите его в своём коде).
+object:RemoveFromSubmission(index)
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaVAOImpl.cpp:507](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaVAOImpl.cpp#L507)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -348,20 +575,43 @@ VAO:RemoveFromSubmission(index: integer) -> nil
 
 **метод** · **VERIFIED_SOURCE**
 
+#### Сигнатура
+
 ```lua
 VAO:Submit() -> nil
 ```
 
-**Возвращаемые значения**
+#### Аргументы
 
-| Тип | Имя | Описание |
-|---|---|---|
-| `nil` | — |  |
+Функция не принимает аргументов (кроме неявного `self` для методов).
 
-**Контексты:** LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (unsynced), LuaUI
+#### Возвращаемые значения
 
-**Источник:** [rts/Lua/LuaVAOImpl.cpp:532](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaVAOImpl.cpp#L532)
+Не возвращает значений (`nil`).
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+#### Контекст выполнения
+
+- **Доступно в контекстах:** LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (unsynced), LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
+
+#### Ограничения и примечания
+
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+-- object — экземпляр объекта VAO (получите его в своём коде).
+object:Submit()
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaVAOImpl.cpp:532](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaVAOImpl.cpp#L532)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---

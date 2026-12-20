@@ -2,14 +2,25 @@
 
 **Статус:** `VERIFIED_SOURCE` по [UniformConstants.h](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Rendering/UniformConstants.h), [UniformConstants.cpp](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Rendering/UniformConstants.cpp), [ModelsMemStorageDefs.h](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Rendering/Models/ModelsMemStorageDefs.h), [ModelsDataUploader.h](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Rendering/ModelsDataUploader.h), [LuaShaders.cpp](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaShaders.cpp), [ModelVertProgGL4.glsl](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/cont/base/springcontent/shaders/GLSL/ModelVertProgGL4.glsl). В рантайме не проверялось (`PARTIAL`).
 
+Справочник по глобальным буферам движка, доступным Lua-шейдерам: какие UBO/SSBO существуют, их binding'и, поля и как подставить определения в свой GLSL. Полезен при написании GL4-шейдеров с матрицами камеры, параметрами мира и данными моделей.
+
+## Быстрый старт
+
+```lua
+local uboDefs = gl.GetEngineUniformBufferDef(0) .. "\n" .. gl.GetEngineUniformBufferDef(1)
+-- подставить в исходник после #version вместо маркера //##UBO##
+```
+
+Проверьте `Platform.glHaveGL4` перед вызовом: без него `gl.GetEngineUniformBufferDef` не вернёт данных.
+
 ## Доступность
 
-- `UniformConstants::Supported()` требует `VBO::IsSupported(GL_UNIFORM_BUFFER)` и `GL_ARB_shading_language_420pack` ([UniformConstants.cpp:110-114](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Rendering/UniformConstants.cpp#L110-L114)); на практике нужен GL4-контекст (`Platform.glHaveGL4`). Без поддержки `gl.GetEngineUniformBufferDef(index)` возвращает 0 значений, а `UniformConstants::Bind()`/`Update()` — no-op.
+- `UniformConstants::Supported()` требует `VBO::IsSupported(GL_UNIFORM_BUFFER)` и `GL_ARB_shading_language_420pack`; на практике нужен GL4-контекст (`Platform.glHaveGL4`). Без поддержки `gl.GetEngineUniformBufferDef(index)` возвращает 0 значений, а `UniformConstants::Bind()`/`Update()` — no-op.
 - `gl.GetEngineUniformBufferDef(0)` → `layout(std140, binding = 0) uniform UniformMatricesBuffer { ... };`
 - `gl.GetEngineUniformBufferDef(1)` → `layout(std140, binding = 1) uniform UniformParamsBuffer { ... };`
 - Значения обновляются раз в кадр в `CGame::UpdateUnsynced` (`UniformConstants::Update()`) и биндятся в `CGame::Draw` (`UniformConstants::Bind()`), поэтому шейдеры видят актуальные матрицы/параметры без ручной привязки UBO.
 
-> Имя GLSL-блока не обязано совпадать с C++ именем: в `ModelVertProgGL4.glsl` блок binding 0 назван `UniformMatrixBuffer`, а `gl.GetEngineUniformBufferDef(0)` возвращает `UniformMatricesBuffer`. Важны `std140`, `binding` и порядок/типы полей — обращение к членам идёт по глобальным именам (`cameraViewProj`, `teamColor[...]` и т.п.).
+> Имя GLSL-блока не обязано совпадать с C++ именем: в `ModelVertProgGL4.glsl` блок binding 0 назван `UniformMatrixBuffer`, а `gl.GetEngineUniformBufferDef(0)` возвращает `UniformMatricesBuffer`. Важны `std140`, `binding` и порядок/типы полей — обращение к членам идёт по глобальным именам (`cameraViewProj`, `teamColor[...]` и т. п.).
 
 ## UBO 0 — `UniformMatricesBuffer` (binding 0)
 
@@ -49,15 +60,8 @@
 | `mouseScreenPos` | `vec2` | позиция курсора в экранных координатах (перевёрнутая по Y под GL) |
 | `mouseStatus` | `uint` | биты: 0 LMB, 1 MMB, 2 RMB, 3 offscreen, 4 mmbScroll, 5 locked |
 | `mouseUnused` | `uint` | 0 |
-| `mouseWorldPos` | `vec4` | `xyz` — точка под курсором (юнит/фича/terrain), `w=1` если валидна, `0` если вне карты/дальности |
+| `mouseWorldPos` | `vec4` | `xyz` — точка под курсором (юнит/фича/террейн), `w=1` если валидна, `0` если вне карты/дальности |
 | `teamColor[2048]` | `vec4[2048]` | `[0..254]` — цвета команд (RGBA /255), `[255]` зарезервирован, `[256..2047]` — кастомная палитра (`MAX_CUSTOM_COLORS = 1792`, `CCustomColorPalette`) |
-
-Полный GLSL-блок для текущей версии движка всегда можно получить в Lua (только при `Platform.glHaveGL4`):
-
-```lua
-local uboDefs = gl.GetEngineUniformBufferDef(0) .. "\n" .. gl.GetEngineUniformBufferDef(1)
--- подставить в исходник после #version вместо маркера //##UBO##
-```
 
 ## `ModelUniformData` (SSBO binding 1)
 
@@ -134,9 +138,34 @@ layout(std140, binding = 0) readonly buffer TransformBuffer {
 | `gl.SetUnitBufferUniforms` возвращает 0 | пустой массив или offset >= 16 |
 | `ModelUniformData` не обновляется | SSBO binding 1 занят вашим же буфером (`VBO:BindBufferRange(1, ...)`), не переопределяйте зарезервированные binding 0/1 для модельных шейдеров |
 
+## Типичные ошибки
+
+| Ошибка | Как исправить |
+| --- | --- |
+| Вставка UBO до `#version` | Всегда вставлять блоки UBO после строки `#version` |
+| Использование `gl.GetEngineModelUniformDataDef()` как массива | Объявить структуру + `data[]` с тем же std140-layout |
+| Ожидание мгновенного обновления `userDefined` в том же `DrawWorld` | Задавать значения в `Update`/`GameFrame`; обновление на GPU — в `UpdateUnsynced` |
+| Переопределение binding 0/1 своими UBO/SSBO | Использовать другие binding'и (например, 4–15) |
+| Неверная раскладка полей ModelUniformData | Сверяться с таблицей выше; сохранять порядок и типы |
+
 ## Связанные разделы
 
 - [Шейдеры: архитектура](index.md)
 - [Примеры Lua-шейдеров](lua-shader-examples.md)
 - [Lua VBO/VAO](../rendering/lua-vbo-vao.md)
 - [Свет и тени](../rendering/lights-shadows.md)
+- [OpenGL API](../rendering/opengl-api.md)
+
+## Следующий шаг
+
+Практические примеры шейдеров: [Примеры Lua-шейдеров](lua-shader-examples.md).
+
+??? info "Источники и проверка достоверности"
+    - [UniformConstants.cpp:110-114, 242-260](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Rendering/UniformConstants.cpp#L110-L260), [UniformConstants.h:92](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Rendering/UniformConstants.h#L92)
+    - [ModelsMemStorageDefs.h:6-51](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Rendering/Models/ModelsMemStorageDefs.h#L6-L51), [ModelsDataUploader.h:52-53](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Rendering/ModelsDataUploader.h#L52-L53)
+    - [ModelVertProgGL4.glsl:88-94](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/cont/base/springcontent/shaders/GLSL/ModelVertProgGL4.glsl#L88-L94)
+    - [LuaShaders.cpp](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaShaders.cpp) — `GetEngineUniformBufferDef`, `GetEngineModelUniformDataDef`, `SetUnitBufferUniforms`
+    - Статус `VERIFIED_SOURCE`; в рантайме не проверялось (`PARTIAL`).
+
+    - Дополнительные ссылки на исходники (pinned):
+      - [rts/Rendering/UniformConstants.cpp#L110-L114](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Rendering/UniformConstants.cpp#L110-L114)

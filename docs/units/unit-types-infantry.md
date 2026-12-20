@@ -2,13 +2,23 @@
 
 **Статус:** `VERIFIED_SOURCE` для механик; конфигурационные рекомендации — практика на основе кода, не жёсткие требования движка. Полный список полей — [`UnitDef` reference](../definitions/unitdefs/reference.md).
 
+Пехота в Recoil Engine — это наземный мобильный юнит с классом движения `KBot`: он ходит по земле, поворачивается на месте и обычно имеет малый футпринт. Отдельного C++-класса пехоты нет; её поведение собирается из `UnitDef`, `MoveDef`, оружия и скрипта.
+
 ## Как движок узнаёт «пехоту»
 
-Отдельного класса `CInfantry` нет. Пехота в терминах движка — наземный юнит с `MoveDef::speedModClass = KBot (1)`:
-
-- `canMove = true`, `speed > 0`, `canFly = false`, `movementClass = "<имя MoveDef>"` → `UnitDef::RequireMoveDef()` истинно, `UnitDef.cpp#L599` находит `MoveDef`, `pathType != -1` → `IsGroundUnit() == true`.
+- Наземный юнит: `canMove = true`, `speed > 0`, `canFly = false`, задан `movementClass`, указывающий на `MoveDef` со `speedModClass = KBot (1)` (или именем без `tank`/`hover`/`ship`/`boat`, тогда класс угадывается как KBot).
+- После загрузки `UnitDef::RequireMoveDef()` истинно, `UnitDef.cpp#L599` находит `MoveDef`, `pathType != -1` → `IsGroundUnit() == true`.
 - `MoveTypeFactory::GetMoveType` создаёт `CGroundMoveType`; `CUnitLoader::NewCommandAI` — `CMobileCAI` или `CBuilderCAI` (если есть `builder`).
-- `MoveDef.speedModClass` (или имя с `tank`/`hover`/`ship`/`boat`; иначе KBot) определяет проходимость: KBot пропускает наклоны до своего `maxSlope` (по умолчанию вход 60° → внутреннее значение 1.0), использует `kbotSpeed` из типов местности карты (`MapInfo::TerrainType`), по умолчанию имеет `followGround=true`. См. [movement-basics.md](movement-basics.md), [movedefs](../definitions/movedefs/index.md).
+- `MoveDef.speedModClass` определяет проходимость: KBot пропускает наклоны до своего `maxSlope` (по умолчанию вход 60° → внутреннее значение 1.0), использует `kbotSpeed` из типов местности карты (`MapInfo::TerrainType`), по умолчанию имеет `followGround=true`. См. [movement-basics.md](movement-basics.md), [movedefs](../definitions/movedefs/index.md).
+
+Проверка типа из Lua:
+
+```lua
+local ud = UnitDefs[unitDefID]
+if ud.moveDef and ud.moveDef.smClass == 1 then
+    Spring.Echo(ud.name, "is a KBot")
+end
+```
 
 ## Типичные поля `UnitDef`
 
@@ -23,7 +33,7 @@
 | `minCollisionSpeed`, `slideTolerance`, `separationDistance` | Предотвращение давки/застревания и расталкивания |
 | `transportSize`/`transportMass`/`minTransportSize` | Учитываются транспортом; `cantBeTransported` по умолчанию `false` для мобильных |
 | `cloakCost`/`cloakCostMoving`/`canCloak` | См. [cloaking-detection.md](cloaking-detection.md); помните, что энергия не списывается автоматически |
-| `canCapture`, `canRepair`, `canReclaim`, `canResurrect` | Только при `builder=true` и соответствующих скоростях (см. `UnitDef.cpp#L397-L421`) |
+| `canCapture`, `canRepair`, `canReclaim`, `canResurrect` | `canRepair`/`canReclaim` требуют `builder=true`; `canCapture`/`canResurrect` включаются явным флагом при скорости `> 0` (см. `UnitDef.cpp#L397-L421`) |
 | `highTrajectory` | Входной ключ `UnitDef`; в Lua-прокси поле называется `highTrajectoryType`: `0` — низкая, `1` — высокая (`useHighTrajectory = (highTrajectoryType == 1)`), `2` — доступна команда `CMD_TRAJECTORY` (`UnitDef.cpp#L508`, `Unit.cpp#L319`, `#L1750`) |
 | `fireState`/`moveState` | `-1` — наследовать/по умолчанию; иначе начальное состояние (`0..3`/`0..2`) |
 
@@ -107,8 +117,50 @@ return {
 
 Примечания: `badTargetCategory`/`onlyTargetCategory` — строки категорий, разделённых пробелами (`CCategoryHandler::GetCategories`); `onlyTargets`/`badTargets` существуют только в Lua-представлении `UnitDefs[id].weapons[i]` и не читаются из файла. `turret` задаётся в `WeaponDef`, а `maxAngleDif`/`mainDir` — в `UnitDefWeapon`.
 
-## Ссылки
+### Как проверить юнит в игре
 
-- [`UnitDef::ParseWeaponsTable`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/UnitDef.cpp#L756)
-- [`MoveDef::ParseSpeedModClass`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/MoveTypes/MoveDefHandler.cpp#L86)
-- [`Unit.cpp` — Init/Walk/Cloak/Experience](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/Unit.cpp#L202)
+1. Скопируйте модель в `objects3d/light_infantry.s3o` (или замените `objectName` на существующую, например `starter_tank.s3o` из `rts-starter`).
+2. Создайте `weapons/light_rifle.lua` и добавьте `gamedata/movedefs.lua` с `name = "KBot1"` (`speedModClass = 1`) либо используйте `ground_small` из шаблона.
+3. В локальном матче выполните `/cheat` и `/give light_infantry`, либо создайте юнит через `Spring.CreateUnit("light_infantry", x, y, z, 0, teamID)`.
+4. Проверьте, что юнит поворачивается на месте, стреляет и не проходит слишком крутые склоны согласно `maxSlope` в `MoveDef`.
+
+## Типичные ошибки
+
+| Симптом | Причина | Как проверить и исправить |
+|---|---|---|
+| `Couldn't find a MoveClass named KBot1` | Нет `MoveDef` с таким именем | Добавьте класс в `movedefs.lua`/`moveinfo.tdf` или укажите существующий |
+| Юнит двигается как танк/не поворачивается на месте | `speedModClass` у `MoveDef` Tank или `turnInPlace=false` | Задайте `speedModClass = 1` (KBot) и `turnInPlace = true` |
+| Оружие не стреляет по цели | `onlyTargetCategory` не включает категорию цели или `turret=false` без доворота корпуса | Проверьте категории юнита и `UnitDefs[id].weapons[i]`; добавьте `turret=true` в `WeaponDef` или `maxAngleDif` |
+| `turret = true` в `UnitDef.weapons` не действует | Это тег `WeaponDef`, а не `UnitDefWeapon` | Перенесите в `weapons/light_rifle.lua` |
+| Пехоту нельзя перевозить | `modInfo.transportGround=false` или `cantBeTransported=true` | Проверьте `modrules.lua` и поле `cantBeTransported` |
+| Энергия не тратится на маскировку | `cloakCost` не списывается движком автоматически | Реализуйте гаджет на `AllowUnitCloak` |
+
+## Технические подробности
+
+??? note "Внутреннее устройство движка (C++)"
+    - Отдельного класса `CInfantry` нет. Классификация — только через `MoveDef::speedModClass == MoveDef::KBot (1)` и `UnitDef::IsGroundUnit()` (`pathType != -1 && !canFly`).
+    - `UnitDef.cpp#L599` ищет `movementClass` в `MoveDefHandler`; `MoveTypeFactory::GetMoveType` возвращает `CGroundMoveType`; `CUnitLoader::NewCommandAI` выбирает `CMobileCAI`/`CBuilderCAI`.
+    - `KBot` использует `GroundSpeedMod` с `slopeMod` по умолчанию `4 / (maxSlope + 0.001)`, `followGround = true`, `kbotSpeed` из `MapInfo::TerrainType`. `maxSlope` из `MoveDef`: вход в градусах, `DegreesToMaxSlope` → `1 - cos(clamp(deg, 0, 60) * 1.5°)`; при входе 60° внутреннее значение `1.0`.
+    - `seismicSignature` при `-1` вычисляется как `sqrt(mass / 100)` для Tank/KBot (`UnitDef.cpp#L636`).
+    - `canCapture`/`canResurrect` включаются только при явном флаге и `*Speed > 0`; `canRepair`/`canReclaim`/`canRestore` требуют `builder=true` (`UnitDef.cpp#L397-L421`).
+    - `highTrajectory` читается в `UnitDef.cpp#L508`, копируется в `useHighTrajectory` (`Unit.cpp#L319`, `#L1750`); `fireState`/`moveState` инициализируются в `UnitDef` и наследуются/применяются в `PostInit`.
+    - Оружие выбирается `WeaponLoader::LoadWeapon` по `weaponDef->type` (`WeaponLoader.cpp#L100`); `turret=false` выставляет `onlyForward=true` (`Weapon.cpp#L570-L572`); `maxFireAngle` — порог принудительного перенаведения.
+    - Опыт: `DoDamage` (`Unit.cpp#L1391`) умножает на `power / attacker->power`; для парализатора и добивания оглушённых есть отдельные множители (`Unit.cpp#L1349-L1369`).
+    - Маскировка: `initCloaked` → `wantCloak` (`Unit.cpp#L307`), `decloakOnFire` → `ScriptDecloak` при выстреле (`Weapon.cpp#L594`); `cloakCost`/`cloakCostMoving` только экспортируются.
+
+??? info "Источники и проверка достоверности"
+    - [`UnitDef::ParseWeaponsTable`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/UnitDef.cpp#L756)
+    - [`MoveDef::ParseSpeedModClass`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/MoveTypes/MoveDefHandler.cpp#L86)
+    - [`Unit.cpp` — `Init`/`Walk`/`Cloak`/`Experience`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/Unit.cpp#L202)
+    - [`WeaponLoader.cpp#L100`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponLoader.cpp#L100), [`Weapon.cpp#L570`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/Weapon.cpp#L570)
+    - Примеры `light_infantry`/`light_rifle` иллюстративные, не запускались; имена полей сверены с `UnitDef.cpp`/`WeaponDef.cpp`.
+
+## Связанные материалы
+
+- [Движение](movement-basics.md) · [Характеристики и броня](stats-armor-categories.md) · [Маскировка](cloaking-detection.md) · [Опыт](experience.md)
+- [Оружие: наведение](../weapons/targeting-and-aiming.md) · [MoveDefs](../definitions/movedefs/index.md) · [UnitDef reference](../definitions/unitdefs/reference.md)
+- [Танки](unit-types-tanks.md) · [Инженеры и строители](unit-types-engineers-builders.md) · [Примеры для юнитов](examples.md)
+
+## Следующий шаг
+
+Перейдите к [танкам и бронетехнике](unit-types-tanks.md).

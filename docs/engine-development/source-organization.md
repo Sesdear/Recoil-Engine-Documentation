@@ -1,9 +1,8 @@
 # Организация исходников и целей сборки
 
-> Источники: дерево репозитория (`ls rts`, `rts/builds`, `rts/lib`, `test`, `tools`),
-> `CMakeLists.txt`, `rts/CMakeLists.txt`, `rts/builds/CMakeLists.txt`, `rts/builds/*/CMakeLists.txt`,
-> `AGENTS.md` (корень движка), `test/CMakeLists.txt`, `contributing.md`. Pinned commit
-> `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`.
+Страница описывает, как устроен репозиторий Recoil Engine: верхний уровень, каталоги `rts/`, варианты сборки (`spring`, `spring-headless`, `spring-dedicated`, `unitsync`, `tests`) и подмодули `rts/lib`. Она нужна разработчику движка, чтобы быстро находить нужный код и правильно выбирать цель CMake.
+
+Версия движка: `2026.11.11`, pinned commit `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`. Команды сборки и тестов — в [build-and-test.md](build-and-test.md).
 
 ## 1. Верхний уровень репозитория движка
 
@@ -89,8 +88,33 @@ RecoilEngine/
   `start-script-format.md`, changelog'и). Документация пользователя в этом репозитории документации живёт отдельно
   в `docs/`.
 
-## 6. Связанные страницы
+## 6. Типичные ошибки
+
+| Ошибка | Причина | Как исправить |
+|---|---|---|
+| `rts/lib/*` содержит пустые каталоги/сборка падает | Не инициализированы подмодули | `git submodule update --init --recursive` (см. `AGENTS.md`) |
+| Собирается не тот бинарник/цель | Перепутаны цели `engine-legacy` (`spring`), `engine-headless`, `engine-dedicated`, `tests` | Сверьтесь с таблицей целей выше и [build-and-test.md](build-and-test.md) |
+| Изменения в `HEADLESS`-коде не компилируются в `spring`/`dedicated` | Код рендера/звука не изолирован `#ifndef HEADLESS`/стабы | Проверяйте все затронутые цели, а не только `engine-legacy` |
+| Не находится файл после изменения CMake | Новый `.cpp` не добавлен в соответствующий `CMakeLists.txt` | Добавьте файл в список источников нужного модуля (`rts/**/CMakeLists.txt`, `test/CMakeLists.txt`) |
+| Ошибки линковки `unitsync`/`pr-downloader` | Смешаны цели инструментов и движка | Собирайте инструменты отдельными целями в `tools/`, см. [adding-tests.md](adding-tests.md), [build-and-test.md](build-and-test.md) |
+
+## 7. Связанные материалы
 
 - [build-and-test.md](build-and-test.md) — команды сборки, опции CMake, тесты и CI.
 - [coding-standards.md](coding-standards.md) — стиль C++/CMake.
-- [../engine-internals/index.md](../engine-internals/index.md) — карта подсистем.
+- [adding-tests.md](adding-tests.md) — где лежат тесты и как добавить тест.
+- [architecture-decisions.md](architecture-decisions.md) — почему каталоги и подсистемы разделены именно так.
+- [../engine-internals/index.md](../engine-internals/index.md) — карта подсистем и потоков вызовов.
+
+## Следующий шаг
+
+[Настроить сборку и тесты →](build-and-test.md)
+
+??? info "Источники и проверка достоверности"
+    Pinned commit `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00` (`2026.11.11`).
+
+    Источники: дерево репозитория (`ls rts`, `rts/builds`, `rts/lib`, `test`, `tools`), `CMakeLists.txt`, `rts/CMakeLists.txt`, `rts/builds/CMakeLists.txt`, `rts/builds/*/CMakeLists.txt`, `AGENTS.md` (корень движка), `test/CMakeLists.txt`, `contributing.md`.
+
+    Ключевые ссылки: [legacy/CMakeLists.txt](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/builds/legacy/CMakeLists.txt), [headless/CMakeLists.txt](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/builds/headless/CMakeLists.txt), [dedicated/CMakeLists.txt](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/builds/dedicated/CMakeLists.txt), [test/CMakeLists.txt:23](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/test/CMakeLists.txt#L23), [test/CMakeLists.txt:82](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/test/CMakeLists.txt#L82), [rts/builds/CMakeLists.txt:19](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/builds/CMakeLists.txt#L19), [rts/lib/CMakeLists.txt:1](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/lib/CMakeLists.txt#L1), [rts/CMakeLists.txt:102](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/CMakeLists.txt#L102).
+
+    Статус: дерево, цели сборки, макросы и подмодули — `VERIFIED_SOURCE`; сборка/запуск не выполнялись.

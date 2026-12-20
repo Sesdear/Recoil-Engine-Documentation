@@ -5,13 +5,13 @@
 
 | Пример | Описание | Статус | Каталог |
 |---|---|---|---|
-| minimal-game — минимальный шаблон игры Recoil | Шаблон демонстрирует минимальный рабочий каркас игры для Recoil Engine 2026.11.11 (bf703434be9d504d48ccbf3d2ca5ee8f37e37d00): корректный modinfo.lua, точки входа LuaRules/main.lua + LuaRules/draw.lua, synced-гаджет, точку входа LuaUI/main.lua и unsynced HUD... | headless runtime smoke пройден (2026.11.11); рендер и полный матч не проверялись | [`examples/templates/minimal-game/`](https://github.com/Sesdear/Recoil-Engine-Documentation-/tree/main/examples/templates/minimal-game/) |
-| rts-starter — расширенный шаблон RTS для Recoil | Учебный каркас полноценной RTS-игры для Recoil Engine 2026.11.11 (bf703434be9d504d48ccbf3d2ca5ee8f37e37d00): две фракции Aurora и Ember, у каждой мобильный builder, танк tank с оружием, фабрика factory 4×4 и генератор generator 2×2; synced-гаджет спавнит ст... | headless runtime smoke пройден (2026.11.11); рендер и полный матч не проверялись | [`examples/templates/rts-starter/`](https://github.com/Sesdear/Recoil-Engine-Documentation-/tree/main/examples/templates/rts-starter/) |
+| minimal-game — минимальный шаблон игры Recoil | Шаблон демонстрирует минимальный рабочий каркас игры для Recoil Engine 2026.11.11 (bf703434be9d504d48ccbf3d2ca5ee8f37e37d00): корректный modinfo.lua, точки входа LuaRules/main.lua + LuaRules/draw.lua, synced-гаджет, точку входа LuaUI/main.lua и unsynced HUD... | headless runtime smoke пройден (2026.11.11); рендер и полный матч не проверялись | [`examples/templates/minimal-game/`](https://github.com/Sesdear/Recoil-Engine-Documentation/tree/main/examples/templates/minimal-game/) |
+| rts-starter — расширенный шаблон RTS для Recoil | Учебный каркас полноценной RTS-игры для Recoil Engine 2026.11.11 (bf703434be9d504d48ccbf3d2ca5ee8f37e37d00): две фракции Aurora и Ember, у каждой мобильный builder, танк tank с оружием, фабрика factory 4×4 и генератор generator 2×2; synced-гаджет спавнит ст... | headless runtime smoke пройден (2026.11.11); рендер и полный матч не проверялись | [`examples/templates/rts-starter/`](https://github.com/Sesdear/Recoil-Engine-Documentation/tree/main/examples/templates/rts-starter/) |
 
 ## minimal-game — минимальный шаблон игры Recoil
 
 
-Каталог: [`examples/templates/minimal-game/`](https://github.com/Sesdear/Recoil-Engine-Documentation-/tree/main/examples/templates/minimal-game/) · Статус: headless runtime smoke пройден (2026.11.11); рендер и полный матч не проверялись
+Каталог: [`examples/templates/minimal-game/`](https://github.com/Sesdear/Recoil-Engine-Documentation/tree/main/examples/templates/minimal-game/) · Статус: headless runtime smoke пройден (2026.11.11); рендер и полный матч не проверялись
 
 
 Шаблон демонстрирует минимальный рабочий каркас игры для Recoil Engine
@@ -99,7 +99,7 @@ synced-гаджет, точку входа `LuaUI/main.lua` и unsynced HUD-ви
   `python3 scripts/run_runtime_smoke.py --engine-dir <release-dir>
   --project-dir examples/templates/minimal-game
   --game-type "Minimal Recoil Game 0.1.0" --markers ...`.
-  Лог: [`reports/runtime/minimal-game-headless.log`](https://github.com/Sesdear/Recoil-Engine-Documentation-/blob/main/reports/runtime/minimal-game-headless.log).
+  Лог: [`reports/runtime/minimal-game-headless.log`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/reports/runtime/minimal-game-headless.log).
 - В headless-режиме `DrawScreen`/OpenGL-вызовы не выполняются, поэтому
   визуальная отрисовка HUD (`gl.Text`) в рантайме не проверялась.
   Наблюдалось нефатальное предупреждение basecontent
@@ -156,7 +156,7 @@ bitwise-операторов и т. п.), но `luac -p` проверяет то
 ## rts-starter — расширенный шаблон RTS для Recoil
 
 
-Каталог: [`examples/templates/rts-starter/`](https://github.com/Sesdear/Recoil-Engine-Documentation-/tree/main/examples/templates/rts-starter/) · Статус: headless runtime smoke пройден (2026.11.11); рендер и полный матч не проверялись
+Каталог: [`examples/templates/rts-starter/`](https://github.com/Sesdear/Recoil-Engine-Documentation/tree/main/examples/templates/rts-starter/) · Статус: headless runtime smoke пройден (2026.11.11); рендер и полный матч не проверялись
 
 
 Учебный каркас полноценной RTS-игры для Recoil Engine `2026.11.11`
@@ -275,7 +275,7 @@ cp -r . "<engine>/games/rts-starter.sdd"
   --project-dir examples/templates/rts-starter
   --game-type "RTS Starter 0.1.0" --markers "gadget initialized"
   "HUD widget initialized" "spawned"`.
-  Лог: [`reports/runtime/rts-starter-headless.log`](https://github.com/Sesdear/Recoil-Engine-Documentation-/blob/main/reports/runtime/rts-starter-headless.log).
+  Лог: [`reports/runtime/rts-starter-headless.log`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/reports/runtime/rts-starter-headless.log).
 - Ограничения headless-проверки: отрисовка HUD (`DrawScreen`/OpenGL),
   графические эффекты и длительный бой не выполнялись; проверены загрузка,
   инициализация LuaRules/LuaUI, спавн стартового юнита и первый
@@ -321,7 +321,7 @@ python3 tools/generate_assets.py
 - `rts/Lua/LuaSyncedCtrl.cpp`, `LuaSyncedRead.cpp`, `LuaUnsyncedRead.cpp`, `LuaOpenGL.cpp` — используемые Lua API (`VERIFIED_SOURCE`).
 - `cont/base/springcontent/LuaGadgets/gadgets.lua`, `LuaHandler/handler.lua`, `config.lua` — обработчики аддонов (`VERIFIED_SOURCE`).
 
-См. также: [minimal-game](https://github.com/Sesdear/Recoil-Engine-Documentation-/blob/main/examples/templates/minimal-game/README.md),
+См. также: [minimal-game](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/templates/minimal-game/README.md),
 [шаблоны](../project-structure/templates.md),
 [организация ассетов](../project-structure/assets-organization.md).
 

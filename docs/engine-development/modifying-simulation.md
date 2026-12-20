@@ -1,12 +1,8 @@
 # Изменение симуляции без desync
 
-> Источники: `rts/Game/Game.cpp` (`SimFrame`), `rts/System/Sync/SyncChecker.{h,cpp}`,
-> `rts/System/Sync/SyncedPrimitive.h`, `SyncedPrimitiveBase.h`, `SyncedFloat3.h`,
-> `rts/System/Sync/FPUCheck.cpp`, `rts/Sim/Misc/GlobalSynced.{h,cpp}`, `rts/Sim/Misc/GlobalConstants.h`,
-> `rts/System/Threading/ThreadPool.h`, `rts/Sim/Units/UnitHandler.cpp`, `rts/Sim/Units/Scripts/UnitScriptEngine.cpp`,
-> `rts/Net/NetCommands.cpp`, `rts/Net/GameServer.cpp`, `CMakeLists.txt`, `test/synctest/README.md`,
-> `.github/workflows/{synctest,streflop-float-test}.yml`, `tools/sync-test/CMakeLists.txt`.
-> Pinned commit `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`.
+Эта страница объясняет, как менять детерминированную симуляцию Recoil Engine, не вызывая рассинхронизации (desync) между клиентами и не ломая воспроизведение реплеев. Она нужна разработчику движка или автору synced-мода, который меняет порядок обновления, поля юнитов/снарядов, RNG или Lua-логику в `SimFrame()`.
+
+Версия движка: `2026.11.11`, pinned commit `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`. Устройство кадра — в [../engine-internals/simulation-loop.md](../engine-internals/simulation-loop.md).
 
 ## 1. Где находится симуляция
 
@@ -34,7 +30,7 @@
 
 | Источник | В synced-коде | Правильно |
 |---|---|---|
-| Случайность | `rand()`, `std::mt19937` без фиксированного seed, `guRNG`, `Math::random`? | `gsRNG.NextFloat()/NextInt()` (`CGlobalSyncedRNG`, `rts/System/GlobalRNG.h`) или `math.random` в synced Lua (заменён на `gsRNG`) |
+| Случайность | `rand()`, `std::mt19937` без фиксированного seed, `guRNG`, другие несинхронизированные ГПСЧ | `gsRNG.NextFloat()/NextInt()` (`CGlobalSyncedRNG`, `rts/System/GlobalRNG.h`) или `math.random` в synced Lua (заменён на `gsRNG`) |
 | Время | `time()`, `std::chrono::system_clock`, `spring_gettime()` для логики симуляции | только `gs->frameNum`/`GAME_SPEED`/фиксированные константы; таймеры — только для профилировки/unsynced |
 | Ввод/UI | `mouse`, `camera`, `gu->*`, локальные виджеты | данные должны приходить как сетевые команды/события или synced-состояние |
 | Внешние файлы | чтение файлов, Lua `io`, `VFS` содержимое, меняющееся между клиентами | только заранее согласованные данные/мод; для Lua — `VFS` в synced ограничен, не используйте `os.time`/`io` |
@@ -106,7 +102,7 @@
 - **Реплеи**: записать/воспроизвести демо с изменением; при несовместимости формата/поведения — обновить версию
   движка/демо (проверка версии в `CDemoReader`).
 
-## 6. Ограничения и антипаттерны
+## 6. Типичные ошибки и антипаттерны
 
 | Антипаттерн | Почему плохо | Альтернатива |
 |---|---|---|
@@ -119,3 +115,25 @@
 
 > **Статус:** все ссылки/факты о текущем коде — `VERIFIED_SOURCE`; рекомендации по проверке — `DOCUMENTED`
 > (workflow/README); сборка/тесты не запускались.
+
+## 7. Связанные материалы
+
+- [../engine-internals/simulation-loop.md](../engine-internals/simulation-loop.md) — точный порядок `SimFrame()` и инварианты `CUnitHandler::Update()`.
+- [../networking/desync.md](../networking/desync.md) — диагностика desync, `SYNCCHECK`, `DumpState`.
+- [../multithreading/synchronization.md](../multithreading/synchronization.md) — `for_mt` и синхронизация.
+- [adding-lua-api.md](adding-lua-api.md) — добавление synced-функций Lua API.
+- [adding-tests.md](adding-tests.md), [build-and-test.md](build-and-test.md) — unit-тесты и `synctest`/`streflop`.
+- [backward-compatibility.md](backward-compatibility.md) — совместимость реплеев и версии симуляции.
+
+## Следующий шаг
+
+[Изменить pathfinding без desync →](modifying-pathfinding.md)
+
+??? info "Источники и проверка достоверности"
+    Pinned commit `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00` (`2026.11.11`).
+
+    Файлы-источники: `rts/Game/Game.cpp` (`SimFrame`), `rts/System/Sync/SyncChecker.{h,cpp}`, `rts/System/Sync/SyncedPrimitive.h`, `SyncedPrimitiveBase.h`, `SyncedFloat3.h`, `rts/System/Sync/FPUCheck.cpp`, `rts/Sim/Misc/GlobalSynced.{h,cpp}`, `rts/Sim/Misc/GlobalConstants.h`, `rts/System/Threading/ThreadPool.h`, `rts/Sim/Units/UnitHandler.cpp`, `rts/Sim/Units/Scripts/UnitScriptEngine.cpp`, `rts/Net/NetCommands.cpp`, `rts/Net/GameServer.cpp`, `CMakeLists.txt`, `test/synctest/README.md`, `.github/workflows/{synctest,streflop-float-test}.yml`, `tools/sync-test/CMakeLists.txt`.
+
+    Ключевые ссылки: [Game.cpp:1741](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/Game.cpp#L1741), [NetCommands.cpp:607](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Net/NetCommands.cpp#L607), [SyncedPrimitiveBase.h:42](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/Sync/SyncedPrimitiveBase.h#L42), [GlobalSynced.h:67](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Misc/GlobalSynced.h#L67), [GlobalSynced.h:137](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Misc/GlobalSynced.h#L137), [UnitHandler.cpp:416](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/UnitHandler.cpp#L416), [UnitHandler.cpp:339](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/UnitHandler.cpp#L339), [UnitHandler.cpp:384](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/UnitHandler.cpp#L384), [FPUCheck.cpp:16](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/Sync/FPUCheck.cpp#L16), [CMakeLists.txt:250](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/CMakeLists.txt#L250), [CMakeLists.txt:440](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/CMakeLists.txt#L440).
+
+    Статус: `VERIFIED_SOURCE` для кода/ссылок; рекомендации по проверке — `DOCUMENTED`; сборка/тесты не запускались. Убрана неуверенная запись `Math::random`: для synced-случайности используются `gsRNG` и заменённый в synced Lua `math.random`.

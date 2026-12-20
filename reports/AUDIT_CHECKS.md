@@ -1,28 +1,28 @@
 # Automated audit checks
 
-Сформировано: 2026-12-19T08:42:03
+Сформировано: 2026-12-19T18:10:35
 
 Команда: `python3 scripts/run_audit.py` --engine-dir /tmp/opencode/RecoilEngine
 
 | Шаг | Код возврата | Время, с | Статус |
 |---|---:|---:|---|
-| `validate_inventory` | 0 | 0.11 | OK |
-| `generate_docs` | 0 | 0.27 | OK |
+| `validate_inventory` | 0 | 0.12 | OK |
+| `generate_docs` | 0 | 0.29 | OK |
 | `generate_projects_docs` | 0 | 0.09 | OK |
-| `update_nav` | 0 | 0.11 | OK |
-| `check_examples` | 0 | 0.56 | OK |
-| `generate_coverage` | 0 | 0.36 | OK |
-| `check_docs` | 0 | 1.11 | OK |
-| `check_stale_docs` | 0 | 0.08 | OK |
-| `unittest` | 0 | 2.91 | OK |
-| `verify_source_links` | 0 | 0.49 | OK |
-| `mkdocs_build_strict` | 0 | 38.0 | OK |
+| `update_nav` | 0 | 0.12 | OK |
+| `check_examples` | 0 | 0.58 | OK |
+| `generate_coverage` | 0 | 0.47 | OK |
+| `check_docs` | 0 | 1.76 | OK |
+| `check_stale_docs` | 0 | 0.09 | OK |
+| `unittest` | 0 | 2.95 | OK |
+| `verify_source_links` | 0 | 0.5 | OK |
+| `mkdocs_build_strict` | 0 | 49.85 | OK |
 
 ## validate_inventory
 
 Команда: `/home/linuxbrew/.linuxbrew/opt/python@3.14/bin/python3.14 scripts/validate_inventory.py`
 
-Код возврата: `0`; время: 0.11 с.
+Код возврата: `0`; время: 0.12 с.
 
 ```text
 Inventory validation OK: 12 files checked, 0 warning(s).
@@ -32,7 +32,7 @@ Inventory validation OK: 12 files checked, 0 warning(s).
 
 Команда: `/home/linuxbrew/.linuxbrew/opt/python@3.14/bin/python3.14 scripts/generate_docs.py`
 
-Код возврата: `0`; время: 0.27 с.
+Код возврата: `0`; время: 0.29 с.
 
 ```text
 Generated 118 reference pages.
@@ -52,7 +52,7 @@ Generated 29 project/template pages from 26 projects.
 
 Команда: `/home/linuxbrew/.linuxbrew/opt/python@3.14/bin/python3.14 scripts/update_nav.py`
 
-Код возврата: `0`; время: 0.11 с.
+Код возврата: `0`; время: 0.12 с.
 
 ```text
 Updated mkdocs.yml nav (51 top-level entries).
@@ -62,7 +62,7 @@ Updated mkdocs.yml nav (51 top-level entries).
 
 Команда: `/home/linuxbrew/.linuxbrew/opt/python@3.14/bin/python3.14 scripts/check_examples.py`
 
-Код возврата: `0`; время: 0.56 с.
+Код возврата: `0`; время: 0.58 с.
 
 ```text
 Projects found: 26/26; templates: 2; s3o examples: 1
@@ -74,11 +74,11 @@ Examples checks OK.
 
 Команда: `/home/linuxbrew/.linuxbrew/opt/python@3.14/bin/python3.14 scripts/generate_coverage.py`
 
-Код возврата: `0`; время: 0.36 с.
+Код возврата: `0`; время: 0.47 с.
 
 ```text
 Coverage report generated:
-  pages: 552 (generated 147, authored 405)
+  pages: 553 (generated 147, authored 406)
   Lua API entries: 1674/1674 (100.0%)
   call-ins: 175/175; constants: 966; config: 348
   subsystems: 15/15; examples: 26/26 (runtime 26)
@@ -89,16 +89,12 @@ Coverage report generated:
 
 Команда: `/home/linuxbrew/.linuxbrew/opt/python@3.14/bin/python3.14 scripts/check_docs.py`
 
-Код возврата: `0`; время: 1.11 с.
+Код возврата: `0`; время: 1.76 с.
 
 ```text
-Markdown files: 552 (generated: 147, authored: 405)
-Relative links/images checked: 7140
-Pages with pinned source/commit links: 513; with statuses: 478; with Mermaid: 102; words: 929867
-WARN: economy/custom-resources.md: contains TODO/FIXME
-WARN: economy/index.md: contains TODO/FIXME
-WARN: economy/resources-metal-energy.md: contains TODO/FIXME
-WARN: game-mechanics/visibility-fog-of-war-los-radar-sonar.md: contains TODO/FIXME
+Markdown files: 553 (generated: 147, authored: 406)
+Relative links/images checked: 10445
+Pages with pinned source/commit links: 520; with statuses: 487; with Mermaid: 112; with lesson nav: 129; with collapsibles: 445; words: 1334475
 Documentation checks OK.
 ```
 
@@ -106,7 +102,7 @@ Documentation checks OK.
 
 Команда: `/home/linuxbrew/.linuxbrew/opt/python@3.14/bin/python3.14 scripts/check_stale_docs.py`
 
-Код возврата: `0`; время: 0.08 с.
+Код возврата: `0`; время: 0.09 с.
 
 ```text
 No stale pinned source links found.
@@ -116,11 +112,11 @@ No stale pinned source links found.
 
 Команда: `/home/linuxbrew/.linuxbrew/opt/python@3.14/bin/python3.14 -m unittest discover -s tests -v`
 
-Код возврата: `0`; время: 2.91 с.
+Код возврата: `0`; время: 2.95 с.
 
 ```text
-wrote /tmp/tmp2qrkbasb/cube.s3o (1047 bytes): pieces=1, vertices=24, indices=36, effective radius=13.856
-wrote /tmp/tmpkje_8c38/cube.s3o (1047 bytes): pieces=1, vertices=24, indices=36, effective radius=13.856
+wrote /tmp/tmp7yqm4dkx/cube.s3o (1047 bytes): pieces=1, vertices=24, indices=36, effective radius=13.856
+wrote /tmp/tmp1pdadetk/cube.s3o (1047 bytes): pieces=1, vertices=24, indices=36, effective radius=13.856
 
 test_cpp_reader_compiles_and_validates (test_s3o.TestCppReader.test_cpp_reader_compiles_and_validates) ... ok
 test_cli_info_validate_roundtrip_convert (test_s3o.TestS3OConversionAndCLI.test_cli_info_validate_roundtrip_convert) ... ok
@@ -153,9 +149,11 @@ test_normalize_function_names (test_tooling.TestBuildInventoryHelpers.test_norma
 test_parse_typed_token_complex (test_tooling.TestBuildInventoryHelpers.test_parse_typed_token_complex) ... ok
 test_split_chunks (test_tooling.TestBuildInventoryHelpers.test_split_chunks) ... ok
 test_compare_tiny_inventories (test_tooling.TestCompareVersions.test_compare_tiny_inventories) ... ok
+test_function_entry_separates_sections_and_sources (test_tooling.TestGenerateDocsRendering.test_function_entry_separates_sections_and_sources) ... ok
+test_method_and_callin_examples (test_tooling.TestGenerateDocsRendering.test_method_and_callin_examples) ... ok
 
 ----------------------------------------------------------------------
-Ran 31 tests in 2.817s
+Ran 33 tests in 2.865s
 
 OK
 ```
@@ -164,11 +162,11 @@ OK
 
 Команда: `/home/linuxbrew/.linuxbrew/opt/python@3.14/bin/python3.14 scripts/verify_source_links.py --engine-dir /tmp/opencode/RecoilEngine`
 
-Код возврата: `0`; время: 0.49 с.
+Код возврата: `0`; время: 0.5 с.
 
 ```text
-Pinned source links scanned: 13352
-Checked source files: 13343 references; line ranges validated: 12736
+Pinned source links scanned: 14998
+Checked source files: 14986 references; line ranges validated: 14293
 Source links OK.
 ```
 
@@ -176,7 +174,7 @@ Source links OK.
 
 Команда: `/tmp/opencode/venv/bin/mkdocs build --strict --site-dir /tmp/opencode/recoil-docs-audit-site`
 
-Код возврата: `0`; время: 38.0 с.
+Код возврата: `0`; время: 49.85 с.
 
 ```text
 [33m │  [1mMaterial for MkDocs reaches end of life on May 5, 2027.[0m
@@ -190,6 +188,6 @@ Source links OK.
 
 INFO    -  Cleaning site directory
 INFO    -  Building documentation to directory: /tmp/opencode/recoil-docs-audit-site
-INFO    -  Documentation built in 37.59 seconds
+INFO    -  Documentation built in 49.38 seconds
 ```
 

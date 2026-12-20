@@ -3,9 +3,9 @@
 
 # 01-hello-world — проверка окружения и Hello World
 
-**Каталог проекта:** [`examples/projects/01-hello-world/`](https://github.com/Sesdear/Recoil-Engine-Documentation-/tree/main/examples/projects/01-hello-world/) · **Статус:** headless runtime smoke пройден (2026.11.11); рендер и полный матч не проверялись
+**Каталог проекта:** [`examples/projects/01-hello-world/`](https://github.com/Sesdear/Recoil-Engine-Documentation/tree/main/examples/projects/01-hello-world/) · **Статус:** headless runtime smoke пройден (2026.11.11); рендер и полный матч не проверялись
 
-**Файлы проекта:** [`hello_world.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation-/blob/main/examples/projects/01-hello-world/LuaRules/Gadgets/hello_world.lua), [`draw.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation-/blob/main/examples/projects/01-hello-world/LuaRules/draw.lua), [`main.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation-/blob/main/examples/projects/01-hello-world/LuaRules/main.lua), [`hello_hud.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation-/blob/main/examples/projects/01-hello-world/LuaUI/Widgets/hello_hud.lua), [`main.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation-/blob/main/examples/projects/01-hello-world/LuaUI/main.lua), [`README.md`](https://github.com/Sesdear/Recoil-Engine-Documentation-/blob/main/examples/projects/01-hello-world/README.md), [`modrules.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation-/blob/main/examples/projects/01-hello-world/gamedata/modrules.lua), [`modinfo.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation-/blob/main/examples/projects/01-hello-world/modinfo.lua), [`pack.sh`](https://github.com/Sesdear/Recoil-Engine-Documentation-/blob/main/examples/projects/01-hello-world/pack.sh)
+**Файлы проекта:** [`hello_world.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/01-hello-world/LuaRules/Gadgets/hello_world.lua), [`draw.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/01-hello-world/LuaRules/draw.lua), [`main.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/01-hello-world/LuaRules/main.lua), [`hello_hud.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/01-hello-world/LuaUI/Widgets/hello_hud.lua), [`main.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/01-hello-world/LuaUI/main.lua), [`README.md`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/01-hello-world/README.md), [`modrules.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/01-hello-world/gamedata/modrules.lua), [`modinfo.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/01-hello-world/modinfo.lua), [`pack.sh`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/01-hello-world/pack.sh)
 
 ## Назначение
 
@@ -150,3 +150,11 @@ find . -name '*.lua' -print0 | xargs -0 -n1 luac -p
 - [LuaRules и Gadgets](../lua/luarules.md)
 - [LuaUI и виджеты](../lua/luaui.md), [Widgets](../widgets/index.md)
 - [Spring.Echo](../lua-api/index.md)
+
+<div class="lesson-nav" markdown>
+
+[← К списку проектов](index.md){ .md-button }
+
+[Далее: 02-minimal-game — минимальный игровой проект →](02-minimal-game.md){ .md-button .md-button--primary .lesson-next }
+
+</div>

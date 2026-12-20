@@ -1,11 +1,10 @@
 # Добавление поля в определения (`DEFTAG`, `WEAPONTAG`, `UnitDef` и др.)
 
-> Источники: `rts/Sim/Misc/DefinitionTag.{h,cpp}`, `rts/Sim/Weapons/WeaponDef.cpp`,
-> `rts/Sim/Units/UnitDef.cpp`, `rts/Sim/Features/FeatureDef.cpp`, `rts/Sim/MoveTypes/MoveDef.h`/`MoveDefHandler.cpp`,
-> `rts/Lua/LuaWeaponDefs.cpp`, `rts/Lua/LuaUnitDefs.cpp`, `rts/Lua/LuaFeatureDefs.cpp`, `rts/Lua/LuaDefs.h`,
-> `rts/Game/Game.cpp` (`--list-def-tags`). Pinned commit `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`.
+Страница объясняет, как добавить новое поле/тег в определения юнитов, оружия, фич и `MoveDef`, и как сделать его доступным из C++ и Lua. Она пригодится, если мод или подсистема движка должны получить новый параметр определения; перед началом важно понять, где в pinned commit уже работает `DEFTAG`, а где поля читаются вручную.
 
-## 1. Важное различие: где реально используется `DEFTAG`
+Версия движка: `2026.11.11`, pinned commit `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`.
+
+## 1. Где реально используется `DEFTAG`
 
 В версии `2026.11.11` инфраструктура `DEFTAG` (`rts/Sim/Misc/DefinitionTag.{h,cpp}`) подключена **к `WeaponDef`**:
 в `rts/Sim/Weapons/WeaponDef.cpp` объявлены `static DefType WeaponDefs("WeaponDefs");`, макросы
@@ -117,3 +116,25 @@ LuaTable&, ...)` читает теги вручную через `udTable.GetFlo
 | Значение масштабируется неверно | Lua/игра ожидает другие единицы | Указать `.scaleValue(...)` (например, `INV_GAME_SPEED`, `GAME_SPEED`) и проверить документацию/юниты |
 | Desync/несовместимость реплеев | Новое synced-поле отсутствует/иначе у клиента | Одинаковые архивы, новая версия движка/мода; проверка `synctest` |
 | Повтор `externalName` в разных TU | Неопределённое поведение/sync | Уникальные внешние имена или объединение в одном TU |
+
+## 7. Связанные материалы
+
+- [../definitions/unitdefs/reference.md](../definitions/unitdefs/reference.md), [../definitions/weapondefs/reference.md](../definitions/weapondefs/reference.md), [../definitions/featuredefs/reference.md](../definitions/featuredefs/reference.md), [../definitions/movedefs/reference.md](../definitions/movedefs/reference.md) — справочники полей определений (генерируются/сопровождаются отдельно).
+- [../engine-internals/units-and-objects.md](../engine-internals/units-and-objects.md) — загрузка определений и объекты мира.
+- [../engine-internals/extension-points.md](../engine-internals/extension-points.md) — обзор точек расширения.
+- [backward-compatibility.md](backward-compatibility.md) — совместимость полей и тегов.
+- [build-and-test.md](build-and-test.md) — сборка и проверки.
+- [patches/example-add-definition-tag.patch](patches/example-add-definition-tag.patch) — демонстрационный патч (`EXPERIMENTAL`).
+
+## Следующий шаг
+
+[Настроить сборку и тесты движка →](build-and-test.md)
+
+??? info "Источники и проверка достоверности"
+    Pinned commit `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00` (`2026.11.11`).
+
+    Файлы-источники: `rts/Sim/Misc/DefinitionTag.{h,cpp}`, `rts/Sim/Weapons/WeaponDef.cpp`, `rts/Sim/Units/UnitDef.cpp`, `rts/Sim/Features/FeatureDef.cpp`, `rts/Sim/MoveTypes/MoveDef.h`/`MoveDefHandler.cpp`, `rts/Lua/LuaWeaponDefs.cpp`, `rts/Lua/LuaUnitDefs.cpp`, `rts/Lua/LuaFeatureDefs.cpp`, `rts/Lua/LuaDefs.h`, `rts/Game/Game.cpp` (`--list-def-tags`).
+
+    Ключевые ссылки: [WeaponDef.cpp:22](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L22), [WeaponDef.cpp:314](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L314), [WeaponDef.cpp:329](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L329), [UnitDef.cpp:274](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/UnitDef.cpp#L274), [UnitDef.cpp:291](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/UnitDef.cpp#L291), [DefinitionTag.h:258](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Misc/DefinitionTag.h#L258), [DefinitionTag.h:366](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Misc/DefinitionTag.h#L366), [DefinitionTag.h:390](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Misc/DefinitionTag.h#L390), [DefinitionTag.cpp:199](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Misc/DefinitionTag.cpp#L199), [DefinitionTag.cpp:227](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Misc/DefinitionTag.cpp#L227).
+
+    Статус: использование `DEFTAG` только в `WeaponDef`, ручной разбор в `UnitDef`/`FeatureDef`/`MoveDef` и API `DefType` — `VERIFIED_SOURCE`; пример патча — `EXPERIMENTAL`. Проверено также по исходникам pinned commit: `DefTagBuilder` не предоставляет fluent-метода `.deprecated`.

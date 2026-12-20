@@ -144,6 +144,17 @@ arm64); иначе desync между клиентами. Для проверки
    тестированием на x86-64/arm64.
 5. GPU offload — только для несвязанных с симуляцией задач.
 
+## Типичные ошибки
+
+| Ошибка | Почему рискованно | Как правильно |
+|---|---|---|
+| Включать SIMD/AVX/FMA в synced-коде «для скорости» | Другой порядок округления/результат между x86-64 и ARM64 → desync | Только после проверки битовой эквивалентности (`tools/sync-test`, `test/synctest`) |
+| Переносить симуляцию на GPU | Результаты GPU/драйверов и readback не гарантируют побитовую идентичность | GPU — только для unsynced/визуальных задач |
+| Переписывать всё ядро на ECS | Крупный рефакторинг с риском для `creg`-сериализации и sync | Расширять EnTT постепенно, начиная с профилированных подсистем |
+| Обновлять synced-структуры из фоновых потоков | Гонки и недетерминированный порядок | Staging в sync-safe точке, как в QTPFS (2026.09) |
+| Менять частоты/`modrules` только у части игроков | Разная симуляция и расхождение checksum | Одинаковые настройки у всех, проверка на обеих архитектурах |
+| Полагаться на `LoadingMT` как на стабильный путь | Экспериментально, возможны glitch/crash/deadlock | Используйте `PreloadModels`/`ThreadPool` для ассетов |
+
 ## Ограничения
 
 - Ни одна из идей не проверена бенчмарками в рамках подготовки документации
@@ -151,16 +162,21 @@ arm64); иначе desync между клиентами. Для проверки
 - Любые изменения, влияющие на synced-порядок/float, могут вызвать desync;
   см. [../networking/desync.md](../networking/desync.md).
 
-## Связанные разделы
+## Связанные материалы
 
 - [level5-engine-source.md](level5-engine-source.md), [level4-architecture.md](level4-architecture.md)
 - [../configuration/modrules.md](../configuration/modrules.md)
 - [profiling.md](profiling.md)
 - [../debugging/desync-debugging.md](../debugging/desync-debugging.md)
 
-## Источники
+## Следующий шаг
 
-`CMakeLists.txt`, `rts/System/Threading/ThreadPool.cpp`, `rts/Sim/Ecs/*`,
-`rts/Sim/Path/QTPFS/*`, `rts/System/Sync/SyncChecker.cpp`,
-`rts/Map/ReadMap.cpp`, `rts/Map/SMF/SMFReadMap.cpp`, `rts/System/Misc/TracyGpu.h`,
-`doc/site/content/changelogs/changelog-2026-09.markdown`, `tools/sync-test/`.
+Вернитесь к методике измерений и проверьте выбранную технику на своём сценарии: [Производительность: методика](index.md) и [Бенчмарки](../benchmarks/index.md).
+
+??? info "Источники и проверка достоверности"
+
+    `CMakeLists.txt`, `rts/System/Threading/ThreadPool.cpp`, `rts/Sim/Ecs/*`,
+    `rts/Sim/Path/QTPFS/*`, `rts/System/Sync/SyncChecker.cpp`,
+    `rts/Map/ReadMap.cpp`, `rts/Map/SMF/SMFReadMap.cpp`, `rts/System/Misc/TracyGpu.h`,
+    `doc/site/content/changelogs/changelog-2026-09.markdown`, `tools/sync-test/`.
+    Факты о коде — `VERIFIED_SOURCE`; оценки применимости — `PARTIAL` (не проверялись бенчмарками).

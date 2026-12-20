@@ -11,27 +11,56 @@
 
 **метод** · **VERIFIED_SOURCE**
 
+**Назначение.**
+
+Begin a block of font commands.
+
+#### Сигнатура
+
 ```lua
 LuaFont:Begin(userDefinedBlending: boolean?) -> nil
 ```
 
-Begin a block of font commands.
+#### Аргументы
 
-**Параметры**
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `userDefinedBlending` | `boolean?` | нет | — | When `true` doesn't set the gl.BlendFunc automatically. Defaults to `false`. |
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `userDefinedBlending` | `boolean?` | нет | — | When `true` doesn't set the gl.BlendFunc automatically. Defaults to `false`. |
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+#### Возвращаемые значения
 
-**Контексты:** LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (unsynced), LuaUI
+Не возвращает значений (`nil`).
 
-**Источник:** [rts/Lua/LuaFonts.cpp:399](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaFonts.cpp#L399)
+#### Контекст выполнения
 
-**См. также:** `gl.BlendFunc`, `gl.BlendFuncSeparate`
+- **Доступно в контекстах:** LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (unsynced), LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+#### Ограничения и примечания
+
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+-- object — экземпляр объекта LuaFont (получите его в своём коде).
+object:Begin(userDefinedBlending)
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+#### Связанные функции
+
+`gl.BlendFunc`, `gl.BlendFuncSeparate`
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaFonts.cpp:399](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaFonts.cpp#L399)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -39,17 +68,48 @@ Begin a block of font commands.
 
 **метод** · **VERIFIED_SOURCE**
 
+**Назначение.**
+
+Ends a font command block started with `LuaFont:Begin`.
+
+#### Сигнатура
+
 ```lua
 LuaFont:End() -> nil
 ```
 
-Ends a font command block started with `LuaFont:Begin`.
+#### Аргументы
 
-**Контексты:** LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (unsynced), LuaUI
+Функция не принимает аргументов (кроме неявного `self` для методов).
 
-**Источник:** [rts/Lua/LuaFonts.cpp:424](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaFonts.cpp#L424)
+#### Возвращаемые значения
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+Не возвращает значений (`nil`).
+
+#### Контекст выполнения
+
+- **Доступно в контекстах:** LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (unsynced), LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
+
+#### Ограничения и примечания
+
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+-- object — экземпляр объекта LuaFont (получите его в своём коде).
+object:End()
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaFonts.cpp:424](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaFonts.cpp#L424)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -57,21 +117,25 @@ Ends a font command block started with `LuaFont:Begin`.
 
 **метод** · **VERIFIED_SOURCE**
 
+**Назначение.**
+
+Returns layout metrics for a string: total height, descender depth, and line count.
+
+#### Сигнатура
+
 ```lua
 LuaFont:GetTextHeight(text: string) -> number height, number descender, integer lines
 ```
 
-Returns layout metrics for a string: total height, descender depth, and line count.
+#### Аргументы
 
-**Параметры**
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `text` | `string` | да | — |  |
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `text` | `string` | да | — |  |
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
-
-**Возвращаемые значения**
+#### Возвращаемые значения
 
 | Тип | Имя | Описание |
 |---|---|---|
@@ -79,11 +143,30 @@ Returns layout metrics for a string: total height, descender depth, and line cou
 | `number` | `descender` |  |
 | `integer` | `lines` |  |
 
-**Контексты:** LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (unsynced), LuaUI
+#### Контекст выполнения
 
-**Источник:** [rts/Lua/LuaFonts.cpp:513](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaFonts.cpp#L513)
+- **Доступно в контекстах:** LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (unsynced), LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+#### Ограничения и примечания
+
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+-- object — экземпляр объекта LuaFont (получите его в своём коде).
+local height, descender, lines = object:GetTextHeight(text)
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaFonts.cpp:513](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaFonts.cpp#L513)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -91,31 +174,54 @@ Returns layout metrics for a string: total height, descender depth, and line cou
 
 **метод** · **VERIFIED_SOURCE**
 
+**Назначение.**
+
+Returns the horizontal extent of a string for this font at its current size.
+
+#### Сигнатура
+
 ```lua
 LuaFont:GetTextWidth(text: string) -> number width
 ```
 
-Returns the horizontal extent of a string for this font at its current size.
+#### Аргументы
 
-**Параметры**
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `text` | `string` | да | — |  |
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `text` | `string` | да | — |  |
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
-
-**Возвращаемые значения**
+#### Возвращаемые значения
 
 | Тип | Имя | Описание |
 |---|---|---|
 | `number` | `width` |  |
 
-**Контексты:** LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (unsynced), LuaUI
+#### Контекст выполнения
 
-**Источник:** [rts/Lua/LuaFonts.cpp:497](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaFonts.cpp#L497)
+- **Доступно в контекстах:** LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (unsynced), LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+#### Ограничения и примечания
+
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+-- object — экземпляр объекта LuaFont (получите его в своём коде).
+local width = object:GetTextWidth(text)
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaFonts.cpp:497](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaFonts.cpp#L497)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -123,29 +229,56 @@ Returns the horizontal extent of a string for this font at its current size.
 
 **метод** · **VERIFIED_SOURCE**
 
+**Назначение.**
+
+Draws text in screen space at the given position.
+
+#### Сигнатура
+
 ```lua
 LuaFont:Print(text: string, x: number, y: number, size: number?, options: string?) -> nil
 ```
 
-Draws text in screen space at the given position.
+#### Аргументы
 
-**Параметры**
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `text` | `string` | да | — |  |
+| `x` | `number` | да | — |  |
+| `y` | `number` | да | — |  |
+| `size` | `number?` | нет | — | Defaults to the font's point size. |
+| `options` | `string?` | нет | — | Flag characters for alignment, outline, shadow, scaling, etc. (e.g. `"co"` for center and outline). |
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `text` | `string` | да | — |  |
-| 2 | `x` | `number` | да | — |  |
-| 3 | `y` | `number` | да | — |  |
-| 4 | `size` | `number?` | нет | — | Defaults to the font's point size. |
-| 5 | `options` | `string?` | нет | — | Flag characters for alignment, outline, shadow, scaling, etc. (e.g. `"co"` for center and outline). |
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+#### Возвращаемые значения
 
-**Контексты:** LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (unsynced), LuaUI
+Не возвращает значений (`nil`).
 
-**Источник:** [rts/Lua/LuaFonts.cpp:278](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaFonts.cpp#L278)
+#### Контекст выполнения
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- **Доступно в контекстах:** LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (unsynced), LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
+
+#### Ограничения и примечания
+
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+-- object — экземпляр объекта LuaFont (получите его в своём коде).
+object:Print(text, x, y, size, options)
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaFonts.cpp:278](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaFonts.cpp#L278)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -153,30 +286,57 @@ Draws text in screen space at the given position.
 
 **метод** · **VERIFIED_SOURCE**
 
+**Назначение.**
+
+Draws text in world space at the given position.
+
+#### Сигнатура
+
 ```lua
 LuaFont:PrintWorld(text: string, x: number, y: number, z: number, size: number?, options: string?) -> nil
 ```
 
-Draws text in world space at the given position.
+#### Аргументы
 
-**Параметры**
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `text` | `string` | да | — |  |
+| `x` | `number` | да | — |  |
+| `y` | `number` | да | — |  |
+| `z` | `number` | да | — |  |
+| `size` | `number?` | нет | — | Defaults to the font's point size. |
+| `options` | `string?` | нет | — | Flag characters for alignment, outline, shadow, scaling, etc. (e.g. `"co"` for center and outline). |
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `text` | `string` | да | — |  |
-| 2 | `x` | `number` | да | — |  |
-| 3 | `y` | `number` | да | — |  |
-| 4 | `z` | `number` | да | — |  |
-| 5 | `size` | `number?` | нет | — | Defaults to the font's point size. |
-| 6 | `options` | `string?` | нет | — | Flag characters for alignment, outline, shadow, scaling, etc. (e.g. `"co"` for center and outline). |
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+#### Возвращаемые значения
 
-**Контексты:** LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (unsynced), LuaUI
+Не возвращает значений (`nil`).
 
-**Источник:** [rts/Lua/LuaFonts.cpp:335](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaFonts.cpp#L335)
+#### Контекст выполнения
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- **Доступно в контекстах:** LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (unsynced), LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
+
+#### Ограничения и примечания
+
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+-- object — экземпляр объекта LuaFont (получите его в своём коде).
+object:PrintWorld(text, x, y, z, size, options)
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaFonts.cpp:335](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaFonts.cpp#L335)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -184,25 +344,52 @@ Draws text in world space at the given position.
 
 **метод** · **VERIFIED_SOURCE**
 
+**Назначение.**
+
+When enabled, outline color is derived automatically instead of using `SetOutlineColor`.
+
+#### Сигнатура
+
 ```lua
 LuaFont:SetAutoOutlineColor(enabled: boolean) -> nil
 ```
 
-When enabled, outline color is derived automatically instead of using `SetOutlineColor`.
+#### Аргументы
 
-**Параметры**
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `enabled` | `boolean` | да | — |  |
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `enabled` | `boolean` | да | — |  |
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+#### Возвращаемые значения
 
-**Контексты:** LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (unsynced), LuaUI
+Не возвращает значений (`nil`).
 
-**Источник:** [rts/Lua/LuaFonts.cpp:587](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaFonts.cpp#L587)
+#### Контекст выполнения
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- **Доступно в контекстах:** LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (unsynced), LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
+
+#### Ограничения и примечания
+
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+-- object — экземпляр объекта LuaFont (получите его в своём коде).
+object:SetAutoOutlineColor(enabled)
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaFonts.cpp:587](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaFonts.cpp#L587)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -210,25 +397,52 @@ When enabled, outline color is derived automatically instead of using `SetOutlin
 
 **метод** · **VERIFIED_SOURCE**
 
+**Назначение.**
+
+Sets the RGBA color used for text outline when outline rendering is enabled.
+
+#### Сигнатура
+
 ```lua
 LuaFont:SetOutlineColor(color: table) -> nil
 ```
 
-Sets the RGBA color used for text outline when outline rendering is enabled.
+#### Аргументы
 
-**Параметры**
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `color` | `table` | да | — | Four-component RGBA array (`{r, g, b, a}`), or pass `r`, `g`, `b`, and optional `a` as separate numbers (requires at least three numeric components after the font). |
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `color` | `table` | да | — | Four-component RGBA array (`{r, g, b, a}`), or pass `r`, `g`, `b`, and optional `a` as separate numbers (requires at least three numeric components after the font). |
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+#### Возвращаемые значения
 
-**Контексты:** LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (unsynced), LuaUI
+Не возвращает значений (`nil`).
 
-**Источник:** [rts/Lua/LuaFonts.cpp:579](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaFonts.cpp#L579)
+#### Контекст выполнения
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- **Доступно в контекстах:** LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (unsynced), LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
+
+#### Ограничения и примечания
+
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+-- object — экземпляр объекта LuaFont (получите его в своём коде).
+object:SetOutlineColor(color)
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaFonts.cpp:579](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaFonts.cpp#L579)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -236,25 +450,52 @@ Sets the RGBA color used for text outline when outline rendering is enabled.
 
 **метод** · **VERIFIED_SOURCE**
 
+**Назначение.**
+
+Sets the RGBA color used when drawing text (fill).
+
+#### Сигнатура
+
 ```lua
 LuaFont:SetTextColor(color: table) -> nil
 ```
 
-Sets the RGBA color used when drawing text (fill).
+#### Аргументы
 
-**Параметры**
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `color` | `table` | да | — | Four-component RGBA array (`{r, g, b, a}`), or pass `r`, `g`, `b`, and optional `a` as separate numbers (requires at least three numeric components after the font). |
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `color` | `table` | да | — | Four-component RGBA array (`{r, g, b, a}`), or pass `r`, `g`, `b`, and optional `a` as separate numbers (requires at least three numeric components after the font). |
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+#### Возвращаемые значения
 
-**Контексты:** LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (unsynced), LuaUI
+Не возвращает значений (`nil`).
 
-**Источник:** [rts/Lua/LuaFonts.cpp:572](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaFonts.cpp#L572)
+#### Контекст выполнения
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- **Доступно в контекстах:** LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (unsynced), LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
+
+#### Ограничения и примечания
+
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+-- object — экземпляр объекта LuaFont (получите его в своём коде).
+object:SetTextColor(color)
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaFonts.cpp:572](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaFonts.cpp#L572)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -262,28 +503,57 @@ Sets the RGBA color used when drawing text (fill).
 
 **метод** · **VERIFIED_SOURCE**
 
+**Назначение.**
+
+Draws text printed with the `buffered` option.
+
+#### Сигнатура
+
 ```lua
 LuaFont:SubmitBuffered(noBillboarding: boolean?, userDefinedBlending: boolean?) -> nil
 ```
 
-Draws text printed with the `buffered` option.
+#### Аргументы
 
-**Параметры**
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `noBillboarding` | `boolean?` | нет | — | When `false` sets 3d billboard mode. Defaults to `true`. |
+| `userDefinedBlending` | `boolean?` | нет | — | When `true` doesn't set the gl.BlendFunc automatically. Defaults to `false`. |
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `noBillboarding` | `boolean?` | нет | — | When `false` sets 3d billboard mode. Defaults to `true`. |
-| 2 | `userDefinedBlending` | `boolean?` | нет | — | When `true` doesn't set the gl.BlendFunc automatically. Defaults to `false`. |
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+#### Возвращаемые значения
 
-**Контексты:** LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (unsynced), LuaUI
+Не возвращает значений (`nil`).
 
-**Источник:** [rts/Lua/LuaFonts.cpp:437](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaFonts.cpp#L437)
+#### Контекст выполнения
 
-**См. также:** `gl.BlendFunc`, `gl.BlendFuncSeparate`
+- **Доступно в контекстах:** LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (unsynced), LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+#### Ограничения и примечания
+
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+-- object — экземпляр объекта LuaFont (получите его в своём коде).
+object:SubmitBuffered(noBillboarding, userDefinedBlending)
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+#### Связанные функции
+
+`gl.BlendFunc`, `gl.BlendFuncSeparate`
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaFonts.cpp:437](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaFonts.cpp#L437)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -291,34 +561,57 @@ Draws text printed with the `buffered` option.
 
 **метод** · **VERIFIED_SOURCE**
 
+**Назначение.**
+
+Wraps text to fit within a maximum width (and optional max height), in-place.
+
+#### Сигнатура
+
 ```lua
 LuaFont:WrapText(text: string, maxWidth: number, maxHeight: number?, size: number?) -> string wrappedText, integer lineCount
 ```
 
-Wraps text to fit within a maximum width (and optional max height), in-place.
+#### Аргументы
 
-**Параметры**
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `text` | `string` | да | — |  |
+| `maxWidth` | `number` | да | — |  |
+| `maxHeight` | `number?` | нет | — | Defaults to an engine-defined maximum height. |
+| `size` | `number?` | нет | — | Defaults to the font's point size. |
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `text` | `string` | да | — |  |
-| 2 | `maxWidth` | `number` | да | — |  |
-| 3 | `maxHeight` | `number?` | нет | — | Defaults to an engine-defined maximum height. |
-| 4 | `size` | `number?` | нет | — | Defaults to the font's point size. |
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
-
-**Возвращаемые значения**
+#### Возвращаемые значения
 
 | Тип | Имя | Описание |
 |---|---|---|
 | `string` | `wrappedText` |  |
 | `integer` | `lineCount` |  |
 
-**Контексты:** LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (unsynced), LuaUI
+#### Контекст выполнения
 
-**Источник:** [rts/Lua/LuaFonts.cpp:466](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaFonts.cpp#L466)
+- **Доступно в контекстах:** LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (unsynced), LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+#### Ограничения и примечания
+
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+-- object — экземпляр объекта LuaFont (получите его в своём коде).
+local wrappedText, lineCount = object:WrapText(text, maxWidth, maxHeight, size)
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaFonts.cpp:466](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaFonts.cpp#L466)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---

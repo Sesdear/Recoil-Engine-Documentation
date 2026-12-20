@@ -15,32 +15,51 @@
 
 **call-out** · **VERIFIED_SOURCE**
 
+#### Сигнатура
+
 ```lua
 Spring.GetScanSymbol(scanCode: integer) -> string scanCodeName, string scanCodeDefaultName
 ```
 
-**Параметры**
+#### Аргументы
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `scanCode` | `integer` | да | — |  |
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `scanCode` | `integer` | да | — |  |
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-**Возвращаемые значения**
+#### Возвращаемые значения
 
 | Тип | Имя | Описание |
 |---|---|---|
 | `string` | `scanCodeName` |  |
 | `string` | `scanCodeDefaultName` | name when there are not aliases |
 
-**Контексты:** LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (unsynced), LuaUI
+#### Контекст выполнения
 
-**Источник:** [rts/Lua/LuaUnsyncedRead.cpp:4490](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L4490)
+- **Доступно в контекстах:** LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (unsynced), LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-**Регистрация в C++:** `LuaUnsyncedRead::GetScanSymbol` — [rts/Lua/LuaIntro.cpp:237](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaIntro.cpp#L237); `LuaUnsyncedRead::GetScanSymbol` — [rts/Lua/LuaMenu.cpp:263](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaMenu.cpp#L263); `GetScanSymbol` — [rts/Lua/LuaUnsyncedRead.cpp:281](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L281)
+#### Ограничения и примечания
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+local scanCodeName, scanCodeDefaultName = Spring.GetScanSymbol(scanCode)
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaUnsyncedRead.cpp:4490](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L4490)
+    - **Регистрация в C++:** `LuaUnsyncedRead::GetScanSymbol` — [rts/Lua/LuaIntro.cpp:237](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaIntro.cpp#L237); `LuaUnsyncedRead::GetScanSymbol` — [rts/Lua/LuaMenu.cpp:263](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaMenu.cpp#L263); `GetScanSymbol` — [rts/Lua/LuaUnsyncedRead.cpp:281](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L281)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -48,9 +67,7 @@ Spring.GetScanSymbol(scanCode: integer) -> string scanCodeName, string scanCodeD
 
 **call-out** · **VERIFIED_SOURCE**
 
-```lua
-Spring.GetSceneTargetInfo() -> table sceneTargetInfo
-```
+**Назначение.**
 
 State of the HDR scene target and its display pass.
 `active` is "direct" or "hdr" this frame, `fallback` explains any substitution,
@@ -62,19 +79,46 @@ The other fields are the settings in effect (`requested`, `colorFormat`, `depthF
 `exposureEV`, `exposureLinear`), the target's `width`, `height` and `samples`, `stencilCopied`
 and `allocationFailures`.
 
-**Возвращаемые значения**
+#### Сигнатура
+
+```lua
+Spring.GetSceneTargetInfo() -> table sceneTargetInfo
+```
+
+#### Аргументы
+
+Функция не принимает аргументов (кроме неявного `self` для методов).
+
+#### Возвращаемые значения
 
 | Тип | Имя | Описание |
 |---|---|---|
 | `table` | `sceneTargetInfo` |  |
 
-**Контексты:** LuaGaia (unsynced), LuaRules (unsynced), LuaUI
+#### Контекст выполнения
 
-**Источник:** [rts/Lua/LuaUnsyncedRead.cpp:2931](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L2931)
+- **Доступно в контекстах:** LuaGaia (unsynced), LuaRules (unsynced), LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-**Регистрация в C++:** `GetSceneTargetInfo` — [rts/Lua/LuaUnsyncedRead.cpp:216](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L216)
+#### Ограничения и примечания
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+local sceneTargetInfo = Spring.GetSceneTargetInfo()
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaUnsyncedRead.cpp:2931](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L2931)
+    - **Регистрация в C++:** `GetSceneTargetInfo` — [rts/Lua/LuaUnsyncedRead.cpp:216](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L216)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -82,22 +126,26 @@ and `allocationFailures`.
 
 **call-out** · **VERIFIED_SOURCE**
 
+**Назначение.**
+
+Get screen geometry
+
+#### Сигнатура
+
 ```lua
 Spring.GetScreenGeometry(displayIndex: integer?, queryUsable: boolean?) -> integer screenSizeX, integer screenSizeY, integer screenPosX, integer screenPosY, integer windowBorderTop, integer windowBorderLeft, integer windowBorderBottom, integer windowBorderRight, integer? screenUsableSizeX, integer? screenUsableSizeY, integer? screenUsablePosX, integer? screenUsablePosY
 ```
 
-Get screen geometry
+#### Аргументы
 
-**Параметры**
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `displayIndex` | `integer?` | нет | `-1` | (Default: `-1`) |
+| `queryUsable` | `boolean?` | нет | `false` | (Default: `false`) |
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `displayIndex` | `integer?` | нет | `-1` | (Default: `-1`) |
-| 2 | `queryUsable` | `boolean?` | нет | `false` | (Default: `false`) |
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
-
-**Возвращаемые значения**
+#### Возвращаемые значения
 
 | Тип | Имя | Описание |
 |---|---|---|
@@ -114,13 +162,30 @@ Get screen geometry
 | `integer?` | `screenUsablePosX` | in px |
 | `integer?` | `screenUsablePosY` | in px |
 
-**Контексты:** LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (unsynced), LuaUI
+#### Контекст выполнения
 
-**Источник:** [rts/Lua/LuaUnsyncedRead.cpp:1037](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L1037)
+- **Доступно в контекстах:** LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (unsynced), LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-**Регистрация в C++:** `LuaUnsyncedRead::GetScreenGeometry` — [rts/Lua/LuaIntro.cpp:208](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaIntro.cpp#L208); `LuaUnsyncedRead::GetScreenGeometry` — [rts/Lua/LuaMenu.cpp:231](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaMenu.cpp#L231); `GetScreenGeometry` — [rts/Lua/LuaUnsyncedRead.cpp:136](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L136)
+#### Ограничения и примечания
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+local screenSizeX, screenSizeY, screenPosX, screenPosY, windowBorderTop, windowBorderLeft, windowBorderBottom, windowBorderRight, screenUsableSizeX, screenUsableSizeY, screenUsablePosX, screenUsablePosY = Spring.GetScreenGeometry(displayIndex, queryUsable)
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaUnsyncedRead.cpp:1037](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L1037)
+    - **Регистрация в C++:** `LuaUnsyncedRead::GetScreenGeometry` — [rts/Lua/LuaIntro.cpp:208](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaIntro.cpp#L208); `LuaUnsyncedRead::GetScreenGeometry` — [rts/Lua/LuaMenu.cpp:231](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaMenu.cpp#L231); `GetScreenGeometry` — [rts/Lua/LuaUnsyncedRead.cpp:136](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L136)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -128,23 +193,46 @@ Get screen geometry
 
 **call-out** · **VERIFIED_SOURCE**
 
+#### Сигнатура
+
 ```lua
 Spring.GetSelectedGroup() -> GroupID groupID
 ```
 
-**Возвращаемые значения**
+#### Аргументы
+
+Функция не принимает аргументов (кроме неявного `self` для методов).
+
+#### Возвращаемые значения
 
 | Тип | Имя | Описание |
 |---|---|---|
 | `GroupID` | `groupID` | -1 when no group selected |
 
-**Контексты:** LuaGaia (unsynced), LuaRules (unsynced), LuaUI
+#### Контекст выполнения
 
-**Источник:** [rts/Lua/LuaUnsyncedRead.cpp:4623](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L4623)
+- **Доступно в контекстах:** LuaGaia (unsynced), LuaRules (unsynced), LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-**Регистрация в C++:** `GetSelectedGroup` — [rts/Lua/LuaUnsyncedRead.cpp:292](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L292)
+#### Ограничения и примечания
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+local groupID = Spring.GetSelectedGroup()
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaUnsyncedRead.cpp:4623](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L4623)
+    - **Регистрация в C++:** `GetSelectedGroup` — [rts/Lua/LuaUnsyncedRead.cpp:292](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L292)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -152,23 +240,46 @@ Spring.GetSelectedGroup() -> GroupID groupID
 
 **call-out** · **VERIFIED_SOURCE**
 
+#### Сигнатура
+
 ```lua
 Spring.GetSelectedUnits() -> UnitID[] unitIDs
 ```
 
-**Возвращаемые значения**
+#### Аргументы
+
+Функция не принимает аргументов (кроме неявного `self` для методов).
+
+#### Возвращаемые значения
 
 | Тип | Имя | Описание |
 |---|---|---|
 | `UnitID[]` | `unitIDs` |  |
 
-**Контексты:** LuaGaia (unsynced), LuaRules (unsynced), LuaUI
+#### Контекст выполнения
 
-**Источник:** [rts/Lua/LuaUnsyncedRead.cpp:2791](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L2791)
+- **Доступно в контекстах:** LuaGaia (unsynced), LuaRules (unsynced), LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-**Регистрация в C++:** `GetSelectedUnits` — [rts/Lua/LuaUnsyncedRead.cpp:207](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L207)
+#### Ограничения и примечания
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+local unitIDs = Spring.GetSelectedUnits()
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaUnsyncedRead.cpp:2791](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L2791)
+    - **Регистрация в C++:** `GetSelectedUnits` — [rts/Lua/LuaUnsyncedRead.cpp:207](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L207)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -176,25 +287,50 @@ Spring.GetSelectedUnits() -> UnitID[] unitIDs
 
 **call-out** · **VERIFIED_SOURCE**
 
+**Назначение.**
+
+Returns the amount of selected units
+
+#### Сигнатура
+
 ```lua
 Spring.GetSelectedUnitsCount() -> integer selectedUnitsCount
 ```
 
-Returns the amount of selected units
+#### Аргументы
 
-**Возвращаемые значения**
+Функция не принимает аргументов (кроме неявного `self` для методов).
+
+#### Возвращаемые значения
 
 | Тип | Имя | Описание |
 |---|---|---|
 | `integer` | `selectedUnitsCount` |  |
 
-**Контексты:** LuaGaia (unsynced), LuaRules (unsynced), LuaUI
+#### Контекст выполнения
 
-**Источник:** [rts/Lua/LuaUnsyncedRead.cpp:2833](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L2833)
+- **Доступно в контекстах:** LuaGaia (unsynced), LuaRules (unsynced), LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-**Регистрация в C++:** `GetSelectedUnitsCount` — [rts/Lua/LuaUnsyncedRead.cpp:210](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L210)
+#### Ограничения и примечания
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+local selectedUnitsCount = Spring.GetSelectedUnitsCount()
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaUnsyncedRead.cpp:2833](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L2833)
+    - **Регистрация в C++:** `GetSelectedUnitsCount` — [rts/Lua/LuaUnsyncedRead.cpp:210](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L210)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -202,26 +338,51 @@ Returns the amount of selected units
 
 **call-out** · **VERIFIED_SOURCE**
 
+**Назначение.**
+
+Get an aggregate count of selected units per unitDefID
+
+#### Сигнатура
+
 ```lua
 Spring.GetSelectedUnitsCounts() -> table<UnitDefID,integer> unitsCounts, integer countDefs
 ```
 
-Get an aggregate count of selected units per unitDefID
+#### Аргументы
 
-**Возвращаемые значения**
+Функция не принимает аргументов (кроме неявного `self` для методов).
+
+#### Возвращаемые значения
 
 | Тип | Имя | Описание |
 |---|---|---|
 | `table<UnitDefID,integer>` | `unitsCounts` |  |
 | `integer` | `countDefs` | the number of unitDefIDs |
 
-**Контексты:** LuaGaia (unsynced), LuaRules (unsynced), LuaUI
+#### Контекст выполнения
 
-**Источник:** [rts/Lua/LuaUnsyncedRead.cpp:2817](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L2817)
+- **Доступно в контекстах:** LuaGaia (unsynced), LuaRules (unsynced), LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-**Регистрация в C++:** `GetSelectedUnitsCounts` — [rts/Lua/LuaUnsyncedRead.cpp:209](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L209)
+#### Ограничения и примечания
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+local unitsCounts, countDefs = Spring.GetSelectedUnitsCounts()
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaUnsyncedRead.cpp:2817](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L2817)
+    - **Регистрация в C++:** `GetSelectedUnitsCounts` — [rts/Lua/LuaUnsyncedRead.cpp:209](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L209)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -229,26 +390,51 @@ Get an aggregate count of selected units per unitDefID
 
 **call-out** · **VERIFIED_SOURCE**
 
+**Назначение.**
+
+Get selected units aggregated by unitDefID
+
+#### Сигнатура
+
 ```lua
 Spring.GetSelectedUnitsSorted() -> table<UnitDefID,UnitID[]> unitsIDs, integer countDefs
 ```
 
-Get selected units aggregated by unitDefID
+#### Аргументы
 
-**Возвращаемые значения**
+Функция не принимает аргументов (кроме неявного `self` для методов).
+
+#### Возвращаемые значения
 
 | Тип | Имя | Описание |
 |---|---|---|
 | `table<UnitDefID,UnitID[]>` | `unitsIDs` |  |
 | `integer` | `countDefs` | the number of unitDefIDs |
 
-**Контексты:** LuaGaia (unsynced), LuaRules (unsynced), LuaUI
+#### Контекст выполнения
 
-**Источник:** [rts/Lua/LuaUnsyncedRead.cpp:2802](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L2802)
+- **Доступно в контекстах:** LuaGaia (unsynced), LuaRules (unsynced), LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-**Регистрация в C++:** `GetSelectedUnitsSorted` — [rts/Lua/LuaUnsyncedRead.cpp:208](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L208)
+#### Ограничения и примечания
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+local unitsIDs, countDefs = Spring.GetSelectedUnitsSorted()
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaUnsyncedRead.cpp:2802](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L2802)
+    - **Регистрация в C++:** `GetSelectedUnitsSorted` — [rts/Lua/LuaUnsyncedRead.cpp:208](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L208)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -256,13 +442,21 @@ Get selected units aggregated by unitDefID
 
 **call-out** · **VERIFIED_SOURCE**
 
+**Назначение.**
+
+Get vertices from currently active selection box
+
+#### Сигнатура
+
 ```lua
 Spring.GetSelectionBox() -> number? left, number? top, number? right, number? bottom
 ```
 
-Get vertices from currently active selection box
+#### Аргументы
 
-**Возвращаемые значения**
+Функция не принимает аргументов (кроме неявного `self` для методов).
+
+#### Возвращаемые значения
 
 | Тип | Имя | Описание |
 |---|---|---|
@@ -271,15 +465,34 @@ Get vertices from currently active selection box
 | `number?` | `right` |  |
 | `number?` | `bottom` |  |
 
-**Контексты:** LuaGaia (unsynced), LuaRules (unsynced), LuaUI
+#### Контекст выполнения
 
-**Источник:** [rts/Lua/LuaUnsyncedRead.cpp:1159](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L1159)
+- **Доступно в контекстах:** LuaGaia (unsynced), LuaRules (unsynced), LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-**Регистрация в C++:** `GetSelectionBox` — [rts/Lua/LuaUnsyncedRead.cpp:140](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L140)
+#### Ограничения и примечания
 
-**См. также:** `Spring.GetUnitsInScreenRectangle`
+- В doc-комментарии дополнительные ограничения не указаны.
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+local left, top, right, bottom = Spring.GetSelectionBox()
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+#### Связанные функции
+
+`Spring.GetUnitsInScreenRectangle`
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaUnsyncedRead.cpp:1159](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L1159)
+    - **Регистрация в C++:** `GetSelectionBox` — [rts/Lua/LuaUnsyncedRead.cpp:140](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L140)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -287,23 +500,46 @@ Get vertices from currently active selection box
 
 **call-out** · **VERIFIED_SOURCE**
 
+#### Сигнатура
+
 ```lua
 Spring.GetSoundDevices() -> SoundDeviceSpec[] devices
 ```
 
-**Возвращаемые значения**
+#### Аргументы
+
+Функция не принимает аргументов (кроме неявного `self` для методов).
+
+#### Возвращаемые значения
 
 | Тип | Имя | Описание |
 |---|---|---|
 | `SoundDeviceSpec[]` | `devices` | Sound devices. |
 
-**Контексты:** LuaGaia (unsynced), LuaRules (unsynced), LuaUI
+#### Контекст выполнения
 
-**Источник:** [rts/Lua/LuaUnsyncedRead.cpp:3686](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L3686)
+- **Доступно в контекстах:** LuaGaia (unsynced), LuaRules (unsynced), LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-**Регистрация в C++:** `GetSoundDevices` — [rts/Lua/LuaUnsyncedRead.cpp:247](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L247)
+#### Ограничения и примечания
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+local devices = Spring.GetSoundDevices()
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaUnsyncedRead.cpp:3686](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L3686)
+    - **Регистрация в C++:** `GetSoundDevices` — [rts/Lua/LuaUnsyncedRead.cpp:247](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L247)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -311,23 +547,46 @@ Spring.GetSoundDevices() -> SoundDeviceSpec[] devices
 
 **call-out** · **VERIFIED_SOURCE**
 
+#### Сигнатура
+
 ```lua
 Spring.GetSoundEffectParams() -> table? soundEffectParams
 ```
 
-**Возвращаемые значения**
+#### Аргументы
+
+Функция не принимает аргументов (кроме неявного `self` для методов).
+
+#### Возвращаемые значения
 
 | Тип | Имя | Описание |
 |---|---|---|
 | `table?` | `soundEffectParams` | `nil` on headless/no-sound builds or when EFX is unsupported. |
 
-**Контексты:** LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (unsynced), LuaUI
+#### Контекст выполнения
 
-**Источник:** [rts/Lua/LuaUnsyncedRead.cpp:3720](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L3720)
+- **Доступно в контекстах:** LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (unsynced), LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-**Регистрация в C++:** `LuaUnsyncedRead::GetSoundEffectParams` — [rts/Lua/LuaIntro.cpp:223](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaIntro.cpp#L223); `LuaUnsyncedRead::GetSoundEffectParams` — [rts/Lua/LuaMenu.cpp:248](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaMenu.cpp#L248); `GetSoundEffectParams` — [rts/Lua/LuaUnsyncedRead.cpp:249](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L249)
+#### Ограничения и примечания
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+local soundEffectParams = Spring.GetSoundEffectParams()
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaUnsyncedRead.cpp:3720](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L3720)
+    - **Регистрация в C++:** `LuaUnsyncedRead::GetSoundEffectParams` — [rts/Lua/LuaIntro.cpp:223](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaIntro.cpp#L223); `LuaUnsyncedRead::GetSoundEffectParams` — [rts/Lua/LuaMenu.cpp:248](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaMenu.cpp#L248); `GetSoundEffectParams` — [rts/Lua/LuaUnsyncedRead.cpp:249](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L249)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -335,24 +594,47 @@ Spring.GetSoundEffectParams() -> table? soundEffectParams
 
 **call-out** · **VERIFIED_SOURCE**
 
+#### Сигнатура
+
 ```lua
 Spring.GetSoundStreamTime() -> number playTime, number time
 ```
 
-**Возвращаемые значения**
+#### Аргументы
+
+Функция не принимает аргументов (кроме неявного `self` для методов).
+
+#### Возвращаемые значения
 
 | Тип | Имя | Описание |
 |---|---|---|
 | `number` | `playTime` |  |
 | `number` | `time` |  |
 
-**Контексты:** LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (unsynced), LuaUI
+#### Контекст выполнения
 
-**Источник:** [rts/Lua/LuaUnsyncedRead.cpp:3706](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L3706)
+- **Доступно в контекстах:** LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (unsynced), LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-**Регистрация в C++:** `LuaUnsyncedRead::GetSoundStreamTime` — [rts/Lua/LuaIntro.cpp:222](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaIntro.cpp#L222); `LuaUnsyncedRead::GetSoundStreamTime` — [rts/Lua/LuaMenu.cpp:247](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaMenu.cpp#L247); `GetSoundStreamTime` — [rts/Lua/LuaUnsyncedRead.cpp:248](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L248)
+#### Ограничения и примечания
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+local playTime, time = Spring.GetSoundStreamTime()
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaUnsyncedRead.cpp:3706](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L3706)
+    - **Регистрация в C++:** `LuaUnsyncedRead::GetSoundStreamTime` — [rts/Lua/LuaIntro.cpp:222](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaIntro.cpp#L222); `LuaUnsyncedRead::GetSoundStreamTime` — [rts/Lua/LuaMenu.cpp:247](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaMenu.cpp#L247); `GetSoundStreamTime` — [rts/Lua/LuaUnsyncedRead.cpp:248](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L248)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -360,11 +642,17 @@ Spring.GetSoundStreamTime() -> number playTime, number time
 
 **call-out** · **VERIFIED_SOURCE**
 
+#### Сигнатура
+
 ```lua
 Spring.GetSpectatingState() -> boolean spectating, boolean spectatingFullView, boolean spectatingFullSelect
 ```
 
-**Возвращаемые значения**
+#### Аргументы
+
+Функция не принимает аргументов (кроме неявного `self` для методов).
+
+#### Возвращаемые значения
 
 | Тип | Имя | Описание |
 |---|---|---|
@@ -372,13 +660,30 @@ Spring.GetSpectatingState() -> boolean spectating, boolean spectatingFullView, b
 | `boolean` | `spectatingFullView` |  |
 | `boolean` | `spectatingFullSelect` |  |
 
-**Контексты:** LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (unsynced), LuaUI
+#### Контекст выполнения
 
-**Источник:** [rts/Lua/LuaUnsyncedRead.cpp:2772](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L2772)
+- **Доступно в контекстах:** LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (unsynced), LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-**Регистрация в C++:** `LuaUnsyncedRead::GetSpectatingState` — [rts/Lua/LuaIntro.cpp:217](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaIntro.cpp#L217); `LuaUnsyncedRead::GetSpectatingState` — [rts/Lua/LuaMenu.cpp:242](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaMenu.cpp#L242); `GetSpectatingState` — [rts/Lua/LuaUnsyncedRead.cpp:205](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L205)
+#### Ограничения и примечания
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+local spectating, spectatingFullView, spectatingFullSelect = Spring.GetSpectatingState()
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaUnsyncedRead.cpp:2772](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L2772)
+    - **Регистрация в C++:** `LuaUnsyncedRead::GetSpectatingState` — [rts/Lua/LuaIntro.cpp:217](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaIntro.cpp#L217); `LuaUnsyncedRead::GetSpectatingState` — [rts/Lua/LuaMenu.cpp:242](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaMenu.cpp#L242); `GetSpectatingState` — [rts/Lua/LuaUnsyncedRead.cpp:205](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L205)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -386,31 +691,50 @@ Spring.GetSpectatingState() -> boolean spectating, boolean spectatingFullView, b
 
 **call-out** · **VERIFIED_SOURCE**
 
+#### Сигнатура
+
 ```lua
 Spring.GetSyncedGCInfo(collectGC: boolean?) -> integer? GC
 ```
 
-**Параметры**
+#### Аргументы
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `collectGC` | `boolean?` | нет | `false` | (Default: `false`) collect before returning metric |
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `collectGC` | `boolean?` | нет | `false` | (Default: `false`) collect before returning metric |
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-**Возвращаемые значения**
+#### Возвращаемые значения
 
 | Тип | Имя | Описание |
 |---|---|---|
 | `integer?` | `GC` | values are expressed in Kbytes: #bytes/2^10 |
 
-**Контексты:** LuaGaia (unsynced), LuaRules (unsynced), LuaUI
+#### Контекст выполнения
 
-**Источник:** [rts/Lua/LuaUnsyncedRead.cpp:5502](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L5502)
+- **Доступно в контекстах:** LuaGaia (unsynced), LuaRules (unsynced), LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-**Регистрация в C++:** `GetSyncedGCInfo` — [rts/Lua/LuaUnsyncedRead.cpp:334](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L334)
+#### Ограничения и примечания
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+local GC = Spring.GetSyncedGCInfo(collectGC)
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaUnsyncedRead.cpp:5502](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L5502)
+    - **Регистрация в C++:** `GetSyncedGCInfo` — [rts/Lua/LuaUnsyncedRead.cpp:334](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L334)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -418,19 +742,21 @@ Spring.GetSyncedGCInfo(collectGC: boolean?) -> integer? GC
 
 **call-out** · **VERIFIED_SOURCE**
 
+#### Сигнатура
+
 ```lua
 Spring.GetTeamColor(teamID: TeamID) -> number? r, number? g, number? b, number? a
 ```
 
-**Параметры**
+#### Аргументы
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `teamID` | `TeamID` | да | — |  |
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `teamID` | `TeamID` | да | — |  |
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-**Возвращаемые значения**
+#### Возвращаемые значения
 
 | Тип | Имя | Описание |
 |---|---|---|
@@ -439,13 +765,30 @@ Spring.GetTeamColor(teamID: TeamID) -> number? r, number? g, number? b, number? 
 | `number?` | `b` | factor from 0 to 1 |
 | `number?` | `a` | factor from 0 to 1 |
 
-**Контексты:** LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (unsynced), LuaUI
+#### Контекст выполнения
 
-**Источник:** [rts/Lua/LuaUnsyncedRead.cpp:3543](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L3543)
+- **Доступно в контекстах:** LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (unsynced), LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-**Регистрация в C++:** `LuaUnsyncedRead::GetTeamColor` — [rts/Lua/LuaIntro.cpp:211](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaIntro.cpp#L211); `LuaUnsyncedRead::GetTeamColor` — [rts/Lua/LuaMenu.cpp:236](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaMenu.cpp#L236); `GetTeamColor` — [rts/Lua/LuaUnsyncedRead.cpp:190](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L190)
+#### Ограничения и примечания
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+local r, g, b, a = Spring.GetTeamColor(teamID)
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaUnsyncedRead.cpp:3543](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L3543)
+    - **Регистрация в C++:** `LuaUnsyncedRead::GetTeamColor` — [rts/Lua/LuaIntro.cpp:211](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaIntro.cpp#L211); `LuaUnsyncedRead::GetTeamColor` — [rts/Lua/LuaMenu.cpp:236](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaMenu.cpp#L236); `GetTeamColor` — [rts/Lua/LuaUnsyncedRead.cpp:190](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L190)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -453,19 +796,21 @@ Spring.GetTeamColor(teamID: TeamID) -> number? r, number? g, number? b, number? 
 
 **call-out** · **VERIFIED_SOURCE**
 
+#### Сигнатура
+
 ```lua
 Spring.GetTeamOrigColor(teamID: TeamID) -> number? r, number? g, number? b, number? a
 ```
 
-**Параметры**
+#### Аргументы
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `teamID` | `TeamID` | да | — |  |
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `teamID` | `TeamID` | да | — |  |
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-**Возвращаемые значения**
+#### Возвращаемые значения
 
 | Тип | Имя | Описание |
 |---|---|---|
@@ -474,13 +819,30 @@ Spring.GetTeamOrigColor(teamID: TeamID) -> number? r, number? g, number? b, numb
 | `number?` | `b` | factor from 0 to 1 |
 | `number?` | `a` | factor from 0 to 1 |
 
-**Контексты:** LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (unsynced), LuaUI
+#### Контекст выполнения
 
-**Источник:** [rts/Lua/LuaUnsyncedRead.cpp:3570](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L3570)
+- **Доступно в контекстах:** LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (unsynced), LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-**Регистрация в C++:** `LuaUnsyncedRead::GetTeamOrigColor` — [rts/Lua/LuaIntro.cpp:212](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaIntro.cpp#L212); `LuaUnsyncedRead::GetTeamOrigColor` — [rts/Lua/LuaMenu.cpp:237](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaMenu.cpp#L237); `GetTeamOrigColor` — [rts/Lua/LuaUnsyncedRead.cpp:191](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L191)
+#### Ограничения и примечания
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+local r, g, b, a = Spring.GetTeamOrigColor(teamID)
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaUnsyncedRead.cpp:3570](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L3570)
+    - **Регистрация в C++:** `LuaUnsyncedRead::GetTeamOrigColor` — [rts/Lua/LuaIntro.cpp:212](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaIntro.cpp#L212); `LuaUnsyncedRead::GetTeamOrigColor` — [rts/Lua/LuaMenu.cpp:237](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaMenu.cpp#L237); `GetTeamOrigColor` — [rts/Lua/LuaUnsyncedRead.cpp:191](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L191)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -488,25 +850,50 @@ Spring.GetTeamOrigColor(teamID: TeamID) -> number? r, number? g, number? b, numb
 
 **call-out** · **VERIFIED_SOURCE**
 
+**Назначение.**
+
+Get a timer with millisecond resolution
+
+#### Сигнатура
+
 ```lua
 Spring.GetTimer() -> integer
 ```
 
-Get a timer with millisecond resolution
+#### Аргументы
 
-**Возвращаемые значения**
+Функция не принимает аргументов (кроме неявного `self` для методов).
+
+#### Возвращаемые значения
 
 | Тип | Имя | Описание |
 |---|---|---|
 | `integer` | — |  |
 
-**Контексты:** LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (unsynced), LuaUI
+#### Контекст выполнения
 
-**Источник:** [rts/Lua/LuaUnsyncedRead.cpp:779](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L779)
+- **Доступно в контекстах:** LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (unsynced), LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-**Регистрация в C++:** `LuaUnsyncedRead::GetTimer` — [rts/Lua/LuaIntro.cpp:219](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaIntro.cpp#L219); `LuaUnsyncedRead::GetTimer` — [rts/Lua/LuaMenu.cpp:244](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaMenu.cpp#L244); `GetTimer` — [rts/Lua/LuaUnsyncedRead.cpp:237](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L237)
+#### Ограничения и примечания
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+local result1 = Spring.GetTimer()
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaUnsyncedRead.cpp:779](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L779)
+    - **Регистрация в C++:** `LuaUnsyncedRead::GetTimer` — [rts/Lua/LuaIntro.cpp:219](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaIntro.cpp#L219); `LuaUnsyncedRead::GetTimer` — [rts/Lua/LuaMenu.cpp:244](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaMenu.cpp#L244); `GetTimer` — [rts/Lua/LuaUnsyncedRead.cpp:237](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L237)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -514,25 +901,50 @@ Get a timer with millisecond resolution
 
 **call-out** · **VERIFIED_SOURCE**
 
+**Назначение.**
+
+Get a timer with microsecond resolution
+
+#### Сигнатура
+
 ```lua
 Spring.GetTimerMicros() -> integer
 ```
 
-Get a timer with microsecond resolution
+#### Аргументы
 
-**Возвращаемые значения**
+Функция не принимает аргументов (кроме неявного `self` для методов).
+
+#### Возвращаемые значения
 
 | Тип | Имя | Описание |
 |---|---|---|
 | `integer` | — |  |
 
-**Контексты:** LuaGaia (unsynced), LuaRules (unsynced), LuaUI
+#### Контекст выполнения
 
-**Источник:** [rts/Lua/LuaUnsyncedRead.cpp:791](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L791)
+- **Доступно в контекстах:** LuaGaia (unsynced), LuaRules (unsynced), LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-**Регистрация в C++:** `GetTimerMicros` — [rts/Lua/LuaUnsyncedRead.cpp:238](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L238)
+#### Ограничения и примечания
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+local result1 = Spring.GetTimerMicros()
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaUnsyncedRead.cpp:791](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L791)
+    - **Регистрация в C++:** `GetTimerMicros` — [rts/Lua/LuaUnsyncedRead.cpp:238](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L238)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -540,19 +952,50 @@ Get a timer with microsecond resolution
 
 **call-out** · **VERIFIED_SOURCE** · **без doc-комментария**
 
+**Назначение.**
+
+Doc-комментарий в исходном коде отсутствует; функция найдена при анализе регистрационных таблиц.
+
+> **Doc-комментарий отсутствует в исходном коде.** Эта функция найдена при анализе регистрационных таблиц; сигнатура требует дополнительной проверки по C++ реализации. Технические подробности и ссылка на исходник — ниже.
+
+#### Сигнатура
+
 ```lua
 Spring.GetUICommands() -> nil
 ```
 
-> **Doc-комментарий отсутствует в исходном коде.** Эта функция найдена при анализе регистрационных таблиц; сигнатура требует дополнительной проверки по C++ реализации. См. ссылку на исходник ниже.
+#### Аргументы
 
-**Контексты:** LuaGaia (synced), LuaGaia (unsynced), LuaRules (synced), LuaRules (unsynced), LuaUI
+Функция не принимает аргументов (кроме неявного `self` для методов).
 
-**Источник:** [rts/Lua/LuaUICommand.cpp:21](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUICommand.cpp#L21)
+#### Возвращаемые значения
 
-**Регистрация в C++:** `GetUICommands` — [rts/Lua/LuaUICommand.cpp:21](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUICommand.cpp#L21)
+Не возвращает значений (`nil`).
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+#### Контекст выполнения
+
+- **Доступно в контекстах:** LuaGaia (synced), LuaGaia (unsynced), LuaRules (synced), LuaRules (unsynced), LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
+
+#### Ограничения и примечания
+
+- **Нет doc-комментария:** сигнатура и назначение требуют проверки по C++ реализации.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+Spring.GetUICommands()
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaUICommand.cpp:21](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUICommand.cpp#L21)
+    - **Регистрация в C++:** `GetUICommands` — [rts/Lua/LuaUICommand.cpp:21](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUICommand.cpp#L21)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -560,31 +1003,50 @@ Spring.GetUICommands() -> nil
 
 **call-out** · **VERIFIED_SOURCE**
 
+#### Сигнатура
+
 ```lua
 Spring.GetUnitAlwaysUpdateMatrix(unitID: UnitID) -> boolean? alwaysUpdateMatrix
 ```
 
-**Параметры**
+#### Аргументы
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `unitID` | `UnitID` | да | — |  |
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `unitID` | `UnitID` | да | — |  |
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-**Возвращаемые значения**
+#### Возвращаемые значения
 
 | Тип | Имя | Описание |
 |---|---|---|
 | `boolean?` | `alwaysUpdateMatrix` | `nil` when unitID cannot be parsed |
 
-**Контексты:** LuaGaia (unsynced), LuaRules (unsynced), LuaUI
+#### Контекст выполнения
 
-**Источник:** [rts/Lua/LuaUnsyncedRead.cpp:1435](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L1435)
+- **Доступно в контекстах:** LuaGaia (unsynced), LuaRules (unsynced), LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-**Регистрация в C++:** `GetUnitAlwaysUpdateMatrix` — [rts/Lua/LuaUnsyncedRead.cpp:160](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L160)
+#### Ограничения и примечания
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+local alwaysUpdateMatrix = Spring.GetUnitAlwaysUpdateMatrix(unitID)
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaUnsyncedRead.cpp:1435](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L1435)
+    - **Регистрация в C++:** `GetUnitAlwaysUpdateMatrix` — [rts/Lua/LuaUnsyncedRead.cpp:160](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L160)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -592,31 +1054,50 @@ Spring.GetUnitAlwaysUpdateMatrix(unitID: UnitID) -> boolean? alwaysUpdateMatrix
 
 **call-out** · **VERIFIED_SOURCE**
 
+#### Сигнатура
+
 ```lua
 Spring.GetUnitDrawFlag(unitID: UnitID) -> number? drawFlag
 ```
 
-**Параметры**
+#### Аргументы
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `unitID` | `UnitID` | да | — |  |
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `unitID` | `UnitID` | да | — |  |
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-**Возвращаемые значения**
+#### Возвращаемые значения
 
 | Тип | Имя | Описание |
 |---|---|---|
 | `number?` | `drawFlag` | `nil` when unitID cannot be parsed |
 
-**Контексты:** LuaGaia (unsynced), LuaRules (unsynced), LuaUI
+#### Контекст выполнения
 
-**Источник:** [rts/Lua/LuaUnsyncedRead.cpp:1452](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L1452)
+- **Доступно в контекстах:** LuaGaia (unsynced), LuaRules (unsynced), LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-**Регистрация в C++:** `GetUnitDrawFlag` — [rts/Lua/LuaUnsyncedRead.cpp:161](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L161)
+#### Ограничения и примечания
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+local drawFlag = Spring.GetUnitDrawFlag(unitID)
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaUnsyncedRead.cpp:1452](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L1452)
+    - **Регистрация в C++:** `GetUnitDrawFlag` — [rts/Lua/LuaUnsyncedRead.cpp:161](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L161)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -624,31 +1105,50 @@ Spring.GetUnitDrawFlag(unitID: UnitID) -> number? drawFlag
 
 **call-out** · **VERIFIED_SOURCE**
 
+#### Сигнатура
+
 ```lua
 Spring.GetUnitEngineDrawMask(unitID: UnitID) -> boolean? drawMask
 ```
 
-**Параметры**
+#### Аргументы
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `unitID` | `UnitID` | да | — |  |
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `unitID` | `UnitID` | да | — |  |
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-**Возвращаемые значения**
+#### Возвращаемые значения
 
 | Тип | Имя | Описание |
 |---|---|---|
 | `boolean?` | `drawMask` | `nil` when unitID cannot be parsed |
 
-**Контексты:** LuaGaia (unsynced), LuaRules (unsynced), LuaUI
+#### Контекст выполнения
 
-**Источник:** [rts/Lua/LuaUnsyncedRead.cpp:1424](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L1424)
+- **Доступно в контекстах:** LuaGaia (unsynced), LuaRules (unsynced), LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-**Регистрация в C++:** `GetUnitEngineDrawMask` — [rts/Lua/LuaUnsyncedRead.cpp:156](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L156)
+#### Ограничения и примечания
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+local drawMask = Spring.GetUnitEngineDrawMask(unitID)
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaUnsyncedRead.cpp:1424](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L1424)
+    - **Регистрация в C++:** `GetUnitEngineDrawMask` — [rts/Lua/LuaUnsyncedRead.cpp:156](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L156)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -656,31 +1156,50 @@ Spring.GetUnitEngineDrawMask(unitID: UnitID) -> boolean? drawMask
 
 **call-out** · **VERIFIED_SOURCE**
 
+#### Сигнатура
+
 ```lua
 Spring.GetUnitGroup(unitID: UnitID) -> GroupID? groupID
 ```
 
-**Параметры**
+#### Аргументы
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `unitID` | `UnitID` | да | — |  |
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `unitID` | `UnitID` | да | — |  |
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-**Возвращаемые значения**
+#### Возвращаемые значения
 
 | Тип | Имя | Описание |
 |---|---|---|
 | `GroupID?` | `groupID` |  |
 
-**Контексты:** LuaGaia (unsynced), LuaRules (unsynced), LuaUI
+#### Контекст выполнения
 
-**Источник:** [rts/Lua/LuaUnsyncedRead.cpp:4635](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L4635)
+- **Доступно в контекстах:** LuaGaia (unsynced), LuaRules (unsynced), LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-**Регистрация в C++:** `GetUnitGroup` — [rts/Lua/LuaUnsyncedRead.cpp:290](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L290)
+#### Ограничения и примечания
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+local groupID = Spring.GetUnitGroup(unitID)
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaUnsyncedRead.cpp:4635](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L4635)
+    - **Регистрация в C++:** `GetUnitGroup` — [rts/Lua/LuaUnsyncedRead.cpp:290](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L290)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -688,33 +1207,54 @@ Spring.GetUnitGroup(unitID: UnitID) -> GroupID? groupID
 
 **call-out** · **VERIFIED_SOURCE**
 
+**Назначение.**
+
+Get unit icon name
+
+#### Сигнатура
+
 ```lua
 Spring.GetUnitIcon(unitID: UnitID) -> string iconName
 ```
 
-Get unit icon name
+#### Аргументы
 
-**Параметры**
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `unitID` | `UnitID` | да | — |  |
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `unitID` | `UnitID` | да | — |  |
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
-
-**Возвращаемые значения**
+#### Возвращаемые значения
 
 | Тип | Имя | Описание |
 |---|---|---|
 | `string` | `iconName` |  |
 
-**Контексты:** LuaGaia (unsynced), LuaRules (unsynced), LuaUI
+#### Контекст выполнения
 
-**Источник:** [rts/Lua/LuaUnsyncedRead.cpp:1636](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L1636)
+- **Доступно в контекстах:** LuaGaia (unsynced), LuaRules (unsynced), LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-**Регистрация в C++:** `GetUnitIcon` — [rts/Lua/LuaUnsyncedRead.cpp:330](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L330)
+#### Ограничения и примечания
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+local iconName = Spring.GetUnitIcon(unitID)
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaUnsyncedRead.cpp:1636](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L1636)
+    - **Регистрация в C++:** `GetUnitIcon` — [rts/Lua/LuaUnsyncedRead.cpp:330](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L330)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -722,36 +1262,59 @@ Get unit icon name
 
 **call-out** · **VERIFIED_SOURCE**
 
+**Назначение.**
+
+Get unit icon data
+
+#### Сигнатура
+
 ```lua
 Spring.GetUnitIconData(unitID: UnitID, fullData: boolean?) -> IconData? `nil`
 ```
 
-Get unit icon data
+#### Аргументы
 
-**Параметры**
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `unitID` | `UnitID` | да | — |  |
+| `fullData` | `boolean?` | нет | `false` | (Default: false) Whether additional information about the icon is returned, otherwise only `name` and `atlasTexCoords` are returned |
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `unitID` | `UnitID` | да | — |  |
-| 2 | `fullData` | `boolean?` | нет | `false` | (Default: false) Whether additional information about the icon is returned, otherwise only `name` and `atlasTexCoords` are returned |
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
-
-**Возвращаемые значения**
+#### Возвращаемые значения
 
 | Тип | Имя | Описание |
 |---|---|---|
 | `IconData?` | `` `nil` `` | if unit is not found or unit currentIconIndex is invalid |
 
-**Контексты:** LuaGaia (unsynced), LuaRules (unsynced), LuaUI
+#### Контекст выполнения
 
-**Источник:** [rts/Lua/LuaUnsyncedRead.cpp:1614](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L1614)
+- **Доступно в контекстах:** LuaGaia (unsynced), LuaRules (unsynced), LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-**Регистрация в C++:** `GetUnitIconData` — [rts/Lua/LuaUnsyncedRead.cpp:329](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L329)
+#### Ограничения и примечания
 
-**См. также:** `Spring.GetIconData`
+- В doc-комментарии дополнительные ограничения не указаны.
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+local result1 = Spring.GetUnitIconData(unitID, fullData)
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+#### Связанные функции
+
+`Spring.GetIconData`
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaUnsyncedRead.cpp:1614](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L1614)
+    - **Регистрация в C++:** `GetUnitIconData` — [rts/Lua/LuaUnsyncedRead.cpp:329](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L329)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -759,31 +1322,50 @@ Get unit icon data
 
 **call-out** · **VERIFIED_SOURCE**
 
+#### Сигнатура
+
 ```lua
 Spring.GetUnitLuaDraw(unitID: UnitID) -> boolean? draw
 ```
 
-**Параметры**
+#### Аргументы
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `unitID` | `UnitID` | да | — |  |
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `unitID` | `UnitID` | да | — |  |
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-**Возвращаемые значения**
+#### Возвращаемые значения
 
 | Тип | Имя | Описание |
 |---|---|---|
 | `boolean?` | `draw` | nil when unitID cannot be parsed |
 
-**Контексты:** LuaGaia (unsynced), LuaRules (unsynced), LuaUI
+#### Контекст выполнения
 
-**Источник:** [rts/Lua/LuaUnsyncedRead.cpp:1402](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L1402)
+- **Доступно в контекстах:** LuaGaia (unsynced), LuaRules (unsynced), LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-**Регистрация в C++:** `GetUnitLuaDraw` — [rts/Lua/LuaUnsyncedRead.cpp:154](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L154)
+#### Ограничения и примечания
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+local draw = Spring.GetUnitLuaDraw(unitID)
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaUnsyncedRead.cpp:1402](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L1402)
+    - **Регистрация в C++:** `GetUnitLuaDraw` — [rts/Lua/LuaUnsyncedRead.cpp:154](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L154)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -791,31 +1373,50 @@ Spring.GetUnitLuaDraw(unitID: UnitID) -> boolean? draw
 
 **call-out** · **VERIFIED_SOURCE**
 
+#### Сигнатура
+
 ```lua
 Spring.GetUnitNoDraw(unitID: UnitID) -> boolean? noDraw
 ```
 
-**Параметры**
+#### Аргументы
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `unitID` | `UnitID` | да | — |  |
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `unitID` | `UnitID` | да | — |  |
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-**Возвращаемые значения**
+#### Возвращаемые значения
 
 | Тип | Имя | Описание |
 |---|---|---|
 | `boolean?` | `noDraw` | `nil` when unitID cannot be parsed |
 
-**Контексты:** LuaGaia (unsynced), LuaRules (unsynced), LuaUI
+#### Контекст выполнения
 
-**Источник:** [rts/Lua/LuaUnsyncedRead.cpp:1413](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L1413)
+- **Доступно в контекстах:** LuaGaia (unsynced), LuaRules (unsynced), LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-**Регистрация в C++:** `GetUnitNoDraw` — [rts/Lua/LuaUnsyncedRead.cpp:155](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L155)
+#### Ограничения и примечания
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+local noDraw = Spring.GetUnitNoDraw(unitID)
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaUnsyncedRead.cpp:1413](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L1413)
+    - **Регистрация в C++:** `GetUnitNoDraw` — [rts/Lua/LuaUnsyncedRead.cpp:155](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L155)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -823,33 +1424,54 @@ Spring.GetUnitNoDraw(unitID: UnitID) -> boolean? noDraw
 
 **call-out** · **VERIFIED_SOURCE**
 
+**Назначение.**
+
+Check if a unit is not allowed to be added to a group by a player.
+
+#### Сигнатура
+
 ```lua
 Spring.GetUnitNoGroup(unitID: UnitID) -> boolean? noGroup
 ```
 
-Check if a unit is not allowed to be added to a group by a player.
+#### Аргументы
 
-**Параметры**
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `unitID` | `UnitID` | да | — |  |
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `unitID` | `UnitID` | да | — |  |
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
-
-**Возвращаемые значения**
+#### Возвращаемые значения
 
 | Тип | Имя | Описание |
 |---|---|---|
 | `boolean?` | `noGroup` | `true` if the unit is not allowed to be added to a group, `false` if it is allowed to be added to a group, or `nil` when `unitID` is not valid. |
 
-**Контексты:** LuaGaia (unsynced), LuaRules (unsynced), LuaUI
+#### Контекст выполнения
 
-**Источник:** [rts/Lua/LuaUnsyncedRead.cpp:1486](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L1486)
+- **Доступно в контекстах:** LuaGaia (unsynced), LuaRules (unsynced), LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-**Регистрация в C++:** `GetUnitNoGroup` — [rts/Lua/LuaUnsyncedRead.cpp:158](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L158)
+#### Ограничения и примечания
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+local noGroup = Spring.GetUnitNoGroup(unitID)
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaUnsyncedRead.cpp:1486](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L1486)
+    - **Регистрация в C++:** `GetUnitNoGroup` — [rts/Lua/LuaUnsyncedRead.cpp:158](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L158)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -857,31 +1479,50 @@ Check if a unit is not allowed to be added to a group by a player.
 
 **call-out** · **VERIFIED_SOURCE**
 
+#### Сигнатура
+
 ```lua
 Spring.GetUnitNoMinimap(unitID: UnitID) -> boolean? noMinimap
 ```
 
-**Параметры**
+#### Аргументы
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `unitID` | `UnitID` | да | — |  |
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `unitID` | `UnitID` | да | — |  |
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-**Возвращаемые значения**
+#### Возвращаемые значения
 
 | Тип | Имя | Описание |
 |---|---|---|
 | `boolean?` | `noMinimap` | `nil` when unitID cannot be parsed |
 
-**Контексты:** LuaGaia (unsynced), LuaRules (unsynced), LuaUI
+#### Контекст выполнения
 
-**Источник:** [rts/Lua/LuaUnsyncedRead.cpp:1469](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L1469)
+- **Доступно в контекстах:** LuaGaia (unsynced), LuaRules (unsynced), LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-**Регистрация в C++:** `GetUnitNoMinimap` — [rts/Lua/LuaUnsyncedRead.cpp:157](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L157)
+#### Ограничения и примечания
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+local noMinimap = Spring.GetUnitNoMinimap(unitID)
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaUnsyncedRead.cpp:1469](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L1469)
+    - **Регистрация в C++:** `GetUnitNoMinimap` — [rts/Lua/LuaUnsyncedRead.cpp:157](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L157)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -889,31 +1530,50 @@ Spring.GetUnitNoMinimap(unitID: UnitID) -> boolean? noMinimap
 
 **call-out** · **VERIFIED_SOURCE**
 
+#### Сигнатура
+
 ```lua
 Spring.GetUnitNoSelect(unitID: UnitID) -> boolean? noSelect
 ```
 
-**Параметры**
+#### Аргументы
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `unitID` | `UnitID` | да | — |  |
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `unitID` | `UnitID` | да | — |  |
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-**Возвращаемые значения**
+#### Возвращаемые значения
 
 | Тип | Имя | Описание |
 |---|---|---|
 | `boolean?` | `noSelect` | `nil` when `unitID` cannot be parsed. |
 
-**Контексты:** LuaGaia (unsynced), LuaRules (unsynced), LuaUI
+#### Контекст выполнения
 
-**Источник:** [rts/Lua/LuaUnsyncedRead.cpp:1504](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L1504)
+- **Доступно в контекстах:** LuaGaia (unsynced), LuaRules (unsynced), LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-**Регистрация в C++:** `GetUnitNoSelect` — [rts/Lua/LuaUnsyncedRead.cpp:159](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L159)
+#### Ограничения и примечания
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+local noSelect = Spring.GetUnitNoSelect(unitID)
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaUnsyncedRead.cpp:1504](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L1504)
+    - **Регистрация в C++:** `GetUnitNoSelect` — [rts/Lua/LuaUnsyncedRead.cpp:159](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L159)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -921,33 +1581,54 @@ Spring.GetUnitNoSelect(unitID: UnitID) -> boolean? noSelect
 
 **call-out** · **VERIFIED_SOURCE**
 
+**Назначение.**
+
+Returns the custom palette index for a unit, or nil if using team color.
+
+#### Сигнатура
+
 ```lua
 Spring.GetUnitPaletteIndex(unitID: UnitID) -> integer? customIndex
 ```
 
-Returns the custom palette index for a unit, or nil if using team color.
+#### Аргументы
 
-**Параметры**
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `unitID` | `UnitID` | да | — |  |
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `unitID` | `UnitID` | да | — |  |
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
-
-**Возвращаемые значения**
+#### Возвращаемые значения
 
 | Тип | Имя | Описание |
 |---|---|---|
 | `integer?` | `customIndex` | [0..MAX_CUSTOM_COLORS) if unit uses a custom color, nil if using team color |
 
-**Контексты:** LuaGaia (unsynced), LuaRules (unsynced), LuaUI
+#### Контекст выполнения
 
-**Источник:** [rts/Lua/LuaUnsyncedRead.cpp:3617](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L3617)
+- **Доступно в контекстах:** LuaGaia (unsynced), LuaRules (unsynced), LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-**Регистрация в C++:** `GetUnitPaletteIndex` — [rts/Lua/LuaUnsyncedRead.cpp:194](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L194)
+#### Ограничения и примечания
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+local customIndex = Spring.GetUnitPaletteIndex(unitID)
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaUnsyncedRead.cpp:3617](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L3617)
+    - **Регистрация в C++:** `GetUnitPaletteIndex` — [rts/Lua/LuaUnsyncedRead.cpp:194](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L194)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -955,19 +1636,21 @@ Returns the custom palette index for a unit, or nil if using team color.
 
 **call-out** · **VERIFIED_SOURCE**
 
+#### Сигнатура
+
 ```lua
 Spring.GetUnitSelectionVolumeData(unitID: UnitID) -> number? scaleX, number scaleY, number scaleZ, number offsetX, number offsetY, number offsetZ, integer volumeType, integer useContHitTest, integer getPrimaryAxis, boolean ignoreHits
 ```
 
-**Параметры**
+#### Аргументы
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `unitID` | `UnitID` | да | — |  |
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `unitID` | `UnitID` | да | — |  |
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-**Возвращаемые значения**
+#### Возвращаемые значения
 
 | Тип | Имя | Описание |
 |---|---|---|
@@ -982,13 +1665,30 @@ Spring.GetUnitSelectionVolumeData(unitID: UnitID) -> number? scaleX, number scal
 | `integer` | `getPrimaryAxis` |  |
 | `boolean` | `ignoreHits` |  |
 
-**Контексты:** LuaGaia (unsynced), LuaRules (unsynced), LuaUI
+#### Контекст выполнения
 
-**Источник:** [rts/Lua/LuaUnsyncedRead.cpp:1707](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L1707)
+- **Доступно в контекстах:** LuaGaia (unsynced), LuaRules (unsynced), LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-**Регистрация в C++:** `GetUnitSelectionVolumeData` — [rts/Lua/LuaUnsyncedRead.cpp:162](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L162)
+#### Ограничения и примечания
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+local scaleX, scaleY, scaleZ, offsetX, offsetY, offsetZ, volumeType, useContHitTest, getPrimaryAxis, ignoreHits = Spring.GetUnitSelectionVolumeData(unitID)
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaUnsyncedRead.cpp:1707](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L1707)
+    - **Регистрация в C++:** `GetUnitSelectionVolumeData` — [rts/Lua/LuaUnsyncedRead.cpp:162](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L162)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -996,37 +1696,58 @@ Spring.GetUnitSelectionVolumeData(unitID: UnitID) -> number? scaleX, number scal
 
 **call-out** · **VERIFIED_SOURCE**
 
+**Назначение.**
+
+Get units inside a rectangle area on the map
+
+#### Сигнатура
+
 ```lua
 Spring.GetUnitsInScreenRectangle(left: number, top: number, right: number, bottom: number, allegiance: integer?) -> UnitID[]? unitIDs
 ```
 
-Get units inside a rectangle area on the map
+#### Аргументы
 
-**Параметры**
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `left` | `number` | да | — |  |
+| `top` | `number` | да | — |  |
+| `right` | `number` | да | — |  |
+| `bottom` | `number` | да | — |  |
+| `allegiance` | `integer?` | нет | — | (Default: `-1`) teamID when > 0, when < 0 one of AllUnits = -1, MyUnits = -2, AllyUnits = -3, EnemyUnits = -4 |
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `left` | `number` | да | — |  |
-| 2 | `top` | `number` | да | — |  |
-| 3 | `right` | `number` | да | — |  |
-| 4 | `bottom` | `number` | да | — |  |
-| 5 | `allegiance` | `integer?` | нет | — | (Default: `-1`) teamID when > 0, when < 0 one of AllUnits = -1, MyUnits = -2, AllyUnits = -3, EnemyUnits = -4 |
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
-
-**Возвращаемые значения**
+#### Возвращаемые значения
 
 | Тип | Имя | Описание |
 |---|---|---|
 | `UnitID[]?` | `unitIDs` |  |
 
-**Контексты:** LuaGaia (unsynced), LuaRules (unsynced), LuaUI
+#### Контекст выполнения
 
-**Источник:** [rts/Lua/LuaUnsyncedRead.cpp:2592](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L2592)
+- **Доступно в контекстах:** LuaGaia (unsynced), LuaRules (unsynced), LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-**Регистрация в C++:** `GetUnitsInScreenRectangle` — [rts/Lua/LuaUnsyncedRead.cpp:187](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L187)
+#### Ограничения и примечания
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+local unitIDs = Spring.GetUnitsInScreenRectangle(left, top, right, bottom, allegiance)
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaUnsyncedRead.cpp:2592](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L2592)
+    - **Регистрация в C++:** `GetUnitsInScreenRectangle` — [rts/Lua/LuaUnsyncedRead.cpp:187](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L187)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -1034,31 +1755,50 @@ Get units inside a rectangle area on the map
 
 **call-out** · **VERIFIED_SOURCE**
 
+#### Сигнатура
+
 ```lua
 Spring.GetUnitTransformMatrix(unitID: UnitID) -> nil #
 ```
 
-**Параметры**
+#### Аргументы
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `unitID` | `UnitID` | да | — |  |
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `unitID` | `UnitID` | да | — |  |
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-**Возвращаемые значения**
+#### Возвращаемые значения
 
 | Тип | Имя | Описание |
 |---|---|---|
 | `nil` | `#` | when unitID cannot be parsed |
 
-**Контексты:** LuaGaia (unsynced), LuaRules (unsynced), LuaUI
+#### Контекст выполнения
 
-**Источник:** [rts/Lua/LuaUnsyncedRead.cpp:1850](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L1850)
+- **Доступно в контекстах:** LuaGaia (unsynced), LuaRules (unsynced), LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-**Регистрация в C++:** `GetUnitTransformMatrix` — [rts/Lua/LuaUnsyncedRead.cpp:170](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L170)
+#### Ограничения и примечания
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+local result1 = Spring.GetUnitTransformMatrix(unitID)
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaUnsyncedRead.cpp:1850](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L1850)
+    - **Регистрация в C++:** `GetUnitTransformMatrix` — [rts/Lua/LuaUnsyncedRead.cpp:170](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L170)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -1066,19 +1806,21 @@ Spring.GetUnitTransformMatrix(unitID: UnitID) -> nil #
 
 **call-out** · **VERIFIED_SOURCE** · **перегрузка 2**
 
+#### Сигнатура
+
 ```lua
 Spring.GetUnitTransformMatrix(unitID: UnitID) -> number m11, number m12, number m13, number m14, number m21, number m22, number m23, number m24, number m31, number m32, number m33, number m34, number m41, number m42, number m43, number m44
 ```
 
-**Параметры**
+#### Аргументы
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `unitID` | `UnitID` | да | — |  |
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `unitID` | `UnitID` | да | — |  |
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-**Возвращаемые значения**
+#### Возвращаемые значения
 
 | Тип | Имя | Описание |
 |---|---|---|
@@ -1099,13 +1841,30 @@ Spring.GetUnitTransformMatrix(unitID: UnitID) -> number m11, number m12, number 
 | `number` | `m43` |  |
 | `number` | `m44` |  |
 
-**Контексты:** LuaGaia (unsynced), LuaRules (unsynced), LuaUI
+#### Контекст выполнения
 
-**Источник:** [rts/Lua/LuaUnsyncedRead.cpp:1856](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L1856)
+- **Доступно в контекстах:** LuaGaia (unsynced), LuaRules (unsynced), LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-**Регистрация в C++:** `GetUnitTransformMatrix` — [rts/Lua/LuaUnsyncedRead.cpp:170](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L170)
+#### Ограничения и примечания
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- **Перегрузка 2:** проверяйте число и типы аргументов по сигнатуре выше.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+local m11, m12, m13, m14, m21, m22, m23, m24, m31, m32, m33, m34, m41, m42, m43, m44 = Spring.GetUnitTransformMatrix(unitID)
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaUnsyncedRead.cpp:1856](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L1856)
+    - **Регистрация в C++:** `GetUnitTransformMatrix` — [rts/Lua/LuaUnsyncedRead.cpp:170](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L170)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -1113,20 +1872,22 @@ Spring.GetUnitTransformMatrix(unitID: UnitID) -> number m11, number m12, number 
 
 **call-out** · **VERIFIED_SOURCE**
 
+#### Сигнатура
+
 ```lua
 Spring.GetUnitViewPosition(unitID: UnitID, midPos: boolean?) -> number? x, number y, number z
 ```
 
-**Параметры**
+#### Аргументы
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `unitID` | `UnitID` | да | — |  |
-| 2 | `midPos` | `boolean?` | нет | `false` | (Default: `false`) |
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `unitID` | `UnitID` | да | — |  |
+| `midPos` | `boolean?` | нет | `false` | (Default: `false`) |
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-**Возвращаемые значения**
+#### Возвращаемые значения
 
 | Тип | Имя | Описание |
 |---|---|---|
@@ -1134,13 +1895,30 @@ Spring.GetUnitViewPosition(unitID: UnitID, midPos: boolean?) -> number? x, numbe
 | `number` | `y` |  |
 | `number` | `z` |  |
 
-**Контексты:** LuaGaia (unsynced), LuaRules (unsynced), LuaUI
+#### Контекст выполнения
 
-**Источник:** [rts/Lua/LuaUnsyncedRead.cpp:2044](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L2044)
+- **Доступно в контекстах:** LuaGaia (unsynced), LuaRules (unsynced), LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-**Регистрация в C++:** `GetUnitViewPosition` — [rts/Lua/LuaUnsyncedRead.cpp:173](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L173)
+#### Ограничения и примечания
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+local x, y, z = Spring.GetUnitViewPosition(unitID, midPos)
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaUnsyncedRead.cpp:2044](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L2044)
+    - **Регистрация в C++:** `GetUnitViewPosition` — [rts/Lua/LuaUnsyncedRead.cpp:173](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L173)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -1148,23 +1926,46 @@ Spring.GetUnitViewPosition(unitID: UnitID, midPos: boolean?) -> number? x, numbe
 
 **call-out** · **VERIFIED_SOURCE**
 
+#### Сигнатура
+
 ```lua
 Spring.GetVideoCapturingMode() -> boolean allowRecord
 ```
 
-**Возвращаемые значения**
+#### Аргументы
+
+Функция не принимает аргументов (кроме неявного `self` для методов).
+
+#### Возвращаемые значения
 
 | Тип | Имя | Описание |
 |---|---|---|
 | `boolean` | `allowRecord` |  |
 
-**Контексты:** LuaGaia (unsynced), LuaRules (unsynced), LuaUI
+#### Контекст выполнения
 
-**Источник:** [rts/Lua/LuaUnsyncedRead.cpp:1312](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L1312)
+- **Доступно в контекстах:** LuaGaia (unsynced), LuaRules (unsynced), LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-**Регистрация в C++:** `GetVideoCapturingMode` — [rts/Lua/LuaUnsyncedRead.cpp:128](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L128)
+#### Ограничения и примечания
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+local allowRecord = Spring.GetVideoCapturingMode()
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaUnsyncedRead.cpp:1312](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L1312)
+    - **Регистрация в C++:** `GetVideoCapturingMode` — [rts/Lua/LuaUnsyncedRead.cpp:128](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L128)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -1172,24 +1973,47 @@ Spring.GetVideoCapturingMode() -> boolean allowRecord
 
 **call-out** · **VERIFIED_SOURCE**
 
+#### Сигнатура
+
 ```lua
 Spring.GetVidMemUsage() -> number usedMem, number availableMem
 ```
 
-**Возвращаемые значения**
+#### Аргументы
+
+Функция не принимает аргументов (кроме неявного `self` для методов).
+
+#### Возвращаемые значения
 
 | Тип | Имя | Описание |
 |---|---|---|
 | `number` | `usedMem` | in MB |
 | `number` | `availableMem` | in MB |
 
-**Контексты:** LuaGaia (unsynced), LuaRules (unsynced), LuaUI
+#### Контекст выполнения
 
-**Источник:** [rts/Lua/LuaUnsyncedRead.cpp:725](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L725)
+- **Доступно в контекстах:** LuaGaia (unsynced), LuaRules (unsynced), LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-**Регистрация в C++:** `GetVidMemUsage` — [rts/Lua/LuaUnsyncedRead.cpp:121](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L121)
+#### Ограничения и примечания
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+local usedMem, availableMem = Spring.GetVidMemUsage()
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaUnsyncedRead.cpp:725](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L725)
+    - **Регистрация в C++:** `GetVidMemUsage` — [rts/Lua/LuaUnsyncedRead.cpp:121](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L121)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -1197,13 +2021,21 @@ Spring.GetVidMemUsage() -> number usedMem, number availableMem
 
 **call-out** · **VERIFIED_SOURCE**
 
+**Назначение.**
+
+Get main view geometry (map and game rendering)
+
+#### Сигнатура
+
 ```lua
 Spring.GetViewGeometry() -> integer viewSizeX, integer viewSizeY, integer viewPosX, integer viewPosY
 ```
 
-Get main view geometry (map and game rendering)
+#### Аргументы
 
-**Возвращаемые значения**
+Функция не принимает аргументов (кроме неявного `self` для методов).
+
+#### Возвращаемые значения
 
 | Тип | Имя | Описание |
 |---|---|---|
@@ -1212,13 +2044,30 @@ Get main view geometry (map and game rendering)
 | `integer` | `viewPosX` | offset from leftmost screen left border in px |
 | `integer` | `viewPosY` | offset from bottommost screen bottom border in px |
 
-**Контексты:** LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (unsynced), LuaUI
+#### Контекст выполнения
 
-**Источник:** [rts/Lua/LuaUnsyncedRead.cpp:946](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L946)
+- **Доступно в контекстах:** LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (unsynced), LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-**Регистрация в C++:** `LuaUnsyncedRead::GetViewGeometry` — [rts/Lua/LuaIntro.cpp:206](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaIntro.cpp#L206); `LuaUnsyncedRead::GetViewGeometry` — [rts/Lua/LuaMenu.cpp:229](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaMenu.cpp#L229); `GetViewGeometry` — [rts/Lua/LuaUnsyncedRead.cpp:132](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L132)
+#### Ограничения и примечания
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+local viewSizeX, viewSizeY, viewPosX, viewPosY = Spring.GetViewGeometry()
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaUnsyncedRead.cpp:946](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L946)
+    - **Регистрация в C++:** `LuaUnsyncedRead::GetViewGeometry` — [rts/Lua/LuaIntro.cpp:206](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaIntro.cpp#L206); `LuaUnsyncedRead::GetViewGeometry` — [rts/Lua/LuaMenu.cpp:229](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaMenu.cpp#L229); `GetViewGeometry` — [rts/Lua/LuaUnsyncedRead.cpp:132](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L132)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -1226,34 +2075,53 @@ Get main view geometry (map and game rendering)
 
 **call-out** · **VERIFIED_SOURCE**
 
+#### Сигнатура
+
 ```lua
 Spring.GetVisibleFeatures(teamID: TeamID?, radius: number?, icons: boolean?, geos: boolean?) -> FeatureID[]? featureIDs
 ```
 
-**Параметры**
+#### Аргументы
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `teamID` | `TeamID?` | нет | `-1` | (Default: `-1`) |
-| 2 | `radius` | `number?` | нет | — | (Default: `30`) |
-| 3 | `icons` | `boolean?` | нет | `true` | (Default: `true`) |
-| 4 | `geos` | `boolean?` | нет | `true` | (Default: `true`) |
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `teamID` | `TeamID?` | нет | `-1` | (Default: `-1`) |
+| `radius` | `number?` | нет | — | (Default: `30`) |
+| `icons` | `boolean?` | нет | `true` | (Default: `true`) |
+| `geos` | `boolean?` | нет | `true` | (Default: `true`) |
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-**Возвращаемые значения**
+#### Возвращаемые значения
 
 | Тип | Имя | Описание |
 |---|---|---|
 | `FeatureID[]?` | `featureIDs` |  |
 
-**Контексты:** LuaGaia (unsynced), LuaRules (unsynced), LuaUI
+#### Контекст выполнения
 
-**Источник:** [rts/Lua/LuaUnsyncedRead.cpp:2237](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L2237)
+- **Доступно в контекстах:** LuaGaia (unsynced), LuaRules (unsynced), LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-**Регистрация в C++:** `GetVisibleFeatures` — [rts/Lua/LuaUnsyncedRead.cpp:176](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L176)
+#### Ограничения и примечания
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+local featureIDs = Spring.GetVisibleFeatures(teamID, radius, icons, geos)
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaUnsyncedRead.cpp:2237](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L2237)
+    - **Регистрация в C++:** `GetVisibleFeatures` — [rts/Lua/LuaUnsyncedRead.cpp:176](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L176)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -1261,34 +2129,53 @@ Spring.GetVisibleFeatures(teamID: TeamID?, radius: number?, icons: boolean?, geo
 
 **call-out** · **VERIFIED_SOURCE**
 
+#### Сигнатура
+
 ```lua
 Spring.GetVisibleProjectiles(allyTeamID: AllyTeamID?, addSyncedProjectiles: boolean?, addWeaponProjectiles: boolean?, addPieceProjectiles: boolean?) -> ProjectileID[]? projectileIDs
 ```
 
-**Параметры**
+#### Аргументы
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `allyTeamID` | `AllyTeamID?` | нет | `-1` | (Default: `-1`) |
-| 2 | `addSyncedProjectiles` | `boolean?` | нет | `true` | (Default: `true`) |
-| 3 | `addWeaponProjectiles` | `boolean?` | нет | `true` | (Default: `true`) |
-| 4 | `addPieceProjectiles` | `boolean?` | нет | `true` | (Default: `true`) |
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `allyTeamID` | `AllyTeamID?` | нет | `-1` | (Default: `-1`) |
+| `addSyncedProjectiles` | `boolean?` | нет | `true` | (Default: `true`) |
+| `addWeaponProjectiles` | `boolean?` | нет | `true` | (Default: `true`) |
+| `addPieceProjectiles` | `boolean?` | нет | `true` | (Default: `true`) |
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-**Возвращаемые значения**
+#### Возвращаемые значения
 
 | Тип | Имя | Описание |
 |---|---|---|
 | `ProjectileID[]?` | `projectileIDs` |  |
 
-**Контексты:** LuaGaia (unsynced), LuaRules (unsynced), LuaUI
+#### Контекст выполнения
 
-**Источник:** [rts/Lua/LuaUnsyncedRead.cpp:2318](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L2318)
+- **Доступно в контекстах:** LuaGaia (unsynced), LuaRules (unsynced), LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-**Регистрация в C++:** `GetVisibleProjectiles` — [rts/Lua/LuaUnsyncedRead.cpp:177](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L177)
+#### Ограничения и примечания
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+local projectileIDs = Spring.GetVisibleProjectiles(allyTeamID, addSyncedProjectiles, addWeaponProjectiles, addPieceProjectiles)
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaUnsyncedRead.cpp:2318](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L2318)
+    - **Регистрация в C++:** `GetVisibleProjectiles` — [rts/Lua/LuaUnsyncedRead.cpp:177](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L177)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -1296,33 +2183,52 @@ Spring.GetVisibleProjectiles(allyTeamID: AllyTeamID?, addSyncedProjectiles: bool
 
 **call-out** · **VERIFIED_SOURCE**
 
+#### Сигнатура
+
 ```lua
 Spring.GetVisibleUnits(teamID: TeamID?, radius: number?, icons: boolean?) -> UnitID[]? unitIDs
 ```
 
-**Параметры**
+#### Аргументы
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `teamID` | `TeamID?` | нет | `-1` | (Default: `-1`) |
-| 2 | `radius` | `number?` | нет | — | (Default: `30`) |
-| 3 | `icons` | `boolean?` | нет | `true` | (Default: `true`) |
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `teamID` | `TeamID?` | нет | `-1` | (Default: `-1`) |
+| `radius` | `number?` | нет | — | (Default: `30`) |
+| `icons` | `boolean?` | нет | `true` | (Default: `true`) |
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-**Возвращаемые значения**
+#### Возвращаемые значения
 
 | Тип | Имя | Описание |
 |---|---|---|
 | `UnitID[]?` | `unitIDs` |  |
 
-**Контексты:** LuaGaia (unsynced), LuaRules (unsynced), LuaUI
+#### Контекст выполнения
 
-**Источник:** [rts/Lua/LuaUnsyncedRead.cpp:2139](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L2139)
+- **Доступно в контекстах:** LuaGaia (unsynced), LuaRules (unsynced), LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-**Регистрация в C++:** `GetVisibleUnits` — [rts/Lua/LuaUnsyncedRead.cpp:175](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L175)
+#### Ограничения и примечания
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+local unitIDs = Spring.GetVisibleUnits(teamID, radius, icons)
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaUnsyncedRead.cpp:2139](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L2139)
+    - **Регистрация в C++:** `GetVisibleUnits` — [rts/Lua/LuaUnsyncedRead.cpp:175](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L175)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -1330,26 +2236,51 @@ Spring.GetVisibleUnits(teamID: TeamID?, radius: number?, icons: boolean?) -> Uni
 
 **call-out** · **VERIFIED_SOURCE**
 
+#### Сигнатура
+
 ```lua
 Spring.GetWaterMode() -> integer waterRendererID, string waterRendererName
 ```
 
-**Возвращаемые значения**
+#### Аргументы
+
+Функция не принимает аргументов (кроме неявного `self` для методов).
+
+#### Возвращаемые значения
 
 | Тип | Имя | Описание |
 |---|---|---|
 | `integer` | `waterRendererID` |  |
 | `string` | `waterRendererName` |  |
 
-**Контексты:** LuaGaia (unsynced), LuaRules (unsynced), LuaUI
+#### Контекст выполнения
 
-**Источник:** [rts/Lua/LuaUnsyncedRead.cpp:2915](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L2915)
+- **Доступно в контекстах:** LuaGaia (unsynced), LuaRules (unsynced), LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-**Регистрация в C++:** `GetWaterMode` — [rts/Lua/LuaUnsyncedRead.cpp:215](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L215)
+#### Ограничения и примечания
 
-**См. также:** `rts/Rendering/Env/IWater.h`
+- В doc-комментарии дополнительные ограничения не указаны.
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+local waterRendererID, waterRendererName = Spring.GetWaterMode()
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+#### Связанные функции
+
+`rts/Rendering/Env/IWater.h`
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaUnsyncedRead.cpp:2915](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L2915)
+    - **Регистрация в C++:** `GetWaterMode` — [rts/Lua/LuaUnsyncedRead.cpp:215](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L215)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -1357,13 +2288,21 @@ Spring.GetWaterMode() -> integer waterRendererID, string waterRendererName
 
 **call-out** · **VERIFIED_SOURCE**
 
+**Назначение.**
+
+Get main window display mode
+
+#### Сигнатура
+
 ```lua
 Spring.GetWindowDisplayMode() -> integer width, integer height, integer bits, integer refresh
 ```
 
-Get main window display mode
+#### Аргументы
 
-**Возвращаемые значения**
+Функция не принимает аргументов (кроме неявного `self` для методов).
+
+#### Возвращаемые значения
 
 | Тип | Имя | Описание |
 |---|---|---|
@@ -1372,13 +2311,30 @@ Get main window display mode
 | `integer` | `bits` | per pixel |
 | `integer` | `refresh` | rate in Hz |
 
-**Контексты:** LuaGaia (unsynced), LuaRules (unsynced), LuaUI
+#### Контекст выполнения
 
-**Источник:** [rts/Lua/LuaUnsyncedRead.cpp:1014](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L1014)
+- **Доступно в контекстах:** LuaGaia (unsynced), LuaRules (unsynced), LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-**Регистрация в C++:** `GetWindowDisplayMode` — [rts/Lua/LuaUnsyncedRead.cpp:135](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L135)
+#### Ограничения и примечания
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+local width, height, bits, refresh = Spring.GetWindowDisplayMode()
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaUnsyncedRead.cpp:1014](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L1014)
+    - **Регистрация в C++:** `GetWindowDisplayMode` — [rts/Lua/LuaUnsyncedRead.cpp:135](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L135)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -1386,13 +2342,21 @@ Get main window display mode
 
 **call-out** · **VERIFIED_SOURCE**
 
+**Назначение.**
+
+Get main window geometry
+
+#### Сигнатура
+
 ```lua
 Spring.GetWindowGeometry() -> integer winSizeX, integer winSizeY, integer winPosX, integer winPosY, integer windowBorderTop, integer windowBorderLeft, integer windowBorderBottom, integer windowBorderRight
 ```
 
-Get main window geometry
+#### Аргументы
 
-**Возвращаемые значения**
+Функция не принимает аргументов (кроме неявного `self` для методов).
+
+#### Возвращаемые значения
 
 | Тип | Имя | Описание |
 |---|---|---|
@@ -1405,13 +2369,30 @@ Get main window geometry
 | `integer` | `windowBorderBottom` | in px |
 | `integer` | `windowBorderRight` | in px |
 
-**Контексты:** LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (unsynced), LuaUI
+#### Контекст выполнения
 
-**Источник:** [rts/Lua/LuaUnsyncedRead.cpp:984](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L984)
+- **Доступно в контекстах:** LuaGaia (unsynced), LuaIntro, LuaMenu, LuaRules (unsynced), LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-**Регистрация в C++:** `LuaUnsyncedRead::GetWindowGeometry` — [rts/Lua/LuaIntro.cpp:207](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaIntro.cpp#L207); `LuaUnsyncedRead::GetWindowGeometry` — [rts/Lua/LuaMenu.cpp:230](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaMenu.cpp#L230); `GetWindowGeometry` — [rts/Lua/LuaUnsyncedRead.cpp:134](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L134)
+#### Ограничения и примечания
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+local winSizeX, winSizeY, winPosX, winPosY, windowBorderTop, windowBorderLeft, windowBorderBottom, windowBorderRight = Spring.GetWindowGeometry()
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaUnsyncedRead.cpp:984](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L984)
+    - **Регистрация в C++:** `LuaUnsyncedRead::GetWindowGeometry` — [rts/Lua/LuaIntro.cpp:207](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaIntro.cpp#L207); `LuaUnsyncedRead::GetWindowGeometry` — [rts/Lua/LuaMenu.cpp:230](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaMenu.cpp#L230); `GetWindowGeometry` — [rts/Lua/LuaUnsyncedRead.cpp:134](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L134)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -1419,24 +2400,47 @@ Get main window geometry
 
 **call-out** · **VERIFIED_SOURCE**
 
+#### Сигнатура
+
 ```lua
 Spring.HaveAdvShading() -> boolean useAdvShading, boolean groundUseAdvShading
 ```
 
-**Возвращаемые значения**
+#### Аргументы
+
+Функция не принимает аргументов (кроме неявного `self` для методов).
+
+#### Возвращаемые значения
 
 | Тип | Имя | Описание |
 |---|---|---|
 | `boolean` | `useAdvShading` |  |
 | `boolean` | `groundUseAdvShading` |  |
 
-**Контексты:** LuaGaia (unsynced), LuaRules (unsynced), LuaUI
+#### Контекст выполнения
 
-**Источник:** [rts/Lua/LuaUnsyncedRead.cpp:2901](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L2901)
+- **Доступно в контекстах:** LuaGaia (unsynced), LuaRules (unsynced), LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-**Регистрация в C++:** `HaveAdvShading` — [rts/Lua/LuaUnsyncedRead.cpp:214](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L214)
+#### Ограничения и примечания
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+local useAdvShading, groundUseAdvShading = Spring.HaveAdvShading()
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaUnsyncedRead.cpp:2901](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L2901)
+    - **Регистрация в C++:** `HaveAdvShading` — [rts/Lua/LuaUnsyncedRead.cpp:214](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L214)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -1444,23 +2448,46 @@ Spring.HaveAdvShading() -> boolean useAdvShading, boolean groundUseAdvShading
 
 **call-out** · **VERIFIED_SOURCE**
 
+#### Сигнатура
+
 ```lua
 Spring.HaveShadows() -> boolean shadowsLoaded
 ```
 
-**Возвращаемые значения**
+#### Аргументы
+
+Функция не принимает аргументов (кроме неявного `self` для методов).
+
+#### Возвращаемые значения
 
 | Тип | Имя | Описание |
 |---|---|---|
 | `boolean` | `shadowsLoaded` |  |
 
-**Контексты:** LuaGaia (unsynced), LuaRules (unsynced), LuaUI
+#### Контекст выполнения
 
-**Источник:** [rts/Lua/LuaUnsyncedRead.cpp:2889](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L2889)
+- **Доступно в контекстах:** LuaGaia (unsynced), LuaRules (unsynced), LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-**Регистрация в C++:** `HaveShadows` — [rts/Lua/LuaUnsyncedRead.cpp:213](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L213)
+#### Ограничения и примечания
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+local shadowsLoaded = Spring.HaveShadows()
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaUnsyncedRead.cpp:2889](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L2889)
+    - **Регистрация в C++:** `HaveShadows` — [rts/Lua/LuaUnsyncedRead.cpp:213](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L213)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -1468,36 +2495,55 @@ Spring.HaveShadows() -> boolean shadowsLoaded
 
 **call-out** · **VERIFIED_SOURCE**
 
+#### Сигнатура
+
 ```lua
 Spring.IsAABBInView(minX: number, minY: number, minZ: number, maxX: number, maxY: number, maxZ: number) -> boolean inView
 ```
 
-**Параметры**
+#### Аргументы
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `minX` | `number` | да | — |  |
-| 2 | `minY` | `number` | да | — |  |
-| 3 | `minZ` | `number` | да | — |  |
-| 4 | `maxX` | `number` | да | — |  |
-| 5 | `maxY` | `number` | да | — |  |
-| 6 | `maxZ` | `number` | да | — |  |
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `minX` | `number` | да | — |  |
+| `minY` | `number` | да | — |  |
+| `minZ` | `number` | да | — |  |
+| `maxX` | `number` | да | — |  |
+| `maxY` | `number` | да | — |  |
+| `maxZ` | `number` | да | — |  |
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-**Возвращаемые значения**
+#### Возвращаемые значения
 
 | Тип | Имя | Описание |
 |---|---|---|
 | `boolean` | `inView` |  |
 
-**Контексты:** LuaGaia (unsynced), LuaRules (unsynced), LuaUI
+#### Контекст выполнения
 
-**Источник:** [rts/Lua/LuaUnsyncedRead.cpp:1994](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L1994)
+- **Доступно в контекстах:** LuaGaia (unsynced), LuaRules (unsynced), LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-**Регистрация в C++:** `IsAABBInView` — [rts/Lua/LuaUnsyncedRead.cpp:145](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L145)
+#### Ограничения и примечания
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+local inView = Spring.IsAABBInView(minX, minY, minZ, maxX, maxY, maxZ)
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaUnsyncedRead.cpp:1994](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L1994)
+    - **Регистрация в C++:** `IsAABBInView` — [rts/Lua/LuaUnsyncedRead.cpp:145](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L145)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -1505,32 +2551,51 @@ Spring.IsAABBInView(minX: number, minY: number, minZ: number, maxX: number, maxY
 
 **call-out** · **VERIFIED_SOURCE**
 
+#### Сигнатура
+
 ```lua
 Spring.IsAboveMiniMap(x: integer, y: integer) -> boolean isAbove
 ```
 
-**Параметры**
+#### Аргументы
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `x` | `integer` | да | — |  |
-| 2 | `y` | `integer` | да | — |  |
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `x` | `integer` | да | — |  |
+| `y` | `integer` | да | — |  |
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-**Возвращаемые значения**
+#### Возвращаемые значения
 
 | Тип | Имя | Описание |
 |---|---|---|
 | `boolean` | `isAbove` |  |
 
-**Контексты:** LuaGaia (unsynced), LuaRules (unsynced), LuaUI
+#### Контекст выполнения
 
-**Источник:** [rts/Lua/LuaUnsyncedRead.cpp:1205](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L1205)
+- **Доступно в контекстах:** LuaGaia (unsynced), LuaRules (unsynced), LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-**Регистрация в C++:** `IsAboveMiniMap` — [rts/Lua/LuaUnsyncedRead.cpp:141](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L141)
+#### Ограничения и примечания
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+local isAbove = Spring.IsAboveMiniMap(x, y)
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaUnsyncedRead.cpp:1205](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L1205)
+    - **Регистрация в C++:** `IsAboveMiniMap` — [rts/Lua/LuaUnsyncedRead.cpp:141](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L141)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -1538,25 +2603,50 @@ Spring.IsAboveMiniMap(x: integer, y: integer) -> boolean isAbove
 
 **call-out** · **VERIFIED_SOURCE**
 
+**Назначение.**
+
+Whether the engine was started with `--background-window`.
+
+#### Сигнатура
+
 ```lua
 Spring.IsBackgroundWindow() -> boolean
 ```
 
-Whether the engine was started with `--background-window`.
+#### Аргументы
 
-**Возвращаемые значения**
+Функция не принимает аргументов (кроме неявного `self` для методов).
+
+#### Возвращаемые значения
 
 | Тип | Имя | Описание |
 |---|---|---|
 | `boolean` | — |  |
 
-**Контексты:** LuaGaia (unsynced), LuaRules (unsynced), LuaUI
+#### Контекст выполнения
 
-**Источник:** [rts/Lua/LuaUnsyncedRead.cpp:2875](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L2875)
+- **Доступно в контекстах:** LuaGaia (unsynced), LuaRules (unsynced), LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-**Регистрация в C++:** `IsBackgroundWindow` — [rts/Lua/LuaUnsyncedRead.cpp:143](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L143)
+#### Ограничения и примечания
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+local result1 = Spring.IsBackgroundWindow()
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaUnsyncedRead.cpp:2875](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L2875)
+    - **Регистрация в C++:** `IsBackgroundWindow` — [rts/Lua/LuaUnsyncedRead.cpp:143](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L143)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -1564,23 +2654,46 @@ Whether the engine was started with `--background-window`.
 
 **call-out** · **VERIFIED_SOURCE**
 
+#### Сигнатура
+
 ```lua
 Spring.IsGUIHidden() -> boolean
 ```
 
-**Возвращаемые значения**
+#### Аргументы
+
+Функция не принимает аргументов (кроме неявного `self` для методов).
+
+#### Возвращаемые значения
 
 | Тип | Имя | Описание |
 |---|---|---|
 | `boolean` | — |  |
 
-**Контексты:** LuaGaia (unsynced), LuaMenu, LuaRules (unsynced), LuaUI
+#### Контекст выполнения
 
-**Источник:** [rts/Lua/LuaUnsyncedRead.cpp:2863](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L2863)
+- **Доступно в контекстах:** LuaGaia (unsynced), LuaMenu, LuaRules (unsynced), LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-**Регистрация в C++:** `LuaUnsyncedRead::IsGUIHidden` — [rts/Lua/LuaMenu.cpp:234](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaMenu.cpp#L234); `IsGUIHidden` — [rts/Lua/LuaUnsyncedRead.cpp:142](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L142)
+#### Ограничения и примечания
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+local result1 = Spring.IsGUIHidden()
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaUnsyncedRead.cpp:2863](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L2863)
+    - **Регистрация в C++:** `LuaUnsyncedRead::IsGUIHidden` — [rts/Lua/LuaMenu.cpp:234](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaMenu.cpp#L234); `IsGUIHidden` — [rts/Lua/LuaUnsyncedRead.cpp:142](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L142)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -1588,23 +2701,46 @@ Spring.IsGUIHidden() -> boolean
 
 **call-out** · **VERIFIED_SOURCE**
 
+#### Сигнатура
+
 ```lua
 Spring.IsReplay() -> boolean isReplay
 ```
 
-**Возвращаемые значения**
+#### Аргументы
+
+Функция не принимает аргументов (кроме неявного `self` для методов).
+
+#### Возвращаемые значения
 
 | Тип | Имя | Описание |
 |---|---|---|
 | `boolean` | `isReplay` |  |
 
-**Контексты:** LuaGaia (unsynced), LuaIntro, LuaRules (unsynced), LuaUI
+#### Контекст выполнения
 
-**Источник:** [rts/Lua/LuaUnsyncedRead.cpp:496](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L496)
+- **Доступно в контекстах:** LuaGaia (unsynced), LuaIntro, LuaRules (unsynced), LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-**Регистрация в C++:** `LuaUnsyncedRead::IsReplay` — [rts/Lua/LuaIntro.cpp:204](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaIntro.cpp#L204); `IsReplay` — [rts/Lua/LuaUnsyncedRead.cpp:109](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L109)
+#### Ограничения и примечания
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+local isReplay = Spring.IsReplay()
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaUnsyncedRead.cpp:496](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L496)
+    - **Регистрация в C++:** `LuaUnsyncedRead::IsReplay` — [rts/Lua/LuaIntro.cpp:204](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaIntro.cpp#L204); `IsReplay` — [rts/Lua/LuaUnsyncedRead.cpp:109](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L109)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -1612,34 +2748,53 @@ Spring.IsReplay() -> boolean isReplay
 
 **call-out** · **VERIFIED_SOURCE**
 
+#### Сигнатура
+
 ```lua
 Spring.IsSphereInView(posX: number, posY: number, posZ: number, radius: number?) -> boolean inView
 ```
 
-**Параметры**
+#### Аргументы
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `posX` | `number` | да | — |  |
-| 2 | `posY` | `number` | да | — |  |
-| 3 | `posZ` | `number` | да | — |  |
-| 4 | `radius` | `number?` | нет | — | (Default: `0`) |
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `posX` | `number` | да | — |  |
+| `posY` | `number` | да | — |  |
+| `posZ` | `number` | да | — |  |
+| `radius` | `number?` | нет | — | (Default: `0`) |
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-**Возвращаемые значения**
+#### Возвращаемые значения
 
 | Тип | Имя | Описание |
 |---|---|---|
 | `boolean` | `inView` |  |
 
-**Контексты:** LuaGaia (unsynced), LuaRules (unsynced), LuaUI
+#### Контекст выполнения
 
-**Источник:** [rts/Lua/LuaUnsyncedRead.cpp:2023](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L2023)
+- **Доступно в контекстах:** LuaGaia (unsynced), LuaRules (unsynced), LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-**Регистрация в C++:** `IsSphereInView` — [rts/Lua/LuaUnsyncedRead.cpp:146](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L146)
+#### Ограничения и примечания
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+local inView = Spring.IsSphereInView(posX, posY, posZ, radius)
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaUnsyncedRead.cpp:2023](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L2023)
+    - **Регистрация в C++:** `IsSphereInView` — [rts/Lua/LuaUnsyncedRead.cpp:146](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L146)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -1647,31 +2802,50 @@ Spring.IsSphereInView(posX: number, posY: number, posZ: number, radius: number?)
 
 **call-out** · **VERIFIED_SOURCE**
 
+#### Сигнатура
+
 ```lua
 Spring.IsUnitAllied(unitID: UnitID) -> boolean? isAllied
 ```
 
-**Параметры**
+#### Аргументы
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `unitID` | `UnitID` | да | — |  |
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `unitID` | `UnitID` | да | — |  |
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-**Возвращаемые значения**
+#### Возвращаемые значения
 
 | Тип | Имя | Описание |
 |---|---|---|
 | `boolean?` | `isAllied` | nil with unitID cannot be parsed |
 
-**Контексты:** LuaGaia (unsynced), LuaRules (unsynced), LuaUI
+#### Контекст выполнения
 
-**Источник:** [rts/Lua/LuaUnsyncedRead.cpp:1360](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L1360)
+- **Доступно в контекстах:** LuaGaia (unsynced), LuaRules (unsynced), LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-**Регистрация в C++:** `IsUnitAllied` — [rts/Lua/LuaUnsyncedRead.cpp:148](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L148)
+#### Ограничения и примечания
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+local isAllied = Spring.IsUnitAllied(unitID)
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaUnsyncedRead.cpp:1360](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L1360)
+    - **Регистрация в C++:** `IsUnitAllied` — [rts/Lua/LuaUnsyncedRead.cpp:148](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L148)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -1679,31 +2853,50 @@ Spring.IsUnitAllied(unitID: UnitID) -> boolean? isAllied
 
 **call-out** · **VERIFIED_SOURCE**
 
+#### Сигнатура
+
 ```lua
 Spring.IsUnitIcon(unitID: UnitID) -> boolean? isUnitIcon
 ```
 
-**Параметры**
+#### Аргументы
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `unitID` | `UnitID` | да | — |  |
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `unitID` | `UnitID` | да | — |  |
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-**Возвращаемые значения**
+#### Возвращаемые значения
 
 | Тип | Имя | Описание |
 |---|---|---|
 | `boolean?` | `isUnitIcon` | nil when unitID cannot be parsed |
 
-**Контексты:** LuaGaia (unsynced), LuaRules (unsynced), LuaUI
+#### Контекст выполнения
 
-**Источник:** [rts/Lua/LuaUnsyncedRead.cpp:1976](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L1976)
+- **Доступно в контекстах:** LuaGaia (unsynced), LuaRules (unsynced), LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-**Регистрация в C++:** `IsUnitIcon` — [rts/Lua/LuaUnsyncedRead.cpp:151](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L151)
+#### Ограничения и примечания
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+local isUnitIcon = Spring.IsUnitIcon(unitID)
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaUnsyncedRead.cpp:1976](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L1976)
+    - **Регистрация в C++:** `IsUnitIcon` — [rts/Lua/LuaUnsyncedRead.cpp:151](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L151)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -1711,31 +2904,50 @@ Spring.IsUnitIcon(unitID: UnitID) -> boolean? isUnitIcon
 
 **call-out** · **VERIFIED_SOURCE**
 
+#### Сигнатура
+
 ```lua
 Spring.IsUnitInView(unitID: UnitID) -> boolean? inView
 ```
 
-**Параметры**
+#### Аргументы
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `unitID` | `UnitID` | да | — |  |
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `unitID` | `UnitID` | да | — |  |
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-**Возвращаемые значения**
+#### Возвращаемые значения
 
 | Тип | Имя | Описание |
 |---|---|---|
 | `boolean?` | `inView` | nil when unitID cannot be parsed |
 
-**Контексты:** LuaGaia (unsynced), LuaRules (unsynced), LuaUI
+#### Контекст выполнения
 
-**Источник:** [rts/Lua/LuaUnsyncedRead.cpp:1916](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L1916)
+- **Доступно в контекстах:** LuaGaia (unsynced), LuaRules (unsynced), LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-**Регистрация в C++:** `IsUnitInView` — [rts/Lua/LuaUnsyncedRead.cpp:149](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L149)
+#### Ограничения и примечания
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+local inView = Spring.IsUnitInView(unitID)
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaUnsyncedRead.cpp:1916](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L1916)
+    - **Регистрация в C++:** `IsUnitInView` — [rts/Lua/LuaUnsyncedRead.cpp:149](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L149)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -1743,31 +2955,50 @@ Spring.IsUnitInView(unitID: UnitID) -> boolean? inView
 
 **call-out** · **VERIFIED_SOURCE**
 
+#### Сигнатура
+
 ```lua
 Spring.IsUnitSelected(unitID: UnitID) -> boolean? isSelected
 ```
 
-**Параметры**
+#### Аргументы
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `unitID` | `UnitID` | да | — |  |
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `unitID` | `UnitID` | да | — |  |
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-**Возвращаемые значения**
+#### Возвращаемые значения
 
 | Тип | Имя | Описание |
 |---|---|---|
 | `boolean?` | `isSelected` | nil when unitID cannot be parsed |
 
-**Контексты:** LuaGaia (unsynced), LuaRules (unsynced), LuaUI
+#### Контекст выполнения
 
-**Источник:** [rts/Lua/LuaUnsyncedRead.cpp:1384](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L1384)
+- **Доступно в контекстах:** LuaGaia (unsynced), LuaRules (unsynced), LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-**Регистрация в C++:** `IsUnitSelected` — [rts/Lua/LuaUnsyncedRead.cpp:152](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L152)
+#### Ограничения и примечания
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+local isSelected = Spring.IsUnitSelected(unitID)
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaUnsyncedRead.cpp:1384](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L1384)
+    - **Регистрация в C++:** `IsUnitSelected` — [rts/Lua/LuaUnsyncedRead.cpp:152](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L152)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -1775,33 +3006,52 @@ Spring.IsUnitSelected(unitID: UnitID) -> boolean? isSelected
 
 **call-out** · **VERIFIED_SOURCE**
 
+#### Сигнатура
+
 ```lua
 Spring.IsUnitVisible(unitID: UnitID, radius: number?, checkIcon: boolean) -> boolean? isVisible
 ```
 
-**Параметры**
+#### Аргументы
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `unitID` | `UnitID` | да | — |  |
-| 2 | `radius` | `number?` | нет | `unit->radius` | unitRadius when not specified |
-| 3 | `checkIcon` | `boolean` | да | — |  |
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `unitID` | `UnitID` | да | — |  |
+| `radius` | `number?` | нет | `unit->radius` | unitRadius when not specified |
+| `checkIcon` | `boolean` | да | — |  |
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-**Возвращаемые значения**
+#### Возвращаемые значения
 
 | Тип | Имя | Описание |
 |---|---|---|
 | `boolean?` | `isVisible` | nil when unitID cannot be parsed |
 
-**Контексты:** LuaGaia (unsynced), LuaRules (unsynced), LuaUI
+#### Контекст выполнения
 
-**Источник:** [rts/Lua/LuaUnsyncedRead.cpp:1934](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L1934)
+- **Доступно в контекстах:** LuaGaia (unsynced), LuaRules (unsynced), LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-**Регистрация в C++:** `IsUnitVisible` — [rts/Lua/LuaUnsyncedRead.cpp:150](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L150)
+#### Ограничения и примечания
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+local isVisible = Spring.IsUnitVisible(unitID, radius, checkIcon)
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaUnsyncedRead.cpp:1934](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L1934)
+    - **Регистрация в C++:** `IsUnitVisible` — [rts/Lua/LuaUnsyncedRead.cpp:150](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L150)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -1809,23 +3059,46 @@ Spring.IsUnitVisible(unitID: UnitID, radius: number?, checkIcon: boolean) -> boo
 
 **call-out** · **VERIFIED_SOURCE**
 
+#### Сигнатура
+
 ```lua
 Spring.IsUserWriting() -> boolean
 ```
 
-**Возвращаемые значения**
+#### Аргументы
+
+Функция не принимает аргументов (кроме неявного `self` для методов).
+
+#### Возвращаемые значения
 
 | Тип | Имя | Описание |
 |---|---|---|
 | `boolean` | — |  |
 
-**Контексты:** LuaGaia (unsynced), LuaRules (unsynced), LuaUI
+#### Контекст выполнения
 
-**Источник:** [rts/Lua/LuaUnsyncedRead.cpp:4223](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L4223)
+- **Доступно в контекстах:** LuaGaia (unsynced), LuaRules (unsynced), LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-**Регистрация в C++:** `IsUserWriting` — [rts/Lua/LuaUnsyncedRead.cpp:288](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L288)
+#### Ограничения и примечания
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+local result1 = Spring.IsUserWriting()
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaUnsyncedRead.cpp:4223](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L4223)
+    - **Регистрация в C++:** `IsUserWriting` — [rts/Lua/LuaUnsyncedRead.cpp:288](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L288)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -1833,34 +3106,53 @@ Spring.IsUserWriting() -> boolean
 
 **call-out** · **VERIFIED_SOURCE**
 
+#### Сигнатура
+
 ```lua
 Spring.SolveNURBSCurve(degree: integer, controlPoints: number[], knots: number[], segments: integer) -> number[] points
 ```
 
-**Параметры**
+#### Аргументы
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `degree` | `integer` | да | — | Degree of the curve. |
-| 2 | `controlPoints` | `number[]` | да | — | Flat array of `x, y, z, weight` quadruples; its length must be a multiple of 4. |
-| 3 | `knots` | `number[]` | да | — | Knot vector. |
-| 4 | `segments` | `integer` | да | — | Number of segments to evaluate. |
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `degree` | `integer` | да | — | Degree of the curve. |
+| `controlPoints` | `number[]` | да | — | Flat array of `x, y, z, weight` quadruples; its length must be a multiple of 4. |
+| `knots` | `number[]` | да | — | Knot vector. |
+| `segments` | `integer` | да | — | Number of segments to evaluate. |
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-**Возвращаемые значения**
+#### Возвращаемые значения
 
 | Тип | Имя | Описание |
 |---|---|---|
 | `number[]` | `points` | Flat array of `x, y, z` triples along the curve. |
 
-**Контексты:** LuaGaia (unsynced), LuaRules (unsynced), LuaUI
+#### Контекст выполнения
 
-**Источник:** [rts/Lua/LuaUnsyncedRead.cpp:5529](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L5529)
+- **Доступно в контекстах:** LuaGaia (unsynced), LuaRules (unsynced), LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-**Регистрация в C++:** `SolveNURBSCurve` — [rts/Lua/LuaUnsyncedRead.cpp:335](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L335)
+#### Ограничения и примечания
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+local points = Spring.SolveNURBSCurve(degree, controlPoints, knots, segments)
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaUnsyncedRead.cpp:5529](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L5529)
+    - **Регистрация в C++:** `SolveNURBSCurve` — [rts/Lua/LuaUnsyncedRead.cpp:335](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L335)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -1868,27 +3160,52 @@ Spring.SolveNURBSCurve(degree: integer, controlPoints: number[], knots: number[]
 
 **call-out** · **VERIFIED_SOURCE**
 
-```lua
-Spring.TestDisplayTransforms() -> table result
-```
+**Назначение.**
 
 Runs a 0..64 brightness ramp through every display curve on the GPU and compares it with the CPU reference.
 `pass` needs every value within two half-float steps and finite, and the gray row monotonic.
 The first call builds the display pass programs.
 
-**Возвращаемые значения**
+#### Сигнатура
+
+```lua
+Spring.TestDisplayTransforms() -> table result
+```
+
+#### Аргументы
+
+Функция не принимает аргументов (кроме неявного `self` для методов).
+
+#### Возвращаемые значения
 
 | Тип | Имя | Описание |
 |---|---|---|
 | `table` | `result` | fields ran, pass, samples, maxError, worstTransform, failure |
 
-**Контексты:** LuaGaia (unsynced), LuaRules (unsynced), LuaUI
+#### Контекст выполнения
 
-**Источник:** [rts/Lua/LuaUnsyncedRead.cpp:2988](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L2988)
+- **Доступно в контекстах:** LuaGaia (unsynced), LuaRules (unsynced), LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-**Регистрация в C++:** `TestDisplayTransforms` — [rts/Lua/LuaUnsyncedRead.cpp:218](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L218)
+#### Ограничения и примечания
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+local result = Spring.TestDisplayTransforms()
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaUnsyncedRead.cpp:2988](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L2988)
+    - **Регистрация в C++:** `TestDisplayTransforms` — [rts/Lua/LuaUnsyncedRead.cpp:218](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L218)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -1896,27 +3213,31 @@ The first call builds the display pass programs.
 
 **call-out** · **VERIFIED_SOURCE**
 
+**Назначение.**
+
+Get information about a ray traced from screen to world position
+
+#### Сигнатура
+
 ```lua
 Spring.TraceScreenRay(screenX: integer, screenY: integer, onlyCoords: boolean?, useMinimap: boolean?, includeSky: boolean?, ignoreWater: boolean?, heightOffset: number?) -> string? description, UnitID|FeatureID|string|xyz|nil unitID, FeatureID|string|nil featureID, xyz? coords
 ```
 
-Get information about a ray traced from screen to world position
+#### Аргументы
 
-**Параметры**
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `screenX` | `integer` | да | — | position on x axis in mouse coordinates (origin on left border of view) |
+| `screenY` | `integer` | да | — | position on y axis in mouse coordinates (origin on top border of view) |
+| `onlyCoords` | `boolean?` | нет | — | (Default: `false`) return only description (1st return value) and coordinates (2nd return value) |
+| `useMinimap` | `boolean?` | нет | — | (Default: `false`) if position arguments are contained by minimap, use the minimap corresponding world position |
+| `includeSky` | `boolean?` | нет | — | (Default: `false`) |
+| `ignoreWater` | `boolean?` | нет | — | (Default: `false`) |
+| `heightOffset` | `number?` | нет | — | (Default: `0`) |
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `screenX` | `integer` | да | — | position on x axis in mouse coordinates (origin on left border of view) |
-| 2 | `screenY` | `integer` | да | — | position on y axis in mouse coordinates (origin on top border of view) |
-| 3 | `onlyCoords` | `boolean?` | нет | — | (Default: `false`) return only description (1st return value) and coordinates (2nd return value) |
-| 4 | `useMinimap` | `boolean?` | нет | — | (Default: `false`) if position arguments are contained by minimap, use the minimap corresponding world position |
-| 5 | `includeSky` | `boolean?` | нет | — | (Default: `false`) |
-| 6 | `ignoreWater` | `boolean?` | нет | — | (Default: `false`) |
-| 7 | `heightOffset` | `number?` | нет | — | (Default: `0`) |
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
-
-**Возвращаемые значения**
+#### Возвращаемые значения
 
 | Тип | Имя | Описание |
 |---|---|---|
@@ -1925,13 +3246,30 @@ Get information about a ray traced from screen to world position
 | `FeatureID\|string\|nil` | `featureID` | or ground |
 | `xyz?` | `coords` |  |
 
-**Контексты:** LuaGaia (unsynced), LuaRules (unsynced), LuaUI
+#### Контекст выполнения
 
-**Источник:** [rts/Lua/LuaUnsyncedRead.cpp:3362](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L3362)
+- **Доступно в контекстах:** LuaGaia (unsynced), LuaRules (unsynced), LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-**Регистрация в C++:** `TraceScreenRay` — [rts/Lua/LuaUnsyncedRead.cpp:234](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L234)
+#### Ограничения и примечания
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+local description, unitID, featureID, coords = Spring.TraceScreenRay(screenX, screenY, onlyCoords, useMinimap, includeSky, ignoreWater, heightOffset)
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaUnsyncedRead.cpp:3362](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L3362)
+    - **Регистрация в C++:** `TraceScreenRay` — [rts/Lua/LuaUnsyncedRead.cpp:234](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L234)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -1939,31 +3277,50 @@ Get information about a ray traced from screen to world position
 
 **call-out** · **VERIFIED_SOURCE**
 
+#### Сигнатура
+
 ```lua
 Spring.UnitIconGetDraw(unitID: UnitID) -> boolean? drawIcon
 ```
 
-**Параметры**
+#### Аргументы
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `unitID` | `UnitID` | да | — |  |
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `unitID` | `UnitID` | да | — |  |
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-**Возвращаемые значения**
+#### Возвращаемые значения
 
 | Тип | Имя | Описание |
 |---|---|---|
 | `boolean?` | `drawIcon` | `true` if icon is being drawn, `nil` when unitID is invalid, otherwise `false`. |
 
-**Контексты:** LuaGaia (unsynced), LuaRules (unsynced), LuaUI
+#### Контекст выполнения
 
-**Источник:** [rts/Lua/LuaUnsyncedRead.cpp:1522](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L1522)
+- **Доступно в контекстах:** LuaGaia (unsynced), LuaRules (unsynced), LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-**Регистрация в C++:** `UnitIconGetDraw` — [rts/Lua/LuaUnsyncedRead.cpp:328](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L328)
+#### Ограничения и примечания
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+local drawIcon = Spring.UnitIconGetDraw(unitID)
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaUnsyncedRead.cpp:1522](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L1522)
+    - **Регистрация в C++:** `UnitIconGetDraw` — [rts/Lua/LuaUnsyncedRead.cpp:328](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L328)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -1971,21 +3328,23 @@ Spring.UnitIconGetDraw(unitID: UnitID) -> boolean? drawIcon
 
 **call-out** · **VERIFIED_SOURCE**
 
+#### Сигнатура
+
 ```lua
 Spring.WorldToScreenCoords(x: number, y: number, z: number) -> number viewPortX, number viewPortY, number viewPortZ
 ```
 
-**Параметры**
+#### Аргументы
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `x` | `number` | да | — |  |
-| 2 | `y` | `number` | да | — |  |
-| 3 | `z` | `number` | да | — |  |
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `x` | `number` | да | — |  |
+| `y` | `number` | да | — |  |
+| `z` | `number` | да | — |  |
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-**Возвращаемые значения**
+#### Возвращаемые значения
 
 | Тип | Имя | Описание |
 |---|---|---|
@@ -1993,12 +3352,29 @@ Spring.WorldToScreenCoords(x: number, y: number, z: number) -> number viewPortX,
 | `number` | `viewPortY` |  |
 | `number` | `viewPortZ` |  |
 
-**Контексты:** LuaGaia (unsynced), LuaRules (unsynced), LuaUI
+#### Контекст выполнения
 
-**Источник:** [rts/Lua/LuaUnsyncedRead.cpp:3339](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L3339)
+- **Доступно в контекстах:** LuaGaia (unsynced), LuaRules (unsynced), LuaUI.
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-**Регистрация в C++:** `WorldToScreenCoords` — [rts/Lua/LuaUnsyncedRead.cpp:233](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L233)
+#### Ограничения и примечания
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+local viewPortX, viewPortY, viewPortZ = Spring.WorldToScreenCoords(x, y, z)
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaUnsyncedRead.cpp:3339](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L3339)
+    - **Регистрация в C++:** `WorldToScreenCoords` — [rts/Lua/LuaUnsyncedRead.cpp:233](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L233)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---

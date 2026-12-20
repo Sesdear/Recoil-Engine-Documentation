@@ -2,6 +2,8 @@
 
 **Статус:** `DOCUMENTED` (архитектурные рекомендации на основе `VERIFIED_SOURCE` формата и API движка). Готового редактора S3O в составе движка/репозитория нет; это руководство для разработки собственного инструмента.
 
+Если вы пишете редактор или экспортёр S3O, здесь собраны границы формата, рекомендуемая архитектура, работа с viewport/иерархией/геометрией и чек-лист экспорта. Для простой конвертации и проверки моделей обычно достаточно [S3O-инструментов](s3o-tools.md).
+
 ## 1. Что реально умеет формат S3O (границы ответственности)
 
 Перед проектированием редактора зафиксируйте, что S3O хранит и чего не хранит. Иначе легко «нарисовать» в UI функции, которые невозможно сохранить в `.s3o`.
@@ -20,8 +22,6 @@
 | Collision data | **Нет** (`collisionData` должен быть 0) | Показывать вычисляемые движком AABB частей (`CollisionVolume`), но не сериализовать; runtime-переопределение — через Lua `Spring.SetUnitPieceCollisionVolumeData` |
 | Vertex color / tangents / несколько UV | **Нет** | Не экспортировать; в S3O UV один, tangents считает движок |
 | Материалы/LOD/анимации/skinning | **Нет** | Хранить только в редакторе/другом формате; для движка — glTF (анимации/skinning/TRS) или Lua ObjectRendering |
-
-Исходная структура и парсер: [s3o.h](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Rendering/Models/s3o.h), [S3OParser.cpp](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Rendering/Models/S3OParser.cpp). Модель движка после загрузки: [3DModel.hpp](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Rendering/Models/3DModel.hpp), [3DModelPiece.hpp](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Rendering/Models/3DModelPiece.hpp).
 
 ## 2. Архитектура редактора
 
@@ -66,7 +66,7 @@ flowchart LR
 - Полезно показывать оси X (красная), Y (зелёная), Z (синяя) и `midpos` (marker в `(midx,midy,midz)`).
 - Управление камерой: orbit (ЛКМ/MMB), pan, zoom; ортографический режим для точной привязки.
 
-### Выбор (picking) иSelection
+### Выбор (picking) и selection
 
 - Лучший вариант: ray-triangle intersection по треугольникам каждой части (после триангуляции quads/strips), с fallback на AABB для пустых/pivot pieces.
 - Picking должен возвращать и piece, и треугольник/вершину (если включён vertex/edge mode).
@@ -77,7 +77,7 @@ flowchart LR
 
 - Bounds модели (AABB по всем вершинам в model space, с учётом накопленных смещений).
 - AABB каждой части (как движковый `SetMinMaxExtends` + `SetCollisionVolume`).
-- Collision volume: в движке для S3O-части по умолчанию создаётся box (`CollisionVolume('b','z', maxs-mins, (maxs+mins)/2)` — [S3OParser.cpp:165-166](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Rendering/Models/S3OParser.cpp#L165-L166)); редактор может показать этот box и (опционально) редактируемые runtime-параметры, но **не** писать их в S3O. Для runtime-переопределения используйте Lua `Spring.SetUnitPieceCollisionVolumeData` (см. [model-pieces.md](model-pieces.md)).
+- Collision volume: в движке для S3O-части по умолчанию создаётся box (`CollisionVolume('b','z', maxs-mins, (maxs+mins)/2)`); редактор может показать этот box и (опционально) редактируемые runtime-параметры, но **не** писать их в S3O. Для runtime-переопределения используйте Lua `Spring.SetUnitPieceCollisionVolumeData` (см. [model-pieces.md](model-pieces.md)).
 - Debug-режимы: wireframe, нормали (линии от вершин), UV checker, отображение `primitiveType`/strip-маркеров, «перевёрнутые» треугольники (по отношению к нормали), статистика (vertices/indices/pieces).
 
 ### Gizmo: локальные и глобальные трансформации
@@ -113,7 +113,7 @@ local_new = T_parent_new^-1 * T_parent_old * T_child_local
 ## 5. Редактирование геометрии
 
 - Режимы vertex / edge / face (triangles), extrude/inset/knife — это уже редактор геометрии, а не S3O; минимально достаточно импорта готовой геометрии + move/rotate/scale частей + UV-редактирование.
-- Нормали: хранить явно; при изменении геометрии давать выбор «пересчитать гладкие/плоские нормали» (движок нормализует конечные нормали, NaN/Inf заменяет на zero — [S3OParser.cpp:136-143](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Rendering/Models/S3OParser.cpp#L136-L143)).
+- Нормали: хранить явно; при изменении геометрии давать выбор «пересчитать гладкие/плоские нормали» (движок нормализует конечные нормали, NaN/Inf заменяет на zero).
 - UV: один канал; все текстуры используют одни и те же UV. При редактировании помнить, что glTF/Blender могут ожидать перевёрнутый V (`1-v`), а S3O-парсер UV не меняет.
 - Триангуляция: перед S3O-экспортом привести все piece к triangles (`primitiveType = 0`), удалить strip-маркеры `0xFFFFFFFF`; для quads можно оставить `primitiveType=2`, но движок сам разобьёт `(a,b,c),(a,c,d)`, а strips лучше не сохранять из-за дефекта `Trianglize` 2026.11.11.
 - Индексы: проверять `0 <= index < numVertices`; пустые меши допустимы (pivot/empty).
@@ -150,6 +150,7 @@ local_new = T_parent_new^-1 * T_parent_old * T_child_local
 - [ ] Индексы в диапазоне; primitiveType корректен; strips отсутствуют или проверены.
 - [ ] `texture1`/`texture2` найдены движком (VFS или `unittextures/`); team-color маска в `texture1.a`; opacity в `texture2.a`.
 - [ ] Формат не используется как хранилище того, чего в нём нет: повороты/масштабы/pivot запечены или вынесены в glTF/Lua; collision volumes не пишутся в S3O.
+- [ ] Модель проверена в игре: `objectname` в `UnitDef`, отсутствие ошибок в `infolog.txt`.
 
 ## 8. Типичные ошибки
 
@@ -170,3 +171,12 @@ local_new = T_parent_new^-1 * T_parent_old * T_child_local
 - [Модели и pieces](model-pieces.md)
 - [Blender workflow](blender-workflow.md)
 - [glTF](gltf.md)
+
+## Следующий шаг
+
+Для реального пайплайна без собственного редактора используйте [Blender workflow](blender-workflow.md) или [S3O-инструменты](s3o-tools.md).
+
+??? info "Источники и проверка достоверности"
+    - Исходная структура и парсер: [s3o.h](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Rendering/Models/s3o.h), [S3OParser.cpp](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Rendering/Models/S3OParser.cpp), [S3OParser.cpp:165-166](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Rendering/Models/S3OParser.cpp#L165-L166), [S3OParser.cpp:136-143](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Rendering/Models/S3OParser.cpp#L136-L143).
+    - Модель движка после загрузки: [3DModel.hpp](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Rendering/Models/3DModel.hpp), [3DModelPiece.hpp](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Rendering/Models/3DModelPiece.hpp).
+    - Статус `DOCUMENTED`; инструменты формата проверены `VERIFIED_TEST` (см. [s3o-tools.md](s3o-tools.md)).

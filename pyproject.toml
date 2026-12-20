@@ -16,7 +16,7 @@ docs = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/Sesdear/Recoil-Engine-Documentation-"
+Homepage = "https://github.com/Sesdear/Recoil-Engine-Documentation"
 Sources = "https://github.com/beyond-all-reason/RecoilEngine"
 
 [tool.mkdocs]

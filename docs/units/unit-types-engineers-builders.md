@@ -2,6 +2,8 @@
 
 **Статус:** `VERIFIED_SOURCE` (`UnitDef.cpp`, `UnitDef.h`, `Builder.cpp`, `BuilderCAI.cpp`). Механика стройки/ассиста/ремонта — [builders-and-factories.md](builders-and-factories.md), [repair-reclaim-capture.md](repair-reclaim-capture.md).
 
+Инженер — мобильный юнит с `builder = true`, который строит здания, помогает фабрикам, ремонтирует и реклеймит. Страница показывает, какими полями `UnitDef` включаются способности строителя, как задать скорости и дистанцию и как управлять строителем из Lua.
+
 ## Как движок определяет строителя
 
 - `builder = true` **и** `workerTime > 0` (`buildSpeed`) **и** `buildDistance > 0` (в коде минимум 38: `buildDistance = max(38, getFloat("buildDistance",128))`, [`UnitDef.cpp#L357-L365`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/UnitDef.cpp#L357)).
@@ -107,9 +109,56 @@ local unitDef = {
 return { engineer = unitDef }
 ```
 
-## Ссылки
+### Проверка способностей из Lua
 
-- [`rts/Sim/Units/UnitTypes/Builder.cpp`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/UnitTypes/Builder.cpp#L103)
-- [`rts/Sim/Units/CommandAI/BuilderCAI.cpp`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/CommandAI/BuilderCAI.cpp#L126)
-- [`rts/Sim/Units/UnitDef.cpp#L357-L421`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/UnitDef.cpp#L357)
-- [Строители и фабрики](builders-and-factories.md) · [Ремонт/реклейм/захват](repair-reclaim-capture.md)
+```lua
+local ud = UnitDefs[Spring.GetUnitDefID(builderID)]
+Spring.Echo("isBuilder:", ud.isBuilder, "isMobileBuilder:", ud.isMobileBuilder,
+            "buildSpeed:", ud.buildSpeed, "buildDistance:", ud.buildDistance)
+local range = Spring.GetUnitBuildParams(builderID, "buildDistance")
+local taskCmd, targetID = Spring.GetUnitWorkerTask(builderID)
+Spring.Echo("range:", range, "task:", taskCmd, targetID)
+```
+
+Ожидаемый результат в игре: `ud.isBuilder == true`, `GetUnitBuildParams(...)` возвращает число `>= 38`, а после приказа постройки (`-unitDefID`) `GetUnitWorkerTask` показывает команду и цель. В шаблоне `rts-starter` есть `aurora_builder`/`ember_builder` с `builder = true`, `workertime = 10`, `builddistance = 120`, `buildoptions` на фабрику и генератор.
+
+## Типичные ошибки
+
+| Симптом | Причина | Как проверить и исправить |
+|---|---|---|
+| Инженер не строитель (`ud.isBuilder == false`) | Не выполнено одно из условий: `builder=true`, `workerTime>0`, `buildDistance>0`; либо `workerTime`/`buildDistance` равны 0 | Задайте `builder=true`, `workerTime > 0`, `buildDistance >= 38` |
+| Инженер не может начать стройку | `canAssist=false` (не может ставить/продолжать чужие нанофреймы) или нет `buildOptions` | Проверьте флаги способностей и список `buildOptions` |
+| `canCapture`/`canResurrect` не включаются | По умолчанию они `false`; нужен явный `canCapture=true`/`canResurrect=true` и `*Speed > 0` | Добавьте флаги и скорости; `canRepair`/`canReclaim`/`canRestore` по умолчанию следуют за `builder` |
+| `canSelfRepair=true`, но сам себя не чинит | Нужен приказ `CMD_REPAIR` на собственный ID; автоматического ремонта нет | Отправьте `Spring.GiveOrderToUnit(unitID, CMD.REPAIR, { unitID }, 0)` |
+| `maxRepairSpeed` в Lua равен `repairSpeed` | Особенность прокси `UnitDefs[id].maxRepairSpeed` в `2026.11.11` (`LuaUnitDefs.cpp#L762` привязан к `ud.repairSpeed`) | Не полагайтесь на Lua-поле для чтения `maxRepairSpeed`; сверяйтесь с конфигом |
+| `SetUnitBuildSpeed` не меняет скорость ресёрректа | В функции нет параметра `resurrectSpeed` | Используйте доступные параметры или пересоздайте/настройте иначе |
+| Наночастицы появляются не из тех частей | `SetUnitNanoPieces` ожидает **1-based** индексы частей модели | Передавайте индексы как в `piece()` Lua-скрипта; `QueryNanoPiece` опрашивается, если `SetUnitNanoPieces` не вызван |
+| `GetUnitBuildParams` возвращает nil | Юнит не `CBuilder` (например, `CFactory`) | Для фабрики используйте `UnitDefs`/`GetFullBuildQueue` |
+
+## Технические подробности
+
+??? note "Внутреннее устройство движка (C++)"
+    - `UnitDef.cpp#L357-L372`: `buildDistance = max(38, GetFloat("buildDistance", 128))`; `buildSpeed = GetFloat("workerTime", 0)`; `builder = GetBool("builder", false) & IsBuilderUnit()`; `repairSpeed`/`reclaimSpeed`/`resurrectSpeed`/`captureSpeed`/`terraformSpeed` по умолчанию = `buildSpeed`; `maxRepairSpeed` default `1e20`.
+    - `UnitDef.cpp#L397-L421`: `canRepair/canReclaim/canRestore` default `builder` and require speed > 0; `canCapture/canResurrect` default `false` and require speed > 0; `canAssist` default `builder`; `canBeAssisted` default `true`; `canSelfRepair` default `false`; `repairable/reclaimable/capturable` default `true`.
+    - `CBuilder::PreInit` (`Builder.cpp#L103`): скорости делятся на `GAME_SPEED=30`; `CBuilder::Update` (`#L540`) вызывает `UpdateTerraform`/`UpdateBuild`/`UpdateReclaim`/`UpdateResurrect`/`UpdateCapture`; `CBuilder::StopBuild` (`#L714-L746`) сбрасывает цель и вызывает `StopBuilding`; `CBuilder::CanAssistUnit` (`#L121`) проверяет `beingBuilt`/`buildProgress < 1`/`soloBuilder`; `ScriptStartBuilding`/`HasStartBuilding` (`#L943`).
+    - `CBuilderCAI::ExecuteBuildCmd` (`BuilderCAI.cpp#L606-L760`): `TestUnitBuildSquare`, `buildDistance`, `StartBuild`, `ReclaimFeature` при фиче на месте стройки и проверка `wreckName`.
+    - `Spring.GetUnitBuildParams` (`LuaSyncedRead.cpp#L4880-L4920`); `Spring.SetUnitBuildSpeed` (`LuaSyncedCtrl.cpp#L3277-L3324`) — для `CFactory` только `buildSpeed`, без `resurrectSpeed`; `Spring.SetUnitBuildParams` (`#L3244-L3274`); `Spring.SetUnitNanoPieces` (`#L3338-L3385`) — вычитает 1 из 1-based индексов; `CNanoPieceCache` (`NanoPieceCache.cpp#L26-L45`).
+    - `LuaUnitDefs.cpp#L762`: `ADD_FLOAT("maxRepairSpeed", ud.repairSpeed)` — подтверждённая особенность Lua-прокси.
+
+??? info "Источники и проверка достоверности"
+    - [`rts/Sim/Units/UnitTypes/Builder.cpp`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/UnitTypes/Builder.cpp#L103)
+    - [`rts/Sim/Units/CommandAI/BuilderCAI.cpp`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/CommandAI/BuilderCAI.cpp#L126)
+    - [`rts/Sim/Units/UnitDef.cpp#L357-L421`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/UnitDef.cpp#L357)
+    - [Строители и фабрики](builders-and-factories.md) · [Ремонт/реклейм/захват](repair-reclaim-capture.md)
+    - [`rts/Lua/LuaUnitDefs.cpp#L762`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnitDefs.cpp#L762) — особенность `maxRepairSpeed`.
+    - Пример `engineer` иллюстративный, не запускался; `rts-starter` builder проверен headless-запуском (`VERIFIED_RUNTIME` для спавна/загрузки).
+
+## Связанные материалы
+
+- [Строители и фабрики](builders-and-factories.md) · [Ремонт, реклейм, ресёррект, захват](repair-reclaim-capture.md) · [Здания и фабрики](unit-types-buildings-factories.md)
+- [Команды](commands.md) · [Жизненный цикл](lifecycle.md) · [UnitDef reference](../definitions/unitdefs/reference.md)
+- [Строительство: ремонт и помощь](../construction/repair-reclaim-assist.md) · [Примеры для юнитов](examples.md)
+
+## Следующий шаг
+
+Изучите [ресурсодобывающие здания](unit-types-resource-extractors.md).

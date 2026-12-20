@@ -2,6 +2,15 @@
 
 **Статус:** примеры составлены по исходникам `2026.11.11` и официальным примерам движка (`gui_buildsquare_gl4.lua`, `gui_xray_shader.lua`, `making-shaders.md`); **в рантайме движка не запускались** (`PARTIAL`/`UNVERIFIED` для визуального результата). Проверяйте `gl.GetShaderLog()` и `Platform.glHaveGL4` в своей среде.
 
+На странице — три рабочих шаблона Lua-шейдеров: legacy-совместимый экранный эффект, GL4-шейдер с UBO/SSBO/ModelsVBO и compute-шейдер с SSBO. Поддерживаемый учебный пример с VFS-загрузкой GLSL и переключением по клавише — в проекте [22-custom-shader](../projects/22-custom-shader.md).
+
+## Общие требования
+
+- `gl.CreateShader`/`gl.UseShader`/`gl.Uniform*` требуют draw call-in'а (`DrawScreen`, `DrawScreenEffects`, `DrawWorld`); вне draw-контекста используйте `gl.ActiveShader`.
+- Для GL4-примеров проверяйте `Platform.glHaveGL4` и наличие нужных расширений; в headless `gl.*` отсутствует.
+- Возврат `gl.CreateShader`: `shaderID` (внутренний индекс) и вторым значением сырой GL program ID; везде передавайте первый.
+- Лог ошибок: `gl.GetShaderLog()` (очищается при каждом `gl.CreateShader`).
+
 ## Пример 1. Минимальный шейдер: оттенок экрана через `DrawScreenEffects`
 
 Показывает компиляцию с проверкой ошибок, `uniformFloat` при создании, обновление униформы через `gl.Uniform` и восстановление состояния GL. Использует compatibility-профиль (контекст по умолчанию 3.0) и `gl.BeginEnd`; для core-контекста замените отрисовку на VAO/VBO (см. [../rendering/lua-vbo-vao.md](../rendering/lua-vbo-vao.md)).
@@ -75,7 +84,7 @@ end
 
 - `gl.UseShader`/`gl.Uniform` требуют draw call-in'а; вне его оборачивайте обновление униформы в `gl.ActiveShader(shader, function() gl.Uniform(...) end)`.
 - `gl.CreateShader` в 2026.11.11 возвращает `id, glProgramID`; используйте первый (`shader`). `gl.GetShaderLog()` очищается при каждом вызове `gl.CreateShader`.
-- В `#version 130` compatibility-профиля доступны `gl_Vertex`/`gl_FragColor`; если вы пишете `#version 430 core`, используйте `in/out`, VAO/VBO и не передавайте `definitions` вместе с `#version` в строке исходника (см. [index.md](index.md) и предупреждение ниже).
+- В `#version 130` compatibility-профиля доступны `gl_Vertex`/`gl_FragColor`; если вы пишете `#version 430 core`, используйте `in/out`, VAO/VBO и не передавайте `definitions` вместе с `#version` в строке исходника (см. [index.md](index.md)).
 
 ## Пример 2. GL4-шейдер для подсветки выбранных юнитов (UBO + SSBO + ModelsVBO)
 
@@ -307,8 +316,28 @@ end
 Примечания:
 
 - `Define` для `GL.SHADER_STORAGE_BUFFER` допускает только `GL_FLOAT_VEC4`/`GL_INT_VEC4`/`GL_UNSIGNED_INT_VEC4`/`GL_FLOAT_MAT4`; раскладка считается как std140 (массивы vec4 выравниваются на 16 байт — совпадает со std430 для vec4).
-- `gl.DispatchCompute` проверяет `GL_MAX_COMPUTE_WORK_GROUP_COUNT`; `barriers` — битовая маска для `glMemoryBarrier`; `VBO:Download(..., forceGPURead=true)` читает из GPU, т.к. обычный `Download` возвращает shadow-копию на CPU (она не обновляется compute-шейдером).
+- `gl.DispatchCompute` проверяет `GL_MAX_COMPUTE_WORK_GROUP_COUNT`; `barriers` — битовая маска для `glMemoryBarrier`; `VBO:Download(..., forceGPURead=true)` читает из GPU, т. к. обычный `Download` возвращает shadow-копию на CPU (она не обновляется compute-шейдером).
 - Не используйте binding 0/1, занятые движковыми Transform/ModelUniformData SSBO, если ваш шейдер работает с моделями движка.
+
+## Проверка и отладка
+
+- Всегда проверяйте результат `gl.CreateShader` и печатайте `gl.GetShaderLog()`.
+- Проверяйте `Platform.glHaveGL4`, `Platform.glslVersionNum`, наличие `gl.GetVBO`/`gl.GetVAO`.
+- Для примера 2 проверьте, что `gl.SetUnitBufferUniforms` возвращает >0 и что в `DrawWorld` выбранные юниты не пусты.
+- Учебный проект [22-custom-shader](../projects/22-custom-shader.md) проверен в headless на загрузку каркаса; визуальный рендер не проверялся (`PARTIAL`).
+
+## Типичные ошибки
+
+| Симптом | Причина | Как проверить и исправить |
+| --- | --- | --- |
+| Шейдер `nil` | Ошибка компиляции/линковки; пустой лог — несовпадение `in/out` | Вывести `gl.GetShaderLog()`; сверить varyings и `#version` |
+| Ошибка `#version` при `definitions` | `#version` должна быть первой строкой; `definitions` не смешивать | Использовать `gsub` после `#version` |
+| `ModelsVBO()` ошибка | Нет GL4 или `ForceDisableGL4=1` | Проверить `Platform.glHaveGL4` |
+| Ничего не рисуется в `DrawWorld` | Не активирован шейдер, пустой submission, нет индексного VBO, неверные состояния blend/depth | Проверить порядок вызовов и `Submit` |
+| `gl.SetUnitBufferUniforms` возвращает 0 | Пустой массив/offset >= 16/объект не в Uploader | Исправить данные и объект |
+| Цвет меняется с задержкой в кадр | Запись в CPU-хранилище в `DrawWorld` | Задавать в `Update`/`GameFrame` |
+| Compute ничего не меняет | `Download` без `forceGPURead=true` или неверный binding/барьер | Использовать `forceGPURead=true`, проверить binding 4..max и барьер |
+| В примере 1 шейдер не компилируется на core-контексте | Используются `gl_Vertex`/`gl_FragColor`/`gl_BeginEnd` | Использовать VAO/VBO и `#version 430 core` (см. проект 22) |
 
 ## Связанные разделы
 
@@ -316,3 +345,15 @@ end
 - [GLSL UBO/SSBO](glsl-ubo.md)
 - [OpenGL API](../rendering/opengl-api.md)
 - [Lua VBO/VAO](../rendering/lua-vbo-vao.md)
+- [Проект 22: пользовательский шейдер](../projects/22-custom-shader.md)
+
+## Следующий шаг
+
+Вернитесь к архитектуре и рекомендациям: [Шейдеры Recoil Engine](index.md) или изучите [OpenGL API](../rendering/opengl-api.md).
+
+??? info "Источники и проверка достоверности"
+    - [LuaShaders.cpp](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaShaders.cpp), [LuaVBO.cpp](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaVBO.cpp), [LuaVAO.cpp](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaVAO.cpp), [LuaOpenGL.cpp](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaOpenGL.cpp)
+    - [ModelVertProgGL4.glsl](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/cont/base/springcontent/shaders/GLSL/ModelVertProgGL4.glsl), [ModelsMemStorageDefs.h](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Rendering/Models/ModelsMemStorageDefs.h)
+    - Официальные примеры: `cont/examples/Widgets/gui_buildsquare_gl4.lua`, `gui_xray_shader.lua`; руководство `doc/site/content/docs/guides/rendering/making-shaders.md`.
+    - Учебный проект [22-custom-shader](../projects/22-custom-shader.md) и `reports/runtime/examples/22-custom-shader.log`.
+    - Статус: `VERIFIED_SOURCE` по API, примеры `PARTIAL`/`UNVERIFIED` в рантайме.

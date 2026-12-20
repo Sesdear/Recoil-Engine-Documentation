@@ -1,11 +1,6 @@
 # Lua GC, `LuaMemPool` и диагностика памяти Lua
 
-> Источники: `rts/Lua/LuaHandle.{h,cpp}`, `LuaHandleSynced.{h,cpp}`, `LuaContextData.h`, `LuaMemPool.{h,cpp}`,
-> `LuaAllocState.h`, `LuaGarbageCollectCtrl.h`, `rts/lib/lua/include/LuaUser.{h,cpp}`, `rts/Game/Game.cpp`,
-> `rts/Game/GameJobDispatcher.h`, `rts/Game/UnsyncedGameCommands.cpp`,
-> `rts/Lua/LuaUnsyncedCtrl.cpp`, `rts/Lua/LuaUnsyncedRead.cpp`, `rts/Sim/Misc/ModInfo.cpp`,
-> `rts/System/SpringApp.cpp`, `rts/System/Config/ConfigHandler.cpp`. Pinned commit
-> `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`. См. также обзор Lua в [../lua/memory-gc.md](../lua/memory-gc.md).
+Страница описывает, как Recoil Engine `2026.11.11` управляет памятью Lua: когда запускается сборщик мусора, как устроены пулы `LuaMemPool`, какие лимиты действуют и как искать утечки/OOM. Она нужна разработчику модов на Lua и администратору сервера, который видит рост памяти. Утверждения сверены с pinned-коммитом `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`; обзор памяти движка — в [index.md](index.md), память Lua — в [../lua/memory-gc.md](../lua/memory-gc.md).
 
 ## 1. Модель GC: GC остановлен вне `CollectGarbage`
 
@@ -94,10 +89,9 @@ void CLuaHandle::CollectGarbage(bool forced) {
 - В `SpringApp::Init`: `LuaMemPool::InitStatic(configHandler->GetBool("UseLuaMemPools"))` (default `true`);
   при выполнении `InitStatic` создаётся shared pool и включается `LuaMemPool::enabled` ([SpringApp.cpp:113](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/SpringApp.cpp#L113), [LuaMemPool.cpp:73](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaMemPool.cpp#L73) — `VERIFIED_SOURCE`).
 - `luaContextData` в конструкторе вызывает `LuaMemPool::AcquirePtr(sharedPool, stateOwned)`:
-  - `sharedPool=true` для большинства хэндлов (LuaRules/LuaGaia/LuaUI? В `CLuaHandle` конструктор:
-    `D(_name != "LuaIntro" && name != "LuaMenu", true)` — `sharedPool=false` только для LuaIntro/LuaMenu);
-  - `stateOwned=true` для `CLuaHandle` (все, у кого `owner != nullptr`? В `luaContextData` ctor `stateOwned` parametrized;
-    в `CLuaHandle` передаётся `true`; `LuaParser`-контексты могут быть без owner/state-owned);
+  - `CLuaHandle` передаёт `D(_name != "LuaIntro" && name != "LuaMenu", true)`: `sharedPool=true` для всех хэндлов,
+    кроме `LuaIntro` и `LuaMenu` (им выдаётся отдельный пул из `gPools`), `stateOwned=true` — для всех `CLuaHandle`;
+    контексты `LuaParser` могут создаваться без владельца/`stateOwned`;
   - для `sharedPool=false` берётся отдельный `LuaMemPool` из пула `gPools` под `gMutex`; `LuaMemPool::ReleasePtr`
     возвращает его индекс в `gIndcs` (кроме shared), а `gCount` отслеживает активные state-owned пулы.
   ([LuaHandle.cpp:147](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandle.cpp#L147), [LuaMemPool.cpp:34](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaMemPool.cpp#L34), [LuaMemPool.h:44](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaMemPool.h#L44) — `VERIFIED_SOURCE`).
@@ -148,3 +142,28 @@ void CLuaHandle::CollectGarbage(bool forced) {
   ([LuaMemPool.cpp:57](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaMemPool.cpp#L57) — `VERIFIED_SOURCE`).
 - Сборка/замеры производительности GC не выполнялись; все оценки времени — из кода/комментариев (`PARTIAL` для
   практических рекомендаций).
+
+## Связанные материалы
+
+- [Управление памятью: обзор](index.md)
+- [Пулы и аллокаторы](pools-and-allocators.md)
+- [Лимиты памяти](limits.md)
+- [Lua: память и GC](../lua/memory-gc.md)
+- [Производительность: оптимизация Lua](../performance/level2-lua.md)
+- [Профилирование](../performance/profiling.md)
+
+## Следующий шаг
+
+Разберите, из каких пулов состоит `LuaMemPool` и как устроены остальные аллокаторы: [Пулы и аллокаторы](pools-and-allocators.md).
+
+??? info "Источники и проверка достоверности"
+
+    Исходники: `rts/Lua/LuaHandle.{h,cpp}`, `LuaHandleSynced.{h,cpp}`, `LuaContextData.h`, `LuaMemPool.{h,cpp}`,
+    `LuaAllocState.h`, `LuaGarbageCollectCtrl.h`, `rts/lib/lua/include/LuaUser.{h,cpp}`, `rts/Game/Game.cpp`,
+    `rts/Game/GameJobDispatcher.h`, `rts/Game/UnsyncedGameCommands.cpp`,
+    `rts/Lua/LuaUnsyncedCtrl.cpp`, `rts/Lua/LuaUnsyncedRead.cpp`, `rts/Sim/Misc/ModInfo.cpp`,
+    `rts/System/SpringApp.cpp`, `rts/System/Config/ConfigHandler.cpp`. Pinned commit
+    `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`.
+
+    Утверждения о классах/константах — `VERIFIED_SOURCE`; практические рекомендации по тюнингу производительности
+    не измерялись (`PARTIAL`).

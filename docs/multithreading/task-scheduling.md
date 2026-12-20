@@ -1,9 +1,6 @@
 # Планирование задач и ThreadPool
 
-> Источники: `rts/System/Threading/ThreadPool.h`, `rts/System/Threading/ThreadPool.cpp`,
-> `rts/System/Threading/SpringThreading.h`, `rts/System/Platform/Threading.cpp`,
-> `rts/System/Platform/Linux/Futex.{h,cpp}`, `rts/System/ConcurrentQueue.h`. Pinned commit
-> `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`.
+Страница описывает пул потоков `ThreadPool` Recoil Engine `2026.11.11`: как включается `THREADPOOL`, какие функции предоставляют `for_mt`, `for_mt_chunk`, `for_mt_background`, `parallel` и `Enqueue`, как работают очереди и пробуждение воркеров. Она нужна C++-разработчику, который пишет параллельный цикл или фоновую задачу, и Lua-разработчику, которому важно понимать границы применимости `for_mt`. Ссылки на исходники ведут на pinned-коммит `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`.
 
 ## 1. Включение и конфигурация
 
@@ -11,7 +8,11 @@
   (`rts/builds/dedicated/CMakeLists.txt:5`) и по умолчанию в тестах (`test/CMakeLists.txt:35`) макрос удалён —
   используется stub-реализация из первой половины `ThreadPool.h`:
   - `for_mt*` — обычные последовательные циклы;
-  - `Parallel::...`? (в коде — свободные функции `for_mt`, `for_mt_chunk`, `for_mt_background`, `wait_for_mt_background`, `parallel`, `parallel_reduce`);
+  - в заглушке есть свободные функции `for_mt`, `for_mt_chunk` (сигнатура `(int b, int e, F&& f, int chunkSize = 0)`),
+    `for_mt_background`, `wait_for_mt_background`, `parallel`, `parallel_reduce`; пространства имён `Parallel::` в коде
+    **нет** (классы `TParallelTaskGroup`/`ParallelTaskGroup`/`Parallel2TaskGroup` существуют только в ветке с
+    `THREADPOOL`);
+  - `parallel(f)` и `parallel_reduce(f, g)` в заглушке просто вызывают `f()`;
   - `ThreadPool::Enqueue` — `std::async(std::launch::deferred, ...)`;
   - `GetNumThreads()=1`, `GetMaxThreads()=1`, `HasThreads()=false`, `SetThreadCount`/`SetMaximumThreadCount`/`SetDefaultThreadCount` — no-op;
   - `AddExtJob` выполняет/джойнит переданный `thread`/`future` сразу, `ClearExtJobs` — no-op.
@@ -140,9 +141,9 @@ namespace ThreadPool {
 - `SetThreadCount(wanted)`: clamp `1..GetMaxThreads()`; `SpawnThreads`/`KillThreads` создают/останавливают
   пары потоков для `async=false` и `async=true` (`workerThreads[2]`); при `KillThreads` выставляет `exitFlags[i]=true`,
   будит воркеров, join'ит и вычищает очереди. `GetNumThreads()` возвращает `workerThreads[false].size()+1`,
-  поэтому `SetThreadCount(0)` фактически останавливает всех воркеров (clamp до 1 означает 0 новых — в коде
-  `std::clamp(...,1,...)` и цикл `curNumThreads-1`… но комментарий/цикл позволяют остановить; см. код
-  `SetThreadCount` и `KillThreads`).
+  поэтому вызов `SetThreadCount(0)` (как в `SpringApp::Kill`) после clamp'а к `1` приводит к `KillThreads(1, cur)`:
+  цикл завершает и join'ит всех воркеров с индексами `cur-1..1`, остаётся только главный поток (индекс 0)
+  ([ThreadPool.cpp:491](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/Threading/ThreadPool.cpp#L491), [ThreadPool.cpp:409](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/Threading/ThreadPool.cpp#L409) — `VERIFIED_SOURCE`).
 - `SetDefaultThreadCount`: определяет `threadCount=GetDefaultNumWorkers()`, вызывает `SetThreadCount`, затем
   распределяет affinity: `systemCores = GetSystemAffinityMask(threadCount)`, учитывает `SetCoreAffinity` и
   `ThreadPinPolicy`; воркеры получают `workerAvailCores`, главный — `mainAffinity`/предпочтительное ядро
@@ -213,3 +214,35 @@ flowchart TB
 | Запись synced-данных | Только детерминированно после параллельной секции; см. `CUnitHandler::UpdateUnits`/`UnitScriptEngine::Tick` | [UnitHandler.cpp:416](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/UnitHandler.cpp#L416), [UnitScriptEngine.cpp:141](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/Scripts/UnitScriptEngine.cpp#L141) |
 | `AsyncTask`/`WaitForFinished` | `WaitForFinished` ассертит `!IsAsyncTask()`; для `Enqueue` используйте `future.get()`/`wait()` | [ThreadPool.cpp:274](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/Threading/ThreadPool.cpp#L274) |
 | Тесты | `test/engine/System/testThreadPool.cpp` проверяет пул; в тестах assertions Catch2 не thread-safe (см. `test/AGENTS.md`) | `VERIFIED_SOURCE` |
+
+## 5. Типичные ошибки
+
+| Ошибка | Последствия | Как правильно |
+|---|---|---|
+| Бросать исключение в теле `for_mt` | `ForTaskGroup` не перехватывает — `std::terminate` | Не бросайте; для асинхронных задач используйте `Enqueue` и `future` |
+| Вызывать `WaitForFinished` на `AsyncTask` | Assert (`WaitForFinished` ожидает `!IsAsyncTask()`) | Для `Enqueue` используйте `future.get()`/`wait()` |
+| Запускать больше 256 одновременных/вложенных `for_mt` одного типа | Assert в `TaskPool::GetTaskGroup()` | Ограничивайте вложенность и число параллельных секций |
+| Ожидать параллелизма в `DEDICATED`/тестах | `THREADPOOL` отключён, `for_mt` — обычный цикл | Код должен корректно работать и последовательно |
+| Передавать в `for_mt` лямбды, захватывающие общие изменяемые данные | Гонки, недетерминированный результат/desync | Запись по индексам в отдельный массив, без `push_back`/общих карт |
+| Использовать `for_mt_background` для произвольных задач | Требует полной изоляции; сейчас подходит только QTPFS | Обычный `for_mt`/`Enqueue`; фон — только с `wait_for_mt_background` |
+| Много разных лямбда-типов в горячем коде | Каждый тип инстанцирует свой статический `TaskPool` (256 `shared_ptr`) | Выносите тело в функцию/шаблон с общим типом, где разумно |
+
+## Связанные материалы
+
+- [Многопоточность: обзор](index.md)
+- [Синхронизация и потокобезопасность](synchronization.md)
+- [Детерминизм и отладка desync](../networking/desync.md)
+- [Производительность: уровни 4–5](../performance/index.md)
+- [Изменение симуляции без нарушения детерминизма](../engine-development/modifying-simulation.md)
+
+## Следующий шаг
+
+Изучите примитивы блокировок и порядок их взятия: [Синхронизация и потокобезопасность](synchronization.md).
+
+??? info "Источники и проверка достоверности"
+
+    Утверждения проверены по pinned-коммиту `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00` (`VERIFIED_SOURCE`).
+
+    Источники: `rts/System/Threading/ThreadPool.h`, `rts/System/Threading/ThreadPool.cpp`,
+    `rts/System/Threading/SpringThreading.h`, `rts/System/Platform/Threading.cpp`,
+    `rts/System/Platform/Linux/Futex.{h,cpp}`, `rts/System/ConcurrentQueue.h`.

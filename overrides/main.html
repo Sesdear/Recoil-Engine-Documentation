@@ -3,7 +3,7 @@
 {% block announce %}
   <span>
     Документация привязана к <strong>Recoil Engine 2026.11.11</strong>
-    (<code>{{ config.extra.engine_commit_short }}</code>)
+    (<a href="{{ config.extra.source_repo }}/tree/{{ config.extra.engine_commit }}"><code>{{ config.extra.engine_commit_short }}</code></a>)
   </span>
 {% endblock %}
 
@@ -11,6 +11,7 @@
   {{ super() }}
   <meta name="recoil-engine-version" content="{{ config.extra.version_display }}">
   <meta name="recoil-engine-commit" content="{{ config.extra.engine_commit }}">
+  <meta name="color-scheme" content="light dark">
 {% endblock %}
 
 {% block footer %}

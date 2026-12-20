@@ -1,8 +1,8 @@
 # Аудио и Skirmish AI подсистемы
 
-> Источники: `rts/System/Sound/**`, `rts/ExternalAI/**`, `rts/Game/Game.cpp`, `rts/System/SpringApp.cpp`,
-> `rts/Sim/Units/UnitHandler.cpp`, `rts/Net/GameServer.cpp`, `rts/Lua/LuaRules.cpp`.
-> Pinned commit `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`.
+Страница описывает внутреннее устройство двух независимых подсистем движка — звука (`ISound`/`CSound`/`NullSound`) и Skirmish AI (`CSkirmishAIHandler`, `CEngineOutHandler`, `AILibraryManager`): их классы, потоки, жизненный цикл и ограничения. Она нужна C++-разработчику, который меняет звук/EFX или интегрирует нового Skirmish AI.
+
+Версия движка: `2026.11.11`, pinned commit `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`.
 
 ## 1. Звук
 
@@ -39,7 +39,7 @@
 - `ISound::LoadSoundDefs` — точка расширения: новая реализация звука должна реализовать `ISound` и подмениться в
   `ISound::Initialize`/`ChangeOutput`.
 - Поток звука не должен напрямую обращаться к synced-состоянию без синхронизации; звук — unsynced подсистема.
-- Подробнее о звуковых каналах/EFX см. раздел документации `docs/audio` (если доступен) и исходники
+- Подробнее о звуковых каналах/EFX см. раздел [../audio/index.md](../audio/index.md) и исходники
   `rts/System/Sound/OpenAL/*`.
 
 ## 2. Skirmish AI (внешние и Lua AI)
@@ -105,5 +105,37 @@ sequenceDiagram
   это доверенный код, не изолированный античитом.
 - `AILibraryManager` читает `InterfaceInfo.lua`/`AIInfo.lua`/`AIOptions.lua` из data-dir; при отсутствии
   библиотеки AI не создаётся, ошибки логируются.
-- Подробнее об интерфейсе AI — раздел документации `docs/artificial-intelligence` (если доступен) и
+- Подробнее об интерфейсе AI — раздел документации [../artificial-intelligence/index.md](../artificial-intelligence/index.md) и
   `rts/ExternalAI/Interface/*`.
+
+## 3. Типичные ошибки
+
+| Симптом | Причина | Как проверить/исправить |
+|---|---|---|
+| Звука нет даже при `Sound=true` | Выбрана заглушка `NullSound` (`NO_SOUND`/headless/safemode/ошибка инициализации) или неверный `snd_device` | Проверьте логи `ISound::Initialize`/`ChangeOutput`, значения `Sound`/`UseSDLAudio`/`UseEFX`/`snd_*` |
+| Артефакты/гонки звука | Обращение к `CLuaHandle`/synced-состоянию из потока звука | Звук — unsynced-подсистема; не вызывайте Lua/GL из `CSound::UpdateThread`; используйте `soundMutex`/существующие API |
+| Треск/перегрузка при большом числе звуков | Мало `MaxSounds` или тяжёлые EFX | Увеличьте `MaxSounds` осторожно, проверьте `PitchAdjust`/EFX; headless принудительно ограничивает звук |
+| AI не создаётся | Нет библиотеки/`AIInfo.lua` в data-dir или неверный `ShortName` в start script | Проверьте `--list-ai-interfaces`/`--list-skirmish-ais`, `AILibraryManager`, `LuaAI.lua` для Lua AI |
+| AI не видит врага/событие | Событие отфильтровано по team/allied/LOS | Сверьте `DO_FOR_TEAM_SKIRMISH_AIS`/`DO_FOR_ENEMY_SKIRMISH_AIS` в `EngineOutHandler.cpp` |
+| `Too many AIs` | Превышен `MAX_AIS = 255` | Уменьшите число AI или увеличьте лимит осознанно (нужна проверка сети/памяти) |
+
+## 4. Связанные материалы
+
+- [../audio/index.md](../audio/index.md), [../artificial-intelligence/index.md](../artificial-intelligence/index.md) — пользовательские разделы по звуку и AI.
+- [../engine-internals/subsystem-interactions.md](subsystem-interactions.md) — как звук/AI встроены в кадр и сеть.
+- [../engine-internals/extension-points.md](extension-points.md) — точки расширения звука и AI.
+- [../multiplayer/security.md](../multiplayer/security.md), [../multiplayer/dedicated-server.md](../multiplayer/dedicated-server.md) — доверие к AI-библиотекам и хостинг.
+- [../configuration/engine-config.md](../configuration/engine-config.md) — `Sound`, `MaxSounds`, `snd_*`.
+
+## Следующий шаг
+
+[Перейти к replay-системе →](replay-system.md)
+
+??? info "Источники и проверка достоверности"
+    Pinned commit `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00` (`2026.11.11`).
+
+    Файлы-источники: `rts/System/Sound/**`, `rts/ExternalAI/**`, `rts/Game/Game.cpp`, `rts/System/SpringApp.cpp`, `rts/Sim/Units/UnitHandler.cpp`, `rts/Net/GameServer.cpp`, `rts/Lua/LuaRules.cpp`.
+
+    Ключевые ссылки: [ISound.h:21](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/Sound/ISound.h#L21), [Sound.cpp:122](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/Sound/OpenAL/Sound.cpp#L122), [Sound.cpp:826](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/Sound/OpenAL/Sound.cpp#L826), [Sound.cpp:49](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/Sound/OpenAL/Sound.cpp#L49), [Sound.cpp:831](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/Sound/OpenAL/Sound.cpp#L831), [ISound.cpp:24](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/Sound/ISound.cpp#L24), [NullSound.h:14](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/Sound/Null/NullSound.h#L14), [Game.cpp:640](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/Game.cpp#L640), [Game.cpp:1741](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/Game.cpp#L1741), [SkirmishAIHandler.h:22](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/ExternalAI/SkirmishAIHandler.h#L22), [EngineOutHandler.h:24](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/ExternalAI/EngineOutHandler.h#L24), [EngineOutHandler.cpp:128](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/ExternalAI/EngineOutHandler.cpp#L128), [EngineOutHandler.cpp:334](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/ExternalAI/EngineOutHandler.cpp#L334), [AILibraryManager.h:26](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/ExternalAI/AILibraryManager.h#L26), [EngineOutHandler.h:103](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/ExternalAI/EngineOutHandler.h#L103), [GameServer.cpp:1971](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Net/GameServer.cpp#L1971), [GameSetup.cpp:358](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/GameSetup.cpp#L358), [Game.cpp:898](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/Game.cpp#L898), [GameServer.cpp:1657](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Net/GameServer.cpp#L1657), [UnsyncedGameCommands.cpp:1000](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/UnsyncedGameCommands.cpp#L1000), [GameServer.cpp:247](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Net/GameServer.cpp#L247), [NullSound.h](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/Sound/Null/NullSound.h#L15).
+
+    Статус: классы, потоки, конфиги и ограничения — `VERIFIED_SOURCE` по pinned commit; пользовательские руководства по звуку/AI — отдельные разделы документации. Сборка/запуск не выполнялись.

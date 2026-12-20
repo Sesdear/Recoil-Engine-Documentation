@@ -5,19 +5,19 @@
 
 | Пример | Описание | Статус | Каталог |
 |---|---|---|---|
-| Примеры и генераторы S3O | Набор автономных Python-примеров для работы с форматом S3O через библиотеку tools/s3o/s3o.py и CLI tools/s3o/s3o_tool.py: | проверен тестами (VERIFIED_TEST); запуск в графическом движке не выполнялся | [`examples/s3o/`](https://github.com/Sesdear/Recoil-Engine-Documentation-/tree/main/examples/s3o/) |
+| Примеры и генераторы S3O | Набор автономных Python-примеров для работы с форматом S3O через библиотеку tools/s3o/s3o.py и CLI tools/s3o/s3o_tool.py: | проверен тестами (VERIFIED_TEST); запуск в графическом движке не выполнялся | [`examples/s3o/`](https://github.com/Sesdear/Recoil-Engine-Documentation/tree/main/examples/s3o/) |
 
 ## Примеры и генераторы S3O
 
 
-Каталог: [`examples/s3o/`](https://github.com/Sesdear/Recoil-Engine-Documentation-/tree/main/examples/s3o/) · Статус: проверен тестами (VERIFIED_TEST); запуск в графическом движке не выполнялся
+Каталог: [`examples/s3o/`](https://github.com/Sesdear/Recoil-Engine-Documentation/tree/main/examples/s3o/) · Статус: проверен тестами (VERIFIED_TEST); запуск в графическом движке не выполнялся
 
 
 ## Назначение
 
 Набор автономных Python-примеров для работы с форматом S3O через
-библиотеку [`tools/s3o/s3o.py`](https://github.com/Sesdear/Recoil-Engine-Documentation-/blob/main/tools/s3o/s3o.py) и CLI
-[`tools/s3o/s3o_tool.py`](https://github.com/Sesdear/Recoil-Engine-Documentation-/blob/main/tools/s3o/s3o_tool.py):
+библиотеку [`tools/s3o/s3o.py`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/tools/s3o/s3o.py) и CLI
+[`tools/s3o/s3o_tool.py`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/tools/s3o/s3o_tool.py):
 
 - `create_simple_s3o.py` — генерирует минимальный корректный S3O-куб
   (24 вершины, 36 индексов, UV 0..1) и две TGA-текстуры (diffuse/team-color
@@ -30,7 +30,7 @@
   ограничения честно перечислены в docstring (без материалов, анимаций,
   вращений/масштабов и т. п.);
 - `generated/` — готовые результаты примеров (`simple_cube.*`, `hierarchy.*`)
-  и их описание в [`generated/README.md`](https://github.com/Sesdear/Recoil-Engine-Documentation-/blob/main/examples/s3o/generated/README.md).
+  и их описание в [`generated/README.md`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/s3o/generated/README.md).
 
 ## Требования
 

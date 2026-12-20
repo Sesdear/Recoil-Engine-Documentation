@@ -1,8 +1,8 @@
 # Жизненный цикл приложения
 
-> Источники: `rts/Game/GameController.{h,cpp}`, `rts/System/SpringApp.cpp`, `rts/Game/PreGame.cpp`,
-> `rts/Game/LoadScreen.cpp`, `rts/Game/Game.cpp`, `rts/Menu/{LuaMenuController,SelectMenu}.{h,cpp}`,
-> `rts/Game/GameSetup.cpp`. Pinned commit `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`.
+Страница описывает жизненный цикл Recoil Engine от `main()`/`SpringApp::Run()` до смены контроллеров (`CLuaMenuController`/`CPreGame`/`CLoadScreen`/`CGame`), загрузки игры/демо/сохранений, старта матча, завершения и reload. Она нужна C++-разработчику, который меняет запуск/загрузку/переходы состояний или разбирается с зависанием/сбоем на старте игры.
+
+Версия движка: `2026.11.11`, pinned commit `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`. Точка входа и инициализация — в [entry-point-and-init.md](entry-point-and-init.md), кадровый цикл — в [game-loop.md](game-loop.md).
 
 ## 1. Контроллеры и `activeController`
 
@@ -71,24 +71,29 @@ stateDiagram-v2
 
 ## 4. PreGame: соединение и запуск сервера
 
+### 4.1 Конструктор и выбор локального/сетевого клиента
+
 `CPreGame`:
 
 - Конструктор создаёт `clientNet = new CNetProtocol()`, выставляет `activeController=this`; при `isHost=0`
   вызывает `clientNet->InitClient(...)`, иначе `InitLocalClient()`. При `SYNCDEBUG` инициализирует
   `CSyncDebugger` ([PreGame.cpp:71](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/PreGame.cpp#L71) — `VERIFIED_SOURCE`).
+
+### 4.2 Хост: `StartServer` и `CGameSetup`
+
 - Хост: `LoadSetupScript(script)` → `StartServer(script)`:
   - `CGameSetup::Init(script)`; генерация/установка `randomSeed` (`FixedRNGSeed` или `guRNG`);
   - проверка `mapName`; при `initBlank` — `CBlankMapGenerator`;
   - `AddMapArchivesToVFS`, `LoadStartPositions` (исполняет Lua карты; до ModOptions);
-  - расчёт SHA-512 хэшей карты/мода через `archiveScanner->GetArchiveCompleteChecksumBytes` (важно: `ResetNumFilesHashed`,
-    `WriteCache`);
+  - расчёт SHA-512 хэшей карты/мода через `archiveScanner->GetArchiveCompleteChecksumBytes` (важно: `ResetNumFilesHashed`, `WriteCache`);
   - `new CGameServer(clientSetup, startGameData, startGameSetup)`, `AddLocalClient(...)`.
   ([PreGame.cpp:277](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/PreGame.cpp#L277) — `VERIFIED_SOURCE`)
+
+### 4.3 Клиент/хост: `UpdateClientNet` и приём `GameData`
+
 - Клиент/хост в `Update()` вызывает `UpdateClientNet()` ([PreGame.cpp:236](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/PreGame.cpp#L236)):
   - `clientNet->Update()`, проверка `CheckTimeout(0, true)`;
-  - разбор `NETMSG_REJECT_CONNECT`/`QUIT` (при активном LuaMenu возвращает меню), `NETMSG_CREATE_NEWPLAYER`
-    (midgame join), `NETMSG_GAMEDATA` (асинхронный `GameDataReceived`), `NETMSG_SETPLAYERNUM` (назначает
-    `gu->myPlayerNum`, отправляет `NETMSG_CLIENTDATA`, создаёт `CLoadScreen`).
+  - разбор `NETMSG_REJECT_CONNECT`/`QUIT` (при активном LuaMenu возвращает меню), `NETMSG_CREATE_NEWPLAYER` (midgame join), `NETMSG_GAMEDATA` (асинхронный `GameDataReceived`), `NETMSG_SETPLAYERNUM` (назначает `gu->myPlayerNum`, отправляет `NETMSG_CLIENTDATA`, создаёт `CLoadScreen`).
   ([PreGame.cpp:344](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/PreGame.cpp#L344) — `VERIFIED_SOURCE`)
 - `GameDataReceived(packet)` ([PreGame.cpp:562](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/PreGame.cpp#L562)):
   - `new GameData(packet)` (декодирует `uint16` size, `uint16` compressedSize, `zlib::inflate`, 2×SHA-512, seed);
@@ -96,15 +101,13 @@ stateDiagram-v2
   - `CGameSetup::LoadReceivedScript(setupText, isHost)`; для хоста сохраняет `_script.txt` (для отладки);
   - `gu->LoadFromSetup(gameSetup)`, `gs->LoadFromSetup(gameSetup)`, `CPlayer::UpdateControlledTeams()`;
   - sanity checks players/teams/allyteams;
-  - `AddMapArchivesToVFS`/`AddModArchivesToVFS` (мутаторы, затем мод), `archiveScanner->CheckArchive` для
-    карты/мода (только логирует несовпадения);
-  - создание клиентского `CDemoRecorder` при `wantDemo` (`DemoFromDemo` при просмотре демо; для хоста
-    отключается `recordDemo=0`).
-- Демо-режим: `LoadDemoFile` → `ReadDataFromDemo` (читает первый `GameData` из `CDemoReader`) →
-  `StartServerForDemo` (создаёт `CGameServer` с `hostDemo=true`). Подробности — [replay-system.md](replay-system.md),
-  [../multiplayer/replays.md](../multiplayer/replays.md).
-- Сохранение: `LoadSaveFile` → `ILoadSaveHandler::CreateHandler` (`.ssf`→CREG, `.slsf`→Lua), `LoadGameStartInfo`,
-  затем `StartServer(saveFileHandler->GetScriptText())`; загрузка состояния — в `CGame::Load` (после загрузки Lua).
+  - `AddMapArchivesToVFS`/`AddModArchivesToVFS` (мутаторы, затем мод), `archiveScanner->CheckArchive` для карты/мода (только логирует несовпадения);
+  - создание клиентского `CDemoRecorder` при `wantDemo` (`DemoFromDemo` при просмотре демо; для хоста отключается `recordDemo=0`).
+
+### 4.4 Демо и сохранения
+
+- Демо-режим: `LoadDemoFile` → `ReadDataFromDemo` (читает первый `GameData` из `CDemoReader`) → `StartServerForDemo` (создаёт `CGameServer` с `hostDemo=true`). Подробности — [replay-system.md](replay-system.md), [../multiplayer/replays.md](../multiplayer/replays.md).
+- Сохранение: `LoadSaveFile` → `ILoadSaveHandler::CreateHandler` (`.ssf`→CREG, `.slsf`→Lua), `LoadGameStartInfo`, затем `StartServer(saveFileHandler->GetScriptText())`; загрузка состояния — в `CGame::Load` (после загрузки Lua).
   ([PreGame.cpp:124](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/PreGame.cpp#L124) — `VERIFIED_SOURCE`).
 
 ## 5. Загрузка `CLoadScreen`
@@ -200,3 +203,35 @@ stateDiagram-v2
   обработку следующих пакетов до завершения.
 - `~CLoadScreen` останавливает heartbeat через `KeepUpdating(false)` и `join()`; не пытайтесь запускать
   `CGame` без завершения загрузки/остановки heartbeat.
+
+## 10. Типичные ошибки
+
+| Симптом | Причина | Как проверить/исправить |
+|---|---|---|
+| Игра возвращается в меню/закрывается при подключении | `NETMSG_REJECT_CONNECT`/`QUIT` или ошибка загрузки (`content_error` → `forcedQuit`/`EXIT_CODE_NOLOAD`) | Смотрите лог/`ErrorMessageBox`, `PreGame.cpp`/`LoadScreen.cpp`; проверьте start script, версии и архивы |
+| Зависание на экране загрузки | `mtLoading=true` (экспериментально) или сервер не получил `PLAYERNAME`/`PATH_CHECKSUM`; heartbeat не работает | Проверьте `LoadingMT=0`, лог `CLoadScreen`/heartbeat, `CGameLoadThread`; см. §5 |
+| Ошибка `setup-script error` | Нет секции `[GAME]`/некорректный start script | Исправьте скрипт, см. [entry-point-and-init.md](entry-point-and-init.md) |
+| Зависание/крэш после reload | Не остановлены потоки загрузки/сетевой сервер или не сброшен демо-рекордер | Сверьте порядок `SpringApp::Reload`, `ResetDemoRecorder`, `SetReloading(true)` |
+| `GameEnd` не рассылает/не сохраняет статистику | Нет валидного `CDemoRecorder` или гонка с разрушением `CGame` | Проверьте `GameEnd`/`ResetDemoRecorder` до `Kill`; см. [replay-system.md](replay-system.md) |
+
+## 11. Связанные материалы
+
+- [entry-point-and-init.md](entry-point-and-init.md) — `main()`, `SpringApp::Init/Startup`, CLI и конфиг.
+- [game-loop.md](game-loop.md) — кадровый цикл после перехода в `CGame`.
+- [simulation-loop.md](simulation-loop.md) — `CGame::Load`/`SimFrame` и переход к игре.
+- [replay-system.md](replay-system.md) — загрузка/запись демо в `CPreGame` и `CGameServer`.
+- [../multiplayer/replays.md](../multiplayer/replays.md), [../multiplayer/dedicated-server.md](../multiplayer/dedicated-server.md), [../networking/index.md](../networking/index.md).
+- [extension-points.md](extension-points.md), [class-hierarchy.md](class-hierarchy.md) — контроллеры и точки расширения.
+
+## Следующий шаг
+
+[Разобрать игровой цикл (`Update`/`Draw`) →](game-loop.md)
+
+??? info "Источники и проверка достоверности"
+    Pinned commit `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00` (`2026.11.11`).
+
+    Файлы-источники: `rts/Game/GameController.{h,cpp}`, `rts/System/SpringApp.cpp`, `rts/Game/PreGame.cpp`, `rts/Game/LoadScreen.cpp`, `rts/Game/Game.cpp`, `rts/Menu/{LuaMenuController,SelectMenu}.{h,cpp}`, `rts/Game/GameSetup.cpp`, `rts/Game/GameData.cpp`, `rts/Game/GameVersion.cpp`.
+
+    Ключевые ссылки: [GameController.h:15](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/GameController.h#L15), [LuaMenuController.h:9](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Menu/LuaMenuController.h#L9), [LuaMenu.cpp:55](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaMenu.cpp#L55), [SelectMenu.h:24](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Menu/SelectMenu.h#L24), [PreGame.cpp:71](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/PreGame.cpp#L71), [PreGame.cpp:124](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/PreGame.cpp#L124), [PreGame.cpp:236](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/PreGame.cpp#L236), [PreGame.cpp:277](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/PreGame.cpp#L277), [PreGame.cpp:344](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/PreGame.cpp#L344), [PreGame.cpp:562](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/PreGame.cpp#L562), [LoadScreen.cpp:46](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/LoadScreen.cpp#L46), [LoadScreen.cpp:89](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/LoadScreen.cpp#L89), [LoadScreen.cpp:138](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/LoadScreen.cpp#L138), [Game.cpp:290](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/Game.cpp#L290), [Game.cpp:306](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/Game.cpp#L306), [Game.cpp:356](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/Game.cpp#L356), [Game.cpp:466](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/Game.cpp#L466), [Game.cpp:545](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/Game.cpp#L545), [Game.cpp:573](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/Game.cpp#L573), [Game.cpp:657](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/Game.cpp#L657), [Game.cpp:672](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/Game.cpp#L672), [Game.cpp:749](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/Game.cpp#L749), [Game.cpp:765](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/Game.cpp#L765), [Game.cpp:771](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/Game.cpp#L771), [Game.cpp:864](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/Game.cpp#L864), [Game.cpp:867](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/Game.cpp#L867), [Game.cpp:898](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/Game.cpp#L898), [Game.cpp:926](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/Game.cpp#L926), [Game.cpp:950](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/Game.cpp#L950), [Game.cpp:1187](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/Game.cpp#L1187), [Game.cpp:1716](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/Game.cpp#L1716), [Game.cpp:1890](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/Game.cpp#L1890), [SpringApp.cpp:761](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/SpringApp.cpp#L761), [SpringApp.cpp:918](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/SpringApp.cpp#L918), [SpringApp.cpp:995](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/SpringApp.cpp#L995).
+
+    Статус: контроллеры, загрузка, завершение и reload — `VERIFIED_SOURCE`; `LoadingMT=1` — экспериментальный (`EXPERIMENTAL`); сборка/запуск/тесты не выполнялись. Раздел §4 разбит на подэтапы без потери фактов.

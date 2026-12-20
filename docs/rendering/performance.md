@@ -2,6 +2,19 @@
 
 **Статус:** `VERIFIED_SOURCE` (механики и настройки) + `DOCUMENTED` (рекомендации); замеров FPS/бенчмарков на GPU не проводилось. Числовые оценки памяти — расчётные.
 
+Страница собирает факторы, влияющие на производительность рендера и потребление VRAM, ключевые конфиг-параметры и практические рекомендации. Числа — оценки по исходникам; реальный FPS зависит от GPU/драйвера, разрешения, игры и карты.
+
+## Практический чек-лист
+
+1. **Текстуры:** заранее сжимайте в DDS (BC1/BC3/BC5/BC7) с mipmaps; не используйте PNG/TGA для больших модельных текстур; помните о двух текстурах на модель и об уникальности пар (кэш `S3OTextureMap` переиспользует текстуры по имени).
+2. **Модели:** объединяйте мелкие pieces, избегайте тысяч pieces/вершин на юнит; для LOD используйте `Spring.UnitRendering` и `LODScale*`; для большого числа одинаковых юнитов GL4-путь с multi-draw эффективнее legacy (не включайте `luaDraw` без необходимости — он может переключить на legacy).
+3. **Тени:** `Shadows=2` (fast) и `ShadowMapSize=1024..2048` — типичный компромисс; `ShadowColorMode=false` экономит VRAM.
+4. **Вода:** `Water=0/1` для слабых GPU; уменьшите `BumpWaterTexSizeReflection`, отключите `BumpWaterRefraction`/`BumpWaterShoreWaves`; `ProjectileReflectionMinRadius` поможет на эффект-тяжёлых кадрах.
+5. **Частицы:** ограничивайте `count` и сложность CEG; оставляйте `ProjectileDrawThreadedFill=true`, `ProjectileDrawReuseWaterPasses=true`; `SoftParticles=0` при нехватке fillrate.
+6. **SceneTarget/PostFX:** по умолчанию `direct` дешевле; включайте `hdr` только если нужен HDR/tone mapping; `MSAALevel` и `AllowMultiSampledFrameBuffers` повышают память/стоимость.
+7. **Профилирование:** используйте Tracy-сборку (зоны `Draw::World::*`, `Update::*`, пулы `VRAM: textures/buffers/renderbuffers`), `gl.PushDebugGroup/PopDebugGroup` для меток в GL-дампе, `Spring.GetLastSwapBuffersDuration`/`GetLastSwapBuffersEnd`, `Spring.GetDisplayTiming`, `Spring.GetProfilerTimeRecord` (см. [Lua API](../lua-api/namespaces/spring.md)), `DebugGL` для отладки ошибок (но он замедляет).
+8. **Шейдеры:** используйте `UseShaderCache=true`; избегайте частых пересозданий шейдеров/материалов; кэшируйте locations.
+
 ## Где сосредоточена стоимость (по исходникам)
 
 | Область | Механика | Настройки/рычаги |
@@ -55,29 +68,29 @@
 ## Оценка VRAM (кратко)
 
 - Текстура: `ширина × высота × байт/тексель × (4/3 при полной mip-цепочке) × слои/грани`. Пример: 1024² DXT5 ≈ 1.33 МБ, 1024² RGBA8 ≈ 5.33 МБ, 1024² RGBA16F ≈ 10.67 МБ. Подробная таблица — [textures/limits-vram.md](../textures/limits-vram.md).
-- Модели: `вершины × 80 Б + индексы × 4 Б + shatter-индексы`; S3DModelVAO резервирует минимум ~96 МБ под vertex+index VBO при первой загрузке (см. `VERT_SIZE0`/`INDX_SIZE0`), плюс transform SSBO (`Transform` = 32 Б × ~65536 элементов ≈ 2 МБ, растёт) и ModelUniformData SSBO (128 Б × элементы).
+- Модели: `вершины × 80 Б + индексы × 4 Б + shatter-индексы`; S3DModelVAO резервирует минимум ~96 МБ под vertex+index VBO при первой загрузке (`VERT_SIZE0 = 1<<20` вершин ≈80 МБ, `INDX_SIZE0 = VERT_SIZE0*4` индексов ≈16 МБ), плюс transform SSBO (`Transform` = 32 Б × ~65536 элементов ≈ 2 МБ, растёт) и ModelUniformData SSBO (128 Б × элементы).
 - Тени: `ShadowMapSize² × (глубина ~4 Б + color 4 или 1 Б)`; 2048² ≈ 16–32 МБ.
 - HDR SceneTarget: `W×H × (color 4/8 + depth 4/8 + mask 1) × samples` + resolve-текстуры при MSAA. Для 1920×1080 RGBA16F+d24s8+R8 ≈ 27 МБ без MSAA.
 - GBuffer моделей (если включён `AllowDeferredModelRendering`): 5–6 RGBA8 аттачей + Depth32F на размер viewport (≈ 21+ Б/пиксель).
 - Вода BumpWater: reflection 512² RGBA8 (~1 МБ) + refraction/depth/coast/dyn waves FBO.
 - Атласы CEG/Lua: RGBA8 4096² + mipmaps ≈ 85 МБ; 2048² ≈ 21 МБ.
 
-## Практические рекомендации
-
-1. **Текстуры:** заранее сжимайте в DDS (BC1/BC3/BC5/BC7) с mipmaps; не используйте PNG/TGA для больших модельных текстур; помните о двух текстурах на модель и об уникальности пар (кэш `S3OTextureMap` переиспользует текстуры по имени).
-2. **Модели:** объединяйте мелкие pieces, избегайте тысяч pieces/вершин на юнит; для LOD используйте `Spring.UnitRendering` (display lists/material per LOD) и `LODScale*`; для большого числа одинаковых юнитов GL4-путь с multi-draw эффективнее legacy (не включайте `luaDraw` без необходимости — он может переключить на legacy путь).
-3. **Тени:** `Shadows=2` (fast) и `ShadowMapSize=1024..2048` — типичный компромисс; `ShadowColorMode=false` экономит VRAM.
-4. **Вода:** `Water=0/1` для слабых GPU; уменьшите `BumpWaterTexSizeReflection`, отключите `BumpWaterRefraction`/`BumpWaterShoreWaves`; `ProjectileReflectionMinRadius` поможет на эффект-тяжёлых кадрах.
-5. **Частицы:** ограничивайте `count` и сложность CEG; оставляйте `ProjectileDrawThreadedFill=true`, `ProjectileDrawReuseWaterPasses=true`; `SoftParticles=0` при нехватке fillrate.
-6. **SceneTarget/PostFX:** по умолчанию `direct` дешевле; включайте `hdr` только если нужен HDR/tone mapping; `MSAALevel` и `AllowMultiSampledFrameBuffers` повышают память/стоимость.
-7. **Профилирование:** используйте Tracy-сборку (зоны `Draw::World::*`, `Update::*`, пулы `VRAM: textures/buffers/renderbuffers`), `gl.PushDebugGroup/PopDebugGroup` для меток в GL-дампе, `Spring.GetLastSwapBuffersDuration`/`GetLastSwapBuffersEnd`, `Spring.GetDisplayTiming`, `Spring.GetProfilerTimeRecord` (см. [Lua API](../lua-api/namespaces/spring.md)), `DebugGL` для отладки ошибок (но он замедляет).
-8. **Шейдеры:** используйте `UseShaderCache=true`; избегайте частых пересозданий шейдеров/материалов; кэшируйте locations.
-
 ## Ограничения и честность
 
-- В этом окружении не выполнялись GPU-замеры и бенчмарки; все оценки памяти — аналитические по исходникам. Реальная производительность зависит от GPU/драйвера, разрешения, игры и карты.
+- В этом окружении не выполнялись GPU-замеры и бенчмарки; все оценки памяти — аналитические по исходникам.
 - Некоторые механики (например, фактическое использование FFP-динамических источников в GL4-модельном шейдере) могут не работать как ожидается — см. [lights-shadows.md](lights-shadows.md).
 - Полный список переменных и их описаний — `inventory/engine-config.json` и `spring --list-config-vars`; значения по умолчанию могут переопределяться `springsettings.cfg`, `SAFEMODE`, картой/игрой.
+
+## Типичные ошибки
+
+| Симптом | Причина | Решение |
+| --- | --- | --- |
+| FPS падает при включении теней | `ShadowMapSize` слишком большой + широкий фрустум | Уменьшить до 1024–2048, использовать `Shadows=2` |
+| Просадка на воде | Reflection/refraction + BumpWater FBO | `Water=0/1`, `BumpWaterRefraction=0`, уменьшить `BumpWaterTexSizeReflection` |
+| Тормозит от частиц | Много CEG и/или отключён threaded fill | Уменьшить `count`, включить `ProjectileDrawThreadedFill`, `SoftParticles=0` |
+| После включения `hdr`/MSAA нехватка VRAM | SceneTarget + MSAA умножают размер буферов | Уменьшить `MSAALevel`, отключить HDR/`AllowMultiSampledFrameBuffers` |
+| `luaDraw`/display lists ухудшили производительность | Переключение на legacy per-object путь | Избегать `SetUnitLuaDraw`/display lists для массовых юнитов |
+| Замеры не воспроизводимы | Не зафиксированы конфиг/карта/сцена | Задавать настройки явно, сравнивать на одном сценарии; использовать профилировщик |
 
 ## Связанные разделы
 
@@ -86,3 +99,13 @@
 - [Culling, LOD, instancing](culling-lod-instancing.md)
 - [Текстуры: лимиты и VRAM](../textures/limits-vram.md)
 - [Postprocessing](postprocessing.md)
+- [Конфигурация движка](../configuration/engine-config.md)
+
+## Следующий шаг
+
+Изучите, как измерять производительность: [Конфигурация движка](../configuration/engine-config.md) и [Postprocessing](postprocessing.md).
+
+??? info "Источники и проверка достоверности"
+    - Исходники механик: `UnitDrawer*`, `ModelDrawer*`, `3DModelVAO*`, `ShadowHandler.cpp`, `IWater.*`, `BumpWater.cpp`, `ProjectileDrawer.cpp`, `SceneTarget.cpp`, `LuaObjectDrawer.cpp`, `GlobalRendering.cpp`.
+    - Конфиги и значения по умолчанию: `inventory/engine-config.json`, [configuration/engine-config.md](../configuration/engine-config.md), `spring --list-config-vars`.
+    - Статус: `VERIFIED_SOURCE` (механики/настройки) + `DOCUMENTED` (рекомендации и расчётные оценки); GPU-замеров нет.

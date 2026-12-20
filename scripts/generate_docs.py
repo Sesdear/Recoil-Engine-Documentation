@@ -45,6 +45,170 @@ HEADER = (
     "run `python3 scripts/generate_docs.py` after updating inventory/. -->\n\n"
 )
 
+# Verified source/runtime discrepancies where doc annotations differ from the
+# actual C++ implementation in the pinned engine commit. Notes are rendered in
+# the generated reference so readers do not rely on an inaccurate annotation.
+SOURCE_ANOMALY_NOTES = {
+    "gl.GetAtlasTexture": (
+        "По исходникам `LuaOpenGL.cpp` функция возвращает **5** значений: `x1, x2, y1, y2, pageNum`; "
+        "doc-аннотация перечисляет только четыре координаты."
+    ),
+    "Spring.UnitRendering.GetMaterial": (
+        "В реализации `LuaObjectRendering.cpp` аргументы читаются как `(materialName, materialTable)`, "
+        "а не `(objectID, lodLevel, materialName)` из doc-аннотации."
+    ),
+    "Spring.FeatureRendering.GetMaterial": (
+        "В реализации `LuaObjectRendering.cpp` аргументы читаются как `(materialName, materialTable)`, "
+        "а не `(objectID, lodLevel, materialName)` из doc-аннотации."
+    ),
+    "Spring.SetGroundDecalTexture": (
+        "Doc-комментарий указывает `isMainTex` по умолчанию `true`, но в коде вызывается "
+        "`luaL_optboolean(..., false)` — фактическое значение по умолчанию `false`."
+    ),
+    "Spring.GetUnitMoveTypeData": (
+        "Doc-аннотация не описывает возвращаемое значение, но реализация `LuaSyncedRead.cpp` возвращает "
+        "таблицу с параметрами движения юнита (`name`, `maxSpeed`, цель, waypoints и т. д.)."
+    ),
+    "Spring.SetSoundEffectParams": (
+        "Doc-аннотация не содержит параметров, но реализация `LuaUnsyncedCtrl.cpp` принимает строку или "
+        "таблицу параметров EFX и выдаёт `luaL_error` при неверном типе аргумента."
+    ),
+    "Spring.AddUnitImpulse": (
+        "Doc-аннотация перечисляет необязательный `decayRate`, но реализация `LuaSyncedCtrl.cpp` "
+        "в закреплённой версии читает только `unitID, x, y, z` и игнорирует пятый аргумент."
+    ),
+    "Spring.UnitScript.GetUnitCOBValue": (
+        "Doc-аннотация указывает таблицу `UnitScriptTable`, но фактическая регистрация в `LuaUnitScript.cpp` "
+        "попадает в таблицу `Spring` — используйте `Spring.GetUnitCOBValue`; `Spring.UnitScript.GetUnitCOBValue` "
+        "в рантайме равен `nil` (подтверждено `reports/runtime/probe-lua-facts.log`)."
+    ),
+    "Spring.UnitScript.SetUnitCOBValue": (
+        "Doc-аннотация указывает таблицу `UnitScriptTable`, но фактическая регистрация в `LuaUnitScript.cpp` "
+        "попадает в таблицу `Spring` — используйте `Spring.SetUnitCOBValue`; `Spring.UnitScript.SetUnitCOBValue` "
+        "в рантайме равен `nil` (подтверждено `reports/runtime/probe-lua-facts.log`)."
+    ),
+    "Spring.Log": (
+        "Doc-аннотация считает уровень необязательным (`default = \"notice\"`), но реализация `LuaUtils.cpp` "
+        "требует минимум три аргумента `(section, level, message...)`; передавайте уровень явно."
+    ),
+    "Spring.GetUnitVelocity": (
+        "Doc-аннотация не описывает возвраты, но реализация `LuaSyncedRead.cpp` возвращает четыре значения: "
+        "`vx, vy, vz, speed`."
+    ),
+    "Spring.SetUnitBuildSpeed": (
+        "Doc-аннотация перечисляет параметры в порядке `captureSpeed`, `terraformSpeed`, но реализация "
+        "`LuaSyncedCtrl.cpp` читает 5-й аргумент как `resurrectSpeed`, 6-й как `captureSpeed`, 7-й как `terraformSpeed`."
+    ),
+    "SyncedCallins:AllowCommand": (
+        "Doc-аннотация перечисляет 9 аргументов, но в вызов `LuaHandleSynced.cpp` после `cmdTag` добавляются "
+        "`playerID`, `fromSynced`, `fromLua` — всего 10 аргументов."
+    ),
+    "Callins:UnitCommand": (
+        "Doc-аннотация перечисляет 7 аргументов, но в вызов `LuaHandle.cpp` после `cmdTag` добавляются "
+        "`playerID`, `fromSynced`, `fromLua` — всего 10 аргументов."
+    ),
+    "Spring.UnitRendering.ClearDeferredMaterialUniform": (
+        "В реализации `2026.11.11` этот метод вызывает очистку прохода `FWD`, а "
+        "`ClearForwardMaterialUniform` — `DFR` (проходы перепутаны в исходнике)."
+    ),
+    "Spring.UnitRendering.ClearForwardMaterialUniform": (
+        "В реализации `2026.11.11` этот метод вызывает очистку прохода `DFR`, а "
+        "`ClearDeferredMaterialUniform` — `FWD` (проходы перепутаны в исходнике)."
+    ),
+    "Spring.FeatureRendering.ClearDeferredMaterialUniform": (
+        "В реализации `2026.11.11` этот метод вызывает очистку прохода `FWD`, а "
+        "`ClearForwardMaterialUniform` — `DFR` (проходы перепутаны в исходнике)."
+    ),
+    "Spring.FeatureRendering.ClearForwardMaterialUniform": (
+        "В реализации `2026.11.11` этот метод вызывает очистку прохода `DFR`, а "
+        "`ClearDeferredMaterialUniform` — `FWD` (проходы перепутаны в исходнике)."
+    ),
+    "RmlUi.Context:OpenDataModel": (
+        "Sol2-биндинг `Context.cpp` принимает только `(name, model)`: третьего Lua-аргумента `widget` нет; "
+        "таблица `widget` для inline-событий передаётся в `LoadDocument(path, widget)`. Возвращается таблица-прокси, "
+        "а не userdata."
+    ),
+    "RmlUi.Context:LoadDocument": (
+        "Кроме `document_path`, реализация принимает второй табличный аргумент `widget` и помещает его в окружение "
+        "документа как `widget` (для inline-обработчиков `onclick=\"widget:Method()\"`)."
+    ),
+}
+
+# Verified actual Lua signatures where the doc annotation is incomplete or
+# misleading. The generated card keeps the documented anchor but shows the
+# implementation-accurate signature and call template.
+SIGNATURE_OVERRIDES = {
+    "gl.GetAtlasTexture": "gl.GetAtlasTexture(texName: string, subAtlasTexName: string) -> number x1, number x2, number y1, number y2, number pageNum",
+    "Spring.GetUnitVelocity": "Spring.GetUnitVelocity(unitID: UnitID) -> number vx, number vy, number vz, number speed",
+    "Spring.SetUnitBuildSpeed": "Spring.SetUnitBuildSpeed(builderID: UnitID, buildSpeed: number, repairSpeed: number?, reclaimSpeed: number?, resurrectSpeed: number?, captureSpeed: number?, terraformSpeed: number?) -> nil",
+    "Spring.UnitScript.GetUnitCOBValue": "Spring.GetUnitCOBValue(unitID: UnitID, val: integer, ...: number) -> integer value",
+    "Spring.UnitScript.SetUnitCOBValue": "Spring.SetUnitCOBValue(unitID: UnitID, val: integer, param: integer|boolean) -> nil",
+    "RmlUi.Context:OpenDataModel": "RmlUi.Context:OpenDataModel(name: string, model: table) -> table? dataModel",
+    "RmlUi.Context:LoadDocument": "RmlUi.Context:LoadDocument(document_path: string, widget?: table) -> RmlUi.Document? document",
+    "Spring.SetSoundEffectParams": "Spring.SetSoundEffectParams(params: string|table) -> nil",
+}
+
+EXAMPLE_OVERRIDES = {
+    "RmlUi.Context:OpenDataModel": [
+        "-- Шаблон вызова по фактической реализации: два Lua-аргумента (name, model).",
+        "-- Таблица widget передаётся отдельно в LoadDocument(path, widget).",
+        "local dataModel = object:OpenDataModel(name, model)",
+    ],
+    "RmlUi.Context:LoadDocument": [
+        "-- Шаблон вызова по фактической реализации; widget необязателен.",
+        "local document = object:LoadDocument(document_path, widget)",
+    ],
+    "Spring.UnitScript.GetUnitCOBValue": [
+        "-- Фактическая точка входа в рантайме — Spring.GetUnitCOBValue (не Spring.UnitScript.*).",
+        "local value = Spring.GetUnitCOBValue(unitID, val, arg1)",
+    ],
+    "Spring.UnitScript.SetUnitCOBValue": [
+        "-- Фактическая точка входа в рантайме — Spring.SetUnitCOBValue (не Spring.UnitScript.*).",
+        "Spring.SetUnitCOBValue(unitID, val, param)",
+    ],
+}
+
+PARAM_OVERRIDES = {
+    "RmlUi.Context:OpenDataModel": [
+        {"name": "name", "type": "string", "description": "Имя data model в контексте."},
+        {"name": "model", "type": "table", "description": "Базовая таблица модели; третий аргумент widget не принимается."},
+    ],
+    "RmlUi.Context:LoadDocument": [
+        {"name": "document_path", "type": "string", "description": "Путь к RML-файлу в VFS."},
+        {"name": "widget", "type": "table?", "optional": True, "description": "Необязательная таблица, доступная как widget в inline-обработчиках."},
+    ],
+    "Spring.GetUnitVelocity": [
+        {"name": "unitID", "type": "UnitID", "description": ""},
+    ],
+    "Spring.SetSoundEffectParams": [
+        {"name": "params", "type": "string|table", "description": "Имя EFX-пресета (строка) или таблица параметров; при неверном типе — ошибка Lua."},
+    ],
+    "Spring.SetUnitBuildSpeed": [
+        {"name": "builderID", "type": "UnitID", "description": ""},
+        {"name": "buildSpeed", "type": "number", "description": ""},
+        {"name": "repairSpeed", "type": "number?", "optional": True, "description": ""},
+        {"name": "reclaimSpeed", "type": "number?", "optional": True, "description": ""},
+        {"name": "resurrectSpeed", "type": "number?", "optional": True, "description": "5-й аргумент."},
+        {"name": "captureSpeed", "type": "number?", "optional": True, "description": "6-й аргумент."},
+        {"name": "terraformSpeed", "type": "number?", "optional": True, "description": "7-й аргумент."},
+    ],
+}
+
+RETURN_OVERRIDES = {
+    "RmlUi.Context:OpenDataModel": [
+        {"type": "table?", "name": "dataModel", "description": "Прокси-таблица SolLuaDataModel или nil при ошибке."},
+    ],
+    "RmlUi.Context:LoadDocument": [
+        {"type": "RmlUi.Document?", "name": "document", "description": "Документ или nil, если файл не загрузился."},
+    ],
+    "Spring.GetUnitVelocity": [
+        {"type": "number", "name": "vx", "description": ""},
+        {"type": "number", "name": "vy", "description": ""},
+        {"type": "number", "name": "vz", "description": ""},
+        {"type": "number", "name": "speed", "description": ""},
+    ],
+}
+
 
 def read_json(path: Path) -> Any:
     return json.loads(path.read_text(encoding="utf-8"))
@@ -261,13 +425,89 @@ def format_signature(fn: dict[str, Any]) -> str:
     return sig
 
 
+def _valid_ident(value: str, fallback: str) -> str:
+    """Turn a documented parameter/return name into a safe Lua identifier placeholder."""
+    name = re.sub(r"[^A-Za-z0-9_]", "_", str(value or "")).strip("_")
+    if not name or name[0].isdigit() or name in {
+        "and", "break", "do", "else", "elseif", "end", "false", "for", "function",
+        "goto", "if", "in", "local", "nil", "not", "or", "repeat", "return", "then",
+        "true", "until", "while",
+    }:
+        return fallback
+    return name
+
+
+def lua_call_example(fn: dict[str, Any]) -> list[str]:
+    """Return a clearly-labelled syntax template generated only from the documented signature.
+
+    The template intentionally does not claim runtime verification and never invents
+    behaviour or default values: it only puts the documented parameter names into a
+    syntactically valid call shape.
+    """
+    kind = fn.get("kind", "callable")
+    params = PARAM_OVERRIDES.get(fn["name"], fn.get("params") or [])
+    args: list[str] = []
+    vararg_index = 1
+    for p in params:
+        pname = p.get("name", "")
+        if pname == "...":
+            # Avoid top-level `...`, which is not valid in every Lua 5.1 chunk context.
+            args.append(f"arg{vararg_index}")
+            vararg_index += 1
+        else:
+            args.append(_valid_ident(pname.rstrip("?"), f"arg{len(args) + 1}"))
+    if kind == "callin":
+        event = fn.get("event") or fn["name"].split(":")[-1]
+        lines = [
+            "-- Каркас обработчика события. В гаджете используйте `gadget`, в виджете — `widget`",
+            f"function handler:{event}({', '.join(args)})",
+            "    -- ...",
+            "end",
+        ]
+        return lines
+
+    returns = fn.get("returns") or []
+    if len(returns) == 1 and str(returns[0].get("type", "")).strip() == "nil" and not returns[0].get("name"):
+        returns = []
+    target = fn["name"]
+    call_args = ", ".join(args)
+    if kind == "method":
+        cls, _, method = target.partition(":")
+        call = f"object:{method}({call_args})" if method else f"object:{target}({call_args})"
+        comment_obj = f"-- object — экземпляр объекта {cls} (получите его в своём коде)."
+    else:
+        call = f"{target}({call_args})"
+        comment_obj = ""
+    lines = [
+        "-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).",
+        "-- Подставьте значения аргументов, полученные в вашей игре.",
+    ]
+    if comment_obj:
+        lines.append(comment_obj)
+    if returns:
+        used: set[str] = set()
+        names: list[str] = []
+        for i, r in enumerate(returns, start=1):
+            cand = _valid_ident(r.get("name", ""), f"result{i}")
+            if cand in used or cand == "result" and len(returns) > 1:
+                cand = f"result{i}"
+            while cand in used:
+                cand = f"{cand}_{i}"
+            used.add(cand)
+            names.append(cand)
+        lines.append(f"local {', '.join(names)} = {call}")
+    else:
+        lines.append(call)
+    return lines
+
+
 def render_function_entry(fn: dict[str, Any], heading: str = "###") -> str:
     anchor = fn_anchor(fn)
     name = fn["name"]
+    kind = fn.get("kind", "callable")
     out: list[str] = []
     out.append(f"{heading} {code(name)} {{#{anchor}}}")
     out.append("")
-    kind = fn.get("kind", "callable")
     kind_ru = {"callable": "call-out", "callin": "call-in", "method": "метод"}.get(kind, kind)
     badges = [kind_ru, fn.get("status", "VERIFIED_SOURCE")]
     if fn.get("deprecated"):
@@ -278,30 +518,39 @@ def render_function_entry(fn: dict[str, Any], heading: str = "###") -> str:
         badges.append(f"перегрузка {fn['overload_index'] + 1}")
     out.append(" · ".join(f"**{b}**" for b in badges))
     out.append("")
-    out.append("```lua")
-    out.append(format_signature(fn))
-    out.append("```")
-    out.append("")
 
     desc = (fn.get("description") or "").strip()
     if desc:
+        out.append("**Назначение.**")
+        out.append("")
         out.append(desc)
         out.append("")
     elif fn.get("undocumented"):
+        out.append("**Назначение.**")
+        out.append("")
+        out.append("Doc-комментарий в исходном коде отсутствует; функция найдена при анализе регистрационных таблиц.")
+        out.append("")
         out.append(
             "> **Doc-комментарий отсутствует в исходном коде.** Эта функция найдена при анализе "
             "регистрационных таблиц; сигнатура требует дополнительной проверки по C++ реализации. "
-            "См. ссылку на исходник ниже."
+            "Технические подробности и ссылка на исходник — ниже."
         )
         out.append("")
 
-    params = fn.get("params") or []
+    out.append("#### Сигнатура")
+    out.append("")
+    out.append("```lua")
+    out.append(SIGNATURE_OVERRIDES.get(name, format_signature(fn)))
+    out.append("```")
+    out.append("")
+
+    params = PARAM_OVERRIDES.get(name, fn.get("params") or [])
+    out.append("#### Аргументы")
+    out.append("")
     if params:
-        out.append("**Параметры**")
-        out.append("")
-        out.append("| № | Имя | Тип | Обязательный | По умолчанию | Описание |")
-        out.append("|---:|---|---|:---:|---|---|")
-        for i, p in enumerate(params, start=1):
+        out.append("| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |")
+        out.append("|---|---|:---:|---|---|")
+        for p in params:
             pname = p.get("name", "")
             ptype = p.get("type", "")
             vararg = pname == "..."
@@ -312,29 +561,87 @@ def render_function_entry(fn: dict[str, Any], heading: str = "###") -> str:
             else:
                 default_s = code(default)
             out.append(
-                f"| {i} | {code_cell(pname)} | {code_cell(ptype)} | {'нет' if optional else 'да'} | {default_s.replace('|', '\\|')} | {esc_cell(p.get('description',''))} |"
+                f"| {code_cell(pname)} | {code_cell(ptype)} | {'нет' if optional else 'да'} | {default_s.replace('|', '\\|')} | {esc_cell(p.get('description',''))} |"
             )
         out.append("")
-        out.append("*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*")
-        out.append("")
+        out.append("*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*")
+    else:
+        out.append("Функция не принимает аргументов (кроме неявного `self` для методов).")
+    out.append("")
 
-    returns = fn.get("returns") or []
+    returns = RETURN_OVERRIDES.get(name, fn.get("returns") or [])
+    if len(returns) == 1 and str(returns[0].get("type", "")).strip() == "nil" and not returns[0].get("name"):
+        returns = []
+    out.append("#### Возвращаемые значения")
+    out.append("")
     if returns:
-        out.append("**Возвращаемые значения**")
-        out.append("")
         out.append("| Тип | Имя | Описание |")
         out.append("|---|---|---|")
         for r in returns:
             out.append(f"| {code_cell(r.get('type','any'))} | {code_cell(r.get('name','')) if r.get('name') else '—'} | {esc_cell(r.get('description',''))} |")
+    else:
+        out.append("Не возвращает значений (`nil`).")
+    out.append("")
+
+    out.append("#### Контекст выполнения")
+    out.append("")
+    out.append(f"- **Доступно в контекстах:** {fmt_contexts(fn.get('contexts', []))}.")
+    if fn.get("conditions"):
+        out.append(f"- **Условия доступности:** {', '.join(code(c) for c in fn['conditions'])}.")
+    out.append("- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.")
+    out.append("")
+
+    out.append("#### Ограничения и примечания")
+    out.append("")
+    notes: list[str] = []
+    if name in SOURCE_ANOMALY_NOTES:
+        notes.append(f"- **Расхождение с doc-аннотацией:** {SOURCE_ANOMALY_NOTES[name]}")
+    if fn.get("deprecated"):
+        reason = fn.get("deprecation_reason") or "помечено в doc-комментарии как deprecated"
+        notes.append(f"- **Устарело:** {reason}")
+    if fn.get("undocumented"):
+        notes.append("- **Нет doc-комментария:** сигнатура и назначение требуют проверки по C++ реализации.")
+    if fn.get("overload_index", 0) > 0:
+        notes.append(f"- **Перегрузка {fn['overload_index'] + 1}:** проверяйте число и типы аргументов по сигнатуре выше.")
+    if not notes:
+        notes.append("- В doc-комментарии дополнительные ограничения не указаны.")
+    out.extend(notes)
+    out.append("")
+
+    out.append("#### Практический пример")
+    out.append("")
+    out.append("```lua")
+    out.extend(EXAMPLE_OVERRIDES.get(name) or lua_call_example(fn))
+    out.append("```")
+    out.append("")
+    if kind == "callin":
+        guide_links = []
+        cls = str(fn.get("class", ""))
+        if cls in ("Menu", "Intro", "UI"):
+            guide_links.append("[LuaMenu](../../lua/luamenu.md)")
+            guide_links.append("[LuaIntro](../../lua/luaintro.md)")
+        elif cls == "SyncedCallins":
+            guide_links.append("[Gadgets → жизненный цикл](../../gadgets/lifecycle.md)")
+            guide_links.append("[Synced и unsynced](../../lua/synced-vs-unsynced.md)")
+        elif cls == "UnsyncedCallins":
+            guide_links.append("[Widgets → жизненный цикл](../../widgets/lifecycle.md)")
+            guide_links.append("[Synced и unsynced](../../lua/synced-vs-unsynced.md)")
+        else:
+            guide_links.append("[Gadgets → жизненный цикл](../../gadgets/lifecycle.md)")
+            guide_links.append("[Widgets → жизненный цикл](../../widgets/lifecycle.md)")
+            guide_links.append("[События и call-in'ы](../../lua/contexts-overview.md)")
+        out.append("См. практические руководства: " + ", ".join(guide_links) + ".")
+        out.append("")
+    out.append("*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*")
+    out.append("")
+
+    if fn.get("see"):
+        out.append("#### Связанные функции")
+        out.append("")
+        out.append(", ".join(code(s) for s in fn["see"]))
         out.append("")
 
-    # Contexts
-    out.append(f"**Контексты:** {fmt_contexts(fn.get('contexts', []))}")
-    out.append("")
-    if fn.get("conditions"):
-        out.append(f"**Условия доступности:** {', '.join(code(c) for c in fn['conditions'])}")
-        out.append("")
-    # Registrations/source
+    # Registrations/source inside a closed collapsible.
     regs = fn.get("registrations") or []
     reg_lines = []
     seen = set()
@@ -352,20 +659,18 @@ def render_function_entry(fn: dict[str, Any], heading: str = "###") -> str:
         else:
             reg_lines.append(code(sym))
     src = fn.get("source") or {}
+    tech: list[str] = []
     if src.get("url"):
-        out.append(f"**Источник:** [{src.get('file')}:{src.get('line')}]({src.get('url')})")
+        tech.append(f"- **Источник:** [{src.get('file')}:{src.get('line')}]({src.get('url')})")
     if reg_lines:
-        out.append("")
-        out.append("**Регистрация в C++:** " + "; ".join(reg_lines))
-    out.append("")
-    if fn.get("see"):
-        out.append("**См. также:** " + ", ".join(code(s) for s in fn["see"]))
-        out.append("")
+        tech.append("- **Регистрация в C++:** " + "; ".join(reg_lines))
+    tech.append(f"- **Совместимость:** {fn.get('compatibility', ENGINE_VERSION)}.")
+    tech.append(f"- **Статус:** {fn.get('status', 'VERIFIED_SOURCE')}.")
     if fn.get("deprecated"):
-        reason = fn.get("deprecation_reason") or "помечено в doc-комментарии как deprecated"
-        out.append(f"!!! warning \"Deprecated\"\n    {reason}")
-        out.append("")
-    out.append(f"*Совместимость: {fn.get('compatibility', ENGINE_VERSION)}. Статус: {fn.get('status', 'VERIFIED_SOURCE')}.*")
+        tech.append("- **Deprecated:** " + (fn.get("deprecation_reason") or "помечено в doc-комментарии как deprecated"))
+    out.append("??? info \"Технические подробности и источники\"")
+    for line in tech:
+        out.append("    " + line)
     out.append("")
     return "\n".join(out)
 
@@ -644,9 +949,11 @@ def main() -> int:
         rel = f"lua-api/{cat}/index.md"
         title, descr = CATEGORY_TITLES[cat]
         page = [HEADER, f"# {title}", "", descr, ""]
+        page.append("Это справочная страница. Если вы только начинаете, сначала прочитайте [Lua и контексты выполнения](../../lua/index.md), затем откройте практические руководства по [Gadgets](../../gadgets/index.md) или [Widgets](../../widgets/index.md).")
+        page.append("")
         page.append(f"**Найдено записей:** {len(items)} (уникальных имён: {len(set(f['name'] for f in items))}).")
         page.append("")
-        page.append("Контексты в таблице сокращены: `R:S` — LuaRules synced, `R:U` — LuaRules unsynced, `G:S` — LuaGaia synced, `G:U` — LuaGaia unsynced, `UI` — LuaUI, `Menu` — LuaMenu, `Intro` — LuaIntro. Полные условия и регистрации указаны на страницах функций.")
+        page.append("Контексты в таблице сокращены: `R:S` — LuaRules synced, `R:U` — LuaRules unsynced, `G:S` — LuaGaia synced, `G:U` — LuaGaia unsynced, `UI` — LuaUI, `Menu` — LuaMenu, `Intro` — LuaIntro. Полные условия и регистрации указаны в карточках функций; технические ссылки на C++ спрятаны в закрытый блок «Технические подробности и источники».")
         page.append("")
         page.append("## Страницы")
         page.append("")
@@ -701,6 +1008,12 @@ def main() -> int:
             page.append(f"| [{code(fn['name'])}]({link_from(rel, prec, fn_anchor(fn))}) | {fmt_contexts(fn.get('contexts', []))} |")
         page.append("")
     page.append("Примечание: в исходных doc-комментариях `CallAsTeam` и `SendToUnsynced` подписаны как `Spring.CallAsTeam` / `SyncedCallins.SendToUnsynced`, однако фактическая регистрация в `CSyncedLuaHandle::Init` / `CUnsyncedLuaHandle::Init` добавляет их в глобальную таблицу (`_G`). См. [Lua API: контексты и расхождения](../../lua/sandboxing-security.md).")
+    page.append("")
+    page.append("## Связанные материалы")
+    page.append("")
+    page.append("- [Курс Lua и контексты выполнения](../../lua/index.md)")
+    page.append("- [Synced и unsynced](../../lua/synced-vs-unsynced.md)")
+    page.append("- [Gadgets](../../gadgets/index.md) · [Widgets](../../widgets/index.md)")
     page.append("")
     write(rel, "\n".join(page))
     generated_pages.append((rel, "Call-outs (вызовы движка из Lua)", "lua-api"))
@@ -1088,27 +1401,54 @@ def main() -> int:
     p.append("")
     p.append(f"Отдельный список из {len(uscs)} имён: [unit-script-callins.md](unit-script-callins.md).")
     p.append("")
+    p.append("## Связанные материалы")
+    p.append("")
+    p.append("- [Курс Lua и контексты выполнения](../../lua/index.md)")
+    p.append("- [Gadgets → жизненный цикл](../../gadgets/lifecycle.md)")
+    p.append("- [Widgets → жизненный цикл](../../widgets/lifecycle.md)")
+    p.append("- [Анимации: call-in'ы Unit Scripts](../../animations/events-callins.md)")
+    p.append("")
     write(ci_index_rel, "\n".join(p))
     generated_pages.append((ci_index_rel, "Call-ins (события движка в Lua)", "lua-api"))
 
     # Lua API landing page
     rel = "lua-api/index.md"
     p = [HEADER, "# Справочник Lua API", ""]
-    p.append(f"Справочник построен по исходникам Recoil Engine **{ENGINE_VERSION}** (commit `{ENGINE_COMMIT[:10]}`).")
+    p.append(f"Справочник построен по исходникам Recoil Engine **{ENGINE_VERSION}** (commit `{ENGINE_COMMIT[:10]}`). Он отвечает на вопрос «какие функции доступны и как их вызывать», а практические уроки — на вопрос «как собрать из них игру».")
     p.append("")
-    p.append("## Статистика инвентаризации")
+    p.append("## Что такое Lua API")
     p.append("")
-    p.append("| Показатель | Значение |")
-    p.append("|---|---:|")
-    st = lua_api["stats"]
-    p.append(f"| Записей функций (с перегрузками) | {st['functions']} |")
-    p.append(f"| Уникальных имён функций | {st['unique_names']} |")
-    p.append(f"| Call-out'ов | {st['callables']} |")
-    p.append(f"| Методов классов | {st['methods']} |")
-    p.append(f"| Call-in'ов | {st['callins']} |")
-    p.append(f"| Функций с перегрузками | {st['overloaded_names']} |")
-    p.append(f"| Зарегистрированных функций без doc-комментария | {st.get('undocumented_registered_callables', 0)} |")
-    p.append(f"| Классов / таблиц / псевдонимов / enum'ов | {st['classes']} / {st['tables']} / {st['aliases']} / {st['enums']} |")
+    p.append("**Lua API** — это набор функций и таблиц, которые движок предоставляет игре. Игровой код на Lua вызывает их, чтобы прочитать состояние мира или изменить его: создать юнита, выдать команду, получить ресурсы, нарисовать HUD или воспроизвести звук.")
+    p.append("")
+    p.append("Есть два встречных направления вызовов:")
+    p.append("")
+    p.append("- **Call-out** — функция движка, которую вызывает ваш Lua-код: `Spring.CreateUnit(...)`, `Spring.GetTeamResources(...)`, `gl.Text(...)`.")
+    p.append("- **Call-in** — функция вашего Lua-кода, которую вызывает движок при событии: `GameFrame`, `UnitCreated`, `DrawScreen`.")
+    p.append("")
+    p.append("## Зачем это нужно")
+    p.append("")
+    p.append("Например, чтобы показать запас металла в HUD, виджет читает `Spring.GetTeamResources(teamID, \"metal\")`. Чтобы выдать игроку стартового юнита, synced-гаджет вызывает `Spring.CreateUnit(...)`. Точные имена, аргументы и контексты выполнения — в карточках этого справочника.")
+    p.append("")
+    p.append("## Как искать нужную функцию")
+    p.append("")
+    p.append("1. Если знаете имя — откройте [алфавитный указатель](api-index/index.md) или используйте поиск по сайту.")
+    p.append("2. Если знаете задачу — начните с [synced/unsynced категорий](call-outs/index.md) или [пространств имён](namespaces/index.md).")
+    p.append("3. Если нужна реакция на событие — смотрите [call-in'ы](call-ins/index.md).")
+    p.append("4. Если нужны готовые рецепты — перейдите в [Cookbook](../cookbook/index.md) и [Руководства](../tutorials/index.md).")
+    p.append("")
+    p.append("## Как читать карточку функции")
+    p.append("")
+    p.append("Каждая карточка устроена одинаково:")
+    p.append("")
+    p.append("- **Назначение** — краткое объяснение из doc-комментария (или пометка об его отсутствии).")
+    p.append("- **Сигнатура**, **Аргументы**, **Возвращаемые значения** — контракт вызова; типы и значения по умолчанию берутся из doc-аннотаций и `luaL_opt*`.")
+    p.append("- **Контекст выполнения** — где функция реально зарегистрирована: LuaRules, LuaGaia, LuaUI, LuaMenu, LuaIntro, synced/unsynced.")
+    p.append("- **Ограничения и примечания** — deprecated, перегрузки, отсутствие doc-комментария.")
+    p.append("- **Практический пример** — шаблон вызова, сформированный из сигнатуры; он не является runtime-тестом и требует подстановки реальных значений.")
+    p.append("- **Технические подробности и источники** — закрытый блок `??? info` со ссылками на C++ файлы и строки pinned commit.")
+    p.append("")
+    p.append("!!! tip \"Главное о контекстах\"")
+    p.append("    Одна и та же функция может быть доступна в нескольких окружениях. В synced-коде нельзя вызывать UI-функции и наоборот. Перед использованием проверьте строку **Контекст выполнения** и при необходимости сверьтесь с [Synced и unsynced](../lua/synced-vs-unsynced.md).")
     p.append("")
     p.append("## Разделы")
     p.append("")
@@ -1124,13 +1464,58 @@ def main() -> int:
     p.append(f"| [Константы](constants/index.md) | {constants['stats']['constants_documented']} констант и полей таблиц |")
     p.append(f"| [Алфавитный указатель](api-index/index.md) | Все функции по алфавиту |")
     p.append("")
-    p.append("## Как читать справочник")
+    p.append("## Контексты выполнения")
     p.append("")
-    p.append("- **Контексты** указаны по фактическим регистрациям в `PushEntries`/`Init` движка: `LuaRules (synced)`, `LuaRules (unsynced)`, `LuaGaia (synced)`, `LuaGaia (unsynced)`, `LuaUI`, `LuaMenu`, `LuaIntro`. Один и тот же call-out может быть доступен в нескольких контекстах; `LuaMenu` и `LuaIntro` получают ограниченный набор функций через wrapper-функции.")
-    p.append("- **Статус `VERIFIED_SOURCE`** означает, что функция найдена в зарегистрированных C++ таблицах pinned commit. `VERIFIED_RUNTIME` — метаданные, подтверждённые запуском официального бинарника 2026.11.11 (конфигурация, команды, def-tags).")
-    p.append("- **Значения по умолчанию** параметров извлечены из doc-аннотаций и вызовов `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации и требует чтения реализации.")
-    p.append("- **Doc-комментарии** взяты из исходников (`/*** ... */`) и могут быть неполными; для функций без комментариев сигнатура требует проверки по C++.")
-    p.append("- Машинно-читаемые данные: `inventory/lua-api.json`, `inventory/callins.json`, `inventory/constants.json`.")
+    p.append("| Контекст | Обозначение в таблицах | Где используется |")
+    p.append("|---|---|---|")
+    for key, label in CONTEXT_LABELS.items():
+        short = CONTEXT_SHORT.get(key, key)
+        purpose = {
+            "rules.synced": "игровая логика, одинаково исполняемая у всех игроков",
+            "rules.unsynced": "локальная часть LuaRules: ввод, эффекты, звук",
+            "gaia.synced": "нейтральный Gaia-контроллер, synced",
+            "gaia.unsynced": "локальная часть Gaia",
+            "ui": "интерфейс игрока (LuaUI/widgets)",
+            "menu": "главное меню (LuaMenu)",
+            "intro": "загрузочный экран (LuaIntro)",
+        }.get(key, "")
+        p.append(f"| **{label}** | `{short}` | {purpose} |")
+    p.append("")
+    p.append("## Статистика инвентаризации")
+    p.append("")
+    p.append("| Показатель | Значение |")
+    p.append("|---|---:|")
+    st = lua_api["stats"]
+    p.append(f"| Записей функций (с перегрузками) | {st['functions']} |")
+    p.append(f"| Уникальных имён функций | {st['unique_names']} |")
+    p.append(f"| Call-out'ов | {st['callables']} |")
+    p.append(f"| Методов классов | {st['methods']} |")
+    p.append(f"| Call-in'ов | {st['callins']} |")
+    p.append(f"| Функций с перегрузками | {st['overloaded_names']} |")
+    p.append(f"| Зарегистрированных функций без doc-комментария | {st.get('undocumented_registered_callables', 0)} |")
+    p.append(f"| Классов / таблиц / псевдонимов / enum'ов | {st['classes']} / {st['tables']} / {st['aliases']} / {st['enums']} |")
+    p.append("")
+    p.append("## Связанные материалы")
+    p.append("")
+    p.append("- [Курс Lua и контексты выполнения](../lua/index.md) — как устроены окружения и как писать код.")
+    p.append("- [Gadgets](../gadgets/index.md) и [Widgets](../widgets/index.md) — практические обработчики событий.")
+    p.append("- [Cookbook](../cookbook/index.md) — типовые рецепты на Lua.")
+    p.append("- [Ограничения и статусы достоверности](../introduction/capabilities-and-limitations.md).")
+    p.append("")
+    p.append("??? info \"Источники и проверка достоверности\"")
+    p.append(f"    - Справочник сгенерирован из `inventory/lua-api.json`, `inventory/callins.json` и `inventory/constants.json` по исходникам Recoil Engine `{ENGINE_VERSION}` (commit `{ENGINE_COMMIT}`).")
+    p.append("    - **Контексты** выведены из фактических регистраций в `PushEntries`/`Init` C++; `LuaMenu` и `LuaIntro` получают ограниченный набор функций через wrapper-функции.")
+    p.append("    - **Статус `VERIFIED_SOURCE`** означает, что функция найдена в зарегистрированных C++ таблицах pinned commit. `VERIFIED_RUNTIME` выставляется только при наличии сохранённого runtime-лога (см. `reports/runtime/`).")
+    p.append("    - **Значения по умолчанию** параметров извлечены из doc-аннотаций и вызовов `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации и требует чтения реализации.")
+    p.append("    - **Doc-комментарии** взяты из исходников (`/*** ... */`) и могут быть неполными; для функций без комментариев сигнатура требует проверки по C++.")
+    p.append("")
+    p.append('<div class="lesson-nav" markdown>')
+    p.append("")
+    p.append("[← Lua и контексты выполнения](../lua/index.md){ .md-button }")
+    p.append("")
+    p.append("[Далее: юниты →](../units/index.md){ .md-button .md-button--primary .lesson-next }")
+    p.append("")
+    p.append("</div>")
     p.append("")
     write(rel, "\n".join(p))
     generated_pages.append((rel, "Справочник Lua API", "lua-api"))
@@ -1149,18 +1534,44 @@ def main() -> int:
             p.append("")
         p.append(f"Всего параметров: **{len(items)}**. Машинно-читаемый индекс: `inventory/{name.lower() if name.isascii() else 'defs'}.json`.")
         p.append("")
+        p.append("Это справочная таблица для поиска конкретного поля. Если вы только начинаете и хотите понять, как описать объект и проверить его в игре, сначала прочитайте [руководство раздела](index.md) и [первые уроки](../../tutorials/index.md).")
+        p.append("")
+        p.append("## Как читать справочник")
+        p.append("")
+        p.append("- **Поле / Тег** — имя в конфигурации или Lua-прокси; **Тип** — ожидаемый тип значения.")
+        p.append("- **Доступ / Изменяемо** — вычисляемый getter или обычное поле; разрешена ли запись при включённом `editDefs`.")
+        p.append("- **По умолчанию / Fallback / Scale** — значения и преобразования, извлечённые из исходников и метаданных движка; «—» означает отсутствие подтверждённого значения.")
+        p.append("- **Источник** — ссылка на C++ файл и строку закреплённого коммита `bf703434...`; это техническая подробность для проверки, а не обязательный параметр.")
+        p.append("")
+        p.append("## Страницы справочника")
+        p.append("")
         p.append("| Страница | Параметры |")
         p.append("|---|---|")
         for i, ch in enumerate(chunks):
             prel = f"{rel_dir}/reference-{i+1:02d}.md"
             p.append(f"| [{ch[0]['name']} — {ch[-1]['name']}]({link_from(index_rel, prel)}) | {len(ch)} |")
         p.append("")
+        p.append("## Связанные материалы")
+        p.append("")
+        p.append(f"- [Руководство раздела {name}](index.md)")
+        p.append("- [Определения Recoil Engine](../index.md)")
+        p.append("- [Справочник Lua API](../../lua-api/index.md)")
+        p.append("- [Tutorials: пошаговые уроки](../../tutorials/index.md)")
+        p.append("")
+        p.append('??? info "Источники и проверка достоверности"')
+        p.append(f"    - Таблица сгенерирована из `inventory/{name.lower()}.json` по исходникам Recoil Engine `{ENGINE_VERSION}` (commit `{ENGINE_COMMIT}`).")
+        p.append("    - Ссылки в столбце «Источник» ведут на закреплённый коммит; статус записей — `VERIFIED_SOURCE`.")
+        p.append("")
         write(index_rel, "\n".join(p))
         generated_pages.append((index_rel, f"{name}: справочник параметров", "definitions"))
         for i, ch in enumerate(chunks):
             prel = f"{rel_dir}/reference-{i+1:02d}.md"
             q = [HEADER, f"# {name}: {ch[0]['name']} — {ch[-1]['name']}", "", f"[← К справочнику](reference.md)", ""]
+            q.append("Сгенерированная справочная таблица; практическое руководство — [к разделу](index.md).")
+            q.append("")
             q.append(render_row(ch))
+            q.append("")
+            q.append("*Для строк с доступом `getter` тип `function` в таблице означает регистрацию через C++ функцию: при обращении к полю в Lua возвращается значение (boolean, string, number или таблица), а не функция.*")
             q.append("")
             write(prel, "\n".join(q))
             generated_pages.append((prel, f"{name}: {ch[0]['name']} — {ch[-1]['name']}", "definitions"))
@@ -1299,6 +1710,8 @@ def main() -> int:
         p.append("")
     p.append("Машинно-читаемый индекс: `inventory/engine-config.json`. Руководство: [Конфигурация](index.md), [springsettings.cfg](springsettings.md).")
     p.append("")
+    p.append("Это справочник переменных: чтобы понять, где находится файл настроек и как его менять, начните с [руководства по конфигурации](index.md). Столбец «Источник» — техническая ссылка на C++ объявление переменной в закреплённом коммите.")
+    p.append("")
     p.append("| Страница | Параметры |")
     p.append("|---|---|")
     for i, ch in enumerate(chunks):
@@ -1354,6 +1767,12 @@ def main() -> int:
     p.append("")
     p.append("В исходниках команды регистрируются через `SyncedActionExecutor`/`UnsyncedActionExecutor` (`rts/Game/SyncedGameCommands.cpp`, `UnsyncedGameCommands.cpp`). См. [Разработка движка → добавление команд](../engine-development/adding-game-command.md).")
     p.append("")
+    p.append("## Связанные материалы")
+    p.append("")
+    p.append("- [Конфигурация: общая модель](index.md)")
+    p.append("- [Synced и unsynced](../lua/synced-vs-unsynced.md)")
+    p.append("- [Отладка и логирование](../debugging/index.md)")
+    p.append("")
     write(idx_rel, "\n".join(p))
     generated_pages.append((idx_rel, "Команды движка (synced и unsynced)", "configuration"))
 
@@ -1396,6 +1815,12 @@ def main() -> int:
         p.append(f"| {code(s['name'])} | {s['files']} | {s['lines']} | {s['doc_blocks']} |")
     p.append("")
     p.append("Полный список файлов и машинно-читаемые данные — в `inventory/source-files.json` и `inventory/engine-subsystems.json`.")
+    p.append("")
+    p.append("## Связанные материалы")
+    p.append("")
+    p.append("- [Внутренняя архитектура C++](index.md)")
+    p.append("- [Индекс исходных файлов](source-files.md)")
+    p.append("- [Разработка движка](../engine-development/index.md)")
     p.append("")
     write(rel, "\n".join(p))
     generated_pages.append((rel, "Карта подсистем движка", "engine-internals"))

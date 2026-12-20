@@ -3,9 +3,9 @@
 
 # 02-minimal-game — минимальный игровой проект
 
-**Каталог проекта:** [`examples/projects/02-minimal-game/`](https://github.com/Sesdear/Recoil-Engine-Documentation-/tree/main/examples/projects/02-minimal-game/) · **Статус:** headless runtime smoke пройден (2026.11.11); рендер и полный матч не проверялись
+**Каталог проекта:** [`examples/projects/02-minimal-game/`](https://github.com/Sesdear/Recoil-Engine-Documentation/tree/main/examples/projects/02-minimal-game/) · **Статус:** headless runtime smoke пройден (2026.11.11); рендер и полный матч не проверялись
 
-**Файлы проекта:** [`minimal_match.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation-/blob/main/examples/projects/02-minimal-game/LuaRules/Gadgets/minimal_match.lua), [`draw.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation-/blob/main/examples/projects/02-minimal-game/LuaRules/draw.lua), [`main.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation-/blob/main/examples/projects/02-minimal-game/LuaRules/main.lua), [`minimal_match_hud.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation-/blob/main/examples/projects/02-minimal-game/LuaUI/Widgets/minimal_match_hud.lua), [`main.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation-/blob/main/examples/projects/02-minimal-game/LuaUI/main.lua), [`README.md`](https://github.com/Sesdear/Recoil-Engine-Documentation-/blob/main/examples/projects/02-minimal-game/README.md), [`modrules.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation-/blob/main/examples/projects/02-minimal-game/gamedata/modrules.lua), [`modinfo.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation-/blob/main/examples/projects/02-minimal-game/modinfo.lua), [`pack.sh`](https://github.com/Sesdear/Recoil-Engine-Documentation-/blob/main/examples/projects/02-minimal-game/pack.sh)
+**Файлы проекта:** [`minimal_match.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/02-minimal-game/LuaRules/Gadgets/minimal_match.lua), [`draw.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/02-minimal-game/LuaRules/draw.lua), [`main.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/02-minimal-game/LuaRules/main.lua), [`minimal_match_hud.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/02-minimal-game/LuaUI/Widgets/minimal_match_hud.lua), [`main.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/02-minimal-game/LuaUI/main.lua), [`README.md`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/02-minimal-game/README.md), [`modrules.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/02-minimal-game/gamedata/modrules.lua), [`modinfo.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/02-minimal-game/modinfo.lua), [`pack.sh`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/02-minimal-game/pack.sh)
 
 ## Назначение
 
@@ -132,3 +132,11 @@ find . -name '*.lua' -print0 | xargs -0 -n1 luac -p
 - [Структура каталогов](../project-structure/directory-layout.md), [порядок загрузки](../project-structure/load-order.md)
 - [LuaRules и Gadgets](../lua/luarules.md), [LuaUI и виджеты](../lua/luaui.md)
 - [Spring.GameOver](../lua-api/synced-control/spring-01.md), [Spring.SetGameRulesParam](../lua-api/synced-control/spring-02.md), [Spring.GetGameRulesParam](../lua-api/synced-read/spring-02.md)
+
+<div class="lesson-nav" markdown>
+
+[← 01-hello-world — проверка окружения и Hello World](01-hello-world.md){ .md-button }
+
+[Далее: 03-first-unit — первый юнит →](03-first-unit.md){ .md-button .md-button--primary .lesson-next }
+
+</div>

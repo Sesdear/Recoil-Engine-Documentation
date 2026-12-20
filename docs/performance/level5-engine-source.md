@@ -174,6 +174,17 @@ C++-объектами с `creg`-сериализацией, а EnTT обслу�
 - Профилирование конкретных подсистем перед любыми изменениями; без замеров
   приоритеты не определены.
 
+## Типичные ошибки
+
+| Ошибка | Почему рискованно | Как правильно |
+|---|---|---|
+| Считать, что симуляция строго однопоточная | `UpdateUnits`/`SlowUpdateUnits`/QTPFS используют `for_mt` | Учитывайте параллельные секции и детерминированную сборку результата |
+| Уверять, что ECS уже заменил все объекты | EnTT используется гибридно (QTPFS, движение, события); юниты/оружие — классические C++-объекты с `creg` | Не переписывайте ядро на ECS без плана и измерений |
+| Добавлять SIMD/`-march=native`/FMA в synced-код | Другой порядок округления → desync на x86-64/arm64 | Только с проверкой битовой эквивалентности (`tools/sync-test`, `test/synctest`) |
+| Считать QTPFS полностью независимым от synced-порядка | Внешние запросы должны попадать в sync-safe точку (staging) | См. §Pathfinding; не создавайте сущности из фоновых потоков |
+| Забыть про `creg`-сериализацию новых полей | Сохранения/загрузка могут потерять состояние | Регистрируйте поля/обновляйте `SaveLoadUtils` |
+| Оптимизировать «горячие» места без профиля | Приоритеты подсистем зависят от карты/мода | Сначала `/debug`/Tracy, потом правки |
+
 ## Ограничения
 
 - Все утверждения о «горячих» местах без цифр — гипотезы. Проверяйте
@@ -182,17 +193,22 @@ C++-объектами с `creg`-сериализацией, а EnTT обслу�
   синхронизации, тестов (`test/synctest`, `tools/sync-test`) и сборки на обеих
   архитектурах.
 
-## Связанные разделы
+## Связанные материалы
 
 - [techniques-simd-ecs-dod.md](techniques-simd-ecs-dod.md),
   [bottlenecks.md](bottlenecks.md), [profiling.md](profiling.md)
 - [../configuration/modrules.md](../configuration/modrules.md)
 - [../networking/desync.md](../networking/desync.md)
 
-## Источники
+## Следующий шаг
 
-Исходники pinned commit: `rts/Game/Game.cpp`, `rts/System/TimeProfiler.*`,
-`rts/System/Threading/ThreadPool.*`, `rts/Sim/Ecs/*`,
-`rts/Sim/Path/QTPFS/*`, `rts/Sim/MoveTypes/*`, `rts/Sim/Misc/QuadField.*`,
-`rts/Map/ReadMap.cpp`, `rts/Map/SMF/*`, `CMakeLists.txt`,
-`rts/System/MemoryOverride.cpp`, `doc/site/content/changelogs/changelog-2026-09.markdown`.
+Изучите применимость SIMD/ECS/DoD/GPU/многопоточности и их риски для синхронизации: [Техники SIMD, ECS, DoD, GPU и MT](techniques-simd-ecs-dod.md).
+
+??? info "Источники и проверка достоверности"
+
+    Исходники pinned commit `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`: `rts/Game/Game.cpp`, `rts/System/TimeProfiler.*`,
+    `rts/System/Threading/ThreadPool.*`, `rts/Sim/Ecs/*`,
+    `rts/Sim/Path/QTPFS/*`, `rts/Sim/MoveTypes/*`, `rts/Sim/Misc/QuadField.*`,
+    `rts/Map/ReadMap.cpp`, `rts/Map/SMF/*`, `CMakeLists.txt`,
+    `rts/System/MemoryOverride.cpp`, `doc/site/content/changelogs/changelog-2026-09.markdown`.
+    Факты о коде — `VERIFIED_SOURCE`; предложения по развитию — `PARTIAL` (не реализованы и не измерялись).

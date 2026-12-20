@@ -5,6 +5,8 @@
 
 [← К справочнику](reference.md)
 
+Сгенерированная справочная таблица; практическое руководство — [к разделу](index.md).
+
 | Поле | Тип | Доступ | Изменяемо (editDefs) | Устарело | C++ доступ | Источник |
 |---|---|---|---|---|---|---|
 | `kamikazeDist` | `number` | поле | да | нет | `ud.kamikazeDist` | [rts/Lua/LuaUnitDefs.cpp:657](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnitDefs.cpp#L657) |
@@ -71,3 +73,5 @@
 | `scriptName` | `string` | поле | да | нет | `ud.scriptName` | [rts/Lua/LuaUnitDefs.cpp:903](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnitDefs.cpp#L903) |
 | `scriptPath` | `string` | поле | да | нет | `ud.scriptName` | [rts/Lua/LuaUnitDefs.cpp:904](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnitDefs.cpp#L904) |
 | `seismicDistance` | `integer` | поле | да | нет | `ud.seismicRadius` | [rts/Lua/LuaUnitDefs.cpp:679](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnitDefs.cpp#L679) |
+
+*Для строк с доступом `getter` тип `function` в таблице означает регистрацию через C++ функцию: при обращении к полю в Lua возвращается значение (boolean, string, number или таблица), а не функция.*

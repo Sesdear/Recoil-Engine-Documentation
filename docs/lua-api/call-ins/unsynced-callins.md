@@ -11,35 +11,58 @@
 
 **call-in** · **VERIFIED_SOURCE** · **deprecated**
 
+**Назначение.**
+
+For custom rendering of features
+
+#### Сигнатура
+
 ```lua
 UnsyncedCallins:DrawFeature(featureID: FeatureID, drawMode: integer) -> boolean suppressEngineDraw
 ```
 
-For custom rendering of features
+#### Аргументы
 
-**Параметры**
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `featureID` | `FeatureID` | да | — |  |
+| `drawMode` | `integer` | да | — |  |
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `featureID` | `FeatureID` | да | — |  |
-| 2 | `drawMode` | `integer` | да | — |  |
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
-
-**Возвращаемые значения**
+#### Возвращаемые значения
 
 | Тип | Имя | Описание |
 |---|---|---|
 | `boolean` | `suppressEngineDraw` |  |
 
-**Контексты:** LuaGaia (unsynced), LuaRules (unsynced)
+#### Контекст выполнения
 
-**Источник:** [rts/Lua/LuaHandleSynced.cpp:247](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandleSynced.cpp#L247)
+- **Доступно в контекстах:** LuaGaia (unsynced), LuaRules (unsynced).
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-!!! warning "Deprecated"
-    помечено в doc-комментарии как deprecated
+#### Ограничения и примечания
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- **Устарело:** помечено в doc-комментарии как deprecated
+
+#### Практический пример
+
+```lua
+-- Каркас обработчика события. В гаджете используйте `gadget`, в виджете — `widget`
+function handler:DrawFeature(featureID, drawMode)
+    -- ...
+end
+```
+
+См. практические руководства: [Widgets → жизненный цикл](../../widgets/lifecycle.md), [Synced и unsynced](../../lua/synced-vs-unsynced.md).
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaHandleSynced.cpp:247](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandleSynced.cpp#L247)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
+    - **Deprecated:** помечено в doc-комментарии как deprecated
 
 ---
 
@@ -47,33 +70,54 @@ For custom rendering of features
 
 **call-in** · **VERIFIED_SOURCE** · **deprecated**
 
+#### Сигнатура
+
 ```lua
 UnsyncedCallins:DrawMaterial(uuid: integer, drawMode: integer) -> boolean suppressEngineDraw
 ```
 
-**Параметры**
+#### Аргументы
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `uuid` | `integer` | да | — |  |
-| 2 | `drawMode` | `integer` | да | — |  |
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `uuid` | `integer` | да | — |  |
+| `drawMode` | `integer` | да | — |  |
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-**Возвращаемые значения**
+#### Возвращаемые значения
 
 | Тип | Имя | Описание |
 |---|---|---|
 | `boolean` | `suppressEngineDraw` |  |
 
-**Контексты:** LuaGaia (unsynced), LuaRules (unsynced)
+#### Контекст выполнения
 
-**Источник:** [rts/Lua/LuaHandleSynced.cpp:360](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandleSynced.cpp#L360)
+- **Доступно в контекстах:** LuaGaia (unsynced), LuaRules (unsynced).
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-!!! warning "Deprecated"
-    помечено в doc-комментарии как deprecated
+#### Ограничения и примечания
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- **Устарело:** помечено в doc-комментарии как deprecated
+
+#### Практический пример
+
+```lua
+-- Каркас обработчика события. В гаджете используйте `gadget`, в виджете — `widget`
+function handler:DrawMaterial(uuid, drawMode)
+    -- ...
+end
+```
+
+См. практические руководства: [Widgets → жизненный цикл](../../widgets/lifecycle.md), [Synced и unsynced](../../lua/synced-vs-unsynced.md).
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaHandleSynced.cpp:360](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandleSynced.cpp#L360)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
+    - **Deprecated:** помечено в doc-комментарии как deprecated
 
 ---
 
@@ -81,35 +125,58 @@ UnsyncedCallins:DrawMaterial(uuid: integer, drawMode: integer) -> boolean suppre
 
 **call-in** · **VERIFIED_SOURCE** · **deprecated**
 
+**Назначение.**
+
+For custom rendering of weapon (& other) projectiles
+
+#### Сигнатура
+
 ```lua
 UnsyncedCallins:DrawProjectile(projectileID: ProjectileID, drawMode: integer) -> boolean suppressEngineDraw
 ```
 
-For custom rendering of weapon (& other) projectiles
+#### Аргументы
 
-**Параметры**
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `projectileID` | `ProjectileID` | да | — |  |
+| `drawMode` | `integer` | да | — |  |
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `projectileID` | `ProjectileID` | да | — |  |
-| 2 | `drawMode` | `integer` | да | — |  |
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
-
-**Возвращаемые значения**
+#### Возвращаемые значения
 
 | Тип | Имя | Описание |
 |---|---|---|
 | `boolean` | `suppressEngineDraw` |  |
 
-**Контексты:** LuaGaia (unsynced), LuaRules (unsynced)
+#### Контекст выполнения
 
-**Источник:** [rts/Lua/LuaHandleSynced.cpp:322](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandleSynced.cpp#L322)
+- **Доступно в контекстах:** LuaGaia (unsynced), LuaRules (unsynced).
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-!!! warning "Deprecated"
-    помечено в doc-комментарии как deprecated
+#### Ограничения и примечания
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- **Устарело:** помечено в doc-комментарии как deprecated
+
+#### Практический пример
+
+```lua
+-- Каркас обработчика события. В гаджете используйте `gadget`, в виджете — `widget`
+function handler:DrawProjectile(projectileID, drawMode)
+    -- ...
+end
+```
+
+См. практические руководства: [Widgets → жизненный цикл](../../widgets/lifecycle.md), [Synced и unsynced](../../lua/synced-vs-unsynced.md).
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaHandleSynced.cpp:322](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandleSynced.cpp#L322)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
+    - **Deprecated:** помечено в doc-комментарии как deprecated
 
 ---
 
@@ -117,36 +184,59 @@ For custom rendering of weapon (& other) projectiles
 
 **call-in** · **VERIFIED_SOURCE** · **deprecated**
 
+**Назначение.**
+
+For custom rendering of shields.
+
+#### Сигнатура
+
 ```lua
 UnsyncedCallins:DrawShield(unitID: UnitID, weaponID: integer, drawMode: integer) -> boolean suppressEngineDraw
 ```
 
-For custom rendering of shields.
+#### Аргументы
 
-**Параметры**
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `unitID` | `UnitID` | да | — |  |
+| `weaponID` | `integer` | да | — |  |
+| `drawMode` | `integer` | да | — |  |
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `unitID` | `UnitID` | да | — |  |
-| 2 | `weaponID` | `integer` | да | — |  |
-| 3 | `drawMode` | `integer` | да | — |  |
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
-
-**Возвращаемые значения**
+#### Возвращаемые значения
 
 | Тип | Имя | Описание |
 |---|---|---|
 | `boolean` | `suppressEngineDraw` |  |
 
-**Контексты:** LuaGaia (unsynced), LuaRules (unsynced)
+#### Контекст выполнения
 
-**Источник:** [rts/Lua/LuaHandleSynced.cpp:283](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandleSynced.cpp#L283)
+- **Доступно в контекстах:** LuaGaia (unsynced), LuaRules (unsynced).
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-!!! warning "Deprecated"
-    помечено в doc-комментарии как deprecated
+#### Ограничения и примечания
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- **Устарело:** помечено в doc-комментарии как deprecated
+
+#### Практический пример
+
+```lua
+-- Каркас обработчика события. В гаджете используйте `gadget`, в виджете — `widget`
+function handler:DrawShield(unitID, weaponID, drawMode)
+    -- ...
+end
+```
+
+См. практические руководства: [Widgets → жизненный цикл](../../widgets/lifecycle.md), [Synced и unsynced](../../lua/synced-vs-unsynced.md).
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaHandleSynced.cpp:283](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandleSynced.cpp#L283)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
+    - **Deprecated:** помечено в doc-комментарии как deprecated
 
 ---
 
@@ -154,35 +244,58 @@ For custom rendering of shields.
 
 **call-in** · **VERIFIED_SOURCE** · **deprecated**
 
+**Назначение.**
+
+For custom rendering of units
+
+#### Сигнатура
+
 ```lua
 UnsyncedCallins:DrawUnit(unitID: UnitID, drawMode: integer) -> boolean suppressEngineDraw
 ```
 
-For custom rendering of units
+#### Аргументы
 
-**Параметры**
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `unitID` | `UnitID` | да | — |  |
+| `drawMode` | `integer` | да | — |  |
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `unitID` | `UnitID` | да | — |  |
-| 2 | `drawMode` | `integer` | да | — |  |
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
-
-**Возвращаемые значения**
+#### Возвращаемые значения
 
 | Тип | Имя | Описание |
 |---|---|---|
 | `boolean` | `suppressEngineDraw` |  |
 
-**Контексты:** LuaGaia (unsynced), LuaRules (unsynced)
+#### Контекст выполнения
 
-**Источник:** [rts/Lua/LuaHandleSynced.cpp:210](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandleSynced.cpp#L210)
+- **Доступно в контекстах:** LuaGaia (unsynced), LuaRules (unsynced).
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-!!! warning "Deprecated"
-    помечено в doc-комментарии как deprecated
+#### Ограничения и примечания
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- **Устарело:** помечено в doc-комментарии как deprecated
+
+#### Практический пример
+
+```lua
+-- Каркас обработчика события. В гаджете используйте `gadget`, в виджете — `widget`
+function handler:DrawUnit(unitID, drawMode)
+    -- ...
+end
+```
+
+См. практические руководства: [Widgets → жизненный цикл](../../widgets/lifecycle.md), [Synced и unsynced](../../lua/synced-vs-unsynced.md).
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaHandleSynced.cpp:210](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandleSynced.cpp#L210)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
+    - **Deprecated:** помечено в doc-комментарии как deprecated
 
 ---
 
@@ -190,24 +303,53 @@ For custom rendering of units
 
 **call-in** · **VERIFIED_SOURCE**
 
+**Назначение.**
+
+Receives data sent via `SendToUnsynced` callout.
+
+#### Сигнатура
+
 ```lua
 UnsyncedCallins:RecvFromSynced(...: any) -> nil
 ```
 
-Receives data sent via `SendToUnsynced` callout.
+#### Аргументы
 
-**Параметры**
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `...` | `any` | нет | — |  |
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `...` | `any` | нет | — |  |
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+#### Возвращаемые значения
 
-**Контексты:** LuaGaia (unsynced), LuaRules (unsynced)
+Не возвращает значений (`nil`).
 
-**Источник:** [rts/Lua/LuaHandleSynced.cpp:179](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandleSynced.cpp#L179)
+#### Контекст выполнения
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- **Доступно в контекстах:** LuaGaia (unsynced), LuaRules (unsynced).
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
+
+#### Ограничения и примечания
+
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Каркас обработчика события. В гаджете используйте `gadget`, в виджете — `widget`
+function handler:RecvFromSynced(arg1)
+    -- ...
+end
+```
+
+См. практические руководства: [Widgets → жизненный цикл](../../widgets/lifecycle.md), [Synced и unsynced](../../lua/synced-vs-unsynced.md).
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaHandleSynced.cpp:179](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandleSynced.cpp#L179)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---

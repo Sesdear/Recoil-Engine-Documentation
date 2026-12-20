@@ -2,12 +2,24 @@
 
 **Статус:** `VERIFIED_SOURCE` (`UnitDef.h`, `MoveTypeFactory.cpp`, `HoverAirMoveType.cpp`, `MobileCAI.cpp`).
 
+Гоншип или вертолёт — летающий юнит, который может висеть на месте, останавливаться и садиться (в отличие от самолёта). Страница объясняет, как включить hover-режим полёта в `UnitDef`, какие поля управляют высотой и поведением и чем этот класс отличается от `CStrafeAirMoveType`.
+
 ## Отличие от самолётов
 
 `IsHoveringAirUnit()` = `IsAirUnit() && (IsBuilderUnit() || IsTransportUnit() || hoverAttack)` (`UnitDef.h#L77`). Такой юнит использует `CHoverAirMoveType` (`MoveTypeFactory.cpp#L50`) и `CMobileCAI` (не `CAirCAI`, см. `UnitLoader.cpp#L44`), то есть ведёт себя как «летающая наземная единица»: может останавливаться, висеть, летать вокруг цели и садиться (если разрешено).
 
 - `canFly=true`, `hoverAttack=true` — ключевой флаг для боевых гоншипов; для летающих строителей/транспортов `hoverAttack` не обязателен, они попадают сюда по `IsBuilderUnit() || IsTransportUnit()`.
 - `CStrafeAirMoveType` vs `CHoverAirMoveType` выбирается в `MoveTypeFactory::GetMoveType`.
+
+Проверка из Lua:
+
+```lua
+local ud = UnitDefs[unitDefID]
+if ud.isHoveringAirUnit then
+    local move = Spring.GetUnitMoveTypeData(unitID)
+    Spring.Echo(ud.name, "moveType:", move.name, "aircraftState:", move.aircraftState, "flyState:", move.flyState)
+end
+```
 
 ## Поведение `CHoverAirMoveType`
 
@@ -104,9 +116,47 @@ return {
 
 *Примечания:* `turret = true` находится в `WeaponDef`, а не в `UnitDef.weapons`; `maxAngleDif` — полный угол сектора в градусах в `UnitDefWeapon`. Ключи `texture1..4`/`textures.1..4` (в коде `WeaponDef.cpp`) — правильные теги визуала; поля `textures = { ... }` в `WeaponDef` нет.
 
-## Ссылки
+### Проверка в игре
 
-- [`rts/Sim/MoveTypes/HoverAirMoveType.cpp`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/MoveTypes/HoverAirMoveType.cpp#L140)
-- [`rts/Sim/MoveTypes/AAirMoveType.h`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/MoveTypes/AAirMoveType.h#L13)
-- [`rts/Sim/Units/UnitDef.h#L75-L82`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/UnitDef.h#L75)
+1. Используйте существующую модель (например, `starter_tank.s3o` из `rts-starter` или свою) и создайте юнит `/cheat` + `/give gunship`.
+2. Убедитесь, что юнит висит на месте после `CMD.MOVE`/`CMD.STOP`, а `GetUnitMoveTypeData(unitID).name` равно `"gunship"`, `aircraftState` — `landed`/`hovering`/`flying`.
+3. Проверьте, что ракеты наводятся и стреляют в движении (`hoverAttack=true`, `turret=true` в `WeaponDef`).
+4. Если юнит не садится — проверьте `airHoverFactor` (`<0` разрешает), `dontLand` и `CanLandAt`.
+
+## Типичные ошибки
+
+| Симптом | Причина | Как проверить и исправить |
+|---|---|---|
+| Гоншип не может остановиться/висит | `hoverAttack=false`, и юнит не строитель/транспорт | Включите `hoverAttack=true`; проверьте `ud.isHoveringAirUnit` |
+| `airHoverFactor` не запрещает посадку | Значение `<0` разрешает посадку; `>=0` — запрещает | Установите `airHoverFactor = 0` (или больше) для запрета посадки |
+| Оружие не стреляет вбок | `turret=true` не задан в `WeaponDef` или `maxAngleDif` мал | Проверьте `WeaponDefs[id].turret` и `UnitDefs[id].weapons[i].maxAngleDif` |
+| `maxAcc`/`maxDec` ведут себя неожиданно | По умолчанию для `UnitDef` — 0.5, если не заданы | Задайте явные значения; проверьте `GetUnitMoveTypeData().accRate/decRate` |
+| `cruiseAltitude` «прыгает» | `CHoverAirMoveType` добавляет случайный джиттер `0..5` | Учитывайте это при отладке; `orgWantedHeight` хранит исходную высоту |
+| Транспорт не выпускает пассажиров | См. [transports.md](transports.md); для воздуха требуется `TransportDrop`, `isFirePlatform`/`holdSteady` | Проверьте callin'ы и `transportUnloadMethod` |
+
+## Технические подробности
+
+??? note "Внутреннее устройство движка (C++)"
+    - `UnitDef::IsHoveringAirUnit()` = `IsAirUnit() && (IsBuilderUnit() || IsTransportUnit() || hoverAttack)` (`UnitDef.h#L77`); `MoveTypeFactory::GetMoveType` выделяет `CHoverAirMoveType` (`MoveTypeFactory.cpp#L50`), `CUnitLoader::NewCommandAI` — `CMobileCAI` (`UnitLoader.cpp#L44`).
+    - `CHoverAirMoveType` (`HoverAirMoveType.cpp#L140`): `wantedHeight = unitDef->wantedHeight` + `rand() % 5` в конструкторе (`orgWantedHeight` — исходная); состояния `flyState` — `FLY_CRUISING`, `FLY_CIRCLING`, `FLY_ATTACKING`, `FLY_LANDING` (`HoverAirMoveType.h#L68`); методы `UpdateHovering`/`UpdateFlying`/`UpdateCircling`/`UpdateLanding`/`UpdateTakeoff`/`CanLandAt`/`Takeoff`/`Land`; `SetWantedAltitude` используется транспортами.
+    - `dlHoverFactor` (`airHoverFactor`, default `-1`) → `DontLand() = (dlHoverFactor >= 0)` (`UnitDef.h#L82`); `airStrafe` (default `true`), `bankingAllowed` (true), `useSmoothMesh` (true), `maxDrift` (в `CHoverAirMoveType`); `maxAcc`/`maxDec` по умолчанию `0.5` в `UnitDef.cpp#L458`.
+    - `GetUnitMoveTypeData` для gunship (`LuaSyncedRead.cpp`): `name="gunship"`, `aircraftState`, `flyState`, `wantedHeight`, `bankingAllowed`, `currentBank`, `currentPitch`, `turnRate`, `accRate`, `decRate`, `altitudeRate`, `maxDrift`, `dontLand`.
+    - Оружие: `hoverAttack=true` разрешает стрельбу в движении через `CMobileCAI` (`stopToAttack`/`strafeToAttack` — `MobileCAI.cpp`); `turret=true` — тег `WeaponDef`; `onlyForward` — при `turret=false`.
+    - `isFirePlatform`/`holdSteady` влияют только на пассажиров транспорта и не требуются для полёта.
+
+??? info "Источники и проверка достоверности"
+    - [`rts/Sim/MoveTypes/HoverAirMoveType.cpp`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/MoveTypes/HoverAirMoveType.cpp#L140)
+    - [`rts/Sim/MoveTypes/AAirMoveType.h`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/MoveTypes/AAirMoveType.h#L13)
+    - [`rts/Sim/Units/UnitDef.h#L75-L82`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/UnitDef.h#L75)
+    - [Самолёты](unit-types-aircraft.md) · [Транспорт](transports.md) · [Движение](movement-basics.md)
+    - Примеры `gunship`/`gunship_rockets` иллюстративные, не запускались; поля сверены с `UnitDef.cpp`/`WeaponDef.cpp`.
+
+## Связанные материалы
+
 - [Самолёты](unit-types-aircraft.md) · [Транспорт](transports.md) · [Движение](movement-basics.md)
+- [Оружие: виды](../weapons/weapon-types.md) · [WeaponDefs](../definitions/weapondefs/index.md) · [GetUnitMoveTypeData в Lua API](../lua-api/index.md)
+- [Примеры для юнитов](examples.md) · [Анимации: call-in'ы](../animations/events-callins.md)
+
+## Следующий шаг
+
+Изучите [морские юниты](unit-types-naval.md) или [подводные лодки](unit-types-submarines.md).

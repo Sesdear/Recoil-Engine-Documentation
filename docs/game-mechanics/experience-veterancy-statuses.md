@@ -1,8 +1,18 @@
 # Опыт, ветеранство и статусы
 
+Страница объясняет нативную систему опыта и ветеранства Recoil Engine `2026.11.11`: как начисляется опыт за урон, как работают `limExperience` и бонусы `modrules.lua`, какие Lua-функции и call-in'ы доступны (`AddUnitExperience`, `UnitExperience`), а также какие точечные состояния есть в движке (оглушение, нейтралитет, броня, маскировка) и как строить собственные статусы вроде «горения» или «уязвимости» через `UnitRulesParam`. Практические примеры идут первыми, C++-формулы и источники — в закрытых блоках.
+
 **Статус:** `VERIFIED_SOURCE` (Recoil Engine `2026.11.11`, commit `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`) для опыта/ветеранства и точечных состояний (оглушение, нейтралитет, маскировка и т. п.). Общей нативной системы баффов/дебаффов/статусов **нет** — `UNSUPPORTED`; Lua-паттерн статусов помечен `EXPERIMENTAL` (примеры не запускались). Смежные страницы: [../units/experience.md](../units/experience.md), [../units/veterancy.md](../units/veterancy.md).
 
-## Опыт: формулы
+## Что это такое
+
+**Опыт** (`experience`) — число у каждого `CUnit`, которое растёт, когда юнит наносит урон врагам. Из него выводится `limExperience = experience / (experience + 1)`, которым масштабируются сила (`power`), здоровье (`maxHealth`) и скорость перезарядки (`reloadSpeed`), а также параметры оружия (разброс, ошибка упреждения).
+
+**Ветеранство** — не отдельная сущность, а производная от `experience`: ступень `int(experience / expGrade)`, процент `int(100 * experience)` в unit script и отображение в UI.
+
+**Статусы и баффы** (горение, яд, уязвимость, технологические бонусы) в движке общей системой не поддерживаются; нативно есть только точечные механизмы: оглушение/паралич, нейтралитет, броня, маскировка/скрытность, изменение здоровья, оружия, скорости и ресурсов через Lua-сеттеры.
+
+## Как начисляется опыт
 
 ```mermaid
 flowchart TD
@@ -60,7 +70,7 @@ AddExperience(exp):
 - `UnitExperience` вызывается **только** при `expGrade != 0` и изменении целого числа `experience / expGrade`; по умолчанию `expGrade = 0`, поэтому колбэк не срабатывает, пока мод не задаст ненулевой шаг через `modrules.lua` или `Spring.SetExperienceGrade`;
 - `health` масштабируется пропорционально росту `maxHealth` (юнит «лечится» на разницу `maxHealth - oldMaxHealth` в процентах).
 
-### Настройки `modrules.lua`
+## Настройки `modrules.lua`
 
 Секция `experience` ([`ModInfo.cpp#L90-L96`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Misc/ModInfo.cpp#L90-L96), [`ModInfo.cpp#L347-L356`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Misc/ModInfo.cpp#L347-L356), `VERIFIED_SOURCE`):
 
@@ -94,7 +104,7 @@ return {
 | Ошибка упреждения | `predictSpeedMod = 1 + (rand - 0.5) * 2 * ExperienceErrorScale()`; `leadBonus = leadLimit + weaponDef->leadBonus * owner->experience` (используется **сырой** `experience`) | [`Weapon.cpp#L797`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/Weapon.cpp#L797), [`Weapon.cpp#L1690-L1695`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/Weapon.cpp#L1690-L1695), [`WeaponDef.cpp#L136`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L136) (`VERIFIED_SOURCE`) |
 | Здоровье | `maxHealth` и пропорциональное `health` | [`Unit.cpp#L1541-L1544`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/Unit.cpp#L1541-L1544) (`VERIFIED_SOURCE`) |
 
-### Lua API опыта
+## Lua API опыта
 
 | API / Call-in | Поведение | Источник | Статус |
 |---|---|---|---|
@@ -205,11 +215,12 @@ end
 - Сохраняйте состояние `burning` в `.slsf` через `Callins:Save`/`Load` (см. [missions-campaigns-save.md](missions-campaigns-save.md)); в `.ssf` Lua-таблица сохраняется автоматически.
 - `GameFrame(frame)` приходит каждый симулированный кадр; проверка раз в 30 кадров = 1 с при `Game.gameSpeed = 30` ([`LuaConstGame.cpp#L45-L46`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaConstGame.cpp#L45-L46), `VERIFIED_SOURCE`).
 - Не используйте `os.time()`/`os.clock()` в synced-коде: это нарушит детерминизм и вызовет desync; используйте `Spring.GetGameFrame()`/`GameFrame(frame)`.
+- `Spring.GetGameFrame()` возвращает **два** значения: `simFrames % dayFrames` и `simFrames / dayFrames` (где `dayFrames = GAME_SPEED * 24 * 60 * 60`) ([`LuaSyncedRead.cpp#L913-L940`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedRead.cpp#L913-L940), `VERIFIED_SOURCE`); в примере используется первый возврат, который в обычном матче совпадает с `frame` до переполнения суток.
 
 ### Пример: статус «уязвимость» (armor debuff) с восстановлением
 
 ```lua
--- Иллюстративно; не запускалось.
+-- Иллюстрировано; не запускалось.
 local vulnerable = {}   -- unitID -> originalArmorMultiple
 
 local function applyVulnerable(unitID, mult)
@@ -232,7 +243,7 @@ end
 ### Пример: оглушение из Lua
 
 ```lua
--- Иллюстративно; не запускалось.
+-- Иллюстрировано; не запускалось.
 -- Оглушить юнит на 5 секунд (paralyzeDamage выше refValue = maxHealth при paralyzeOnMaxHealth=true):
 local health, maxHealth = Spring.GetUnitHealth(unitID)
 Spring.SetUnitHealth(unitID, { paralyze = maxHealth * 1.01 })
@@ -242,6 +253,34 @@ Spring.SetUnitHealth(unitID, { paralyze = -1 })
 ```
 
 Источник поведения `SetUnitHealth {paralyze=...}`: [`LuaSyncedCtrl.cpp#L2381-L2390`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L2381-L2390) (`VERIFIED_SOURCE`).
+
+## Описание параметров
+
+| Параметр | Тип | По умолчанию | Назначение | Пример использования |
+|---|---|---|---|---|
+| `experience` | number | `0` | Накопленный опыт юнита | `Spring.AddUnitExperience(unitID, 1)` |
+| `limExperience` | number | `0` | `experience / (experience + 1)` в `[0,1)` | `Spring.GetUnitExperience(unitID)` |
+| `experienceMult` (`modrules.experience`) | number | `1.0` | Множитель получаемого опыта | `experienceMult = 1.5` |
+| `powerScale` | number | `1.0` | Масштаб `power` от `limExperience` | `powerScale = 1.0` |
+| `healthScale` | number | `0.7` | Масштаб `maxHealth` | `healthScale = 0.7` |
+| `reloadScale` | number | `0.4` | Масштаб скорости перезарядки | `reloadScale = 0.4` |
+| `experienceGrade` | number | `0.0` | Шаг вызова `UnitExperience`; `0` отключает | `experienceGrade = 1000` |
+| `expGrade` в `SetExperienceGrade` | number | — | Рантайм-смена шага (scale только при читах) | `Spring.SetExperienceGrade(500)` |
+| `paralyzeOnMaxHealth` (`modrules`) | bool | `true` | Порог оглушения от `maxHealth` или текущего `health` | `paralyzeOnMaxHealth = true` |
+| `paralyzeDeclineRate` | number | `40` (с) | Скорость спада `paralyzeDamage` | `paralyzeDeclineRate = 40` |
+| `armoredMultiple` | number | `1.0` | Множитель входящего урона при броне | `SetUnitArmored(unitID, true, 0.8)` |
+| `UnitRulesParam` статусы | scalar | — | Хранение статусов (`status_burn`, `status_burn_until`) | `SetUnitRulesParam(unitID, "status_burn", 1)` |
+| `Game.gameSpeed` | int | `30` | Кадров в секунду для длительностей | `durationSeconds * Game.gameSpeed` |
+
+## Проверка в игре
+
+1. Создайте локальный матч с читами и юнитом-целью; добавьте synced-гаджет, который в `UnitCreated` печатает `Spring.GetUnitExperience(unitID)` и `UnitRulesParam` статусов.
+2. Задайте в `gamedata/modrules.lua` `experience = { experienceGrade = 1000 }` (или вызовите `Spring.SetExperienceGrade(1000)` из synced-кода) — иначе `UnitExperience` не сработает.
+3. Нанесите урон врагу (или используйте `Spring.AddUnitDamage`) и проверьте рост `experience`/`limExperience` у атакующего; при достижении ступени должен сработать `UnitExperience`.
+4. Проверьте `Spring.GetUnitArmored(unitID)` и `SetUnitArmored(unitID, true, 1.2)` на уроне: входящий урон должен вырасти.
+5. Проверьте оглушение: `SetUnitHealth(unitID, { paralyze = maxHealth * 1.01 })` → `GetUnitIsStunned(unitID)` показывает `stunned = true`; `{paralyze = 0}` не снимает оглушение, `{paralyze = -1}` снимает.
+6. Проверьте пример burn: `applyBurn(unitID, 5, 10)` должен ежесекундно наносить урон через `AddUnitDamage`, статус должен исчезнуть через 5 секунд; в `.ssf` таблица `burning` восстанавливается, для `.slsf` добавьте `Save`/`Load`.
+7. Для проверки `SetUnitExperience(-5)` убедитесь, что опыт становится `0`, а `AddUnitExperience(unitID, -100)` не уходит ниже нуля.
 
 ## Типичные ошибки и ограничения
 
@@ -253,10 +292,35 @@ Spring.SetUnitHealth(unitID, { paralyze = -1 })
 | Вызывать `GetUnitExperience` для врага | `ParseAllyUnit` вернёт `nil` | `VERIFIED_SOURCE` [`LuaSyncedRead.cpp#L4399-L4408`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedRead.cpp#L4399-L4408) |
 | Снимать оглушение через `{paralyze=0}` | `0` не вызывает `SetStunned(false)` (только `< 0`); используйте отрицательное значение или ждите распада | `VERIFIED_SOURCE` [`LuaSyncedCtrl.cpp#L2381-L2390`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L2381-L2390) |
 | Ожидать нативные баффы/дебаффы | Общей системы статусов нет; храните в `UnitRulesParam`, эффекты применяйте через Lua-сеттеры и откатывайте вручную | `UNSUPPORTED` (нативно); `EXPERIMENTAL` (Lua) |
-| Использовать `os.time`/`os.clock`/`math.random` в synced-статусах | Детерминизм обязателен; используйте `GameFrame(frame)`, `Spring.GetGameFrame()`, `Script.GetSyncedRandom`/`gsRNG` (проверьте API) | `VERIFIED_SOURCE` (требование синхронизации; конкретный RNG API — см. `inventory/lua-api.json`) |
+| Использовать `os.time`/`os.clock` в synced-статусах | Это нарушает детерминизм и вызывает desync; время берите из `GameFrame(frame)`/`Spring.GetGameFrame()` | `VERIFIED_SOURCE` (требование синхронизации) |
+| Считать `math.random` в synced Lua недетерминированным | В synced-контексте движок подменяет `math.random`/`math.randomseed` на `CSyncedLuaHandle::SyncedRandom`/`SyncedRandomSeed`, использующие `gsRNG` ([`LuaHandleSynced.cpp#L470-L474`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandleSynced.cpp#L470-L474), [`LuaHandleSynced.cpp#L1905-L1958`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandleSynced.cpp#L1905-L1958)); функции `Script.GetSyncedRandom` в API **нет** (отсутствует в `inventory/lua-api.json` и исходниках). Для детерминированного RNG в synced Lua используйте `math.random`/`math.randomseed` | `VERIFIED_SOURCE`; исправлена прежняя ошибка про `Script.GetSyncedRandom` |
 | Считать `SetUnitValue(VETERAN_LEVEL)` эквивалентным `SetUnitExperience` | `SetUnitValue` пишет `experience` напрямую без пересчёта `limExperience`/`power`/`maxHealth`; используйте `Spring.SetUnitExperience`/`AddUnitExperience` | `VERIFIED_SOURCE` [`UnitScript.cpp#L1660-L1662`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/Scripts/UnitScript.cpp#L1660-L1662) |
+| Использовать `SetUnitHealth` для DoT вместо `AddUnitDamage` | `SetUnitHealth` обходит броню/`UnitPreDamaged`/начисление опыта | `VERIFIED_SOURCE` [`LuaSyncedCtrl.cpp#L4477-L4511`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L4477-L4511) |
+| `ApplyVulnerable` вызывается дважды | Повторный вызов игнорируется, но если не откатить статус, исходная броня потеряется | Храните состояние в таблице Lua и восстанавливайте в `removeVulnerable`; для `.slsf` сохраняйте таблицу |
 
-## Связанные разделы
+## Технические подробности
+
+??? note "Внутреннее устройство движка (C++)"
+
+    **`DoDamage` и опыт.** После применения урона при `baseDamage > 0`, не collision, наличии `attacker` и не-союзном альянсе вычисляется `scaledExpMod = 0.1 * experienceMod * (power / attacker->power)`; для парализатора `experienceMod *= 0.1`, для оглушённой цели `*= (1 - IsStunned())`; `scaledDamage = max(0, baseDamage + min(0, health)) / maxHealth`; вызывается `attacker->AddExperience(scaledExpMod * scaledDamage)` ([`Unit.cpp#L1348-L1450`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/Unit.cpp#L1348-L1450), `VERIFIED_SOURCE`).
+
+    **`AddExperience`.** `limExperience = experience / (experience + 1)`; при `expGrade != 0` и смене `int(experience / expGrade)` вызывается `UnitExperience`; при положительных `expPowerScale`/`expReloadScale`/`expHealthScale` пересчитываются `power`, `reloadSpeed`, `maxHealth` (с сохранением доли здоровья) ([`Unit.cpp#L1513-L1545`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/Unit.cpp#L1513-L1545), [`LuaHandle.cpp#L1506-L1539`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandle.cpp#L1506-L1539), `VERIFIED_SOURCE`).
+
+    **Оружие и опыт.** Перезарядка использует `reloadStatus = frameNum + int(reloadTime / owner->reloadSpeed)`; `GetUnitWeaponState(..., "reloadTimeXP")` возвращает `(reloadTime / reloadSpeed) / GAME_SPEED`. Точность/разброс масштабируются `ExperienceErrorScale() = max(0, 1 - limExperience * ownerExpAccWeight)` (`ownerExpAccWeight` default `0.0`); ошибка упреждения — `predictSpeedMod = 1 + (rand - 0.5) * 2 * ExperienceErrorScale()`; `leadBonus = leadLimit + weaponDef->leadBonus * owner->experience` использует сырой `experience` ([`Weapon.cpp#L497-L510`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/Weapon.cpp#L497-L510), [`Weapon.cpp#L797`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/Weapon.cpp#L797), [`Weapon.cpp#L1690-L1712`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/Weapon.cpp#L1690-L1712), [`LuaSyncedRead.cpp#L5230-L5245`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedRead.cpp#L5230-L5245), `VERIFIED_SOURCE`).
+
+    **Оглушение.** Урон с `paralyzeDamageTime != 0` накапливает `paralyzeDamage`; распад в `SlowUpdate`: `paralyzeDamage -= baseHealth * (UNIT_SLOWUPDATE_RATE / GAME_SPEED) * (1 / paralyzeDeclineRate)`; `SetStunned` отправляет `UnitStunned(unitID, unitDefID, team, stunned)`. Порог зависит от `paralyzeOnMaxHealth` (default `true`), `paralyzeDeclineRate` default `40` с ([`Unit.cpp#L1085-L1106`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/Unit.cpp#L1085-L1106), [`Unit.cpp#L1040-L1053`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/Unit.cpp#L1040-L1053), [`Unit.cpp#L166-L169`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/Unit.cpp#L166-L169), [`ModInfo.cpp#L98-L99`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Misc/ModInfo.cpp#L98-L99), `VERIFIED_SOURCE`).
+
+    **RNG в synced Lua.** В `CSyncedLuaHandle` при инициализации глобальная таблица `math` получает `random = SyncedRandom`, `randomseed = SyncedRandomSeed`; `SyncedRandom` использует `gsRNG.NextFloat()`/`NextInt()`, `SyncedRandomSeed` вызывает `gsRNG.SetSeed(seed, false)`. `Script.GetSyncedRandom` не регистрируется ([`LuaHandleSynced.cpp#L470-L474`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandleSynced.cpp#L470-L474), [`LuaHandleSynced.cpp#L1905-L1958`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandleSynced.cpp#L1905-L1958), `VERIFIED_SOURCE`).
+
+??? info "Источники и проверка достоверности"
+
+    - Опыт и `AddExperience`: [`Unit.cpp#L1040-L1106`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/Unit.cpp#L1040-L1106), [`Unit.cpp#L1348-L1545`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/Unit.cpp#L1348-L1545), [`GameHelper.cpp#L750-L775`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/GameHelper.cpp#L750-L775), [`ModInfo.cpp#L90-L99`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Misc/ModInfo.cpp#L90-L99), [`ModInfo.cpp#L347-L356`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Misc/ModInfo.cpp#L347-L356).
+    - Оружие: [`Weapon.cpp#L497-L510`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/Weapon.cpp#L497-L510), [`Weapon.cpp#L797`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/Weapon.cpp#L797), [`Weapon.cpp#L1690-L1712`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/Weapon.cpp#L1690-L1712), [`Weapon.h#L100-L101`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/Weapon.h#L100-L101), [`WeaponDef.cpp#L136-L138`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L136-L138), [`LuaSyncedRead.cpp#L5230-L5245`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedRead.cpp#L5230-L5245).
+    - Lua API и call-in'ы: [`LuaSyncedCtrl.cpp#L1963-L1994`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L1963-L1994), [`LuaSyncedCtrl.cpp#L2347-L2425`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L2347-L2425), [`LuaSyncedCtrl.cpp#L2444-L2865`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L2444-L2865), [`LuaSyncedCtrl.cpp#L3024-L3087`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L3024-L3087), [`LuaSyncedCtrl.cpp#L3277-L3324`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L3277-L3324), [`LuaSyncedCtrl.cpp#L3606-L3621`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L3606-L3621), [`LuaSyncedCtrl.cpp#L4477-L4511`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L4477-L4511), [`LuaSyncedRead.cpp#L3802-L3818`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedRead.cpp#L3802-L3818), [`LuaSyncedRead.cpp#L4147-L4262`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedRead.cpp#L4147-L4262), [`LuaSyncedRead.cpp#L4392-L4408`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedRead.cpp#L4392-L4408), [`LuaHandle.cpp#L1506-L1539`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandle.cpp#L1506-L1539).
+    - RNG: [`LuaHandleSynced.cpp#L470-L474`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandleSynced.cpp#L470-L474), [`LuaHandleSynced.cpp#L1905-L1958`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandleSynced.cpp#L1905-L1958), `inventory/lua-api.json` (функция `Script.GetSyncedRandom` отсутствует).
+    - `VERIFIED_SOURCE`: формулы, флаги, API и RNG подтверждены по pinned-исходникам; `UNSUPPORTED`: общей системы баффов/статусов нет; `EXPERIMENTAL`: примеры burn/armor/stun иллюстративные и в движке не запускались. Исправлена фактическая ошибка: убрано несуществующее `Script.GetSyncedRandom`; в synced Lua движок подменяет `math.random`/`math.randomseed` на `gsRNG`-генераторы.
+
+## Связанные материалы
 
 - [index.md](index.md), [support-matrix.md](support-matrix.md).
 - [../units/experience.md](../units/experience.md), [../units/veterancy.md](../units/veterancy.md) — существующие страницы по опыту/ветеранству.
@@ -264,3 +328,8 @@ Spring.SetUnitHealth(unitID, { paralyze = -1 })
 - [tech-tree-research-upgrades.md](tech-tree-research-upgrades.md) — улучшения через Lua.
 - [missions-campaigns-save.md](missions-campaigns-save.md) — сохранение пользовательского состояния.
 - [custom-commands-and-events.md](custom-commands-and-events.md) — события `UnitExperience`/`UnitStunned`.
+- [../configuration/modrules.md](../configuration/modrules.md) — секция `experience`.
+
+## Следующий шаг
+
+[Пользовательские команды и события команд →](custom-commands-and-events.md)

@@ -1,7 +1,19 @@
 # S3O — спецификация бинарного формата
 
 **Статус:** `VERIFIED_SOURCE` (структуры, смещения и парсер сверены с исходниками `2026.11.11`, offsetof/sizeof проверены компиляцией C++; инструменты и roundtrip проверены `VERIFIED_TEST`).
-Формат описан по исходникам [s3o.h](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Rendering/Models/s3o.h), [S3OParser.h](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Rendering/Models/S3OParser.h), [S3OParser.cpp](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Rendering/Models/S3OParser.cpp), [S3OTextureHandler.cpp](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Rendering/Textures/S3OTextureHandler.cpp), [3DModel.hpp](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Rendering/Models/3DModel.hpp), [3DModelPiece.cpp](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Rendering/Models/3DModelPiece.cpp), [ModelUtils.cpp](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Rendering/Models/ModelUtils.cpp), [IModelParser.cpp](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Rendering/Models/IModelParser.cpp), [ModelFragProgGL4.glsl](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/cont/base/springcontent/shaders/GLSL/ModelFragProgGL4.glsl).
+
+Страница описывает бинарный формат S3O: заголовок, дерево частей, вершины, примитивы и текстуры. Она нужна тем, кто пишет свой экспортёр/валидатор или разбирает проблемы загрузки S3O. Для обычного подключения модели к юниту достаточно [models/index.md](index.md) и готовых [S3O-инструментов](s3o-tools.md).
+
+## Быстрый практический чек-лист
+
+- [ ] Файл начинается с `magic = "Spring unit\0"`, `version = 0`, `collisionData = 0`.
+- [ ] `rootPiece` — один корень; имена частей уникальны, непусты, без NUL, короткие ASCII/UTF-8.
+- [ ] `primitiveType = 0` (треугольники); strips (`1`) и quads (`2`) преобразованы в треугольники до экспорта.
+- [ ] Нормали единичные, без NaN/Inf; UV один набор; координаты Y-up (модель стоит на `Y=0`).
+- [ ] `texture1` (RGB диффуз + A маска team color) и `texture2` (R glow, G reflectivity, A opacity) — относительные имена, находящиеся в VFS или `unittextures/`.
+- [ ] `radius`/`height` либо заданы, либо `<= 0.01` для авторасчёта; `midpos` задан осознанно (не пересчитывается).
+- [ ] Валидация: `python3 tools/s3o/s3o_tool.py validate model.s3o --strict`; затем проверка в игре (`/give <unit>`).
+- [ ] `model.s3o` лежит в `objects3d/`, текстуры — в `unittextures/`; в `UnitDef` задано `objectname = "model.s3o"`.
 
 ## Назначение и место в пайплайне
 
@@ -113,27 +125,28 @@ S3O — собственный бинарный формат статическ�
 
 ### Дефект triangle strips в 2026.11.11
 
-В ветке `S3O_PRIMTYPE_TRIANGLE_STRIP` код буквально делает:
+??? warning "Дефект Trianglize для strips"
+    В ветке `S3O_PRIMTYPE_TRIANGLE_STRIP` код буквально делает:
 
-```cpp
-decltype(indices) newIndices;
-newIndices.resize(indices.size() * 3); // заполняет 3*n нулями!
-for (size_t i = 0; (i + 2) < indices.size(); ++i) {
-    if (indices[i + 0] == -1 || indices[i + 1] == -1 || indices[i + 2] == -1) continue;
-    newIndices.push_back(indices[i + 0]);
-    newIndices.push_back(indices[i + 1]);
-    newIndices.push_back(indices[i + 2]);
-}
-```
+    ```cpp
+    decltype(indices) newIndices;
+    newIndices.resize(indices.size() * 3); // заполняет 3*n нулями!
+    for (size_t i = 0; (i + 2) < indices.size(); ++i) {
+        if (indices[i + 0] == -1 || indices[i + 1] == -1 || indices[i + 2] == -1) continue;
+        newIndices.push_back(indices[i + 0]);
+        newIndices.push_back(indices[i + 1]);
+        newIndices.push_back(indices[i + 2]);
+    }
+    ```
 
-Следствия (`VERIFIED_SOURCE`):
+    Следствия (`VERIFIED_SOURCE`):
 
-1. В начало списка попадает `3 * N` нулевых индексов (ссылки на вершину 0), создавая паразитные треугольники.
-2. Треугольники генерируются без чередования порядка обхода (winding), хотя strip по определению меняет ориентацию через один треугольник; после конверсии часть треугольников обращена назад.
-3. Маркер `0xFFFFFFFF` (`-1`) допустим только для strips; окно из трёх индексов, содержащее маркер, пропускается.
-4. При `indices.size() < 3` геометрия очищается и тип становится `TRIANGLES`.
+    1. В начало списка попадает `3 * N` нулевых индексов (ссылки на вершину 0), создавая паразитные треугольники.
+    2. Треугольники генерируются без чередования порядка обхода (winding), хотя strip по определению меняет ориентацию через один треугольник; после конверсии часть треугольников обращена назад.
+    3. Маркер `0xFFFFFFFF` (`-1`) допустим только для strips; окно из трёх индексов, содержащее маркер, пропускается.
+    4. При `indices.size() < 3` геометрия очищается и тип становится `TRIANGLES`.
 
-Наш `tools/s3o/s3o.py` предоставляет `triangulate_indices(..., engine_compat=True)` для воспроизведения этого поведения и по умолчанию корректный алгоритм (чередование winding, разбиение по `0xFFFFFFFF`). Валидатор выдаёт предупреждение `strip_engine_bug` для любого `primitiveType = 1`. **Практическая рекомендация:** храните в S3O только `primitiveType = 0` (треугольники) или конвертируйте strips/quads в треугольники до экспорта.
+    Наш `tools/s3o/s3o.py` предоставляет `triangulate_indices(..., engine_compat=True)` для воспроизведения этого поведения и по умолчанию корректный алгоритм (чередование winding, разбиение по `0xFFFFFFFF`). Валидатор выдаёт предупреждение `strip_engine_bug` для любого `primitiveType = 1`. **Практическая рекомендация:** храните в S3O только `primitiveType = 0` (треугольники) или конвертируйте strips/quads в треугольники до экспорта.
 
 ## Координатная система, UV, текстуры, team color
 
@@ -227,8 +240,21 @@ CS3OParser::Load(model, name)
 - Проверяйте модель `python3 tools/s3o/s3o_tool.py validate model.s3o --strict` и C++ читателем `s3o_reader`.
 - В S3O хранится только `name/offset/geometry/textures/bounds`; редактору и пайплайну для поворотов/масштабов/анимаций нужен либо запечённый в вершины результат, либо glTF/Assimp.
 
-## Связанные разделы
+## Типичные ошибки
 
+| Ошибка | Последствие | Как исправить |
+| --- | --- | --- |
+| `primitiveType = 1` (strip) | Паразитные нулевые треугольники и неверный winding из-за дефекта `Trianglize` | Конвертировать в triangles (`primitiveType = 0`) |
+| `midpos` не задан | Центр модели/камера/иконки смещены (не пересчитывается) | Задать `midx/midy/midz` |
+| Пустой `texture2` | Чёрный dummy с A=1 (модель без свечения/отражений, но непрозрачная) | Указать `texture2`, если нужны glow/reflectivity |
+| Неверные нормали/NaN | Тёмное или некорректное освещение, `bad_normals` | Пересчитать нормали; валидировать |
+| `magic`/`version` неверны | Движок не заметит, но сторонние инструменты/валидатор сообщат | Исправить заголовок |
+| Файл повреждён/смещения вне файла | UB или падение движка | Проверить строгим ридером/валидатором до запуска |
+| Слишком много pieces | Пул 61440/лимит 65534 → `bad_alloc`/dummy | Уменьшить число частей |
+
+## Связанные материалы
+
+- [Модели и пайплайн загрузки](index.md)
 - [S3O-инструменты](s3o-tools.md)
 - [Руководство по редактору S3O](s3o-editor-guide.md)
 - [Форматы моделей](supported-formats.md)
@@ -236,8 +262,13 @@ CS3OParser::Load(model, name)
 - [S3O Texture Handler](../textures/s3o-texture-handler.md)
 - [Team color](../textures/team-color.md)
 
-## Статус проверки
+## Следующий шаг
 
-- `VERIFIED_SOURCE`: `s3o.h`, `S3OParser.cpp`, `3DModel*.cpp/hpp`, `ModelUtils.cpp`, `IModelParser.cpp`, `S3OTextureHandler.cpp`, `ModelFragProgGL4.glsl`.
-- `VERIFIED_TEST`: размеры/смещения (`tools/s3o/s3o.py`, `tests/test_s3o.py`, компиляция layout-проверки `g++`), roundtrip и повреждённые файлы; `s3o_reader` скомпилирован `g++ -std=c++20 -O2 -Wall -Wextra` и запущен на сгенерированном файле и реальном `fir_tree_large.s3o` из `cont/base/springcontent/objects3d`.
-- Не проверялось в рантайме движка: визуальный рендер сгенерированного куба и ориентация UV/winding в конкретной игре (`PARTIAL`).
+Проверьте и сконвертируйте модель готовыми инструментами — [S3O-инструменты](s3o-tools.md).
+
+??? info "Источники и проверка достоверности"
+    Формат описан по исходникам [s3o.h](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Rendering/Models/s3o.h), [S3OParser.h](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Rendering/Models/S3OParser.h), [S3OParser.cpp](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Rendering/Models/S3OParser.cpp), [S3OTextureHandler.cpp](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Rendering/Textures/S3OTextureHandler.cpp), [3DModel.hpp](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Rendering/Models/3DModel.hpp), [3DModelPiece.cpp](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Rendering/Models/3DModelPiece.cpp), [ModelUtils.cpp](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Rendering/Models/ModelUtils.cpp), [IModelParser.cpp](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Rendering/Models/IModelParser.cpp), [ModelFragProgGL4.glsl](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/cont/base/springcontent/shaders/GLSL/ModelFragProgGL4.glsl).
+
+    - `VERIFIED_SOURCE`: `s3o.h`, `S3OParser.cpp`, `3DModel*.cpp/hpp`, `ModelUtils.cpp`, `IModelParser.cpp`, `S3OTextureHandler.cpp`, `ModelFragProgGL4.glsl`.
+    - `VERIFIED_TEST`: размеры/смещения (`tools/s3o/s3o.py`, `tests/test_s3o.py`, компиляция layout-проверки `g++`), roundtrip и повреждённые файлы; `s3o_reader` скомпилирован `g++ -std=c++20 -O2 -Wall -Wextra` и запущен на сгенерированном файле и реальном `fir_tree_large.s3o` из `cont/base/springcontent/objects3d`.
+    - Не проверялось в рантайме движка: визуальный рендер сгенерированного куба и ориентация UV/winding в конкретной игре (`PARTIAL`).

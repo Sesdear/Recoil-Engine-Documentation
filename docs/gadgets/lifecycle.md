@@ -1,40 +1,42 @@
 # Жизненный цикл гаджета
 
-**Статус:** `VERIFIED_SOURCE` (по `rts/Lua/LuaRules.cpp`, `rts/Lua/LuaHandleSynced.cpp`, `cont/base/springcontent/LuaGadgets/*`). В движке не запускалось.
+**Статус:** `VERIFIED_SOURCE` (по `rts/Lua/LuaRules.cpp`, `rts/Lua/LuaHandleSynced.cpp`, `cont/base/springcontent/LuaGadgets/*`). В движке не запускалось (`PARTIAL`).
+
+Страница описывает, в каком порядке загружаются и вызываются гаджеты `LuaRules`, как влияют `layer` и возврат `false`, какие команды перезагружают гаджеты и почему гаджет может не загрузиться.
 
 ## Порядок инициализации
 
 ```mermaid
 flowchart TD
-    G[Game::LoadLua] --> R1[CLuaRules LoadFreeHandler]
-    R1 --> S[InitSynced: LuaRules/main.lua]
-    R1 --> U[InitUnsynced: LuaRules/draw.lua]
-    S --> GS[gadgets.lua: gadgetHandler:Initialize]
-    U --> GU[gadgets.lua: gadgetHandler:Initialize]
-    GS --> LS[LuaRules/Gadgets/*.lua в synced]
-    GU --> LU[те же файлы в unsynced]
-    LS --> I1[Filter enabled / return false]
-    LU --> I2[Filter enabled / return false]
-    I1 --> N1[InsertGadget -> Initialize]
-    I2 --> N2[InsertGadget -> Initialize]
+    G["Game::LoadLua"] --> R1["CLuaRules LoadFreeHandler"]
+    R1 --> S["InitSynced: LuaRules/main.lua"]
+    R1 --> U["InitUnsynced: LuaRules/draw.lua"]
+    S --> GS["gadgets.lua: gadgetHandler:Initialize"]
+    U --> GU["gadgets.lua: gadgetHandler:Initialize"]
+    GS --> LS["LuaRules/Gadgets/*.lua в synced"]
+    GU --> LU["те же файлы в unsynced"]
+    LS --> I1["Filter enabled / return false"]
+    LU --> I2["Filter enabled / return false"]
+    I1 --> N1["InsertGadget -> Initialize"]
+    I2 --> N2["InsertGadget -> Initialize"]
 ```
 
-1. `CLuaRules` создаётся с именем `"LuaRules"` и порядком `LUA_HANDLE_ORDER_RULES`; он наследует `CSplitLuaHandle`, то есть создаёт два независимых Lua-состояния ([`LuaRules.cpp#L38`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaRules.cpp#L38), [`LuaHandleSynced.h#L224`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandleSynced.h#L224)).
-2. `InitSynced` читает `LuaRules/main.lua`; если файл отсутствует или пуст — `KillLua()` и `false`. Затем создаётся synced Lua state и исполняется код; `eventHandler.AddClient(this)` регистрирует synced-обработчик событий ([`LuaHandleSynced.cpp#L2405`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandleSynced.cpp#L2405), [`LuaHandleSynced.cpp#L532`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandleSynced.cpp#L532)).
-3. `InitUnsynced` читает `LuaRules/draw.lua`; он тоже обязателен и не может быть пустым. Создаётся unsynced Lua state, исполняется `draw.lua`, обработчик регистрируется в `eventHandler` ([`LuaHandleSynced.cpp#L2435`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandleSynced.cpp#L2435), [`LuaHandleSynced.cpp#L163`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandleSynced.cpp#L163)).
-4. Если оба файла содержат `VFS.Include("luagadgets/gadgets.lua", nil, VFS.BASE)`, в каждом состоянии выполняется один и тот же `gadgets.lua` (в `VFS.BASE` — `springcontent.sdz`); при этом `Script.GetName()` возвращает `"LuaRules"`, поэтому `GADGETS_DIR = "LuaRules/Gadgets/"` ([`gadgets.lua#L27`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/cont/base/springcontent/LuaGadgets/gadgets.lua#L27)).
-5. В конце `gadgets.lua` вызывается `gadgetHandler:Initialize()` ([`gadgets.lua#L2297`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/cont/base/springcontent/LuaGadgets/gadgets.lua#L2297)). Он сканирует `Gadgets/*.lua`: `VFS.ZIP_ONLY` по умолчанию, `VFS.RAW_ONLY` при `Spring.IsDevLuaEnabled()` ([`gadgets.lua#L31`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/cont/base/springcontent/LuaGadgets/gadgets.lua#L31), [`gadgets.lua#L145`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/cont/base/springcontent/LuaGadgets/gadgets.lua#L145)).
-6. Файлы сортируются по `layer` (возрастание), затем по `orderList[name]` (в базовом менеджере пуст), затем по имени ([`gadgets.lua#L166`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/cont/base/springcontent/LuaGadgets/gadgets.lua#L166)).
-7. Каждый файл загружается `loadstring` в отдельную таблицу-окружение `gadget` (`setfenv(chunk, gadget)`); `return false` означает тихий отказ; `GetInfo()` (если есть) вызывается для `ghInfo` ([`gadgets.lua#L197`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/cont/base/springcontent/LuaGadgets/gadgets.lua#L197), [`gadgets.lua#L212`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/cont/base/springcontent/LuaGadgets/gadgets.lua#L212)).
-8. `InsertGadget` добавляет гаджет в списки call-in'ов, обновляет глобальные обёртки (`gadgetHandler:UpdateCallIns` → `Script.UpdateCallIn`) и только затем вызывает `gadget:Initialize()` ([`gadgets.lua#L480`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/cont/base/springcontent/LuaGadgets/gadgets.lua#L480)). Поэтому `Initialize` уже может регистрировать действия/глобалы.
+1. `CLuaRules` создаётся с именем `"LuaRules"` и наследует `CSplitLuaHandle`, то есть создаёт два независимых Lua-состояния: synced и unsynced.
+2. `InitSynced` читает `LuaRules/main.lua`; если файл отсутствует или пуст — `KillLua()` и `false`. Затем создаётся synced Lua state, исполняется код и synced-обработчик регистрируется в `eventHandler`.
+3. `InitUnsynced` читает `LuaRules/draw.lua`; он тоже обязателен и не может быть пустым. Создаётся unsynced Lua state, исполняется `draw.lua`, обработчик регистрируется в `eventHandler`.
+4. Если оба файла содержат `VFS.Include("luagadgets/gadgets.lua", nil, VFS.BASE)`, в каждом состоянии выполняется один и тот же `gadgets.lua` (из `springcontent.sdz`). `Script.GetName()` возвращает `"LuaRules"`, поэтому `GADGETS_DIR = "LuaRules/Gadgets/"`.
+5. В конце `gadgets.lua` вызывается `gadgetHandler:Initialize()`. Он сканирует `Gadgets/*.lua`: `VFS.ZIP_ONLY` по умолчанию, `VFS.RAW_ONLY` при `Spring.IsDevLuaEnabled()`.
+6. Файлы сортируются по `layer` (возрастание), затем по `orderList[name]` (в базовом менеджере пуст), затем по имени.
+7. Каждый файл загружается `loadstring` в отдельную таблицу-окружение `gadget` (`setfenv(chunk, gadget)`); `return false` означает тихий отказ; `GetInfo()` (если есть) вызывается для `ghInfo`.
+8. `InsertGadget` добавляет гаджет в списки call-in'ов, обновляет глобальные обёртки (`gadgetHandler:UpdateCallIns` → `Script.UpdateCallIn`) и только затем вызывает `gadget:Initialize()`. Поэтому `Initialize` уже может регистрировать действия и глобалы.
 
-> В `gadgets.lua` в отличие от `LuaHandler`/`widgets.lua` нет файла конфигурации порядка/данных: `orderList` пуст, `LoadGadget` включает гаджет, если `info == nil` или `info.enabled` истинно (или если `orderList[name] > 0`) ([`gadgets.lua#L255`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/cont/base/springcontent/LuaGadgets/gadgets.lua#L255)). Дублирующиеся имена отклоняются; `GetInfo()` в базовом gadget-менеджере формально не обязателен (при отсутствии используется basename и `layer=0`), но все официальные примеры его определяют.
+> В `gadgets.lua`, в отличие от `LuaHandler`/`widgets.lua`, нет файла конфигурации порядка/данных: `orderList` пуст. `LoadGadget` включает гаджет, если `info == nil` или `info.enabled` истинно (или если `orderList[name] > 0`). Дублирующиеся имена отклоняются. Поля `date`/`version` не сохраняются менеджером.
 
 ## Порядок вызова call-in'ов и слои
 
-- В `gadgets.lua` списки вызовов хранятся в обратном порядке слоёв (`ArrayInsert`: `layer < v.layer` вставляет в конец) и обходятся `r_ipairs` — результирующий порядок вызова: **низкий `layer` → высокий** ([`gadgets.lua#L420`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/cont/base/springcontent/LuaGadgets/gadgets.lua#L420), [`gadgets.lua#L114`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/cont/base/springcontent/LuaGadgets/gadgets.lua#L114), [`gadgets.lua#L881`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/cont/base/springcontent/LuaGadgets/gadgets.lua#L881)).
-- Обход в обратную сторону также позволяет гаджету вызвать `gadgetHandler:RemoveGadget()` прямо внутри своего call-in без сбоя итерации (комментарий в исходнике) ([`gadgets.lua#L106`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/cont/base/springcontent/LuaGadgets/gadgets.lua#L106)).
-- Если гаджет возвращает `true` в call-in с булевым контрактом (`AllowCommand`, `CommandFallback`, `AllowUnitCreation`, `AllowUnitTransfer`, ...), менеджер возвращает это значение движку и может остановить цепочку (см. реализации в `gadgets.lua`, например `AllowCommand`/`CommandFallback` около строк 1040–1500). Проверяйте контракт конкретного call-in в [../lua-api/call-ins/index.md](../lua-api/call-ins/index.md).
+- В `gadgets.lua` списки вызовов хранятся в обратном порядке слоёв (`ArrayInsert`: `layer < v.layer` вставляет в конец) и обходятся `r_ipairs`. Итоговый порядок вызова: **низкий `layer` → высокий**.
+- Обход в обратную сторону также позволяет гаджету вызвать `gadgetHandler:RemoveGadget()` прямо внутри своего call-in без сбоя итерации (комментарий в исходнике).
+- Если гаджет возвращает `true` в call-in с булевым контрактом (`AllowCommand`, `CommandFallback`, `AllowUnitCreation`, `AllowUnitTransfer`, ...), менеджер возвращает это значение движку и может остановить цепочку. Проверяйте контракт конкретного call-in в [../lua-api/call-ins/index.md](../lua-api/call-ins/index.md).
 
 ## События и частоты
 
@@ -56,20 +58,54 @@ flowchart TD
 
 ## Удаление и управление
 
-- `gadgetHandler:RemoveGadget()` доступен из обёртки гаджета; вызывает `Shutdown`, удаляет из списков, снимает глобалы и действия, чистит `CMDIDs`, обновляет регистрацию call-in'ов ([`gadgets.lua#L491`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/cont/base/springcontent/LuaGadgets/gadgets.lua#L491)).
-- `EnableGadget(name)`/`DisableGadget(name)`/`ToggleGadget(name)` — только на полном `gadgetHandler` (нужен `GetInfo().handler = true` или свой код; в обёртке их нет) ([`gadgets.lua#L582`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/cont/base/springcontent/LuaGadgets/gadgets.lua#L582), [`gadgets.lua#L602`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/cont/base/springcontent/LuaGadgets/gadgets.lua#L602)). В чате (host/cheat) доступны `togglegadget`, `enablegadget`, `disablegadget` ([`gadgets.lua#L924`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/cont/base/springcontent/LuaGadgets/gadgets.lua#L924)).
-- `gadgetHandler:EnableGadget`/`DisableGadget` использует `orderList`, но не сохраняет его в файл — после перезагрузки список гаджетов определяется содержимым `Gadgets/`.
-- Перезагрузка `/luarules reload` (требует cheat и не до первого кадра) пересоздаёт `CLuaRules`; `/luarules reloadunsynced` перезагружает только unsynced-состояние; `/luarules scallins|ucallins` отключает/включает доставку call-in'ов для synced/unsynced без выгрузки состояния ([`SyncedGameCommands.cpp#L311`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/SyncedGameCommands.cpp#L311), [`SyncedGameCommands.cpp#L325`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/SyncedGameCommands.cpp#L325)).
+- `gadgetHandler:RemoveGadget()` доступен из обёртки гаджета; вызывает `Shutdown`, удаляет гаджет из списков, снимает глобалы и действия, чистит `CMDIDs`, обновляет регистрацию call-in'ов.
+- `EnableGadget(name)` / `DisableGadget(name)` / `ToggleGadget(name)` есть только на полном `gadgetHandler` (нужен `GetInfo().handler = true` или свой код; в ограниченной обёртке их нет).
+- В чате (при включённом cheat и `player == 0`) доступны команды `togglegadget`, `enablegadget`, `disablegadget`.
+- `gadgetHandler:EnableGadget`/`DisableGadget` использует `orderList`, но не сохраняет его в файл — после перезагрузки состав гаджетов определяется содержимым `Gadgets/`.
+- Перезагрузка `/luarules reload` требует cheat и выполняется не раньше первого кадра; она пересоздаёт `CLuaRules`. `/luarules reloadunsynced` перезагружает только unsynced-состояние. `/luarules scallins`/`ucallins` отключают/включают доставку call-in'ов для synced/unsynced без выгрузки состояния.
 
 ## Типичные ошибки
 
-- Забыт `LuaRules/draw.lua` — `LuaRules` не загрузится целиком, даже если `main.lua` корректен.
-- Гаджет не возвращает `false` в unsynced-части, но пытается вызывать synced-only API (`Spring.CreateUnit`, `Spring.SetUnitRulesParam`) — в `draw.lua` таких функций нет.
-- Ошибка в synced-гаджете может привести к рассинхронизации; при `gadgets.lua` `SAFEWRAP=0` ошибки не изолируются автоматически ([`gadgets.lua#L20`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/cont/base/springcontent/LuaGadgets/gadgets.lua#L20)).
-- Использование `math.random` без учёта synced-окружения: в synced-состоянии движок подменяет `math.random`/`math.randomseed` детерминированными версиями (`SyncedRandom`/`SyncedRandomSeed`) ([`LuaHandleSynced.cpp#L465`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandleSynced.cpp#L465)); локальные rand в unsynced не влияют на synced.
-- `GetInfo().name` должен быть уникальным: дубликат отклоняется при загрузке.
+| Симптом | Причина | Как проверить и исправить |
+|---|---|---|
+| `LuaRules` не загрузился целиком, хотя `main.lua` корректен | Забыт или пуст `LuaRules/draw.lua` | Проверьте в `infolog.txt` ошибки `LuaRules Entry Point`/`Failed to load`; добавьте `LuaRules/draw.lua` с подключением менеджера |
+| Гаджет не возвращает `false` в unsynced-части и вызывает synced-API | В `draw.lua` нет синхронизируемых функций вроде `Spring.CreateUnit`, `Spring.SetUnitRulesParam` | Добавьте `if not gadgetHandler:IsSyncedCode() then return false end` в synced-гаджет |
+| Ошибка в synced-гаджете приводит к рассинхронизации | В `gadgets.lua` `SAFEWRAP = 0`, ошибка не изолируется автоматически | Проверяйте `infolog.txt`, тестируйте сетевой матч; не используйте недетерминированные операции |
+| Гаджет исчез после ошибки в `Initialize` | Ошибка Lua в `Initialize` или call-in | Ищите `Failed to load:`/`Error in`; проверьте синтаксис `luac -p` и вызовы API |
+| Два гаджета не загружаются одновременно | Одинаковый `GetInfo().name` | Менеджер пишет `Failed to load: ... (duplicate name)`; сделайте имена уникальными |
+| Нельзя отключить/включить гаджет из кода | В ограниченной обёртке нет `EnableGadget`/`DisableGadget` | Верните `handler = true` из `GetInfo()` или используйте полный `gadgetHandler` |
+| Недетерминированный результат в synced | `math.random` без synced-версии, `os.time`/`os.clock`, локальные файлы | В synced `math.random`/`randomseed` детерминированы, `os`/`io` недоступны; не читайте локальные настройки в правилах |
 
-## Ссылки
+## Технические подробности
 
-- [Обзор Gadgets](index.md) · [gadget-api.md](gadget-api.md) · [synced-vs-unsynced.md](synced-vs-unsynced.md) · [communication.md](communication.md)
-- [../widgets/lifecycle.md](../widgets/lifecycle.md) — сравнение с Widget lifecycle
+??? note "Внутреннее устройство движка (C++)"
+    - `CLuaRules` создаётся с именем `"LuaRules"` и порядком `LUA_HANDLE_ORDER_RULES`; он наследует `CSplitLuaHandle`, который создаёт `syncedLuaHandle` и `unsyncedLuaHandle` ([`LuaRules.cpp#L38`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaRules.cpp#L38), [`LuaHandleSynced.h#L224`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandleSynced.h#L224)).
+    - `InitSynced` читает `main.lua`; пустой файл вызывает `KillLua()`. `InitUnsynced` читает `draw.lua`; пустой файл также вызывает `KillLua()` ([`LuaHandleSynced.cpp#L2405`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandleSynced.cpp#L2405), [`LuaHandleSynced.cpp#L2435`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandleSynced.cpp#L2435), [`LuaHandleSynced.cpp#L163`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandleSynced.cpp#L163)).
+    - Выбор VFS-режима: `GetInitFileModes()` возвращает `SPRING_VFS_MOD_BASE` (`"Mb"`); `VFS.GAME` — синоним `SPRING_VFS_MOD`, `VFS.BASE` — `"b"`. Оба состояния загружаются в этом режиме, хотя unsynced может явно запросить raw-режимы через `VFS.*` ([`LuaRules.cpp#L62`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaRules.cpp#L62), [`LuaVFS.cpp#L157`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaVFS.cpp#L157)).
+    - `gadgets.lua` задаёт `SAFEWRAP = 0`, `HANDLER_DIR = 'LuaGadgets/'` и `GADGETS_DIR = Script.GetName():gsub('US$', '') .. '/Gadgets/'`; загрузка идёт через `VFS.Include` и `loadstring`/`pcall` ([`gadgets.lua#L26`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/cont/base/springcontent/LuaGadgets/gadgets.lua#L26), [`gadgets.lua#L145`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/cont/base/springcontent/LuaGadgets/gadgets.lua#L145), [`gadgets.lua#L197`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/cont/base/springcontent/LuaGadgets/gadgets.lua#L197)).
+    - `gadgetHandler:Initialize()` в конце вызывает `gadgetHandler:InsertGadget(g)` для отсортированного списка; `UpdateCallIn` выставляет/снимает глобальные функции call-in'ов через `Script.UpdateCallIn` ([`gadgets.lua#L521`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/cont/base/springcontent/LuaGadgets/gadgets.lua#L521), [`gadgets.lua#L145`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/cont/base/springcontent/LuaGadgets/gadgets.lua#L145)).
+    - `EnableGadget`/`DisableGadget`/`ToggleGadget`: загрузка/выгрузка по имени с обновлением `orderList`, без сохранения в файл; команды чата `togglegadget`/`enablegadget`/`disablegadget` обрабатываются в `GotChatMsg` при `player == 0` и `Spring.IsCheatingEnabled()` ([`gadgets.lua#L582`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/cont/base/springcontent/LuaGadgets/gadgets.lua#L582), [`gadgets.lua#L602`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/cont/base/springcontent/LuaGadgets/gadgets.lua#L602), [`gadgets.lua#L924`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/cont/base/springcontent/LuaGadgets/gadgets.lua#L924)).
+    - `/luarules reload` и `enable` требуют `cheatEnabled` и запуска после первого кадра; `scallins`/`ucallins` отключают/включают доставку call-in'ов; `reloadunsynced` вызывает `ReloadUnsynced()` ([`SyncedGameCommands.cpp#L311`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/SyncedGameCommands.cpp#L311), [`SyncedGameCommands.cpp#L325`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/SyncedGameCommands.cpp#L325), [`SyncedGameCommands.cpp#L383`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/SyncedGameCommands.cpp#L383)).
+
+??? info "Источники и проверка достоверности"
+    - Все ссылки в таблицах ведут на закреплённый коммит `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`.
+    - Статус `VERIFIED_SOURCE`: порядок вызовов и условия проверены по исходникам движка; примеры не запускались (`PARTIAL`).
+    - См. также [`LuaHandleSynced.cpp`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandleSynced.cpp#L2405) и [`gadgets.lua`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/cont/base/springcontent/LuaGadgets/gadgets.lua#L145).
+
+## Связанные материалы
+
+- [Обзор Gadgets](index.md) · [Gadget API](gadget-api.md) · [Synced и unsynced](synced-vs-unsynced.md) · [Обмен данными](communication.md)
+- [Жизненный цикл виджета](../widgets/lifecycle.md) — сравнение с Widget lifecycle
+- [Справочник call-in'ов](../lua-api/call-ins/index.md) · [Отладка Lua-ошибок](../debugging/lua-errors.md)
+
+## Следующий шаг
+
+Изучите [Gadget API](gadget-api.md) и [примеры гаджетов](examples.md), чтобы перейти к реальной игровой логике.
+
+<div class="lesson-nav" markdown>
+
+[← Обзор Gadgets](index.md){ .md-button }
+
+[Далее: Gadget API →](gadget-api.md){ .md-button .md-button--primary .lesson-next }
+
+</div>

@@ -1,11 +1,8 @@
 # Цикл рендеринга
 
-> Источники: `rts/Game/Game.cpp` (`Draw`, `UpdateUnsynced`), `rts/Rendering/WorldDrawer.{h,cpp}`,
-> `rts/Rendering/GlobalRendering.{h,cpp}`, `rts/Rendering/GL/SceneTarget.h`, `rts/Rendering/GL/*`,
-> `rts/Rendering/Shaders/*`, `rts/System/LoadLock.h`, `rts/Rendering/Models/ModelsLock.h`,
-> `rts/System/Threading/SpringThreading.h`. Pinned commit `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`.
-> Подробный обзор графической подсистемы — в разделе документации `docs/rendering` (если страницы ещё не
-> добавлены, ориентируйтесь на исходники ниже).
+Страница описывает, как Recoil Engine строит кадр рендеринга: главный поток и GL-контекст, порядок `CGame::Draw()`, `CWorldDrawer::Draw()`, `UpdateUnsynced()`/интерполяцию и правила потокобезопасности. Она нужна C++-разработчику, который меняет порядок отрисовки, добавляет GL-проход/ресурс или разбирается с артефактами/падениями рендера.
+
+Версия движка: `2026.11.11`, pinned commit `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`. Практический чек-лист изменений — в [../engine-development/modifying-rendering.md](../engine-development/modifying-rendering.md).
 
 ## 1. Потоки и OpenGL-контекст
 
@@ -25,20 +22,22 @@
 
 ## 2. Сигнатура и порядок `CGame::Draw()`
 
-`CGame::Draw()` ([Game.cpp:1488](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/Game.cpp#L1488) — `VERIFIED_SOURCE`):
+`CGame::Draw()` ([Game.cpp:1488](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/Game.cpp#L1488) — `VERIFIED_SOURCE`) проходит три фазы.
 
-1. `currentTimePreUpdate = spring_gettime()`; `if (UpdateUnsynced(currentTimePreUpdate)) return false;`
-   (при `skipping` рисуется `DrawSkip()` и ранний выход).
+### 2.1 Подготовка кадра (шаги 1–5)
+
+1. `currentTimePreUpdate = spring_gettime()`; `if (UpdateUnsynced(currentTimePreUpdate)) return false;` (при `skipping` рисуется `DrawSkip()` и ранний выход).
 2. `RmlGui::Update()`, `SCOPED_SPECIAL_TIMER("Draw")`, GL debug group `"Draw"`, GL timestamp.
 3. `SetDrawMode(gameNormalDraw)`, `UniformConstants::GetInstance().Bind()`.
 4. `eventHandler.DrawGenesis()` — unsynced Lua-хук начала кадра.
-5. Если `!globalRendering->active` (окно свёрнуто) — `sleep(10 мс)` и, если с последнего draw-кадра прошло <30 с,
-   ранний выход (принудительный рендер 2 раза в минуту для очистки батчей/памяти).
+5. Если `!globalRendering->active` (окно свёрнуто) — `sleep(10 мс)` и, если с последнего draw-кадра прошло <30 с, ранний выход (принудительный рендер 2 раза в минуту для очистки батчей/памяти).
+
+### 2.2 Мир и экран (шаги 6–8)
+
 6. При `drawDebug` — логирование `CTO`/таймингов.
-7. `CTeamHighlight::Enable(...)`;
+7. `CTeamHighlight::Enable(...)`:
    - `minimap->Update()`;
-   - `worldDrawer.GenerateIBLTextures()` — при наличии теней `shadowHandler.CreateShadows()` (с
-     `gameShadowDraw`), обновление reflection/specular/sky/shading текстур;
+   - `worldDrawer.GenerateIBLTextures()` — при наличии теней `shadowHandler.CreateShadows()` (с `gameShadowDraw`), обновление reflection/specular/sky/shading текстур;
    - `FBO::Unbind()`, `camera->LoadViewport()`;
    - `sceneTarget.BeginFrame()` (при HDR — биндит HDR FBO);
    - `worldDrawer.Draw()`;
@@ -48,13 +47,14 @@
    - `unitDrawer->DrawUnitIconsScreen()` (если `UseScreenIcons()`);
    - `eventHandler.DrawScreenEffects()`;
    - `sceneTarget.Present(CSceneTarget::Boundary::AfterScreenEffects)`;
-   - `hudDrawer->Draw(...)`, `debugDrawerAI->Draw()`, `DrawInputReceivers()`, `DrawInputText()`,
-     `DrawInterfaceWidgets()`, `RmlGui::RenderFrame()`, `mouse->DrawCursor()`;
+   - `hudDrawer->Draw(...)`, `debugDrawerAI->Draw()`, `DrawInputReceivers()`, `DrawInputText()`, `DrawInterfaceWidgets()`, `RmlGui::RenderFrame()`, `mouse->DrawCursor()`;
    - `eventHandler.DrawScreenPost()`.
+
+### 2.3 Завершение кадра (шаги 9–12)
+
 9. `glEnable(GL_DEPTH_TEST); glLoadIdentity();`
 10. Если `videoCapturing->AllowRecord()` — `SetLastFrameTime(...)`, `RenderFrame()` (Windows-путь AVI).
-11. `SetDrawMode(gameNotDrawing)`, `CTeamHighlight::Disable()`, замер времени `avgDrawFrameTime`,
-    `eventHandler.DbgTimingInfo(TIMING_VIDEO, ...)`, GL timestamp, `lastDrawFrameTime`.
+11. `SetDrawMode(gameNotDrawing)`, `CTeamHighlight::Disable()`, замер времени `avgDrawFrameTime`, `eventHandler.DbgTimingInfo(TIMING_VIDEO, ...)`, GL timestamp, `lastDrawFrameTime`.
 12. Возвращает `true`; `SpringApp::Update()` затем вызывает `SwapBuffers`.
 
 ## 3. `CWorldDrawer`
@@ -155,5 +155,38 @@ DrawBelowWaterOverlay()
   выбор зависит от GL4/`ForceDisableGL4` и `Platform.glHaveGL4`.
 - `LoadingMT=1` и `glThreadSupport` — `EXPERIMENTAL`; не используйте их как гарантированно стабильные в
   продакшене.
-- Полный референс по шейдерам/пассам и стилю рендера см. в соответствующих страницах раздела `docs/rendering`
-  (если они доступны) и `rts/Rendering/**`.
+- Полный референс по шейдерам/пассам и стилю рендера см. в разделе [rendering/index.md](../rendering/index.md), [shaders/index.md](../shaders/index.md) и `rts/Rendering/**`.
+
+## 8. Типичные ошибки
+
+| Симптом | Причина | Как проверить/исправить |
+|---|---|---|
+| Артефакты в следующем проходе | Не восстановлено GL-состояние (blend/depth/cull/FBO/viewport/clip) | Явно выставляйте состояние/используйте существующие обёртки; проверьте `SceneTarget`/`FBO::Unbind()` |
+| Падение/зависание при загрузке или рендере | GL-вызов из рабочего потока или вне `CLoadLock` | GL только в главном потоке/контексте загрузки; см. §1 и §6 |
+| Неверные цвета/тонмаппинг после включения HDR | Чтение/запись идут мимо `SceneTarget` | Используйте `sceneTarget.GetSceneFBO()/GetColorTexture()/Present()`, читайте `SceneTarget.h` |
+| Неправильный порядок прозрачных/непрозрачных объектов | Изменён порядок `DrawOpaqueObjects`/`DrawAlphaObjects` или water pass | Сверьте порядок с §3 и `WorldDrawer::Draw` |
+| Сборка `spring-headless`/`spring-dedicated` сломалась | Рендер-код не изолирован `#ifndef HEADLESS`/стабами | Проверьте все цели сборки, см. [../engine-development/build-and-test.md](../engine-development/build-and-test.md) |
+| Утечка VRAM | Не удаляются VAO/VBO/FBO/текстуры в `Kill()`/деструкторе | Освобождайте ресурсы симметрично созданию; смотрите `GL::VRAMTracker`/Tracy |
+| Иконки/выделение «дрожат» при высоком FPS | Интерполяция зависит от `timeOffset`/`prevFrame` трансформаций | Проверьте `UpdateUnsynced`/`UpdatePreFrame`, не читайте текущие позиции там, где нужна интерполяция |
+
+## 9. Связанные материалы
+
+- [../engine-development/modifying-rendering.md](../engine-development/modifying-rendering.md) — практический чек-лист изменения рендера.
+- [../engine-development/modifying-simulation.md](../engine-development/modifying-simulation.md) — интерполяция и детерминизм симуляции.
+- [rendering/index.md](../rendering/index.md), [shaders/index.md](../shaders/index.md), [models/index.md](../models/index.md), [textures/index.md](../textures/index.md) — пользовательские разделы графики.
+- [rendering/pipeline.md](../rendering/pipeline.md), [rendering/postprocessing.md](../rendering/postprocessing.md) — конвейер рендеринга и постобработка.
+- [../multithreading/index.md](../multithreading/index.md) — `CLoadLock`, `CModelsLock` и потоки.
+- [class-hierarchy.md](class-hierarchy.md) — классы рендеринга.
+
+## Следующий шаг
+
+[Изучить систему событий →](event-system.md)
+
+??? info "Источники и проверка достоверности"
+    Pinned commit `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00` (`2026.11.11`).
+
+    Файлы-источники: `rts/Game/Game.cpp` (`Draw`, `UpdateUnsynced`), `rts/Rendering/WorldDrawer.{h,cpp}`, `rts/Rendering/GlobalRendering.{h,cpp}`, `rts/Rendering/GL/SceneTarget.h`, `rts/Rendering/GL/*`, `rts/Rendering/Shaders/*`, `rts/System/LoadLock.h`, `rts/Rendering/Models/ModelsLock.h`, `rts/System/Threading/SpringThreading.h`.
+
+    Ключевые ссылки: [Game.cpp:1235](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/Game.cpp#L1235), [Game.cpp:1488](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/Game.cpp#L1488), [WorldDrawer.cpp:210](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Rendering/WorldDrawer.cpp#L210), [WorldDrawer.cpp:302](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Rendering/WorldDrawer.cpp#L302), [WorldDrawer.cpp:323](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Rendering/WorldDrawer.cpp#L323), [WorldDrawer.cpp:371](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Rendering/WorldDrawer.cpp#L371), [GlobalRendering.h:31](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Rendering/GlobalRendering.h#L31), [GlobalRendering.h:114](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Rendering/GlobalRendering.h#L114), [GlobalRendering.cpp:57](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Rendering/GlobalRendering.cpp#L57), [LoadLock.h:10](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/LoadLock.h#L10), [ModelsLock.h:5](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Rendering/Models/ModelsLock.h#L5), [ThreadPool.cpp:84](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/Threading/ThreadPool.cpp#L84), [WorldObject.h:65](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Objects/WorldObject.h#L65), [LuaHandle.cpp:354](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandle.cpp#L354).
+
+    Статус: порядок вызовов, классы, GL-конфигурация и ограничения — `VERIFIED_SOURCE`; визуальные проверки/замеры не выполнялись (`PARTIAL` для рекомендаций). `LoadingMT=1` и `glThreadSupport` помечены как экспериментальные (`EXPERIMENTAL`).

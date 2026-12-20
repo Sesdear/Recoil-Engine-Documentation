@@ -1,6 +1,6 @@
 # Примеры: звук
 
-Все примеры ниже — **иллюстративные** (`PARTIAL`): они показывают синтаксис и API Recoil Engine `2026.11.11` (commit `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`), но не запускались в движке в рамках этой документации. Проверяйте пути к файлам и наличие звуковых файлов в вашем VFS/архиве.
+Все примеры ниже — **иллюстративные** (`PARTIAL`): они показывают синтаксис и API Recoil Engine `2026.11.11` (commit `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`), но не запускались в движке в рамках этой документации. Проверяйте пути к файлам и наличие звуковых файлов в вашем VFS/архиве. Общее описание API — в [lua-audio.md](lua-audio.md), форматов — в [formats.md](formats.md), `SoundItem` — в [sounddefs.md](sounddefs.md).
 
 ## 1. `gamedata/sounds.lua`
 
@@ -71,10 +71,11 @@ return {
 ```
 
 Примечания (`VERIFIED_SOURCE`):
-- `default` не подмешивается в остальные записи `SoundItems`; он используется для сырых файлов ([Sound.cpp](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/Sound/OpenAL/Sound.cpp#L240-L246), [Sound.cpp](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/Sound/OpenAL/Sound.cpp#L1004-L1008)).
+
+- `default` не подмешивается в остальные записи `SoundItems`; он используется для сырых файлов.
 - `preload = true` вызывает загрузку буфера сразу при разборе; значение ключа не анализируется (важен сам факт наличия ключа).
 - `looptime` — миллисекунды; после истечения звук останавливается.
-- `options` можно использовать для условной подмены файлов через `Spring.GetModOptions()`, т.к. `Game.cpp` добавляет `Spring.GetModOptions`/`Spring.GetMapOptions` в парсер `sounds.lua` ([Game.cpp](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/Game.cpp#L643-L649)).
+- `options` можно использовать для условной подмены файлов через `Spring.GetModOptions()`, т.к. `Game.cpp` добавляет `Spring.GetModOptions`/`Spring.GetMapOptions` в парсер `sounds.lua`.
 
 ## 2. Виджет: UI-звук, 3D-звук, остановка
 
@@ -106,9 +107,11 @@ end
 ```
 
 Примечания:
-- Для 2D-звука канал передаётся **3-м** аргументом: `PlaySoundFile(name, volume, "ui")`, поскольку позиция отсутствует ([LuaUnsyncedCtrl.cpp](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedCtrl.cpp#L836-L884)).
+
+- Для 2D-звука канал передаётся **3-м** аргументом: `PlaySoundFile(name, volume, "ui")`, поскольку позиция отсутствует.
 - Если канал с позицией: `PlaySoundFile(name, volume, x, y, z, "battle")` (6-й аргумент); с позицией и скоростью: `(..., vx, vy, vz, "battle")` (9-й).
-- Неизвестное имя канала не вызывает ошибку в `PlaySoundFile` — используется `General`; в `StopSoundByFilename` неизвестный канал вызывает Lua error ([LuaUnsyncedCtrl.cpp](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedCtrl.cpp#L863-L867), [LuaUnsyncedCtrl.cpp](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedCtrl.cpp#L894-L905)).
+- Неизвестное имя канала не вызывает ошибку в `PlaySoundFile` — используется `General`; в `StopSoundByFilename` неизвестный канал вызывает Lua error.
+- `PlaySoundFile` возвращает `true`, даже если звук потом отброшен лимитами канала/`maxdist`/`maxconcurrent`; `false` — если `soundID == 0` (имя/файл не найдены) или вызов из synced-контекста.
 
 ## 3. Загрузка дополнительного `sounds.lua` из виджета
 
@@ -126,7 +129,7 @@ function widget:Initialize()
 end
 ```
 
-`LoadSoundDef` не очищает ранее определённые звуки; одноимённые записи перезаписываются с предупреждением в лог ([Sound.cpp](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/Sound/OpenAL/Sound.cpp#L1011-L1025)).
+`LoadSoundDef` не очищает ранее определённые звуки; одноимённые записи перезаписываются с предупреждением в лог. Уже созданные `SoundItem`/буферы остаются доступны по старым ID (новый `GetSoundId` для того же имени вернёт старый `soundMap` ID).
 
 ## 4. Музыкальный поток (OGG/MP3) в виджете
 
@@ -162,9 +165,11 @@ end
 ```
 
 Примечания:
-- `PlaySoundStream` возвращает `true` в unsynced-коде даже при отсутствии файла; ошибка будет только в логе `[MusicStream::Play] File doesn't exist` ([LuaUnsyncedCtrl.cpp](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedCtrl.cpp#L920-L929), [MusicStream.cpp](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/Sound/OpenAL/MusicStream.cpp#L38-L44)).
-- Поддерживаются только `.ogg` и `.mp3`; для потока файл читается целиком в память и декодируется частями ([MusicStream.cpp](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/Sound/OpenAL/MusicStream.cpp#L38-L59)).
-- `Spring.PauseSoundStream()` переключает паузу (не отдельный `Resume`); `StopSoundStream()` останавливает текущий; `enqueue=true` добавит в очередь при уже играющем потоке.
+
+- `PlaySoundStream` возвращает `true` в unsynced-коде даже при отсутствии файла; ошибка будет только в логе `[MusicStream::Play] File doesn't exist`.
+- Поддерживаются только `.ogg` и `.mp3`; для потока файл читается целиком в память и декодируется частями.
+- `Spring.PauseSoundStream()` переключает паузу (не отдельный `Resume`); `StopSoundStream()` останавливает текущий; `enqueue = true` добавит в очередь при уже играющем потоке (до 10).
+- `GetSoundStreamTime` доступен только в unsynced (`LuaUnsyncedRead`).
 
 ## 5. EFX-пресет и параметры из виджета
 
@@ -200,9 +205,9 @@ function widget:Initialize()
 end
 ```
 
-- В таблице `reverb` векторные параметры (`reflectionspan`, `latereverbpan`) передаются таблицей из 3 чисел (`{x,y,z}`); `decayhflimit` — boolean; остальные — числа. Имена параметров см. в [spatial-and-channels.md](spatial-and-channels.md#параметры-efx-имена-для-lua) и [EFXPresets.cpp](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/Sound/OpenAL/EFXPresets.cpp#L160-L220).
-- В примере выше `lateReverbPan = nil` — просто демонстрация, что ключ можно опустить; в реальном коде не задавайте `nil`-значения.
-- `Spring.SetSoundEffectParams` меняет **глобальные** EFX-свойства; `CommitEffects()` применяется сразу. Неизвестный пресет/ключи игнорируются молча ([LuaUnsyncedCtrl.cpp](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedCtrl.cpp#L969-L1073)).
+- В таблице `reverb` векторные параметры (`reflectionspan`, `latereverbpan`) передаются таблицей из 3 чисел (`{x,y,z}`); `decayhflimit` — boolean; остальные — числа. Имена параметров см. в [spatial-and-channels.md](spatial-and-channels.md#параметры-efx-имена-для-lua) и `EFXPresets.cpp`.
+- В примере выше `lateReverbPan = nil` — просто демонстрация, что ключ можно опустить; в реальном коде не задавайте `nil`-значения (они игнорируются).
+- `Spring.SetSoundEffectParams` меняет **глобальные** EFX-свойства; `CommitEffects()` применяется сразу. Неизвестный пресет/ключи игнорируются молча.
 - `GetSoundEffectParams()` возвращает `nil` на headless/no-sound/без EFX; проверяйте результат перед изменением.
 
 ## 6. Звуки в `UnitDef` и `WeaponDef`
@@ -244,10 +249,11 @@ local weaponDef = {
 ```
 
 Примечания:
-- `UnitDef.sounds.*` принимает строку, массив строк или массив `{file=..., volume=...}`; `WeaponDef.soundStart/soundHitDry/soundHitWet` — только строку (один звук на тег), причём `soundHitDry`/`soundHitWet` пишутся в `hitSound[0]`/`hitSound[1]`, fallback — `soundHit` ([UnitDefHandler.cpp](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/UnitDefHandler.cpp#L170-L203), [WeaponDef.cpp](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L578-L608)).
-- Пути к файлам в UnitDef/WeaponDef: если расширение `wav`/`ogg` и файл существует — используется путь; если имя совпадает с записью `SoundItems` — используется она; иначе пробуется `sounds/<name>.wav` ([CommonDefHandler.cpp](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Misc/CommonDefHandler.cpp#L58-L83)). MP3 напрямую в этих тегах не ищется — определите `SoundItem` в `sounds.lua` и укажите его имя.
+
+- `UnitDef.sounds.*` принимает строку, массив строк или массив `{file=..., volume=...}`; `WeaponDef.soundStart/soundHitDry/soundHitWet` — только строку (один звук на тег), причём `soundHitDry`/`soundHitWet` пишутся в `hitSound[0]`/`hitSound[1]`, fallback — `soundHit`.
+- Пути к файлам в `UnitDef`/`WeaponDef`: если расширение `wav`/`ogg` и файл существует — используется путь; если имя совпадает с записью `SoundItems` — используется она; иначе пробуется `sounds/<name>.wav`. MP3 напрямую в этих тегах не ищется — определите `SoundItem` в `sounds.lua` и укажите его имя.
 - `sounds.repair` и `sounds.working` не загружаются движком (`PARTIAL`).
-- Для Lua-скриптов юнитов (не COB) опкод `PLAY_SOUND` не работает; используйте `Spring.PlaySoundFile` из unsynced-части ([UnitScript.cpp](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/Scripts/UnitScript.cpp#L1253-L1259)).
+- Для Lua-скриптов юнитов (не COB) опкод `PLAY_SOUND` не работает; используйте `Spring.PlaySoundFile` из unsynced-части.
 
 ## 7. EFX в `mapinfo.lua`
 
@@ -266,7 +272,7 @@ return {
 ```
 
 - `sound.preset` ищется в `eaxPresets` (см. список в [spatial-and-channels.md](spatial-and-channels.md#пресеты-efx)); неизвестное имя оставляет нулевые/дефолтные свойства.
-- `sound.passfilter.{gainlf,gainhf}` читается; `sound.reverb` фактически игнорируется в pinned commit (`PARTIAL`/баг: `soundTable.SubTable("reverb")` отбрасывается, и reverb-параметры читаются из `filterTable`) ([MapInfo.cpp](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Map/MapInfo.cpp#L482-L542)). См. [maps/mapinfo.md](../maps/mapinfo.md).
+- `sound.passfilter.{gainlf,gainhf}` читается; `sound.reverb` фактически игнорируется в pinned commit (`PARTIAL`/баг: `soundTable.SubTable("reverb")` отбрасывается, и reverb-параметры читаются из `filterTable`). См. [maps/mapinfo.md](../maps/mapinfo.md#звук-карты-sound).
 
 ## 8. Воспроизведение из synced-гаджета через unsynced
 
@@ -275,14 +281,72 @@ return {
 function Gadget:UnitDestroyed(unitID, unitDefID, unitTeam)
     if unitTeam == Spring.GetMyTeamID() then
         local x, y, z = Spring.GetUnitPosition(unitID)
-        Spring.SendToUnsynced("PlaySoundAt", "sounds/units/unit_lost.ogg", 1.0, x or 0, y or 0, z or 0)
+        SendToUnsynced("PlaySoundAt", "sounds/units/unit_lost.ogg", 1.0, x or 0, y or 0, z or 0)
     end
 end
 
 -- Unsynced gadget/widget:
 function gadget:PlaySoundAt(soundFile, volume, x, y, z)
-    Spring.PlaySoundFile(soundFile, volume, x, y, z, "ui")
+    Spring.PlaySoundFile(soundFile, volume, x, y, z, 0, 0, 0, "ui")
 end
 ```
 
-> Пример условный (`PARTIAL`): `Spring.SendToUnsynced` принимает имя сообщения и аргументы; вызывайте его из synced-кода, а обработчик (`function gadget:PlaySoundAt(...)` в unsynced-гаджете или виджете) вызывает `Spring.PlaySoundFile`. В synced-гаджетах напрямую функции звука недоступны (`LuaUnsyncedCtrl`), поэтому этот шаблон — стандартный способ связать симуляцию и звук.
+> Пример условный (`PARTIAL`): глобальная `SendToUnsynced` (не `Spring.SendToUnsynced`) принимает имя сообщения и аргументы; вызывайте его из synced-кода, а обработчик (`function gadget:PlaySoundAt(...)` в unsynced-гаджете или виджете) вызывает `Spring.PlaySoundFile`. В synced-гаджетах функции звука технически зарегистрированы (`LuaUnsyncedCtrl`), но возвращают `false`, а часть побочных эффектов не подавляется; штатный способ связать симуляцию и звук — `SendToUnsynced`.
+
+## Типичные ошибки
+
+| Симптом | Причина | Как проверить и исправить |
+|---|---|---|
+| UI-клик не замолкает при `snd_volui = 0` | Звук запущен не на канале `ui`/`userinterface` (канал не передан — используется `General`) | Передайте канал 3-м аргументом для 2D |
+| 3D-выстрел без позиции | Передан только канал/громкость; 3D требует `x,y,z` | Используйте `PlaySoundFile(name, vol, x, y, z, vx, vy, vz, channel)` |
+| `CustomDing` не играет после `LoadSoundDef` | Файл `LuaUI/sounds/custom.lua` не найден/синтаксическая ошибка; или `LoadSoundDef` из synced | Проверьте лог; вызывайте из unsynced |
+| Поток не переключает треки | `GetSoundStreamTime` вызван в synced (функция отсутствует), либо `totalTime == 0` при ошибке файла | Вызывайте из `widget:Update` (LuaUI) |
+| EFX не применяется | `GetSoundEffectParams() == nil` (headless/no-sound/без EFX) или неизвестный пресет | Проверьте доступность и имена из `EFXPresets.cpp` |
+| `sound.reverb` в `mapinfo.lua` игнорируется | Баг `ReadSound` | Используйте `sound.preset`/`passfilter` или `SetSoundEffectParams` |
+| `UnitDef.sounds` MP3 не играет | `LoadSoundFile` не поддерживает mp3 напрямую | Укажите имя `SoundItem` из `sounds.lua` |
+| Звук из synced-гаджета не слышен/ведёт себя странно | Прямой вызов звуковых функций из synced | Используйте `SendToUnsynced` (раздел 8) |
+| Звук «лагает» при первом воспроизведении | Ленивая загрузка буфера | Добавьте `preload = true` или `Spring.PreloadSoundItem` заранее |
+
+## Технические подробности
+
+??? info "Источники и проверка достоверности"
+
+    Исходники pinned commit `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`:
+
+    - `SoundItems`/`default`/`preload`/`looptime`: [Sound.cpp](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/Sound/OpenAL/Sound.cpp#L970-L1047), [Sound.cpp](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/Sound/OpenAL/Sound.cpp#L240-L246), [Game.cpp](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/Game.cpp#L639-L651), [SoundItem.h](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/Sound/OpenAL/SoundItem.h#L37-L69), [SoundSource.cpp](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/Sound/OpenAL/SoundSource.cpp#L244-L246).
+    - `PlaySoundFile`/`StopSoundByFilename`/`LoadSoundDef`/потоки/EFX: [LuaUnsyncedCtrl.cpp](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedCtrl.cpp#L777-L1073), [LuaUnsyncedRead.cpp](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L3686-L3802), [AudioChannel.cpp](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/Sound/OpenAL/AudioChannel.cpp#L136-L198), [MusicStream.cpp](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/Sound/OpenAL/MusicStream.cpp#L32-L89).
+    - `UnitDef`/`WeaponDef` звуки: [UnitDefHandler.cpp](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/UnitDefHandler.cpp#L154-L203), [WeaponDef.cpp](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Weapons/WeaponDef.cpp#L578-L608), [CommonDefHandler.cpp](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Misc/CommonDefHandler.cpp#L16-L83), [UnitScript.cpp](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/Scripts/UnitScript.cpp#L1253-L1319).
+    - `mapinfo.sound`: [MapInfo.cpp](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Map/MapInfo.cpp#L482-L543), [EFXPresets.cpp](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/Sound/OpenAL/EFXPresets.cpp#L14-L220).
+
+    Статус: API, параметры и ограничения — `VERIFIED_SOURCE`; примеры — `PARTIAL` (иллюстрация, не запускались в движке в рамках документации).
+
+    Полный перечень исходников pinned commit (ссылки из прежней версии страницы):
+
+    - [`rts/Game/Game.cpp#L643-L649`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/Game.cpp#L643-L649)
+    - [`rts/Lua/LuaUnsyncedCtrl.cpp#L836-L884`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedCtrl.cpp#L836-L884)
+    - [`rts/Lua/LuaUnsyncedCtrl.cpp#L863-L867`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedCtrl.cpp#L863-L867)
+    - [`rts/Lua/LuaUnsyncedCtrl.cpp#L894-L905`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedCtrl.cpp#L894-L905)
+    - [`rts/Lua/LuaUnsyncedCtrl.cpp#L920-L929`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedCtrl.cpp#L920-L929)
+    - [`rts/Lua/LuaUnsyncedCtrl.cpp#L969-L1073`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedCtrl.cpp#L969-L1073)
+    - [`rts/Map/MapInfo.cpp#L482-L542`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Map/MapInfo.cpp#L482-L542)
+    - [`rts/Sim/Misc/CommonDefHandler.cpp#L58-L83`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Misc/CommonDefHandler.cpp#L58-L83)
+    - [`rts/Sim/Units/Scripts/UnitScript.cpp#L1253-L1259`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/Scripts/UnitScript.cpp#L1253-L1259)
+    - [`rts/Sim/Units/UnitDefHandler.cpp#L170-L203`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/UnitDefHandler.cpp#L170-L203)
+    - [`rts/System/Sound/OpenAL/EFXPresets.cpp#L160-L220`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/Sound/OpenAL/EFXPresets.cpp#L160-L220)
+    - [`rts/System/Sound/OpenAL/MusicStream.cpp#L38-L44`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/Sound/OpenAL/MusicStream.cpp#L38-L44)
+    - [`rts/System/Sound/OpenAL/MusicStream.cpp#L38-L59`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/Sound/OpenAL/MusicStream.cpp#L38-L59)
+    - [`rts/System/Sound/OpenAL/Sound.cpp#L1004-L1008`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/Sound/OpenAL/Sound.cpp#L1004-L1008)
+    - [`rts/System/Sound/OpenAL/Sound.cpp#L1011-L1025`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/Sound/OpenAL/Sound.cpp#L1011-L1025)
+
+## Связанные материалы
+
+- [audio/index.md](index.md) — обзор звука и конфигурация.
+- [formats.md](formats.md) — форматы WAV/OGG/MP3 и потоки.
+- [sounddefs.md](sounddefs.md) — `sounds.lua` и поля `SoundItem`.
+- [spatial-and-channels.md](spatial-and-channels.md) — каналы, 3D, EFX, лимиты.
+- [lua-audio.md](lua-audio.md) — полный Lua API звука.
+- [maps/mapinfo.md](../maps/mapinfo.md#звук-карты-sound) — `sound.preset`/`passfilter`.
+
+## Следующий шаг
+
+[Вернуться к разделу «Звук» →](index.md)

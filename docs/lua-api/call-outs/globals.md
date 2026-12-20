@@ -9,35 +9,56 @@
 
 **call-out** · **VERIFIED_SOURCE**
 
+**Назначение.**
+
+Calls a function from given team's PoV. In particular this makes callouts obey that team's visibility rules.
+
+#### Сигнатура
+
 ```lua
 CallAsTeam(teamID: TeamID, func: fun(...), ...: any) -> any ...
 ```
 
-Calls a function from given team's PoV. In particular this makes callouts obey that team's visibility rules.
+#### Аргументы
 
-**Параметры**
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `teamID` | `TeamID` | да | — | Team ID. |
+| `func` | `fun(...)` | да | — | The function to call. |
+| `...` | `any` | нет | — | Arguments to pass to the function. |
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `teamID` | `TeamID` | да | — | Team ID. |
-| 2 | `func` | `fun(...)` | да | — | The function to call. |
-| 3 | `...` | `any` | нет | — | Arguments to pass to the function. |
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
-
-**Возвращаемые значения**
+#### Возвращаемые значения
 
 | Тип | Имя | Описание |
 |---|---|---|
 | `any` | `...` | The return values of the function. |
 
-**Контексты:** LuaGaia (synced), LuaGaia (unsynced), LuaRules (synced), LuaRules (unsynced)
+#### Контекст выполнения
 
-**Источник:** [rts/Lua/LuaHandleSynced.cpp:2548](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandleSynced.cpp#L2548)
+- **Доступно в контекстах:** LuaGaia (synced), LuaGaia (unsynced), LuaRules (synced), LuaRules (unsynced).
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-**Регистрация в C++:** `CSplitLuaHandle::CallAsTeam` — [rts/Lua/LuaHandleSynced.cpp:427](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandleSynced.cpp#L427); `CSplitLuaHandle::CallAsTeam` — [rts/Lua/LuaHandleSynced.cpp:85](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandleSynced.cpp#L85)
+#### Ограничения и примечания
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+local result1 = CallAsTeam(teamID, func, arg1)
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaHandleSynced.cpp:2548](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandleSynced.cpp#L2548)
+    - **Регистрация в C++:** `CSplitLuaHandle::CallAsTeam` — [rts/Lua/LuaHandleSynced.cpp:427](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandleSynced.cpp#L427); `CSplitLuaHandle::CallAsTeam` — [rts/Lua/LuaHandleSynced.cpp:85](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandleSynced.cpp#L85)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -45,33 +66,52 @@ Calls a function from given team's PoV. In particular this makes callouts obey t
 
 **call-out** · **VERIFIED_SOURCE** · **перегрузка 2**
 
+#### Сигнатура
+
 ```lua
 CallAsTeam(options: CallAsTeamOptions, func: fun(...), ...: any) -> any ...
 ```
 
-**Параметры**
+#### Аргументы
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `options` | `CallAsTeamOptions` | да | — | Options. |
-| 2 | `func` | `fun(...)` | да | — | The function to call. |
-| 3 | `...` | `any` | нет | — | Arguments to pass to the function. |
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `options` | `CallAsTeamOptions` | да | — | Options. |
+| `func` | `fun(...)` | да | — | The function to call. |
+| `...` | `any` | нет | — | Arguments to pass to the function. |
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-**Возвращаемые значения**
+#### Возвращаемые значения
 
 | Тип | Имя | Описание |
 |---|---|---|
 | `any` | `...` | The return values of the function. |
 
-**Контексты:** LuaGaia (synced), LuaGaia (unsynced), LuaRules (synced), LuaRules (unsynced)
+#### Контекст выполнения
 
-**Источник:** [rts/Lua/LuaHandleSynced.cpp:2556](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandleSynced.cpp#L2556)
+- **Доступно в контекстах:** LuaGaia (synced), LuaGaia (unsynced), LuaRules (synced), LuaRules (unsynced).
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
 
-**Регистрация в C++:** `CSplitLuaHandle::CallAsTeam` — [rts/Lua/LuaHandleSynced.cpp:427](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandleSynced.cpp#L427); `CSplitLuaHandle::CallAsTeam` — [rts/Lua/LuaHandleSynced.cpp:85](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandleSynced.cpp#L85)
+#### Ограничения и примечания
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+- **Перегрузка 2:** проверяйте число и типы аргументов по сигнатуре выше.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+local result1 = CallAsTeam(options, func, arg1)
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaHandleSynced.cpp:2556](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandleSynced.cpp#L2556)
+    - **Регистрация в C++:** `CSplitLuaHandle::CallAsTeam` — [rts/Lua/LuaHandleSynced.cpp:427](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandleSynced.cpp#L427); `CSplitLuaHandle::CallAsTeam` — [rts/Lua/LuaHandleSynced.cpp:85](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandleSynced.cpp#L85)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---
 
@@ -79,9 +119,7 @@ CallAsTeam(options: CallAsTeamOptions, func: fun(...), ...: any) -> any ...
 
 **call-out** · **VERIFIED_SOURCE**
 
-```lua
-SendToUnsynced(...: nil|boolean|number|string|table) -> nil
-```
+**Назначение.**
 
 Invoke `UnsyncedCallins:RecvFromSynced` callin with the given arguments.
 
@@ -89,22 +127,51 @@ Typically the first argument is the name of a function to call.
 
 Argument tables will be recursively copied and stripped of unsupported types and metatables.
 
-**Параметры**
+#### Сигнатура
 
-| № | Имя | Тип | Обязательный | По умолчанию | Описание |
-|---:|---|---|:---:|---|---|
-| 1 | `...` | `nil\|boolean\|number\|string\|table` | нет | — | Arguments. |
+```lua
+SendToUnsynced(...: nil|boolean|number|string|table) -> nil
+```
 
-*Обязательность и значения по умолчанию по doc-аннотациям и вызовам `luaL_opt*` в C++; если указано «—», значение не задано явно в аннотации.*
+#### Аргументы
 
-**Контексты:** LuaGaia (synced), LuaRules (synced)
+| Параметр | Тип данных | Обязательный | По умолчанию | Назначение |
+|---|---|:---:|---|---|
+| `...` | `nil\|boolean\|number\|string\|table` | нет | — | Arguments. |
 
-**Источник:** [rts/Lua/LuaHandleSynced.cpp:2022](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandleSynced.cpp#L2022)
+*Обязательность и значения по умолчанию из doc-аннотаций и вызовов `luaL_opt*` в C++; «—» означает, что значение не задано явно в аннотации.*
 
-**Регистрация в C++:** `CSyncedLuaHandle::SendToUnsynced` — [rts/Lua/LuaHandleSynced.cpp:427](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandleSynced.cpp#L427)
+#### Возвращаемые значения
 
-**См. также:** `UnsyncedCallins:RecvFromSynced`
+Не возвращает значений (`nil`).
 
-*Совместимость: Verified at 2026.11.11 (bf703434be). Статус: VERIFIED_SOURCE.*
+#### Контекст выполнения
+
+- **Доступно в контекстах:** LuaGaia (synced), LuaRules (synced).
+- **Проверка контекста:** список контекстов выведен из фактических регистраций в C++; для LuaMenu/LuaIntro набор функций ограничен wrapper-таблицами.
+
+#### Ограничения и примечания
+
+- В doc-комментарии дополнительные ограничения не указаны.
+
+#### Практический пример
+
+```lua
+-- Шаблон вызова по документированной сигнатуре (не является runtime-тестом).
+-- Подставьте значения аргументов, полученные в вашей игре.
+SendToUnsynced(arg1)
+```
+
+*Шаблон выше сформирован из сигнатуры; он не запускался в движке и не задаёт конкретных игровых значений.*
+
+#### Связанные функции
+
+`UnsyncedCallins:RecvFromSynced`
+
+??? info "Технические подробности и источники"
+    - **Источник:** [rts/Lua/LuaHandleSynced.cpp:2022](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandleSynced.cpp#L2022)
+    - **Регистрация в C++:** `CSyncedLuaHandle::SendToUnsynced` — [rts/Lua/LuaHandleSynced.cpp:427](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandleSynced.cpp#L427)
+    - **Совместимость:** Verified at 2026.11.11 (bf703434be).
+    - **Статус:** VERIFIED_SOURCE.
 
 ---

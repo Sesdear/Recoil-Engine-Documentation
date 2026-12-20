@@ -24,7 +24,7 @@ LuaUI/Widgets/rml_hud.rcss
 
 ## Требования
 
-- `RmlUi` доступен только в `LuaUI` ([`LuaUI.cpp#L152`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUI.cpp#L152)).
+- `RmlUi` доступен только в `LuaUI` ([`LuaUI.cpp#L152`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUI.cpp#L152)). Если `RmlUi == nil`, файл виджета завершается с `return false` (тихий отказ без ошибки загрузки).
 - `widget:Initialize` сохраняет handle модели в `widget.dm` — это обязательно для работы data model ([`getting-started-with-rmlui.md#L367`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/doc/site/content/docs/guides/getting-started/getting-started-with-rmlui.md#L367)).
 - В `Shutdown` вызываются `RemoveDataModel` и `doc:Close()`.
 
@@ -36,4 +36,5 @@ LuaUI/Widgets/rml_hud.rcss
 
 - `Failed to load luaui/widgets/rml_hud.rml` — проверьте путь и `VFS` (RmlUi читает через `VFSFileInterface` в режиме `RAW_FIRST`: файлы игры в архиве и loose-файлы доступны, см. [`RmlUi_VFSFileInterface.cpp#L22`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Rml/Backends/RmlUi_VFSFileInterface.cpp#L22)).
 - Панель не видна — проверьте, что в RCSS заданы `display`/размеры/цвета (браузерных стилей нет), и что `document:Show()` вызван.
-- Панель не обновляется — убедитесь, что меняются поля `dm.*` (строковые ключи) или вызывается `__SetDirty(topKey)` после изменения вложенной таблицы.
+- Панель не обновляется — убедитесь, что меняются поля `dm.*` (строковые ключи) и что handle модели (`widget.dm`) сохранён.
+- RmlUi-события используют оконные координаты (сверху вниз), а LuaUI — GL-координаты; не смешивайте их в одном обработчике.

@@ -1,11 +1,8 @@
 # Изменение pathfinding
 
-> Источники: `rts/Sim/Path/IPathManager.{h,cpp}`, `PFSTypes.h`, `rts/Sim/Path/QTPFS/PathManager.{h,cpp}`,
-> `rts/Sim/Path/QTPFS/Systems/*`, `rts/Sim/Path/HAPFS/PathManager.{h,cpp}`, `HAPFS/PathingState.{h,cpp}`,
-> `rts/Sim/MoveTypes/MoveDef.h`, `MoveDefHandler.{h,cpp}`, `rts/Sim/Misc/ModInfo.cpp`,
-> `rts/Game/Game.cpp` (`LoadFinalize`, `SimFrame`), `rts/Net/NetCommands.cpp` (`NETMSG_PATH_CHECKSUM`),
-> `rts/Net/GameServer.cpp`, `rts/System/Threading/ThreadPool.h`. Pinned commit
-> `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`.
+Страница объясняет архитектуру поиска пути в Recoil Engine (HAPFS и QTPFS), точки интеграции `IPathManager` и правила безопасного изменения pathfinding и его кэша. Она нужна разработчику движка, который меняет алгоритмы поиска/стоимость прохода, формат кэша или поведение движения юнитов, и хочет сохранить детерминизм и совместимость сетевых матчей.
+
+Версия движка: `2026.11.11`, pinned commit `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`.
 
 ## 1. Архитектура pathfinding
 
@@ -75,7 +72,7 @@ flowchart TB
    состояние других подсистем (комментарий в `ThreadPool.h`: сейчас подходит только QTPFS).
 2. **Интерфейс `IPathManager`**: новые методы/изменения сигнатур требуют реализации в HAPFS и QTPFS (и проверки
    `NOPFS`/заглушки `nullPathManager`); не меняйте `synced`-семантику `RequestPath`/`NextWayPoint` без анализа
-   вызовов из `CGroundMoveType` и Lua `Spring.RequestPath`/`Spring.NextWayPoint`.
+   вызовов из `CGroundMoveType` и Lua `Spring.RequestPath`/Path-userdata (`:Next`, `:GetPathWayPoints`).
 3. **Кэш/контрольная сумма**: если меняется формат кэша HAPFS/QTPFS или алгоритм, обновите версию/контрольную
    сумму и очистите устаревшие файлы (`RemoveCacheFiles`/новая версия кэша), иначе старые `.pe`/кэш дадут
    несовпадение/некорректные пути. `GetPathCheckSum()` участвует в `NETMSG_PATH_CHECKSUM` и логах
@@ -83,14 +80,12 @@ flowchart TB
 4. **Потоки**: если добавляете `for_mt`/`for_mt_background`, соблюдайте [../multithreading/task-scheduling.md](../multithreading/task-scheduling.md):
    воркеры не вызывают Lua/GL/симуляционные API, результаты синхронизируются через `wait_for_mt_background`.
    `SyncUpdatedPathsSystem::Shutdown()` должен дождаться фоновой задачи, иначе возможен UAF при выгрузке.
-5. **Lua API**: pathfinding доступен Lua через `Spring.RequestPath`/`NextWayPoint`/`GetPathWayPoints`/
-   `SetPathFinder`? (см. `rts/Lua/LuaPathFinder.cpp` и `LuaSyncedCtrl/Read`); при изменении поведения обновляйте
-   документацию Lua и `docs/lua-api`.
+5. **Lua API**: pathfinding доступен Lua через `LuaPathFinder::PushEntries` (вызывается из `LuaSyncedRead::PushEntries`, `LuaSyncedRead.cpp:419`): `Spring.RequestPath(moveID|pathType, startX,startY,startZ, endX,endY,endZ, radius=8.0)` возвращает Path-userdata с методами `:Next(...)` и `:GetPathWayPoints()`; там же регистрируются `Spring.InitPathNodeCostsArray`, `Spring.FreePathNodeCostsArray`, `Spring.SetPathNodeCosts`, `Spring.GetPathNodeCosts`, `Spring.SetPathNodeCost`, `Spring.GetPathNodeCost` (см. `rts/Lua/LuaPathFinder.cpp`). Отдельного `Spring.SetPathFinder`/`Spring.NextWayPoint` в pinned commit **нет**: выбор pathfinder задаётся в `modrules.lua` (`system.pathFinderSystem`) и применяется при загрузке. Для юнита путь можно прочитать через `Spring.GetUnitEstimatedPath`. При изменении поведения обновляйте документацию Lua и `docs/lua-api`.
 6. **Тесты**: unit-тесты для pathfinding ограничены; проверяйте через `synctest`/ручной сценарий с движением юнитов
    (включите QTPFS/HAPFS в `modrules.lua`, сравните реплеи/`DumpState`), `test_QuadField`/`test_QueuedBuildOverlap`
    не покрывают пути. Убедитесь, что `PATH_CHECKSUM` совпадает у клиентов.
 
-## 5. Типичные проблемы
+## 5. Типичные ошибки
 
 | Симптом | Причина | Где смотреть |
 |---|---|---|
@@ -104,3 +99,25 @@ flowchart TB
 > **Статус:** архитектура/конфиги/вызовы — `VERIFIED_SOURCE`; рекомендации по тестированию — `DOCUMENTED`
 > (тестов pathfinding в `test/` нет или они косвенные — проверьте `test/CMakeLists.txt`). Сборка/запуск не
 > выполнялись.
+
+## 6. Связанные материалы
+
+- [../pathfinding/index.md](../pathfinding/index.md), [../pathfinding/movemath.md](../pathfinding/movemath.md) — пользовательское описание поиска пути и проходимости.
+- [../engine-internals/simulation-loop.md](../engine-internals/simulation-loop.md) — где вызывается `pathManager->Update()` и `LoadFinalize()`.
+- [../multithreading/task-scheduling.md](../multithreading/task-scheduling.md) — `for_mt`/`for_mt_background` и `wait_for_mt_background`.
+- [modifying-simulation.md](modifying-simulation.md) — детерминизм и проверка `synctest`.
+- [../lua-api/index.md](../lua-api/index.md) — справочник `Spring.RequestPath` и связанных функций.
+- [build-and-test.md](build-and-test.md) — сборка и запуск проверок.
+
+## Следующий шаг
+
+[Изменить рендеринг →](modifying-rendering.md)
+
+??? info "Источники и проверка достоверности"
+    Pinned commit `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00` (`2026.11.11`).
+
+    Файлы-источники: `rts/Sim/Path/IPathManager.{h,cpp}`, `PFSTypes.h`, `rts/Sim/Path/QTPFS/PathManager.{h,cpp}`, `rts/Sim/Path/QTPFS/Systems/*`, `rts/Sim/Path/HAPFS/PathManager.{h,cpp}`, `HAPFS/PathingState.{h,cpp}`, `rts/Sim/MoveTypes/MoveDef.h`, `MoveDefHandler.{h,cpp}`, `rts/Sim/Misc/ModInfo.cpp`, `rts/Game/Game.cpp` (`LoadFinalize`, `SimFrame`), `rts/Net/NetCommands.cpp` (`NETMSG_PATH_CHECKSUM`), `rts/Net/GameServer.cpp`, `rts/System/Threading/ThreadPool.h`, `rts/Lua/LuaPathFinder.cpp`, `rts/Lua/LuaSyncedRead.cpp`.
+
+    Ключевые ссылки: [IPathManager.cpp:11](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Path/IPathManager.cpp#L11), [ModInfo.cpp:131](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Misc/ModInfo.cpp#L131), [ModInfo.cpp:193](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Misc/ModInfo.cpp#L193), [PFSTypes.h:6](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Path/PFSTypes.h#L6), [Game.cpp:657](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/Game.cpp#L657), [Game.cpp:672](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/Game.cpp#L672), [HAPFS/PathManager.cpp:179](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Path/HAPFS/PathManager.cpp#L179), [HAPFS/PathManager.cpp:190](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Path/HAPFS/PathManager.cpp#L190), [HAPFS/PathingState.h:156](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Path/HAPFS/PathingState.h#L156), [HAPFS/PathManager.h:270](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Path/HAPFS/PathManager.h#L270), [NetCommands.cpp:559](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Net/NetCommands.cpp#L559), [QTPFS/PathManager.cpp:826](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Path/QTPFS/PathManager.cpp#L826), [QTPFS/PathManager.cpp:303](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Path/QTPFS/PathManager.cpp#L303), [QTPFS/PathManager.cpp:1117](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Path/QTPFS/PathManager.cpp#L1117), [QTPFS/PathManager.cpp:1166](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Path/QTPFS/PathManager.cpp#L1166), [SyncUpdatedPathsSystem.cpp:32](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Path/QTPFS/Systems/SyncUpdatedPathsSystem.cpp#L32), [QTPFS/PathManager.cpp:64](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Path/QTPFS/PathManager.cpp#L64), [LuaSyncedRead.cpp:419](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedRead.cpp#L419), [LuaPathFinder.cpp:215](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaPathFinder.cpp#L215).
+
+    Статус: архитектура, конфиги, вызовы и Lua API — `VERIFIED_SOURCE`; рекомендации по тестированию — `DOCUMENTED`; сборка/запуск не выполнялись. Уточнено: в pinned commit нет `Spring.SetPathFinder`; `Spring.RequestPath` возвращает `Path`-userdata с методами `:Next`/`:GetPathWayPoints`, плюс есть `Spring.*PathNodeCost*` и `Spring.GetUnitEstimatedPath`.

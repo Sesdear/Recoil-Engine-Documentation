@@ -1,19 +1,20 @@
 # Редакторы моделей и карт
 
-Подтверждённые подходы и инструменты для создания моделей и карт под Recoil
-Engine 2026.11.11. Встроенных редакторов моделей/карт в движке нет; ниже
-перечислены поддерживаемые форматы и внешние инструменты. Внешние инструменты
-помечены `EXTERNAL`; они не входят в репозиторий движка и не проверялись в
-этом окружении (`DOCUMENTED`/`PARTIAL`).
+Встроенных редакторов моделей и карт в Recoil Engine **2026.11.11** (commit
+`bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`) нет — используются внешние
+инструменты и поддерживаемые форматы. Страница помогает выбрать редактор,
+понять особенности импорта glTF/GLB/S3O/Assimp и границы возможностей карт.
+Внешние инструменты помечены `EXTERNAL`: они не входят в репозиторий движка и
+не проверялись в этом окружении (`DOCUMENTED`/`PARTIAL`).
 
 ## Модели
 
 Движок читает (см. [../file-formats/models.md](../file-formats/models.md)):
 
-- S3O (`.s3o`) — родной формат;
-- 3DO (`.3do`) — legacy;
-- glTF 2.0 (`.gltf`, `.glb`) — добавлен в 2025.06;
-- Assimp-whitelist: `.3ds`, `.dae`, `.lwo`, `.obj`, `.blend`.
+- **S3O (`.s3o`)** — родной формат;
+- **3DO (`.3do`)** — legacy;
+- **glTF 2.0 (`.gltf`, `.glb`)** — добавлен в 2025.06;
+- **Assimp-whitelist:** `.3ds`, `.dae`, `.lwo`, `.obj`, `.blend`.
 
 FBX/STL и другие форматы Assimp не входят в whitelist и движком как модели не
 загружаются (`VERIFIED_SOURCE`: `CheckAssimpWhitelist` в `IModelParser.cpp`).
@@ -37,7 +38,7 @@ FBX/STL и другие форматы Assimp не входят в whitelist и 
 
 - glTF-материалы/встроенные PBR-текстуры не используются; текстуры задаются
   через метаданные `tex1`/`tex2` (Lua-файл `<model>.lua` или `extras` сцены) и
-  путь `unittextures/` ([`GLTFParser.cpp`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Rendering/Models/GLTFParser.cpp#L292-L370)).
+  путь `unittextures/`.
 - `s3ocompat = true` включает S3O-совместимую смену осей; в 2025.06 помечен
   как экспериментальный, в 2026.09 у GLTF/GLB с этим флагом изменена
   ориентация анимаций (Y/Z swapped) — проверяйте модели.
@@ -74,23 +75,45 @@ FBX/STL и другие форматы Assimp не входят в whitelist и 
   `blank_map_x`/`blank_map_y`/`blank_map_height`/`blank_map_color_r/g/b`
   (и legacy `new_map_*`), а также `blank_map_maxmetal`,
   `blank_map_extractorradius`, `blank_map_splat*` (см. PR-заметки
-  `doc/pr-changelogs/3506.md`, changelog 2026.07)
-  ([`BlankMapGenerator.cpp`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Map/Generation/BlankMapGenerator.cpp#L45-L120)).
-  Это удобно для тестовых карт без внешнего редактора, но не заменяет
-  полноценный редактор.
+  `doc/pr-changelogs/3506.md`, changelog 2026.07). Это удобно для тестовых
+  карт без внешнего редактора, но не заменяет полноценный редактор.
 - `CBlankMapGenerator::Generate` создаёт `maps/generated.smf`,
   `mapinfo.lua`, `maps/generated.smt`; `WriteToFile()` (закомментирован в
-  Generate) умеет сохранить `.sdz`.
+  `Generate`) умеет сохранить `.sdz`.
+
+## Типичные ошибки
+
+| Симптом | Причина | Решение |
+|---|---|---|
+| Модель `.fbx`/`.stl` не загружается | Формат не входит в Assimp-whitelist | Экспортируйте в `.s3o`, `.gltf/.glb` или разрешённые `3ds`/`dae`/`lwo`/`obj`/`blend` |
+| Текстуры glTF не применились | PBR-материалы/встроенные текстуры не используются | Задайте `tex1`/`tex2` в `<model>.lua` или `extras` сцены и положите текстуры в `unittextures/` |
+| Анимация glTF/GLB ориентирована неверно | `s3ocompat = true` меняет оси (2026.09, Y/Z swapped) | Проверьте `s3ocompat = false` или поправьте анимацию/экспорт |
+| Модель с сотнями pieces тормозит/не грузится | Лимит 65534 pieces и предупреждение о производительности | Упростите иерархию/pieces |
+| `obj2lua.lua`/`cob_fixer.py` не работают | Скрипты требуют Lua / Python 2 и не проверялись | Используйте актуальные пайплайны (Assimp/Blender); проверяйте скрипты перед запуском |
+| Пустая карта не создаётся | Не заданы `InitBlank=1`/`MapSeed` или параметры `[MAPOPTIONS]` | Проверьте `[GAME] InitBlank=1` и `blank_map_*`; см. [runtime-smoke.md](runtime-smoke.md) |
+| Ожидали встроенный редактор карт/моделей | В движке его нет | Используйте внешние инструменты (таблицы выше) |
+
+??? note "Внутреннее устройство движка (C++)"
+    - Парсеры и whitelist:
+      `rts/Rendering/Models/IModelParser.cpp`,
+      [`GLTFParser.cpp`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Rendering/Models/GLTFParser.cpp#L292-L370),
+      `AssParser.cpp`.
+    - Лимиты моделей: `rts/Rendering/Models/3DModelDefs.hpp` (`MAX_PIECES_PER_MODEL`,
+      `MAX_MODEL_OBJECTS`).
+    - Генератор пустой карты:
+      [`BlankMapGenerator.cpp`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Map/Generation/BlankMapGenerator.cpp#L45-L120).
 
 ## Ограничения
 
 - Внешние инструменты (Blender-аддоны, PyMapConv, SpringBoard, Upspring) не
-  поставляются с движком; актуальность их версий для 2026.11.11 не проверялась.
-- Документация движка не содержит встроенного редактора карт/моделей;
-  любые «редакторы» — внешние проекты.
+  поставляются с движком; актуальность их версий для 2026.11.11 не
+  проверялась.
+- Документация движка не содержит встроенного редактора карт/моделей; любые
+  «редакторы» — внешние проекты.
 - Для glTF/GLB и Assimp действуют ограничения движка (PBR-материалы, whitelist,
   `s3ocompat`, иерархия pieces/метафайлы) — см.
   [../file-formats/models.md](../file-formats/models.md).
+- `tools/scripts/obj2lua.lua` и `cob_fixer.py` не проверялись (`PARTIAL`).
 
 ## Связанные разделы
 
@@ -100,12 +123,23 @@ FBX/STL и другие форматы Assimp не входят в whitelist и 
   [../maps/map-creation.md](../maps/map-creation.md)
 - [../troubleshooting/model-not-loading.md](../troubleshooting/model-not-loading.md),
   [../troubleshooting/invalid-s3o.md](../troubleshooting/invalid-s3o.md)
+- [game-archives.md](game-archives.md)
 
-## Источники
+??? info "Источники и проверка достоверности"
+    - `doc/site/content/docs/guides/tools.md`,
+      `rts/Rendering/Models/IModelParser.cpp`,
+      `rts/Rendering/Models/GLTFParser.cpp`,
+      `rts/Rendering/Models/AssParser.cpp`,
+      `rts/Map/Generation/BlankMapGenerator.cpp`,
+      `tools/scripts/obj2lua.lua`,
+      `doc/site/content/changelogs/changelog-2025-06.markdown`,
+      `doc/site/content/changelogs/changelog-2026-07.markdown`,
+      `doc/pr-changelogs/3506.md`.
+    - Сведения о форматах/лимитах подтверждены по pinned-исходникам
+      (`VERIFIED_SOURCE`); внешние редакторы и скрипты не проверялись
+      (`DOCUMENTED`/`PARTIAL`).
 
-`doc/site/content/docs/guides/tools.md`, `rts/Rendering/Models/IModelParser.cpp`,
-`rts/Rendering/Models/GLTFParser.cpp`, `rts/Rendering/Models/AssParser.cpp`,
-`rts/Map/Generation/BlankMapGenerator.cpp`, `tools/scripts/obj2lua.lua`,
-`doc/site/content/changelogs/changelog-2025-06.markdown`,
-`doc/site/content/changelogs/changelog-2026-07.markdown`,
-`doc/pr-changelogs/3506.md`.
+## Следующий шаг
+
+Чтобы автоматически проверить проект в `spring-headless`, используйте
+[runtime-smoke.md](runtime-smoke.md).

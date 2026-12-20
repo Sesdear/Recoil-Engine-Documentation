@@ -1,10 +1,16 @@
 # Возможности и ограничения
 
-Страница фиксирует проверяемые возможности движка и ограничения, важные при
-планировании проекта. Статусы: `VERIFIED_SOURCE` (есть в коде на
-закреплённом коммите), `VERIFIED_RUNTIME` (подтверждено бинарником
-`2026.11.11`), `DOCUMENTED` (заявлено в документации), `PARTIAL`
-(подтверждено частично), `UNSUPPORTED`.
+Страница фиксирует проверяемые возможности движка и ограничения, важные при планировании проекта. Она поможет понять, что Recoil уже умеет из коробки, а что придётся делать в Lua, контенте или внешних инструментах.
+
+## Как читать статусы
+
+| Статус | Значение |
+|---|---|
+| `VERIFIED_SOURCE` | Есть в коде на закреплённом коммите |
+| `VERIFIED_RUNTIME` | Подтверждено бинарником `2026.11.11` |
+| `DOCUMENTED` | Заявлено в документации движка |
+| `PARTIAL` | Подтверждено частично |
+| `UNSUPPORTED` | Функциональность отсутствует или официально не поддерживается |
 
 ## Возможности
 
@@ -42,45 +48,52 @@
 
 ## Практические следствия для проекта
 
-- **Планируйте контент-пайплайн**: модели/текстуры/карты придётся готовить
-  вне движка; заложите конвертацию в S3O или glTF и сборку архивов.
-- **Соблюдайте границу synced/unsynced**: игровая логика и баланс — в
-  synced-гаджетах (только детерминированные операции), UI/ввод — в
-  LuaUI/unsynced. Не используйте `os.time`, `math.random` без synced RNG в
-  synced-коде.
-- **Проверяйте совместимость API**: используйте `Engine.FeatureSupport` и
-  следите за changelog; новые возможности могут отсутствовать в старых
-  бинарниках.
-- **Учитывайте GPL** при выборе архитектуры: код игры открыт, контент может
-  быть закрытым; при распространении бинарников движка соблюдайте условия
-  GPL.
+- **Планируйте контент-пайплайн**: модели, текстуры и карты придётся готовить вне движка; заложите конвертацию в S3O или glTF и сборку архивов.
+- **Соблюдайте границу synced/unsynced**: игровая логика и баланс — в synced-гаджетах (только детерминированные операции), UI/ввод — в LuaUI/unsynced. Не используйте `os.time`, `math.random` без synced RNG в synced-коде.
+- **Проверяйте совместимость API**: используйте `Engine.FeatureSupport` и следите за changelog; новые возможности могут отсутствовать в старых бинарниках.
+- **Учитывайте GPL** при выборе архитектуры: код игры открыт, контент может быть закрытым; при распространении бинарников движка соблюдайте условия GPL.
 
-> Источники: `doc/site/content/docs/guides/migrating-from-spring.md`
-> L13-L225; `doc/site/content/docs/guides/getting-started/blender-gltf-import/_index.md`
-> L10-L40; `doc/site/content/articles/technicalities-of-starting-a-match.markdown`
-> L15-L25; `doc/site/content/docs/guides/getting-started/first-steps-with-the-engine.md`
-> L219-L270; `rts/Lua/LuaConstEngine.cpp` L20-L70. `DOCUMENTED` /
-> `VERIFIED_SOURCE`.
+## Технические подробности
 
-См. также: [comparison.md](comparison.md), [development-process.md](development-process.md),
-[../installation/index.md](../installation/index.md).
+??? note "Внутреннее устройство движка (C++)"
+    - Список возможностей и ограничений опирается на `rts/Sim/`, `rts/Game/Game.cpp` L590–L640; `CMakeLists.txt` L250–L263, L440–L446, L103–L119; `rts/Lua/` и `LuaHandleSynced.cpp` L70–L115; `rts/Lua/LuaVFS.cpp` L255–L260; `rts/Rendering/Models/IModelParser.cpp` L44–L70; `rts/System/Sound/CMakeLists.txt`; `rts/builds/headless/CMakeLists.txt` и `rts/builds/dedicated/CMakeLists.txt`; `tools/unitsync`, `tools/pr-downloader`; `cont/base/springcontent/gamedata/unitdefs.lua` L130–L150.
+    - Дополнительные источники: `doc/site/content/docs/guides/migrating-from-spring.md` L13–L225; `doc/site/content/docs/guides/getting-started/blender-gltf-import/_index.md` L10–L40; `doc/site/content/articles/technicalities-of-starting-a-match.markdown` L15–L25; `doc/site/content/docs/guides/getting-started/first-steps-with-the-engine.md` L219–L270; `rts/Lua/LuaConstEngine.cpp` L20–L70.
+    - Статусы: `DOCUMENTED` / `VERIFIED_SOURCE`; детали по платформам и инструментам — в [platforms.md](platforms.md) и [../installation/index.md](../installation/index.md).
 
-## Ссылки на источники (pinned commit)
+??? info "Источники и проверка достоверности"
+    Все ссылки ниже указывают на коммит `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`:
 
+    - [`rts/Game/Game.cpp L590`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/Game.cpp#L590)
+    - [`CMakeLists.txt L250`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/CMakeLists.txt#L250)
+    - [`rts/lib/lua/include/lua.h`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/lib/lua/include/lua.h)
+    - [`rts/Rendering/Models/IModelParser.cpp L44`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Rendering/Models/IModelParser.cpp#L44)
+    - [`rts/System/Sound/CMakeLists.txt`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/Sound/CMakeLists.txt)
+    - [`rts/builds/headless/CMakeLists.txt`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/builds/headless/CMakeLists.txt)
+    - [`rts/builds/dedicated/CMakeLists.txt`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/builds/dedicated/CMakeLists.txt)
+    - [`README.markdown L59`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/README.markdown#L59)
+    - [`rts/Lua/LuaHandleSynced.cpp L70`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandleSynced.cpp#L70)
+    - [`rts/Lua/LuaLibs.cpp`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaLibs.cpp)
+    - [`rts/Lua/LuaVFS.cpp L255`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaVFS.cpp#L255)
+    - [`cont/base/springcontent/gamedata/unitdefs.lua L130`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/cont/base/springcontent/gamedata/unitdefs.lua#L130)
+    - [`doc/site/content/articles/technicalities-of-starting-a-match.markdown L15`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/doc/site/content/articles/technicalities-of-starting-a-match.markdown#L15)
+    - [`rts/Lua/LuaConstEngine.cpp L20`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaConstEngine.cpp#L20)
 
-Все ссылки ниже указывают на коммит `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`:
+## Связанные материалы
 
-- [`rts/Game/Game.cpp L590`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/Game.cpp#L590)
-- [`CMakeLists.txt L250`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/CMakeLists.txt#L250)
-- [`rts/lib/lua/include/lua.h`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/lib/lua/include/lua.h)
-- [`rts/Rendering/Models/IModelParser.cpp L44`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Rendering/Models/IModelParser.cpp#L44)
-- [`rts/System/Sound/CMakeLists.txt`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/Sound/CMakeLists.txt)
-- [`rts/builds/headless/CMakeLists.txt`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/builds/headless/CMakeLists.txt)
-- [`rts/builds/dedicated/CMakeLists.txt`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/builds/dedicated/CMakeLists.txt)
-- [`README.markdown L59`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/README.markdown#L59)
-- [`rts/Lua/LuaHandleSynced.cpp L70`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandleSynced.cpp#L70)
-- [`rts/Lua/LuaLibs.cpp`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaLibs.cpp)
-- [`rts/Lua/LuaVFS.cpp L255`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaVFS.cpp#L255)
-- [`cont/base/springcontent/gamedata/unitdefs.lua L130`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/cont/base/springcontent/gamedata/unitdefs.lua#L130)
-- [`doc/site/content/articles/technicalities-of-starting-a-match.markdown L15`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/doc/site/content/articles/technicalities-of-starting-a-match.markdown#L15)
-- [`rts/Lua/LuaConstEngine.cpp L20`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaConstEngine.cpp#L20)
+- [Сравнение с другими движками](comparison.md)
+- [Процесс разработки игры](development-process.md)
+- [Поддерживаемые платформы](platforms.md)
+- [Установка и сборка](../installation/index.md)
+- [Ограничения движка](../limitations/index.md)
+
+## Следующий шаг
+
+Посмотрите, чем Recoil отличается от Unity, Godot, Unreal Engine и OpenRA: переходите к [сравнению движков](comparison.md).
+
+<div class="lesson-nav" markdown>
+
+[← Архитектурный обзор](architecture-overview.md){ .md-button }
+
+[Далее: Сравнение с другими движками →](comparison.md){ .md-button .md-button--primary .lesson-next }
+
+</div>

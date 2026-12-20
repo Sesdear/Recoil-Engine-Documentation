@@ -23,6 +23,30 @@ LINK_RE = re.compile(r"(?<!!)\[[^\]]*\]\(([^)\s]+)(?:\s+\"[^\"]*\")?\)")
 IMG_RE = re.compile(r"!\[[^\]]*\]\(([^)\s]+)(?:\s+\"[^\"]*\")?\)")
 HTML_LINK_RE = re.compile(r"<(?:a|img)\b[^>]*(?:href|src)=\"([^\"]+)\"", re.I)
 HEADING_RE = re.compile(r"^(#{1,6})\s+(.*?)\s*#*\s*$")
+ADMONITION_RE = re.compile(r"^\s*(?:!!!|\?\?\?\+?)\s+\w+")
+LEARNING_PAGES = [
+    "introduction/index.md", "introduction/what-is-recoil.md", "introduction/learning-roadmap.md",
+    "getting-started/index.md", "getting-started/first-steps.md", "getting-started/hello-world.md",
+    "tutorials/index.md",
+    *[f"tutorials/{i:02d}-{name}.md" for i, name in [
+        (1, "first-game"), (2, "first-unit"), (3, "first-weapon"), (4, "first-gadget"),
+        (5, "first-widget"), (6, "hud-and-commands"), (7, "custom-economy"),
+        (8, "ai-opponent"), (9, "multiplayer-test"), (10, "optimization"),
+    ]],
+    "installation/index.md", "project-structure/index.md", "lua/index.md", "lua-api/index.md",
+    "units/index.md", "weapons/index.md", "projectiles/index.md", "features/index.md",
+    "definitions/index.md", "models/index.md", "textures/index.md", "materials/index.md",
+    "animations/index.md", "collision/index.md", "physics/index.md", "movement/index.md",
+    "pathfinding/index.md", "maps/index.md", "terrain/index.md", "economy/index.md",
+    "construction/index.md", "game-mechanics/index.md", "artificial-intelligence/index.md",
+    "user-interface/index.md", "widgets/index.md", "gadgets/index.md", "rendering/index.md",
+    "shaders/index.md", "audio/index.md", "multiplayer/index.md", "networking/index.md",
+    "multithreading/index.md", "memory-management/index.md", "performance/index.md",
+    "benchmarks/index.md", "configuration/index.md", "file-formats/index.md", "tools/index.md",
+    "debugging/index.md", "troubleshooting/index.md", "engine-internals/index.md",
+    "engine-development/index.md", "projects/index.md", "cookbook/index.md",
+    "migration/index.md", "limitations/index.md", "glossary/index.md",
+]
 
 
 def collect_anchors(path: Path) -> set[str]:
@@ -165,9 +189,40 @@ def main() -> int:
         if len(ids) != len(set(ids)):
             errors.append(f"{md.relative_to(DOCS)}: duplicate explicit anchor on page")
 
+    # Check Markdown admonition/collapsible indentation and lesson navigation.
+    nav_pages = 0
+    collapsible_pages = 0
+    for md in md_files:
+        rel = md.relative_to(DOCS).as_posix()
+        text = md.read_text(encoding="utf-8", errors="replace")
+        if "lesson-nav" in text:
+            nav_pages += 1
+        if "???" in text:
+            collapsible_pages += 1
+        lines = text.splitlines()
+        in_fence = False
+        for idx, line in enumerate(lines):
+            if line.lstrip().startswith("```"):
+                in_fence = not in_fence
+                continue
+            if not in_fence and ADMONITION_RE.match(line):
+                j = idx + 1
+                while j < len(lines) and not lines[j].strip():
+                    j += 1
+                if j < len(lines) and not (lines[j].startswith("    ") or lines[j].startswith("\t")):
+                    errors.append(f"{rel}:{idx + 1}: admonition/collapsible content is not indented by 4 spaces")
+        if in_fence:
+            errors.append(f"{rel}: unclosed fenced code block (odd number of ``` fences)")
+    for rel in LEARNING_PAGES:
+        p = DOCS / rel
+        if not p.exists():
+            errors.append(f"missing learning page: docs/{rel}")
+        elif "lesson-nav" not in p.read_text(encoding="utf-8", errors="replace"):
+            errors.append(f"{rel}: learning page/index is missing .lesson-nav lesson navigation")
+
     print(f"Markdown files: {len(md_files)} (generated: {generated_pages}, authored: {len(md_files)-generated_pages})")
     print(f"Relative links/images checked: {link_count}")
-    print(f"Pages with pinned source/commit links: {source_pages}; with statuses: {status_pages}; with Mermaid: {mermaid_pages}; words: {total_words}")
+    print(f"Pages with pinned source/commit links: {source_pages}; with statuses: {status_pages}; with Mermaid: {mermaid_pages}; with lesson nav: {nav_pages}; with collapsibles: {collapsible_pages}; words: {total_words}")
     for w in warnings[:30]:
         print("WARN:", w)
     if len(warnings) > 30:

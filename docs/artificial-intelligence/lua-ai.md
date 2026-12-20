@@ -1,5 +1,7 @@
 # Lua AI
 
+Страница объясняет, как в Recoil Engine `2026.11.11` устроен Lua AI: это не отдельная библиотека и не процесс, а **имя**, зарегистрированное модом в `LuaAI.lua`; если команда управляется таким AI, движок не создаёт внешний AI-контекст, а логика пишется в synced `LuaRules` и обычно проверяет `Spring.GetTeamLuaAI(teamID)`. Здесь описаны формат `LuaAI.lua`, назначение через стартовый скрипт, Lua API, архитектура логики, пример и ограничения; C++-цепочка загрузки и источники — в закрытых блоках.
+
 **Статус:** `VERIFIED_SOURCE` (Recoil Engine `2026.11.11`, commit `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`). Lua AI — это не отдельная библиотека/процесс, а **имя**, зарегистрированное модом в `LuaAI.lua`; если команда управляется таким AI, движок не создаёт внешний AI-контекст, а логика должна быть реализована в synced `LuaRules` (обычно гаджеты проверяют `Spring.GetTeamLuaAI(teamID)`).
 
 ## Как движок распознаёт Lua AI
@@ -32,7 +34,7 @@ return {
 }
 ```
 
-Имя `shortName` должно совпадать с `LuaAI` в стартовом скрипте (`[TEAMx] LuaAI=myLuaAI`) или с `ShortName` внешнего AI при создании через лобби/`[AI]` (в стартовом скрипте: `LuaAI=name` в секции `[TEAM]` — [`doc/StartScriptFormat.txt#L90-L107`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/doc/StartScriptFormat.txt#L90-L107), `VERIFIED_SOURCE`).
+Имя `shortName` должно совпадать с `ShortName` в `[AI0]` стартового скрипта (`[AI0] { ShortName=myLuaAI; ... }`), с `LuaAI=myLuaAI` в секции `[TEAM]` или с `ShortName` внешнего AI при создании через лобби/`[AI]` (в стартовом скрипте: `LuaAI=name` в секции `[TEAM]` — [`doc/StartScriptFormat.txt#L90-L107`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/doc/StartScriptFormat.txt#L90-L107), `VERIFIED_SOURCE`). Готовый пример формата и запуска — [проект 23](../projects/23-simple-game-ai.md).
 
 ## API для Lua AI
 
@@ -110,10 +112,10 @@ local function trackUnit(unitID, unitDefID, teamID)
     if not aiTeams[teamID] then return end
     local ud = UnitDefs[unitDefID]
     if not ud then return end
-    if ud.isBuilder and ud.canMove then
+    if ud.isBuilder() and ud.canMove then
         builders[teamID][unitID] = true
     end
-    if ud.isFactory then
+    if ud.isFactory() then
         factories[teamID][unitID] = true
     end
 end
@@ -200,30 +202,80 @@ end
 - учёт `GameFrame` троттлинга и кэширование `UnitDefs`/списков юнитов (см. [performance.md](performance.md));
 - `Initialize`/`GameStart`/`GameLoaded`: при загрузке `.ssf` Lua-состояние восстанавливается, `Initialize` может не вызываться заново (проверяйте жизненный цикл гаджета; для `.slsf` используйте `Save`/`Load`).
 
-## Отличия Lua AI от внешнего Skirmish AI
+> **Важно о `UnitDefs`:** `ud.isBuilder` и `ud.isFactory` в Lua — это **функции-предикаты**, а не boolean-поля. В примере они вызываются как `ud.isBuilder()` и `ud.isFactory()`. Если написать `if ud.isBuilder then`, условие всегда будет истинным.
 
-| Аспект | Lua AI | Внешний Skirmish AI (`C 0.1`) |
+## Описание параметров
+
+| Параметр | Тип | По умолчанию | Назначение | Пример использования |
+|---|---|---|---|---|
+| `LuaAI.lua` `name` | string | — | `shortName` Lua AI; обязателен для элемента-таблицы | `name = "myLuaAI"` |
+| `LuaAI.lua` `desc` | string | `name` | Описание AI | `desc = "Simple Lua-controlled AI"` |
+| `LuaAI.lua` `version` | string | `"<not-versioned>"` (строка → `""`) | Версия AI | `version = "1.0"` |
+| `[AI0] ShortName` / `[TEAM] LuaAI` | string | — | Назначение Lua AI команде в стартовом скрипте | `ShortName=myLuaAI` / `LuaAI=myLuaAI` |
+| `[AI0] Team` | int | — | Команда AI | `Team=1` |
+| `GetTeamLuaAI(teamID)` | возврат | `nil` при отсутствии Lua AI | Имя Lua AI команды | `local name = Spring.GetTeamLuaAI(teamID)` |
+| `VFS.GetAvailableAIs` | table | — | Список `AIInfo` с `shortName`, `version`, `isLuaAI` | `for _, ai in ipairs(VFS.GetAvailableAIs()) do ... end` |
+| `tick` / интервал `GameFrame` | int | — | Троттлинг логики (30 кадров = 1 с при `Game.gameSpeed = 30`) | `if frame % 30 ~= 0 then return end` |
+| `GetFactoryCounts` | table | — | Массив групп с полем `n` | `counts[i][-unitDefID]` |
+| `Script.DelayByFrames(delay, fn)` | функция | — | Отложенный вызов без опроса `GameFrame`; задержка > 0, сериализуется в `.ssf` | `Script.DelayByFrames(150, fn)` |
+
+## Проверка в игре
+
+1. Создайте `LuaAI.lua` в корне игры и synced-гаджет с логикой AI (ник `myLuaAI`/`SimpleBot` должен совпадать в обоих файлах и в стартовом скрипте).
+2. Подготовьте стартовый скрипт с `[AI0] { ShortName=myLuaAI; Host=0; Team=1; }` (см. [../configuration/start-scripts.md](../configuration/start-scripts.md) и [проект 23](../projects/23-simple-game-ai.md)).
+3. Запустите игру или `spring-headless` с этим стартовым скриптом; в `infolog.txt` найдите строки вашего гаджета (например, `Initialize`/`GameStart` с найденной AI-командой) и отсутствие Lua-ошибок.
+4. Проверьте `VFS.GetAvailableAIs()` из тестового гаджета/UI: в списке должен быть ваш AI с `isLuaAI = true` и версией из `LuaAI.lua`.
+5. В игре/логе убедитесь, что бот заказывает юнитов/строит здания и что приказы проходят через `AllowCommand`/`AllowUnitCreation` (попробуйте временно запретить команду и проверьте, что бот её не обходит).
+6. Проверьте `Spring.GetTeamLuaAI(teamID)` для команды без Lua AI: должно возвращаться `nil`; для команды с AI — `shortName`.
+7. Для проверки сохранения запустите `.ssf`-сохранение/загрузку (Lua-таблицы должны восстановиться) и при необходимости добавьте `Save`/`Load` для `.slsf`.
+
+## Типичные ошибки
+
+| Симптом | Причина | Как проверить и исправить |
 |---|---|---|
-| Где исполняется | Synced `LuaRules` на всех клиентах/сервере | Разделяемая библиотека на хосте игрока (локальный клиент/сервер) |
-| Регистрация | `LuaAI.lua` (корень мода), имя в `[TEAM] LuaAI=` | `AIInfo.lua` в `AI/Skirmish/<Name>/<Version>/`, интерфейс `C 0.1` |
-| События | Lua call-in'ы (`GameFrame`, `UnitCreated`, ...) | `EVENT_*` + `handleEvent` |
-| Доступ к состоянию | Полный synced Lua API | Только `SSkirmishAICallback` (read-only снимок) + команды |
-| Детерминизм | Обязателен (как любой synced Lua) | Ответственность AI; читы/недетерминизм ломают синхронизацию |
-| Отладка | `Spring.Echo`, `infolog`, Lua-ошибки | Логи AI (`Log_log`), `infolog.txt`, отдельная библиотека |
-| Сохранение | Lua state в `.ssf`; `Save`/`Load` для `.slsf` | `EVENT_SAVE`/`EVENT_LOAD` + `loadSupported=yes` |
-| Готовые примеры | Пишется модом | `NullAI`, `CppTestAI` в исходниках; `BARb`, `CircuitAI`, `CampaignAI` в рантайме |
+| Lua AI не найден в лобби | `LuaAI.lua` лежит не в корне мода/`SPRING_VFS_MOD_BASE`, неверный синтаксис или дубликат имени | Проверьте путь `LuaAI.lua` относительно корня игры, синтаксис (`luac -p`), массив с индексами 1..N и `infolog.txt` |
+| Команда не активирует бота | В стартовом скрипте нет `[AI0]`/`[TEAM] LuaAI`, имя не совпадает с `name`, или команда не та | Сравните `ShortName`/`LuaAI` с `name` в `LuaAI.lua`; проверьте `GetTeamLuaAI(teamID)` в гаджете |
+| `GetTeamLuaAI` возвращает `nil`, а проверка `~= ""` проходит | При отсутствии Lua AI возвращается `nil`, а не пустая строка | Проверяйте `name ~= nil and name ~= ""`; учитывайте нюанс `game_end.lua` (см. выше) |
+| `Spring.SetTeamLuaAI` не найден | Функции нет в API (`UNSUPPORTED`) | Назначайте AI только стартовым скриптом/лобби до старта |
+| `/aicontrol` не создаёт Lua AI | Команда явно отклоняет инициализацию Lua AI в середине матча | Используйте стартовый скрипт; `/aicontrol` — для внешних Skirmish AI |
+| Версия Lua AI пустая в `VFS.GetAvailableAIs` | Использована строковая форма элемента `LuaAI.lua` | Используйте табличный формат `{ name=..., version=... }` |
+| `ud.isBuilder and ud.canMove` всегда истинно | `isBuilder`/`isFactory` — функции, а не bool | Вызывайте `ud.isBuilder()`/`ud.isFactory()` |
+| Тяжёлый `GameFrame` тормозит всех клиентов | Synced Lua исполняется на всех клиентах и в headless; логика не троттлится | Проверяйте `frame % N == 0`, кэшируйте списки/`UnitDefs`, используйте события; см. [performance.md](performance.md) |
+| Бот обходит запреты мода | Он выдаёт команды напрямую, но `AllowCommand`/`AllowUnitCreation` всё равно вызываются; ошибка в ожидании обхода или в собственных `Allow*` | Помните, что команды AI также проходят `Allow*`; проверяйте возврат `GiveOrderToUnit` (true не гарантирует выполнение) |
+| Потеря состояния после `.slsf` | Lua-таблицы не сериализуются старым форматом | Используйте `.ssf` или `Callins:Save`/`Load` |
+| `Script.DelayByFrames` с нулевой/отрицательной задержкой | Функция требует положительную задержку и не предназначена для тысяч замыканий | Проверяйте `delay > 0`, используйте умеренное число отложенных вызовов |
+| Lua-ошибка в одном клиенте ломает синхронизацию | Synced Lua должен быть детерминирован и одинаков на всех клиентах | Не используйте `os.time`/`os.clock`, unsynced-данные и зависящий от порядка обхода `pairs` вывод; проверяйте ошибки в `infolog.txt` |
 
-## Ограничения
+## Технические подробности
 
-- **Нельзя назначить Lua AI в рантайме** (`Spring.SetTeamLuaAI` отсутствует — `UNSUPPORTED`); стартовый скрипт/лобби должны указать `LuaAI=name` в `[TEAM]` (или `ShortName` AI с тем же именем).
-- **Lua AI не изолирован в отдельном потоке/процессе**; тяжёлые вычисления в `GameFrame` напрямую увеличивают время симуляции на всех клиентах. Используйте троттлинг, кэш и `Script.DelayByFrames` для отложенных задач ([`LuaHandle.cpp#L4681-L4708`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandle.cpp#L4681-L4708), `VERIFIED_SOURCE`).
-- **`LuaAI.lua` читается из `SPRING_VFS_MOD_BASE`**; если файла нет, Lua AI молча отсутствуют. Для карт-специфичных Lua AI проверьте, попадает ли `LuaAI.lua` карты в VFS режим `MOD_BASE` в вашем случае (в `LoadInfoItems` явно указан `SPRING_VFS_MOD_BASE` — `VERIFIED_SOURCE`, поведение с map-архивами `PARTIAL`).
-- **Версия из строковой формы `LuaAI.lua` пустая:** если нужна версия в `VFS.GetAvailableAIs`, используйте табличный формат `{name=..., version=...}`.
+??? note "Внутреннее устройство движка (C++)"
 
-## Связанные разделы
+    **Загрузка `LuaAI.lua`.** `CLuaAIImplHandler::LoadInfoItems` использует `LuaParser("LuaAI.lua", SPRING_VFS_MOD_BASE, SPRING_VFS_MOD_BASE)`; если файла нет/парсер не выполнился, ошибка не считается фатальной. Для элемента-строки создаётся `InfoItem` с `shortName = строка`, `description = "(please see game description, forum or homepage)"`, `version` пустая; для таблицы — `name` (обязателен), `desc` (default `name`), `version` (default `"<not-versioned>"`) ([`LuaAIImplHandler.cpp#L25-L91`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/ExternalAI/LuaAIImplHandler.cpp#L25-L91), `VERIFIED_SOURCE`).
+
+    **`SkirmishAIHandler`.** `LoadPreGame` собирает `luaAIShortNames` из `InfoItem.shortName`, вызывает `CompleteSkirmishAI`; `CompleteSkirmishAI` при `isLuaAI` выходит без заполнения опций C AI; `IsLuaAI` проверяет наличие `shortName` в `luaAIShortNames`; `PostLoadSkirmishAI` пропускает LuaAI ([`SkirmishAIHandler.cpp#L93-L117`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/ExternalAI/SkirmishAIHandler.cpp#L93-L117), [`SkirmishAIHandler.cpp#L231-L236`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/ExternalAI/SkirmishAIHandler.cpp#L231-L236), [`SkirmishAIHandler.cpp#L345-L358`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/ExternalAI/SkirmishAIHandler.cpp#L345-L358), [`SkirmishAIHandler.h#L182`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/ExternalAI/SkirmishAIHandler.h#L182), `VERIFIED_SOURCE`).
+
+    **`CEngineOutHandler`.** При `aiData->isLuaAI` `CreateSkirmishAI` отправляет `SKIRMAISTATE_ALIVE` и возвращает управление, не создавая `CSkirmishAIWrapper` ([`EngineOutHandler.cpp#L523-L537`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/ExternalAI/EngineOutHandler.cpp#L523-L537), `VERIFIED_SOURCE`). Следовательно, Lua AI не получает `EVENT_*` внешнего AI; его «цикл» — `GameFrame` и другие synced call-in'ы.
+
+    **`GetTeamLuaAI`.** `LuaSyncedRead::GetTeamLuaAI` проверяет команду через `ParseTeam` и ищет в `skirmishAIHandler` AI с `isLuaAI`; при отсутствии возвращает 0 значений (в Lua — `nil`), при невалидной команде — тоже ([`LuaSyncedRead.cpp#L172`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedRead.cpp#L172), [`LuaSyncedRead.cpp#L2129-L2159`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedRead.cpp#L2129-L2159), `VERIFIED_SOURCE`).
+
+    **`Script.DelayByFrames`.** Регистрируется в LuaHandle; задержка должна быть положительной, функция хранится по номеру кадра и сериализуется в `.ssf` через `delayedCallsByFrame` ([`LuaHandle.cpp#L4681-L4708`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandle.cpp#L4681-L4708), `VERIFIED_SOURCE`).
+
+??? info "Источники и проверка достоверности"
+
+    - Загрузка и распознавание Lua AI: [`LuaAIImplHandler.cpp#L25-L91`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/ExternalAI/LuaAIImplHandler.cpp#L25-L91), [`SkirmishAIHandler.cpp#L93-L117`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/ExternalAI/SkirmishAIHandler.cpp#L93-L117), [`SkirmishAIHandler.cpp#L231-L236`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/ExternalAI/SkirmishAIHandler.cpp#L231-L236), [`SkirmishAIHandler.cpp#L345-L358`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/ExternalAI/SkirmishAIHandler.cpp#L345-L358), [`SkirmishAIHandler.h#L182`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/ExternalAI/SkirmishAIHandler.h#L182), [`EngineOutHandler.cpp#L523-L537`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/ExternalAI/EngineOutHandler.cpp#L523-L537).
+    - API: [`LuaSyncedRead.cpp#L172`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedRead.cpp#L172), [`LuaSyncedRead.cpp#L1773-L1814`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedRead.cpp#L1773-L1814), [`LuaSyncedRead.cpp#L2129-L2159`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedRead.cpp#L2129-L2159), [`LuaArchive.cpp#L300-L382`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaArchive.cpp#L300-L382), [`LuaUnsyncedCtrl.cpp#L4424-L4450`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedCtrl.cpp#L4424-L4450), [`LuaHandle.cpp#L4681-L4708`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandle.cpp#L4681-L4708), [`doc/StartScriptFormat.txt#L90-L107`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/doc/StartScriptFormat.txt#L90-L107).
+    - `VERIFIED_SOURCE`: загрузка, API и ограничения подтверждены по pinned-исходникам; `PARTIAL`: пример-каркас Lua AI иллюстративный и в движке не запускался; пример исправлен на вызовы `ud.isBuilder()`/`ud.isFactory()` вместо boolean-полей.
+
+## Связанные материалы
 
 - [index.md](index.md), [skirmish-ai.md](skirmish-ai.md), [unit-ai.md](unit-ai.md), [bot-examples.md](bot-examples.md), [performance.md](performance.md).
+- [../tutorials/08-ai-opponent.md](../tutorials/08-ai-opponent.md) — synced-гаджет-бот.
+- [../projects/23-simple-game-ai.md](../projects/23-simple-game-ai.md) — готовый Lua AI `SimpleBot`.
 - [../game-mechanics/factions.md](../game-mechanics/factions.md) — стороны/стартовый юнит.
 - [../game-mechanics/victory-modes.md](../game-mechanics/victory-modes.md) — `game_end.lua` и `GetTeamLuaAI`.
 - [../game-mechanics/custom-commands-and-events.md](../game-mechanics/custom-commands-and-events.md) — команды, `AllowCommand`.
 - [../configuration/start-scripts.md](../configuration/start-scripts.md) — `[TEAM] LuaAI=`.
+
+## Следующий шаг
+
+[Unit AI: встроенное поведение юнитов →](unit-ai.md)

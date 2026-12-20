@@ -1,12 +1,8 @@
 # Изменение рендеринга
 
-> Источники: `rts/Game/Game.cpp` (`Draw`, `UpdateUnsynced`), `rts/Rendering/WorldDrawer.{h,cpp}`,
-> `rts/Rendering/GlobalRendering.{h,cpp}`, `rts/Rendering/GL/{SceneTarget.h,myGL.h,VAO.h,VBO.h,FBO.h,GeometryBuffer.h}`,
-> `rts/Rendering/Shaders/{Shader.h,ShaderHandler.h}`, `rts/Rendering/Units/UnitDrawer.h`,
-> `rts/Rendering/Features/FeatureDrawer.h`, `rts/Rendering/Env/*`, `rts/Game/UI/MiniMap.h`,
-> `rts/Lua/LuaOpenGL.cpp`, `rts/System/LoadLock.h`, `rts/Rendering/Models/ModelsLock.h`, `rts/System/EventClient.h`.
-> Pinned commit `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`. Подробный обзор графики — в разделе документации
-> `docs/rendering` (если он доступен) и исходниках `rts/Rendering/**`.
+Эта страница объясняет, как устроен рендер Recoil Engine (OpenGL, `CWorldDrawer`, `CSceneTarget`, шейдеры и GL-ресурсы) и в каком порядке безопасно менять проходы отрисовки. Она нужна разработчику движка, который добавляет/меняет визуальный эффект, проход рендера или GL-ресурс, не ломая главный поток и совместимость с legacy/GL4 и headless-сборкой.
+
+Версия движка: `2026.11.11`, pinned commit `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`. Пошаговый разбор кадра — в [../engine-internals/rendering-loop.md](../engine-internals/rendering-loop.md).
 
 ## 1. Точки входа и порядок
 
@@ -109,3 +105,27 @@ SpringApp::Update()
 
 > **Статус:** конфигурация/классы/порядок вызовов — `VERIFIED_SOURCE` по pinned-коммиту; визуальные проверки,
 > замеры FPS/VRAM и сборка в ходе подготовки не выполнялись (`PARTIAL` для рекомендаций по производительности).
+
+## 7. Связанные материалы
+
+- [../engine-internals/rendering-loop.md](../engine-internals/rendering-loop.md) — подробный порядок `CGame::Draw()` и `UpdateUnsynced()`.
+- [../engine-internals/class-hierarchy.md](../engine-internals/class-hierarchy.md) — иерархия drawer'ов и рендер-классов.
+- [../rendering/index.md](../rendering/index.md), [../shaders/index.md](../shaders/index.md), [../models/index.md](../models/index.md), [../textures/index.md](../textures/index.md) — пользовательские руководства по графике.
+- [../multithreading/index.md](../multithreading/index.md) — `CLoadLock`/`CModelsLock` и потоки.
+- [../engine-internals/simulation-loop.md](../engine-internals/simulation-loop.md) — интерполяция между кадрами симуляции.
+- [build-and-test.md](build-and-test.md) — сборка целей `spring`/`spring-headless`.
+
+## Следующий шаг
+
+[Изменить pathfinding →](modifying-pathfinding.md)
+
+??? info "Источники и проверка достоверности"
+    Pinned commit `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00` (`2026.11.11`).
+
+    Файлы-источники: `rts/Game/Game.cpp` (`Draw`, `UpdateUnsynced`), `rts/Rendering/WorldDrawer.{h,cpp}`, `rts/Rendering/GlobalRendering.{h,cpp}`, `rts/Rendering/GL/{SceneTarget.h,myGL.h,VAO.h,VBO.h,FBO.h,GeometryBuffer.h}`, `rts/Rendering/Shaders/{Shader.h,ShaderHandler.h}`, `rts/Rendering/Units/UnitDrawer.h`, `rts/Rendering/Features/FeatureDrawer.h`, `rts/Rendering/Env/*`, `rts/Game/UI/MiniMap.h`, `rts/Lua/LuaOpenGL.cpp`, `rts/System/LoadLock.h`, `rts/Rendering/Models/ModelsLock.h`, `rts/System/EventClient.h`.
+
+    Ключевые ссылки: [WorldDrawer.cpp:302](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Rendering/WorldDrawer.cpp#L302), [GlobalRendering.cpp:57](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Rendering/GlobalRendering.cpp#L57), [ModelsLock.h:5](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Rendering/Models/ModelsLock.h#L5), [LoadLock.h:10](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/LoadLock.h#L10).
+
+    Подробный обзор графической подсистемы — в разделе документации [rendering/index.md](../rendering/index.md) (если он доступен) и исходниках `rts/Rendering/**`.
+
+    Статус: конфигурация, классы и порядок вызовов — `VERIFIED_SOURCE`; визуальные проверки, замеры FPS/VRAM и сборка не выполнялись (`PARTIAL` для рекомендаций по производительности).

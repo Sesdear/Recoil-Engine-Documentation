@@ -1,5 +1,7 @@
 # Детерминизм и отладка desync
 
+Эта страница объясняет, что такое desync (рассинхронизация) в Recoil Engine `2026.11.11`, как движок её обнаруживает и какими инструментами найти причину. Вы разберёте устройство `CSyncChecker`, источники недетерминизма в Lua и C++, пройдёте практический чек-лист поиска первого расходящегося кадра и узнаете, как устроен `synctest` в CI. Ссылки на исходники ведут на pinned-коммит `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`.
+
 ## 1. Почему desync — центральная проблема
 
 Recoil не пересылает состояние игры; каждый клиент вычисляет его из одинаковой последовательности входов
@@ -119,13 +121,13 @@ Recoil не пересылает состояние игры; каждый кл�
 | `--sync-version` | Печатает `SpringVersion::GetSync()` и выходит; для dedicated и legacy | [SpringApp.cpp:520](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/SpringApp.cpp#L520), [dedicated/main.cpp:91](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/builds/dedicated/main.cpp#L91) — `VERIFIED_SOURCE` |
 | `--test-creg` | Проверка полноты CREG-классов (не desync, но полезно для сохранений) | [SpringApp.cpp:545](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/SpringApp.cpp#L545) — `VERIFIED_SOURCE` |
 
-Для поиска источника desync удобно:
+### Практический чек-лист
+
 1. Воспроизвести на `spring-headless` с `fixedrngseed` и одинаковым start script (как в `synctest`).
 2. Включить `SYNCDEBUG`/`SYNC_HISTORY` (или брать дампы состояния через `DumpGameStateOnDesync`).
 3. Сравнить `DumpState` между процессами/платформами; сузить интервал кадров аргументами `/dumpstate`.
 4. Проверить последние изменения в synced Lua/C++ и FPU/порядок обхода.
-5. Для Lua-модов: убедиться, что в synced-коде нет доступа к unsynced-состоянию/вводу, используется `math.random` движка,
-   таблицы сортируются, `SendToUnsynced` используется только для передачи наверх.
+5. Для Lua-модов: убедиться, что в synced-коде нет доступа к unsynced-состоянию/вводу, используется `math.random` движка, таблицы сортируются, `SendToUnsynced` используется только для передачи наверх.
 
 ## 6. `synctest` и CI
 
@@ -158,3 +160,41 @@ Recoil не пересылает состояние игры; каждый кл�
   не гарантирует mid-game join/replay-seek).
 - Межплатформенная детерминированность поддерживается для x86-64 и ARM64 (CMake отклоняет другие архитектуры,
   [CMakeLists.txt:111](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/CMakeLists.txt#L111) — `VERIFIED_SOURCE`), но достигается дисциплиной кода и streflop, а не автоматически.
+
+## 8. Типичные ошибки
+
+| Ошибка | Почему это проблема | Как правильно |
+|---|---|---|
+| Считать, что `SYNCCHECK` проверяет всё состояние | В хеш попадают операции над synced-типами (`SyncedPrimitive` и наследники); сырые поля и контейнеры напрямую не хешируются | Проверяйте изменения поведения/симуляции и на других synced-полях; используйте `SYNCDEBUG`/дампы |
+| Ожидать, что `SYNCCHECK` — античит | Клиент может подменить checksum/бинарник | См. [../multiplayer/security.md](../multiplayer/security.md) |
+| Тестировать синхронизацию с включённым `LuaUI` | Unsynced-виджеты применяют приказы по wall-clock (кадр 53/54) | Отключайте `luaui` в synctest, как в README |
+| Использовать `os.time`/`io`/`os.clock`/`pairs` без сортировки в synced Lua | Разные значения/порядок у клиентов | Только детерминированные источники, `math.random` движка, сортировка ключей |
+| Менять `modrules`/частоты только у части клиентов | Разная симуляция и разные checksum | Одинаковые правила и конфиг у всех; проверяйте на x86-64/arm64 |
+| Считать `NETMSG_PATH_CHECKSUM` остановкой игры | При расхождении лишь предупреждение и очистка кэша | Проверяйте логи и причину расхождения |
+| Забыть `--sync-version` перед тестом | Разные сборки дают разные результаты/несовместимый протокол | Сверяйте версию и архивы у всех участников |
+
+## Связанные материалы
+
+- [Сеть и синхронизация](index.md)
+- [Multiplayer: обзор и проверка матча](../multiplayer/index.md)
+- [Архитектура multiplayer-матча](../multiplayer/architecture.md)
+- [Безопасность и античит](../multiplayer/security.md)
+- [Проект 24. Multiplayer Determinism Test](../projects/24-multiplayer-match.md)
+- [Урок 09. Проверка мультиплеера](../tutorials/09-multiplayer-test.md)
+- [Сборка и тестирование движка](../engine-development/build-and-test.md)
+
+## Следующий шаг
+
+Проверьте свой мод на тестовом сетевом матче по [уроку 09](../tutorials/09-multiplayer-test.md) и [проекту 24](../projects/24-multiplayer-match.md).
+
+??? info "Источники и проверка достоверности"
+
+    Утверждения о `CSyncChecker`, `CheckSync`, инструментах и `synctest` сверены с pinned-коммитом
+    `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00` (`VERIFIED_SOURCE`), а сведения из README/workflow помечены
+    `DOCUMENTED`. Сетевые запуски и `synctest` в рамках подготовки раздела не выполнялись (`PARTIAL` для прикладных
+    рекомендаций).
+
+    Основные исходники и документы: `rts/System/Sync/*`, `rts/Net/GameServer.cpp`, `rts/Net/NetCommands.cpp`,
+    `rts/Game/Game.cpp`, `rts/Lua/LuaHandleSynced.cpp`, `rts/Lua/LuaUnsyncedRead.cpp`, `rts/System/GlobalConfig.cpp`,
+    `CMakeLists.txt`, `test/synctest/README.md`, `.github/workflows/synctest.yml`,
+    `.github/workflows/streflop-float-test.yml`, `tools/sync-test/CMakeLists.txt`.

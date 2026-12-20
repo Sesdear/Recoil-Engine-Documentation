@@ -11,3 +11,9 @@
 | Unsynced commands | Клиентские/чатовые команды UI и управления | [commands-unsynced.md](commands-unsynced.md) |
 
 В исходниках команды регистрируются через `SyncedActionExecutor`/`UnsyncedActionExecutor` (`rts/Game/SyncedGameCommands.cpp`, `UnsyncedGameCommands.cpp`). См. [Разработка движка → добавление команд](../engine-development/adding-game-command.md).
+
+## Связанные материалы
+
+- [Конфигурация: общая модель](index.md)
+- [Synced и unsynced](../lua/synced-vs-unsynced.md)
+- [Отладка и логирование](../debugging/index.md)

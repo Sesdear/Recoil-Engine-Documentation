@@ -1,5 +1,7 @@
 # Архитектура multiplayer-матча
 
+Страница разбирает, как в Recoil Engine `2026.11.11` устроен сетевой матч изнутри: кто владеет состоянием, как проходит handshake, как сервер задаёт кадровый такт и проверяет синхронизацию. Она нужна разработчику движка или мода, которому важно понимать порядок пакетов и точки, где возникает desync. Ссылки на исходники ведут на pinned-коммит `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`.
+
 ## 1. Топология и владение состоянием
 
 ```mermaid
@@ -114,8 +116,9 @@ sequenceDiagram
 - Пока `gameHasStarted == false`, `CGameServer::Update()` вызывает `CheckForGameStart()`; тот проверяет, что все
   участники (кроме ещё не подключившихся и истёкших по 30-секундному грейсу и игроков из демо) находятся в `INGAME` и
   готовы (не-spectator с активной командой и `IsReadyToStart()`), после чего запускает обратный отсчёт
-  `NETMSG_STARTPLAYING(countdown)`; по истечении `GameStartDelay` вызывается `StartGame()` `([GameServer.cpp:2216](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Net/GameServer.cpp#L2216),
-  [GameServer.cpp:2264](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Net/GameServer.cpp#L2264))`.
+  `NETMSG_STARTPLAYING(countdown)`; по истечении `GameStartDelay` вызывается `StartGame()`
+  ([GameServer.cpp:2216](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Net/GameServer.cpp#L2216),
+  [GameServer.cpp:2264](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Net/GameServer.cpp#L2264)).
 - `StartGame()`:
   - выставляет `gameHasStarted = true`, `startTime = gameTime`;
   - при `!canReconnect && !allowSpecJoin` очищает `packetCache` и перестаёт принимать новые соединения;
@@ -252,4 +255,28 @@ sequenceDiagram
 | Нет репликации состояния и снапшотов | Новый участник должен проиграть всю историю; «прыжок» в середину реплея невозможен; сохранения не используются для mid-game join | `DOCUMENTED` ([netcode-overview.markdown](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/doc/site/content/articles/netcode-overview.markdown)), `VERIFIED_SOURCE` (механизм `packetCache`/`DemoStreamChunkHeader`) |
 | Любой desync ломает партию | Нужна строгая детерминированность C++/Lua/FP и `SYNCCHECK` | `VERIFIED_SOURCE` ([SyncChecker.h](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/Sync/SyncChecker.h)) |
 | Все клиенты симулируют полное состояние | Возможен maphack; античит на уровне движка невозможен | `DOCUMENTED` ([netcode-overview.markdown](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/doc/site/content/articles/netcode-overview.markdown)), `VERIFIED_SOURCE` ([security.md](security.md)) |
-| Высокая латентность сглаживается буфером | Банда «ping» в `/info` и `Spring.GetPlayerInfo` измеряется в sim-кадрах с учётом очереди | `DOCUMENTED` ([netcode-overview.markdown](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/doc/site/content/articles/netcode-overview.markdown)) |
+| Высокая латентность сглаживается буфером | Значение «ping» в `/info` и `Spring.GetPlayerInfo` измеряется в sim-кадрах с учётом очереди | `DOCUMENTED` ([netcode-overview.markdown](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/doc/site/content/articles/netcode-overview.markdown)) |
+
+## 9. Типичные ошибки
+
+| Ошибка | Что на самом деле | Где проверить |
+|---|---|---|
+| Ждать, что сервер пришлёт состояние мира | Сервер ретранслирует вводы и кадровый такт; состояние считают клиенты | §1, §6; [../networking/desync.md](../networking/desync.md) |
+| Думать, что `spring-dedicated` симулирует игру | В нём нет `CUnitHandler`/`CLuaRules`; только `CGameServer` | §1; [dedicated-server.md](dedicated-server.md) |
+| Считать, что mid-game join использует снапшот состояния | Новый зритель получает `packetCache` с начала партии и догоняет симуляцией | §6; [joining-reconnecting.md](joining-reconnecting.md) |
+| Проверять только `netversion` | После первого клиента сервер помнит и сверяет полную строку sync-версии (`refClientVersion`) | §2.2 |
+| Искать «диффы состояния» в протоколе | Их нет; есть отдельные синхронные события и `GAMESTATE_DUMP` для диагностики | §5, §6 |
+| Считать, что `player 0` — всегда хост | «Хост» — процесс с `CGameServer`; серверные команды разрешены только `players[a].isLocal` | [joining-reconnecting.md](joining-reconnecting.md) |
+
+## Связанные материалы
+
+- [Multiplayer: обзор и проверка матча](index.md)
+- [Протокол и сообщения](protocol.md)
+- [Подключение, готовность и reconnect](joining-reconnecting.md)
+- [Поиск и переподключение: транспорт UDP](../networking/index.md)
+- [Детерминизм и отладка desync](../networking/desync.md)
+- [Dedicated server, headless и хостинг](dedicated-server.md)
+
+## Следующий шаг
+
+Разберите конкретные сообщения и лимиты протокола: [Протокол и сообщения](protocol.md).

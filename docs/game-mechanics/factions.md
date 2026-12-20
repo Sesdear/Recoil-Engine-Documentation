@@ -1,5 +1,7 @@
 # Фракции и стороны (side)
 
+Страница объясняет, как в Recoil Engine `2026.11.11` устроены фракции: строка `side` у команды, файл `gamedata/sidedata.lua`, связь стороны со стартовым юнитом и базовый гаджет `game_spawn.lua`. Практические данные, Lua API и примеры идут первыми, C++-детали парсинга и источники — в закрытых блоках.
+
 **Статус:** `VERIFIED_SOURCE` (Recoil Engine `2026.11.11`, commit `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`). В движке «фракция» представлена строкой `side`: `SideParser` читает `gamedata/sidedata.lua` и связывает имя стороны со стартовым юнитом (`startUnit`). Отдельной нативной системы бонусов/технологий фракций **нет** (`UNSUPPORTED`); всё, кроме выбора стартового юнита, делается данными `UnitDef` и Lua-логикой.
 
 ## Что такое `side` в движке
@@ -40,7 +42,7 @@ return {
 
 | Функция | Фактическое поведение | Статус |
 |---|---|---|
-| `Spring.GetSideData()` | Без аргументов возвращает массив `{ sideName, caseName, startUnit }` (индексы 1..N) | `VERIFIED_SOURCE` [`LuaSyncedRead.cpp#L1490-L1525`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedRead.cpp#L1490-L1525) |
+| `Spring.GetSideData()` | Без аргументов возвращает массив таблиц `{ sideName = ..., caseName = ..., startUnit = ... }` (индексы 1..N) | `VERIFIED_SOURCE` [`LuaSyncedRead.cpp#L1490-L1525`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedRead.cpp#L1490-L1525) |
 | `Spring.GetSideData(sideName)` | Возвращает 2 значения: `startUnit, caseName`; если сторона не найдена/пустой `startUnit` — ничего не возвращает | `VERIFIED_SOURCE` [`LuaSyncedRead.cpp#L1499-L1511`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedRead.cpp#L1499-L1511) |
 | `Spring.GetSideData(index)` | Возвращает 3 значения: `sideName (lowercase), startUnit, caseName`; индекс с 1, при неверном — ничего | `VERIFIED_SOURCE` [`LuaSyncedRead.cpp#L1512-L1521`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedRead.cpp#L1512-L1521) |
 | `Spring.GetTeamInfo(teamID [, getTeamKeys])` | 5-й возврат — `side`; 7-й — `incomeMultiplier`; 8-й (если `getTeamKeys ~= false`) — `customTeamKeys` | `VERIFIED_SOURCE` [`LuaSyncedRead.cpp#L1773-L1814`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedRead.cpp#L1773-L1814) |
@@ -118,18 +120,65 @@ function AllowUnitCreation(unitDefID, builderID, builderTeam)
 end
 ```
 
-## Ограничения и подводные камни
+## Описание параметров
 
-- **`GetSideData(name)` чувствителен к регистру?** `SideParser::FindSide` приводит искомое имя к нижнему регистру (`StringToLower`), поэтому `"ARM"` и `"arm"` эквивалентны ([`SideParser.cpp#L83-L94`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Misc/SideParser.cpp#L83-L94), `VERIFIED_SOURCE`). `GetTeamInfo` уже возвращает `side` в нижнем регистре.
-- **`Spring.GetSideData()` возвращает `sideName` в нижнем регистре, `caseName` — в исходном.** Не сравнивайте `sideName` с `"ARM"` напрямую.
-- **Сторона не спавнит юнит сама.** Если отключить `game_spawn.lua` и не создать стартовый юнит, команда останется без коммандера/стартового юнита, даже если `side` задана.
-- **`GetTeamLuaAI(teamID)` и стороны не связаны**; AI-контроллер назначается отдельно (см. [../artificial-intelligence/lua-ai.md](../artificial-intelligence/lua-ai.md)).
-- **Нет Lua-API для смены `side` у существующей команды**; меняйте стартовый скрипт/лобби до старта.
+| Параметр | Тип | По умолчанию | Назначение | Пример использования |
+|---|---|---|---|---|
+| `name` (элемент `sidedata.lua`) | string | — | Отображаемое имя стороны (`caseName`) | `name = "Arm"` |
+| `startUnit` (элемент `sidedata.lua`) | string | — | Имя `UnitDef` стартового юнита | `startUnit = "armcom"` |
+| `[TEAM] Side` (стартовый скрипт) | string | `""` | Сторона команды; хранится в нижнем регистре | `Side=Arm` |
+| `GetSideData()` | возврат | — | Массив таблиц с `sideName`/`caseName`/`startUnit` | `for _, s in ipairs(Spring.GetSideData()) do ... end` |
+| `GetSideData(sideName)` | возврат | — | `startUnit, caseName` | `local startUnit, caseName = Spring.GetSideData("arm")` |
+| `GetSideData(index)` | возврат | — | `sideName, startUnit, caseName` | `local side, unit, caseName = Spring.GetSideData(1)` |
+| `startmetal` / `startenergy` | number/string | `1000` | Стартовые ресурсы из `customTeamKeys`/ModOptions; `game_spawn.lua` | `startmetal = 2000` |
+| `customParams.faction` | string | — | Пользовательский тег фракции для Lua-логики | `faction = "arm"` |
 
-## Связанные разделы
+## Проверка в игре
+
+1. Добавьте в свою игру `gamedata/sidedata.lua` с массивом сторон (как в примере) и убедитесь, что указанные `startUnit` существуют в `units/`.
+2. Запустите матч со стартовым скриптом, задающим `[TEAM0] Side=Arm`; в `infolog.txt` выведет список команд и сторон через пример чтения выше.
+3. Проверьте, что в `GameStart` появился стартовый юнит, заданный `startUnit`; его позиция привязана к сетке 16, а ресурсы команды соответствуют `startmetal`/`startenergy`.
+4. Вызовите `Spring.GetSideData()` и `Spring.GetSideData("arm")`; убедитесь, что возвращаются таблицы/пары значений, а не строки.
+5. Проверьте ограничение постройки: задайте `customParams.faction` у юнита и попробуйте построить его командой другой стороны — `AllowUnitCreation` должен вернуть `false, true` (заказ будет удалён).
+
+## Типичные ошибки
+
+| Симптом | Причина | Как проверить и исправить |
+|---|---|---|
+| Сторона не находится в `GetSideData(side)` | Имя файла не `sidedata.lua` (например, ищут `sides.lua`), пустой `startUnit` или неверный регистр | Используйте `gamedata/sidedata.lua`; `FindSide` приводит имя к нижнему регистру, но `side` из `GetTeamInfo` уже в нижнем регистре |
+| `GetSideData()` обрабатывают как массив строк | Без аргументов функция возвращает массив **таблиц** с полями `sideName`, `caseName`, `startUnit` | Используйте `sides[i].startUnit`/`sides[i].sideName` или `Spring.GetSideData(index)` для тройки значений |
+| Стартовый юнит не появляется | Отключён `game_spawn.lua`, в игре уже есть юниты (`#GetAllUnits() > 0`) или `side` не задана и `sidedata` пуст | Проверьте лог и наличие стартового юнита; при собственном спавне создавайте юниты сами до `GameStart` |
+| `GetTeamInfo` возвращает `side` в нижнем регистре | `TeamBase::SetValue` нормализует сторону | Сравнивайте с `string.lower("Arm")`, а не с `"ARM"` |
+| `Spring.SetTeamSide`/`SetSideData` не найдены | Смена стороны в API отсутствует | Задавайте `Side` в стартовом скрипте/лобби до старта |
+| Нативные бонусы фракции не работают | В движке нет системы бонусов фракций | Реализуйте через `UnitRulesParam`/Lua-сеттеры или отдельные `UnitDef`/`WeaponDef` |
+| `startUnit` пустой/дублируется | `SideParser` пропускает такие элементы с ошибкой в лог | Проверьте `sidedata.lua` и `infolog.txt` |
+| `customParams.faction` сравнивается с числом | `customParams` хранит строки | Используйте строки и `string.lower` |
+
+## Технические подробности
+
+??? note "Внутреннее устройство движка (C++)"
+
+    **`SideParser`.** `Load` читает `gamedata/sidedata.lua` через VFS мода; в клиентской сборке в окружение добавляется `Spring.GetModOptions` (кроме `unitsync`/DEDICATED). `sideName` нормализуется `StringToLower`, `caseName` сохраняет исходный регистр, `startUnit` нормализуется в нижний регистр. Пустые/дублирующиеся `name` или `startUnit` пропускаются с записью в лог. `FindSide` также нормализует искомое имя ([`SideParser.cpp#L24-L94`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Misc/SideParser.cpp#L24-L94), [`SideParser.cpp#L83-L94`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Misc/SideParser.cpp#L83-L94), `VERIFIED_SOURCE`).
+
+    **`Spring.GetSideData`.** Без аргументов создаёт таблицу из `sideParser.GetCount()` элементов, каждый — таблица с ключами `sideName`, `caseName`, `startUnit` (индексация с 1). С `sideName` возвращает `startUnit`, `caseName` (или ничего при пустом `startUnit`); с числом — `sideName`, `startUnit`, `caseName` (или ничего при неверном индексе) ([`LuaSyncedRead.cpp#L1490-L1525`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedRead.cpp#L1490-L1525), `VERIFIED_SOURCE`).
+
+    **`game_spawn.lua`.** В `GameStart` при `#Spring.GetAllUnits() > 0` выходит; иначе для каждой команды, кроме Gaia, выбирает стартовый юнит по `side` или по кругу `sidedata[1 + teamID % #sidedata]`, привязывает X/Z к сетке `16 * floor((x + 8) / 16)`, берёт `Y = GetGroundHeight`, направление к центру карты и вызывает `CreateUnit`. Ресурсы: `teamOptions.startmetal`/`startenergy` или `modOptions`, иначе `1000`; `SetTeamResource("ms", m)`/`SetTeamResource("m", 0)`/`AddTeamResource("m", m)` и аналогично для энергии ([`game_spawn.lua#L27-L113`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/cont/base/springcontent/LuaGadgets/Gadgets/game_spawn.lua#L27-L113), `VERIFIED_SOURCE`).
+
+??? info "Источники и проверка достоверности"
+
+    - `SideParser` и `sidedata`: [`SideParser.cpp#L24-L94`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Misc/SideParser.cpp#L24-L94), [`cont/base/springcontent/gamedata/sidedata.lua#L1-L48`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/cont/base/springcontent/gamedata/sidedata.lua#L1-L48).
+    - `TeamBase`/`GetTeamInfo`/`GetSideData`: [`TeamBase.cpp#L55-L77`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Misc/TeamBase.cpp#L55-L77), [`LuaSyncedRead.cpp#L1490-L1525`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedRead.cpp#L1490-L1525), [`LuaSyncedRead.cpp#L1773-L1814`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedRead.cpp#L1773-L1814).
+    - Стартовый спавн: [`game_spawn.lua#L27-L113`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/cont/base/springcontent/LuaGadgets/Gadgets/game_spawn.lua#L27-L113), [`GameSetup.cpp#L415-L430`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/GameSetup.cpp#L415-L430).
+    - `VERIFIED_SOURCE`: парсинг сторон, API и логика спавна подтверждены по pinned-исходникам; `PARTIAL`: пример чтения и пример `AllowUnitCreation` иллюстративные и в движке не запускались. Уточнено: `GetSideData()` без аргументов возвращает массив таблиц с именованными полями, а не массив троек.
+
+## Связанные материалы
 
 - [index.md](index.md) — обзор игровых механик.
 - [teams-allies-diplomacy.md](teams-allies-diplomacy.md) — команды, альянсы, стартовые позиции.
 - [../configuration/start-scripts.md](../configuration/start-scripts.md) — формат стартового скрипта, секции `[TEAM]`, `[ALLYTEAM]`.
 - [../economy/storage-and-income.md](../economy/storage-and-income.md) — стартовые ресурсы в `game_spawn.lua`.
 - [victory-modes.md](victory-modes.md) — `game_end.lua`, учитывающий Gaia и LuaAI.
+
+## Следующий шаг
+
+[Условия победы и завершение игры →](victory-modes.md)

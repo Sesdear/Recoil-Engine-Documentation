@@ -1,8 +1,10 @@
 # Видимость: туман войны, LOS, радар, сонар, джаммеры
 
+Страница описывает систему видимости Recoil Engine `2026.11.11`: прямую видимость (LOS), воздушную видимость (airLOS), радар, сонар, джаммеры, сейсмику, биты `losStatus`, настройки `modrules.lua` секций `sensors` и `featureLOS`, а также Lua API и call-in'ы для чтения и синхронного изменения видимости. Практические таблицы и примеры идут первыми, C++-устройство `CLosHandler` и источники — в закрытых блоках.
+
 **Статус:** `VERIFIED_SOURCE` (Recoil Engine `2026.11.11`, commit `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`). Описаны `CLosHandler`, `ILosType`, `CLosMap`, `CUnit::losStatus`, `CUnit::SetLosStatus`/`CalcLosStatus`, `modrules.lua` секции `sensors`/`featureLOS`, связанные Lua API и Callins. Маскировка (`cloak`) и её взаимодействие с LOS разобраны отдельно в [cloaking-detection.md](cloaking-detection.md).
 
-## Общая модель
+## Что это такое
 
 В Recoil Engine нет одной общей «fog of war»-сущности. Видимость — это набор независимых карт `CLosMap` по каждому `AllyTeam` и типу сенсора ([`LosHandler.h#L85-L135`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Misc/LosHandler.h#L85-L135), `VERIFIED_SOURCE`):
 
@@ -35,14 +37,6 @@ flowchart LR
     LS --> EV["Callins: UnitEnteredLos/LeftLos,<br/>UnitEnteredRadar/LeftRadar"]
 ```
 
-Ключевые свойства `CLosHandler`:
-
-- Карты строятся по 7 типам (`ILosType`), каждый со своим mip-level (`losMipLevel`, `airMipLevel`, `radarMipLevel`); карты индексируются по `allyTeam` ([`LosHandler.cpp#L704-L742`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Misc/LosHandler.cpp#L704-L742), `VERIFIED_SOURCE`).
-- `SLosInstance` хранит область видимости конкретного юнита как RLE-прямоугольники; экземпляры могут разделяться между юнитами с одинаковыми `allyteam`, позицией (квадрат), радиусом и высотой, с подсчётом ссылок ([`LosHandler.h#L35-L80`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Misc/LosHandler.h#L35-L80), `VERIFIED_SOURCE`).
-- При удалении/смерти юнита его вклад в LOS удаляется с задержкой до 1.5 игровых секунд (`DelayedFreeInstance`) — чтобы не было мерцания при быстрой смерти/движении ([`LosHandler.h#L107-L115`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Misc/LosHandler.h#L107-L115), `VERIFIED_SOURCE`).
-- Сенсоры радар/джаммер/сонар не работают у деактивированного (`!activated`) или оглушённого (`IsStunned()`) юнита; LOS/airLOS при этом продолжают работать ([`LosHandler.cpp#L170-L200`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Misc/LosHandler.cpp#L170-L200), `VERIFIED_SOURCE`).
-- При `globalLOS` для LOS/airLOS-карт обновления пропускаются; `SetGlobalLos` дополнительно вызывает `readMap->BecomeSpectator()` для клиента ([`LosHandler.cpp#L775-L782`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Misc/LosHandler.cpp#L775-L782), `VERIFIED_SOURCE`).
-
 > **Важно:** `Game.mapDamage` — это **включённость деформации рельефа**, а не туман войны/LOS ([`LuaConstGame.cpp#L84-L85`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaConstGame.cpp#L84-L85), `VERIFIED_SOURCE`). Не путайте.
 
 ## Правила видимости юнитов
@@ -68,8 +62,8 @@ flowchart LR
 4. Иначе `radar.InSight(pos, allyTeam) && !InJammer(unit, allyTeam)` ([`LosHandler.cpp#L970-L975`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Misc/LosHandler.cpp#L970-L975), `VERIFIED_SOURCE`).
 
 > **Нюанс `beingBuilt`:** `stealth` и `sonarStealth` **не скрывают** юнит, пока он строится (`beingBuilt == true`). Это позволяет врагу видеть нанофрейм стелс-здания/юнита.
-
-> **Нюанс джаммеров:** `InJammer(unit, allyTeam)` возвращает `false`, если `allyTeam == unit->allyteam`; иначе при `separateJammers == true` смотрит карту `jammer` по `unit->allyteam`, а при `false` — по индексу `0` (общая карта). В коде оставлен `//TODO handle ingame alliances` ([`LosHandler.cpp#L987-L997`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Misc/LosHandler.cpp#L987-L997), `VERIFIED_SOURCE`). Аналогично `InSonarJammer` использует `unit->allyteam` при `separateJammers == true`.
+>
+> **Нюанс джаммеров:** `InJammer(unit, allyTeam)` возвращает `false`, если `allyTeam == unit->allyteam`; иначе при `separateJammers == true` смотрит карту `jammer` по `unit->allyteam`, а при `false` — по индексу `0` (общая карта). В коде оставлен комментарий о необходимости обработать внутриигровые альянсы ([`LosHandler.cpp#L987-L997`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Misc/LosHandler.cpp#L987-L997), `VERIFIED_SOURCE`). Аналогично `InSonarJammer` использует `unit->allyteam` при `separateJammers == true`.
 
 ### `InRadar(pos, allyTeam)` для точки
 
@@ -225,7 +219,38 @@ Spring.SetUnitLosMask(unitID, enemyAllyTeam, { los = false, radar = false })
 
 Помните: `SetUnitLosMask` с `true` запрещает движку обновлять соответствующие биты; без снятия маски юнит может остаться видимым/невидимым навсегда.
 
-## Ограничения и типичные ошибки
+## Описание параметров
+
+| Параметр | Тип | По умолчанию | Назначение | Пример использования |
+|---|---|---|---|---|
+| `sightDistance` (`losRadius`) | number | `0` | Радиус прямой видимости | `sightDistance = 380` |
+| `airSightDistance` (`airLosRadius`) | number | `1.5 * losRadius` по парсеру | Радиус airLOS | `airSightDistance = 500` |
+| `radarDistance` (`radarRadius`) | int | `0` | Радиус радара | `radarDistance = 450` |
+| `sonarDistance` (`sonarRadius`) | int | `0` | Радиус сонара | `sonarDistance = 300` |
+| `radarDistanceJam` (`jammerRadius`) | int | `0` | Радиус подавления радара | `radarDistanceJam = 200` |
+| `sensors.requireSonarUnderWater` | bool | `true` | Скрывает подводные цели без сонара | `requireSonarUnderWater = true` |
+| `sensors.alwaysVisibleOverridesCloaked` | bool | `false` | Разрешает `alwaysVisible` перекрывать `cloak` | `alwaysVisibleOverridesCloaked = false` |
+| `sensors.decloakRequiresLineOfSight` | bool | `false` | LOS-проверка при поиске врага для деклоака | `decloakRequiresLineOfSight = false` |
+| `sensors.separateJammers` | bool | `true` | Раздельные карты джаммеров по альянсам | `separateJammers = true` |
+| `sensors.los.losMipLevel` | int | `1` | Mip-уровень карты LOS | `losMipLevel = 1` |
+| `sensors.los.airMipLevel` | int | `1` | Mip-уровень airLOS | `airMipLevel = 1` |
+| `sensors.los.radarMipLevel` | int | `2` | Mip-уровень радара/сонара/джаммера/сейсмики | `radarMipLevel = 2` |
+| `featureLOS.featureVisibility` | int | `3` (`FEATURELOS_ALL`) | Видимость фич (`NONE=0`, `GAIAONLY=1`, `GAIAALLIED=2`, `ALL=3`) | `featureVisibility = 2` |
+| `ModOptions.GhostedBuildings` | bool/int | `1` (`true`) | Показывать ли призраков зданий | `GhostedBuildings = 0` |
+| `SetUnitLosMask`/`SetUnitLosState` маска | table/int | — | Ключи `los`, `radar`, `prevLos`, `contRadar`; биты `1,2,4,8` | `{ los = true, radar = true }` |
+| `GetUnitLosState` `raw` | bool | `false` | Вернуть числовую маску вместо таблицы | `GetUnitLosState(unitID, allyTeamID, true)` |
+
+## Проверка в игре
+
+1. Создайте локальный матч с двумя командами и юнитом-наблюдателем с радаром (`radarDistance > 0`) и юнитом-целью.
+2. В synced-гаджете выведите `Spring.GetUnitLosState(targetID, enemyAllyTeam, true)` до и после подхода наблюдателя; убедитесь, что появляются биты `LOS_INLOS`/`LOS_INRADAR` и срабатывают call-in'ы `UnitEnteredLos`/`UnitEnteredRadar`.
+3. Проверьте `setGhostMode(targetID, true)`: после завершения постройки цели радар перестаёт её видеть, если рядом нет LOS; `beingBuilt`-цель остаётся видимой.
+4. Проверьте `SetGlobalLos(allyTeamID, true)` — открывает карту, но не раскрывает замаскированного врага (`AllowUnitCloak` возвращает `true`).
+5. Проверьте `SetUnitLosMask`/`SetUnitLosState`: после включения маски и состояния враг видим; после снятия маски состояние возвращается к естественному.
+6. Для сейсмики вызовите `AddUnitSeismicPing(unitID, strength)` и проверьте вызов `UnitSeismicPing` в логе; бит `LOS_INRADAR` при этом не появляется.
+7. Проверьте `featureLOS.featureVisibility` в `modrules.lua`: при `0` фичи видны только в LOS; при `3` — всегда.
+
+## Типичные ошибки и ограничения
 
 | Ошибка / ограничение | Детали | Статус |
 |---|---|---|
@@ -236,11 +261,41 @@ Spring.SetUnitLosMask(unitID, enemyAllyTeam, { los = false, radar = false })
 | Менять `losStatus` без маски | `SetUnitLosState` без `SetUnitLosMask` будет перезаписан `CalcLosStatus` на следующем обновлении | `VERIFIED_SOURCE` [`LuaSyncedCtrl.cpp#L2962-L3003`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L2962-L3003) |
 | `GetUnitLosState` из LuaUI без `allyTeamID` | В не-FullRead маска урезается; `typed` зависит от `PREVLOS & CONTRADAR` | `VERIFIED_SOURCE` [`LuaSyncedRead.cpp#L8561-L8600`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedRead.cpp#L8561-L8600) |
 | Сейсмика как постоянный радар | `UnitSeismicPing` — событие с ошибкой позиции, `INRADAR` он не выставляет | `VERIFIED_SOURCE` [`Unit.cpp#L1560-L1595`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/Unit.cpp#L1560-L1595) |
+| Вызов `SetUnitLosMask`/`SetUnitLosState`/`SetGlobalLos` из LuaUI | Это synced-функции (`rules.synced`/`gaia.synced`) | `VERIFIED_SOURCE` (регистрация в `LuaSyncedCtrl`) |
+| Считать динамические альянсы полностью рабочими для джаммеров | В коде `InJammer`/`InSonarJammer` есть комментарий о необходимости обработать внутриигровые альянсы | `VERIFIED_SOURCE` [`LosHandler.cpp#L987-L997`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Misc/LosHandler.cpp#L987-L997) |
+| `HighResLos` меняет симуляцию | Это клиентская настройка рендера, не влияет на видимость симуляции | `VERIFIED_SOURCE` (см. `inventory/runtime/configs.json`) |
 
-## Связанные разделы
+## Технические подробности
+
+??? note "Внутреннее устройство движка (C++)"
+
+    **`CLosHandler`.** Карты строятся по 7 типам (`ILosType`), каждый со своим mip-level (`losMipLevel`, `airMipLevel`, `radarMipLevel`), и индексируются по `allyTeam` ([`LosHandler.cpp#L704-L742`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Misc/LosHandler.cpp#L704-L742), `VERIFIED_SOURCE`). `SLosInstance` хранит область видимости конкретного юнита как RLE-прямоугольники; экземпляры могут разделяться между юнитами с одинаковыми `allyteam`, позицией (квадрат), радиусом и высотой, с подсчётом ссылок ([`LosHandler.h#L35-L80`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Misc/LosHandler.h#L35-L80), `VERIFIED_SOURCE`). При удалении/смерти юнита его вклад в LOS удаляется с задержкой до 1.5 игровых секунд (`DelayedFreeInstance`) — чтобы не было мерцания при быстрой смерти/движении ([`LosHandler.h#L107-L115`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Misc/LosHandler.h#L107-L115), `VERIFIED_SOURCE`).
+
+    **Сенсоры и `globalLOS`.** Сенсоры радар/джаммер/сонар не работают у деактивированного (`!activated`) или оглушённого (`IsStunned()`) юнита; LOS/airLOS при этом продолжают работать ([`LosHandler.cpp#L170-L200`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Misc/LosHandler.cpp#L170-L200), `VERIFIED_SOURCE`). При `globalLOS` для LOS/airLOS-карт обновления пропускаются; `SetGlobalLos` дополнительно вызывает `readMap->BecomeSpectator()` для клиента ([`LosHandler.cpp#L775-L782`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Misc/LosHandler.cpp#L775-L782), `VERIFIED_SOURCE`).
+
+    **Логика `InLos`/`InAirLos`/`InRadar`.** Порядок проверок и нюансы `isCloaked`, `alwaysVisible`, `globalLOS`, `useAirLos`, `requireSonarUnderWater`, `stealth && !beingBuilt`, джаммеров и сонара описаны в основных разделах выше по [`LosHandler.cpp#L870-L997`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Misc/LosHandler.cpp#L870-L997) (`VERIFIED_SOURCE`).
+
+    **`CalcLosStatus`/`SetLosStatus`.** `CalcLosStatus` выставляет `INLOS|INRADAR|PREVLOS|CONTRADAR` при видимости, иначе `INRADAR` (сбрасывая `INLOS`), иначе сбрасывает `INLOS|INRADAR|CONTRADAR`, сохраняя `PREVLOS`. `SetLosStatus` уведомляет Lua call-in'ы и внешние AI; для `Left*` бит очищается до вызова, для `Entered*` уже установлен ([`Unit.cpp#L958-L1026`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/Unit.cpp#L958-L1026), `VERIFIED_SOURCE`).
+
+    **Сейсмика.** При `seismicSignature == -1` `UnitDef` вычисляет `sqrt(mass / 100)` для наземных `Tank`/`KBot`, иначе `0`; `SlowUpdate` вызывает `DoSeismicPing`, который для альянсов с сейсмическим покрытием шлёт пинг с радарной ошибкой позиции, кроме альянсов, где юнит уже в `LOS_INLOS`; дополнительные 3 аргумента Lua-call-in'а доступны только в `FullRead` ([`UnitDef.cpp#L490-L491`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/UnitDef.cpp#L490-L491), [`UnitDef.cpp#L627-L636`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/UnitDef.cpp#L627-L636), [`Unit.cpp#L1560-L1595`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/Unit.cpp#L1560-L1595), [`LuaHandle.cpp#L1588-L1625`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandle.cpp#L1588-L1625), `VERIFIED_SOURCE`).
+
+??? info "Источники и проверка достоверности"
+
+    - Сенсоры и карты: [`LosHandler.h#L35-L135`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Misc/LosHandler.h#L35-L135), [`LosHandler.cpp#L170-L997`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Misc/LosHandler.cpp#L170-L997), [`LosHandler.h#L214-L235`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Misc/LosHandler.h#L214-L235).
+    - Статус юнитов и события: [`Unit.cpp#L958-L1026`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/Unit.cpp#L958-L1026), [`Unit.cpp#L1560-L1595`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/Unit.cpp#L1560-L1595), [`LuaHandle.cpp#L1588-L1735`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandle.cpp#L1588-L1735).
+    - Настройки: [`ModInfo.cpp#L112-L130`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Misc/ModInfo.cpp#L112-L130), [`ModInfo.cpp#L369-L413`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Misc/ModInfo.cpp#L369-L413), [`Feature.cpp#L135-L158`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Features/Feature.cpp#L135-L158).
+    - Lua API: [`LuaSyncedRead.cpp#L848-L8695`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedRead.cpp#L848-L8695), [`LuaSyncedCtrl.cpp#L1030-L1046`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L1030-L1046), [`LuaSyncedCtrl.cpp#L2910-L3191`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L2910-L3191), [`LuaSyncedCtrl.cpp#L4540-L4565`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L4540-L4565), [`LuaSyncedCtrl.cpp#L7891-L7925`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L7891-L7925).
+    - Прочее: [`GameSetup.cpp#L639`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/GameSetup.cpp#L639), [`LuaConstGame.cpp#L63-L85`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaConstGame.cpp#L63-L85), [`UnitDef.cpp#L490-L690`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/UnitDef.cpp#L490-L690).
+    - `VERIFIED_SOURCE`: механика видимости, API и настройки подтверждены по pinned-исходникам; `VERIFIED_RUNTIME`/`VERIFIED_SOURCE` для `UnitGhostIconsDimming`; `PARTIAL`: примеры Lua иллюстративные и в движке не запускались.
+
+## Связанные материалы
 
 - [cloaking-detection.md](cloaking-detection.md) — маскировка и `AllowUnitCloak`/`AllowUnitDecloak`.
 - [index.md](index.md), [support-matrix.md](support-matrix.md), [teams-allies-diplomacy.md](teams-allies-diplomacy.md).
 - [../units/cloaking-detection.md](../units/cloaking-detection.md) — обзорная страница по маскировке/сенсорам (в части `minCloakDistance` см. уточнение в [cloaking-detection.md](cloaking-detection.md)).
 - [../configuration/modrules.md](../configuration/modrules.md) — `sensors`, `featureLOS`.
 - [../maps/terrain-deformation.md](../maps/terrain-deformation.md) — деформация рельефа (не туман войны).
+
+## Следующий шаг
+
+[Маскировка (cloak) и обнаружение →](cloaking-detection.md)

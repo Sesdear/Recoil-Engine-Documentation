@@ -1,11 +1,10 @@
 # Добавление функции Lua API
 
-> Источники: `rts/Lua/LuaUtils.h`, `LuaDefs.h`, `LuaHandleSynced.cpp`, `LuaUI.cpp`, `LuaMenu.cpp`,
-> `LuaIntro.cpp`, `LuaUnsyncedRead.{h,cpp}`, `LuaSyncedCtrl.{h,cpp}`, `LuaUnsyncedCtrl.{h,cpp}`,
-> `.github/workflows/check-lua.yml`, `doc/site/mise.toml`. Pinned commit
-> `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`.
+Эта страница описывает, как добавить новую функцию в Lua API Recoil Engine (`Spring.*`) и зарегистрировать её в нужном контексте выполнения. Она нужна C++-разработчику движка или автору крупного мода, который хочет расширить Lua-интерфейс без изменения существующих функций.
 
-## 1. Куда добавлять функцию
+Перед началом полезно понимать разделение synced/unsynced Lua и принципы регистрации биндингов — см. [../engine-internals/lua-bindings.md](../engine-internals/lua-bindings.md). Версия движка: `2026.11.11`, pinned commit `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`.
+
+## 1. Выбор таблицы и контекста
 
 | Контекст/таблица | Класс/файл | Доступность | Пример |
 |---|---|---|---|
@@ -119,3 +118,25 @@ Doc-комментарий в формате `/*** @function Spring.Name ... */`
   [../engine-internals/lua-bindings.md](../engine-internals/lua-bindings.md)); добавление функции не делает её
   автоматически безопасной для synced-кода.
 - Сборка/проверка примера патча не выполнялась (`EXPERIMENTAL`).
+
+## Связанные материалы
+
+- [../engine-internals/lua-bindings.md](../engine-internals/lua-bindings.md) — контексты Lua, `PushEntries`, права и synced/unsynced-разделение.
+- [../lua/index.md](../lua/index.md) — практическое руководство по Lua для модов.
+- [../lua-api/index.md](../lua-api/index.md) — справочник существующих функций Lua API.
+- [adding-tests.md](adding-tests.md) — как добавить unit-тест для изолируемой части реализации.
+- [backward-compatibility.md](backward-compatibility.md) — версионирование API и `Engine.FeatureSupport`.
+- [adding-game-command.md](adding-game-command.md) — соседний механизм расширения: чат-команды.
+
+## Следующий шаг
+
+[Добавить чат-команду `/...` →](adding-game-command.md)
+
+??? info "Источники и проверка достоверности"
+    Pinned commit `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00` (`2026.11.11`).
+
+    Файлы-источники: `rts/Lua/LuaUtils.h`, `LuaDefs.h`, `LuaHandleSynced.cpp`, `LuaUI.cpp`, `LuaMenu.cpp`, `LuaIntro.cpp`, `LuaUnsyncedRead.{h,cpp}`, `LuaSyncedCtrl.{h,cpp}`, `LuaUnsyncedCtrl.{h,cpp}`, `.github/workflows/check-lua.yml`, `doc/site/mise.toml`.
+
+    Ключевые ссылки: [LuaUnsyncedRead.cpp:547](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L547), [LuaSyncedCtrl.cpp:1037](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L1037), [LuaWeaponDefs.cpp:430](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaWeaponDefs.cpp#L430), [check-lua.yml:1](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/.github/workflows/check-lua.yml#L1).
+
+    Статус: расположение API/контексты/макросы — `VERIFIED_SOURCE`; формат doc-комментариев и CI-проверка — `DOCUMENTED`; пример патча — `EXPERIMENTAL` (не применялся/не собирался).

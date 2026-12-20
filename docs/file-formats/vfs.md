@@ -1,9 +1,26 @@
 # VFS (виртуальная файловая система)
 
-Устройство `CFileHandler`/`CVFSHandler`, режимы `SPRING_VFS_*`, приоритеты
-поиска, Lua API `VFS.*`, sandboxing и примеры работы с бинарными данными.
-Исходники Recoil Engine 2026.11.11, commit
-`bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`.
+VFS — виртуальная файловая система Recoil Engine `2026.11.11`
+(commit `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`): единый слой доступа к
+файлам игры, карты, базового контента и (в отдельных режимах) обычных файлов
+на диске. Страница описывает `CFileHandler`/`CVFSHandler`, режимы
+`SPRING_VFS_*`, приоритеты поиска, Lua API `VFS.*`, sandboxing и примеры
+работы с бинарными данными.
+
+## Что это такое и зачем
+
+В Recoil файлы обычно лежат внутри архивов `.sd7`/`.sdz` или в каталогах
+`.sdd`, причём разные архивы могут содержать файлы с одинаковыми путями.
+VFS раскладывает архивы по секциям (`Mod`, `Map`, `Base`, `Menu`), объединяет
+каталоги и отдаёт первый подходящий файл согласно строке режима.
+
+Пример: игра `MyGame.sd7` содержит `textures/texture1.png` и
+`models/model1.mdl`, а `base/springcontent.sdz` — `textures/texture1.png`,
+`texture2.png`, `texture3.png`. В VFS получится общее дерево
+`textures/{texture1,texture2,texture3}.png` и `models/model1.mdl`; какой
+именно `texture1.png` вернётся, зависит от режима поиска и порядка загрузки
+архивов. Synced-Lua вообще не имеет доступа к `io`/`os` и обязан
+использовать VFS для чтения файлов.
 
 ## Режимы VFS (`VFSModes.h`)
 
@@ -27,7 +44,8 @@
 - `SPRING_VFS_MOD_BASE` = `"Mb"`, `SPRING_VFS_MAP_BASE` = `"mb"`,
   `SPRING_VFS_MENU_BASE` = `"eb"`, `SPRING_VFS_PWD_ALL` = `"prMmeb"`.
 
-Источник: [`VFSModes.h`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/FileSystem/VFSModes.h),
+Источник:
+[`VFSModes.h`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/FileSystem/VFSModes.h),
 [`FileHandler.h`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/FileSystem/FileHandler.h#L26-L37).
 
 ## Как работает поиск
@@ -48,6 +66,23 @@
 4. `CFileHandler::FileExists`, `GetFileAbsolutePath`, `GetArchiveContainingFile`
    обходят режимы тем же порядком
    ([`FileHandler.cpp`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/FileSystem/FileHandler.cpp#L110-L300)).
+
+```mermaid
+flowchart TD
+    F[Запрос файла foo.lua] --> M[Порядок символов mode]
+    M -->|M| SE[Поиск в Section::Mod]
+    M -->|m| SM[Section::Map]
+    M -->|b| SB[Section::Base]
+    M -->|e| SN[Section::Menu]
+    M -->|r| SR[Loose file через DataDirsAccess::LocateFile]
+    SE --> HIT{Найдено?}
+    SM --> HIT
+    SB --> HIT
+    SN --> HIT
+    SR --> HIT
+    HIT -->|да| R[Первый успешный источник]
+    HIT -->|нет| N[Отказ / content_error]
+```
 
 ### Секции `CVFSHandler`
 
@@ -85,34 +120,19 @@
 2. Mutators: `AddArchiveWithDeps(mut, true)` — `overwrite=true`.
 3. `AddModArchivesToVFS(modName, false)` — игра в секцию `Mod`.
 
-Источник: [`PreGame.cpp`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/PreGame.cpp#L248-L276).
+Источник:
+[`PreGame.cpp`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/PreGame.cpp#L248-L276).
 Далее код выбирает секции через режимы:
 `LuaRules` — `SPRING_VFS_MOD_BASE` (`Mb`), `LuaGaia` —
 `SPRING_VFS_MOD SPRING_VFS_MAP_BASE` (`Mmb`), `MapParser` — `mb`,
 `gamedata/defs.lua` — `SPRING_VFS_MOD_BASE`/`SPRING_VFS_ZIP`, модели —
-`SPRING_VFS_ZIP` ([`LuaRules.cpp`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaRules.cpp#L62-L65),
+`SPRING_VFS_ZIP`
+([`LuaRules.cpp`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaRules.cpp#L62-L65),
 [`LuaGaia.cpp`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaGaia.cpp#L58-L61),
 [`MapParser.cpp`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Map/MapParser.cpp#L19-L20),
 [`IModelParser.cpp`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Rendering/Models/IModelParser.cpp#L180-L214)).
 
-```mermaid
-flowchart TD
-    F[Запрос файла foo.lua] --> M[Порядок символов mode]
-    M -->|M| SE[Поиск в Section::Mod]
-    M -->|m| SM[Section::Map]
-    M -->|b| SB[Section::Base]
-    M -->|e| SN[Section::Menu]
-    M -->|r| SR[Loose file через DataDirsAccess::LocateFile]
-    SE --> HIT{Найдено?}
-    SM --> HIT
-    SB --> HIT
-    SN --> HIT
-    SR --> HIT
-    HIT -->|да| R[Первый успешный источник]
-    HIT -->|нет| N[Отказ / content_error]
-```
-
-## Lua VFS API
+## Практическая реализация (Lua API)
 
 `LuaVFS` регистрирует общие функции для synced и unsynced, а также
 дополнительные — только в unsynced
@@ -128,7 +148,8 @@ flowchart TD
 - в **unsynced** (или в devmode) режим по умолчанию `SPRING_VFS_RAW_FIRST`
   (`"rMmeb"`).
 
-Источник: [`LuaVFS.cpp`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaVFS.cpp#L211-L221).
+Источник:
+[`LuaVFS.cpp`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaVFS.cpp#L211-L221).
 Synced-окружение также не имеет библиотек `io`/`os`/`debug` (кроме встроенного
 traceback; `debug` — только в devmode) — см.
 [`LuaLibs.cpp`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaLibs.cpp#L18-L55).
@@ -159,7 +180,8 @@ Unsynced открывает `io`, `os`, `debug`, но `io.popen` и
 | `VFS.VerifyEd25519(message, signature, publicKey)` | synced/unsynced | Проверка подписи Ed25519 (64/32 байта) |
 | `VFS.MapArchive` / `VFS.UnmapArchive` | — | **Не экспортируются** в Lua (закомментированы из-за sync-небезопасности); в C++ остались `LuaVFS::MapArchive/UnmapArchive`, но в `PushUnsynced` их нет |
 
-Источник: [`LuaVFS.cpp`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaVFS.cpp#L150-L930)
+Источник:
+[`LuaVFS.cpp`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaVFS.cpp#L150-L930)
 (включая doc-комментарии и сигнатуры). Дополнительно `LuaArchive` добавляет в
 таблицу `VFS` функции `VFS.GetMaps()`, `GetGames()`, `GetAllArchives()`,
 `HasArchive()`, `GetLoadedArchives()`, `GetArchivePath()`, `GetArchiveInfo()`,
@@ -221,30 +243,50 @@ end
   `bitmapCache`, `SoundBuffer`), поэтому повторные обращения к VFS возникают
   в основном при загрузке/редиректе.
 
-## Ограничения и типичные ошибки
+## Типичные ошибки
 
-- Synced-Lua не видит loose-файлы (`VFS.RAW`) и `VFS.MENU` (без devmode):
-  файл должен быть в игре/зависимостях/карте/base.
-- Пути в VFS регистронезависимы, но рекомендуется всегда использовать нижний
-  регистр и `/`; иначе возможны расхождения с `LuaIO`/внешними инструментами.
-- `VFS.UseArchive` меняет глобальный VFS на время функции (блокирует другие
-  потоки) — не используйте его в горячих путях и в synced-коде (недоступен).
-- `VFS.CompressFolder("...", "7z")` не работает (заглушка `SevenZipFolder`).
-- `VFS` не предоставляет общего API записи; запись — через `io` в unsynced или
-  `VFS.CompressFolder`.
-- Содержимое `VFS` зависит от загруженных архивов и режима; ошибка «File not
-  seen by VFS» из `VFS.Include` означает отсутствие файла или неподходящий
-  режим ([`LuaVFS.cpp`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaVFS.cpp#L330-L360)).
+| Симптом | Причина | Как проверить и исправить |
+|---|---|---|
+| Synced-Lua не видит loose-файл (`VFS.RAW`) или `VFS.MENU` | В synced-контексте (без devmode) по умолчанию `Mmeb`, а `RAW`/`MENU` запрещены | Файл должен быть в игре/зависимостях/карте/base; проверьте режим явно |
+| Файл не найден, хотя есть на диске | VFS-пути в нижнем регистре; `LuaIO`/часть внешних обращений чувствительны к регистру | Используйте нижний регистр и `/`; проверьте `VFS.FileExists(path, mode)` |
+| `VFS.Include`: `File not seen by VFS (missing or in different VFS mode)` | Файла нет или выбран неподходящий режим | Проверьте наличие и режим ([`LuaVFS.cpp`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaVFS.cpp#L330-L360)) |
+| Тормоза/подвисания при использовании `VFS.UseArchive` | Он меняет глобальный VFS на время функции и блокирует другие потоки | Не используйте в горячих путях и в synced-коде (недоступен) |
+| `VFS.CompressFolder("...", "7z")` падает | Заглушка `SevenZipFolder`: `"7z-compression is not implemented yet"` | Используйте `"zip"` (`.sdz`) или внешний `7z` |
+| Нужно записать файл, а `VFS` не умеет | VFS предоставляет только чтение | Пишите через `io` в unsynced или используйте `VFS.CompressFolder` |
+| `VFS.GetFileAbsolutePath` возвращает `nil` | Путь на диске есть только у `.sdd`-архивов; для `.sd7/.sdz` — пустая строка | Ожидайте путь только для `.sdd` или ищите через VFS |
+| `VFS.MapArchive`/`UnmapArchive` недоступны | Функции не экспортируются в Lua (sync-небезопасны) | Используйте `VFS.UseArchive` в unsynced-коде |
 
-## Связанные разделы
+## Технические подробности
+
+??? note "Внутреннее устройство движка (C++)"
+    - `CFileHandler::Open` перебирает символы режима: для `M/m/b/e`
+      вызывает `CVFSHandler::LoadFile` с нормализованным (нижний регистр)
+      путём, для `r` — `DataDirsAccess::LocateFile`, для `p` —
+      `TryReadFromPWD`. `FileExists`/`GetFileAbsolutePath`/`GetArchiveContainingFile`
+      повторяют ту же логику.
+    - `CVFSHandler` хранит `archives[section]` (отображение путь → `IArchive*`)
+      и `files[section]` (отсортированный массив `FileEntry`);
+      `AddArchive` при `overwrite=false` пропускает существующие имена,
+      `AddArchiveWithDeps` добавляет корневой архив и зависимости;
+      `UnMapArchives`/`ReMapArchives` работают с `Temp*`-секциями при reload.
+    - `LoadFile` защищён `spring::recursive_mutex vfsMutex`; бинарный поиск
+      идёт по отсортированному массиву. `CBufferedArchive` держит кэш
+      прочитанных файлов.
+    - `LuaVFS` в synced-режиме (без devmode) принудительно ограничивает
+      режимы до `SPRING_VFS_ZIP`; `LuaIO` дополнительно ограничивает запись
+      и запрещает опасные пути/расширения.
+
+??? info "Источники и проверка достоверности"
+    Исходники pinned commit: `rts/System/FileSystem/VFSHandler.cpp/.h`,
+    `FileHandler.cpp/.h`, `VFSModes.h`, `DataDirsAccess.cpp`, `Archives/*`,
+    `rts/Lua/LuaVFS.cpp`, `LuaArchive.cpp`, `LuaIO.cpp`, `LuaLibs.cpp`,
+    `rts/Game/PreGame.cpp`. Поведение режимов, sandboxing и приоритетов
+    подтверждено по исходникам (`VERIFIED_SOURCE`); примеры Lua статические
+    и в этом аудите не запускались (`PARTIAL` для примеров).
+
+## Связанные материалы
 
 - [archives.md](archives.md), [index.md](index.md), [configuration.md](configuration.md)
 - [../configuration/springsettings.md](../configuration/springsettings.md)
 - [../lua-api/index.md](../lua-api/index.md)
 - [../debugging/lua-errors.md](../debugging/lua-errors.md)
-
-## Источники
-
-`rts/System/FileSystem/VFSHandler.cpp/.h`, `FileHandler.cpp/.h`, `VFSModes.h`,
-`DataDirsAccess.cpp`, `Archives/*`, `rts/Lua/LuaVFS.cpp`, `LuaArchive.cpp`,
-`LuaIO.cpp`, `LuaLibs.cpp`, `rts/Game/PreGame.cpp`.

@@ -4,6 +4,16 @@
 2025–2026 на **Recoil Engine 2026.11.11** (commit
 `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`). Отмечайте пункты после
 фактической проверки в вашем контенте; команды выполняйте на копии данных.
+Список дополняет [from-spring.md](from-spring.md) и
+[changes-2025-2026.md](changes-2025-2026.md).
+
+## Как пользоваться
+
+1. Сделайте резервную копию данных и зафиксируйте текущую версию.
+2. Пройдите разделы по порядку: подготовка → конфигурация → Lua API →
+   defs/модели → скрипты → сеть/реплеи → проверка.
+3. Для каждого пункта, где есть сомнения, включайте `LOG.DEPRECATED` и
+   `LogSections` и проверяйте `infolog.txt`.
 
 ## 0. Подготовка
 
@@ -25,7 +35,8 @@
       `LOG.DEPRECATED` (37), чтобы увидеть устаревшие вызовы.
 - [ ] Проверить start script: `FixedRNGSeed`, `RecordDemo`, `StartPosType`,
       `[MODOPTIONS]`/`[MAPOPTIONS]` (значения — строки; используйте
-      `tonumber`), `[TEAMn]`/`[ALLYTEAMn]`/`[PLAYERn]` ([../configuration/start-scripts.md](../configuration/start-scripts.md)).
+      `tonumber`), `[TEAMn]`/`[ALLYTEAMn]`/`[PLAYERn]`
+      ([../configuration/start-scripts.md](../configuration/start-scripts.md)).
 - [ ] Проверить `modinfo.lua`: `name`, `modtype` (1 для primary), `version`,
       `depend`/`replace`; убедиться, что зависимости находятся
       (`LogSections=ArchiveScanner:30,VFS:30`, `--calc-checksum`).
@@ -47,8 +58,8 @@
 - [ ] `UnitUnitCollision` возврат игнорируется; одно событие на коллизию.
 - [ ] Замена шрифтового цвета: `gl.Color` перед `gl.Text` или inline-коды.
 - [ ] `^123`-текстуры иконок → `icontypes.lua` UV/атласы + icon API.
-- [ ] `tdfID` удалён; `Game.allowTeamColors` удалён; `gl.UnitGL4/
-      FeatureGL4/FeatureShapeGL4/UnitShapeGL4` удалены;
+- [ ] `tdfID` удалён; `Game.allowTeamColors` удалён;
+      `gl.UnitGL4/FeatureGL4/FeatureShapeGL4/UnitShapeGL4` удалены;
       `GetAtmosphere("skyDir")` = nil.
 - [ ] Проверить `Engine.FeatureSupport` и `Engine.version*` для условной
       совместимости.
@@ -56,8 +67,8 @@
 ## 3. Defs и модели
 
 - [ ] `upright = true` для hover/ship юнитов, если нужно старое выравнивание.
-- [ ] `useFootPrintCollisionVolume` + `collisionVolumeScales` (иначе
-      footprint volume вместо сферы).
+- [ ] `useFootPrintCollisionVolume` + `collisionVolumeScales` (иначе footprint
+      volume вместо сферы).
 - [ ] `acceleration`/`brakeRate` → `maxAcc`/`maxDec` (рекомендуется).
 - [ ] `GroundDecals` (bool) + `scarTTL` вместо старой семантики; `firestarter`
       без ограничения 10000; `windup`/салво-теги — проверить.
@@ -102,7 +113,8 @@
       всех участников; протокол 2025.04 `NETMSG_MAPDRAW` несовместим со
       старыми клиентами.
 - [ ] Проверить desync-риски в synced-Lua (порядок, random, wall-clock,
-      unsynced-приказы); см. [../debugging/desync-debugging.md](../debugging/desync-debugging.md).
+      unsynced-приказы); см.
+      [../debugging/desync-debugging.md](../debugging/desync-debugging.md).
 - [ ] Формат реплеев/имена файлов: UTC timestamp, полное имя карты (2025.06);
       `DemoFileExtension` (default `sdfz`); старые реплеи требуют
       соответствующую версию движка/контента.
@@ -117,10 +129,21 @@
       UI-виджеты, LuaGaia, реплеи).
 - [ ] Проверить, что нет `content_error`, падений и расхождений checksum.
 - [ ] При изменении производительности — использовать
-      `../../benchmarks/README.md` (результаты не
-      выдумывать; фиксировать конфигурацию и сырые логи).
+      `benchmarks/README.md` (результаты не выдумывать; фиксировать
+      конфигурацию и сырые логи).
 - [ ] Проверить совместимость с `tools/sync-test`/`test/synctest` при
       изменении C++/Lua-симуляции (если применимо).
+
+## Типичные ошибки при прохождении чек-листа
+
+| Симптом | Причина | Решение |
+|---|---|---|
+| Пункт отмечен, но ошибка осталась | Проверка сделана не на той копии/не с той версией | Запускайте на копии с `--isolation`/`--write-dir`, фиксируйте `--sync-version` |
+| Устаревшие вызовы не видны в логе | Не включён `LogSections`/уровень `DEPRECATED` | Добавьте секции и `LOG.DEPRECATED` на время проверки |
+| Мультиплеер расходится после миграции | У участников разные архивы/настройки/сборки или кастомные флаги | Синхронизируйте версию/контент; не используйте флаги, ломающие sync |
+| Сохранение/реплей не открывается | Привязаны к версии движка/контенту | Проверяйте на той же версии; не используйте `DisableDemoVersionCheck` для онлайн |
+| Ошибка `content_error` на пустом месте | Пропущен пункт про `modinfo.lua`/`mapinfo.lua`/`modrules.lua` или модель | Сверьтесь с [game-wont-load.md](../troubleshooting/game-wont-load.md) |
+| После миграции пропал звук/текстуры | Выключены/изменены настройки или формат не поддержан | Проверьте `springsettings.cfg`, формат файлов и **headless не подходит для визуала** |
 
 ## Связанные разделы
 
@@ -128,9 +151,18 @@
 - [../troubleshooting/index.md](../troubleshooting/index.md)
 - [../configuration/index.md](../configuration/index.md)
 - [../file-formats/index.md](../file-formats/index.md)
+- [index.md](index.md)
 
-## Источники
+??? info "Источники и проверка достоверности"
+    - `doc/site/content/docs/guides/migrating-from-spring.md`,
+      `doc/site/content/changelogs/*.markdown`, `doc/pr-changelogs/*.md`,
+      чтение исходников pinned commit
+      `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`.
+    - Пункты основаны на документации/changelog (`DOCUMENTED`/`VERIFIED_SOURCE`);
+      фактическое прохождение чек-листа на игре в этом окружении не
+      выполнялось (`PARTIAL`).
 
-`doc/site/content/docs/guides/migrating-from-spring.md`,
-`doc/site/content/changelogs/*.markdown`, `doc/pr-changelogs/*.md`,
-`reading` исходников pinned commit.
+## Следующий шаг
+
+После миграции проверьте ограничения движка и статусы функций:
+[../limitations/index.md](../limitations/index.md).

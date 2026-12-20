@@ -1,10 +1,8 @@
 # Обратная совместимость и версионирование
 
-> Источники: `coding-agents/BACKWARDS_COMPATIBILITY.md`, `rts/Game/GameVersion.{h,cpp}`,
-> `rts/Lua/LuaConstEngine.cpp`, `rts/Lua/LuaHandle.cpp`, `rts/Lua/LuaUtils.h`, `rts/Lua/Lua*Defs.cpp`,
-> `rts/System/LoadSave/DemoReader.cpp`, `rts/Net/Protocol/BaseNetProtocol.h`,
-> `rts/System/Config/ConfigVariable.h`, `doc/site/content/changelogs/*`, `test/synctest/README.md`.
-> Pinned commit `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`. См. также `AI_POLICY.md` и `contributing.md`.
+Страница объясняет политику совместимости Recoil Engine, правила версионирования сети/демо и практические способы развивать Lua API, определения и конфиги, не ломая существующие игры. Она нужна разработчику движка при добавлении/изменении публичного API, формата сети, сохранений или тегов определений.
+
+Версия движка: `2026.11.11`, pinned commit `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`. Политика проекта и процесс PR — в `coding-agents/BACKWARDS_COMPATIBILITY.md`, `AI_POLICY.md`, `contributing.md` (движок) и [preparing-upstream.md](preparing-upstream.md).
 
 ## 1. Политика проекта
 
@@ -65,11 +63,7 @@
 
 ## 4. Определения и конфиги
 
-- **DEFTAG/WEAPONTAG**: `DefTagBuilder` поддерживает `.deprecated`? Проверьте `rts/Sim/Misc/DefinitionTag.h`
-  (в `ConfigVariableBuilder` `.deprecated(true)` есть явно; для `DefTagBuilder` в этом дереве есть
-  `description/defaultValue/...`, но не полагайтесь на наличие `.deprecated` без проверки заголовка). Для
-  переименований используйте `.externalName()`/`.fallbackName()`: старый тег остаётся как fallback, новый —
-  основной; при удалении поля — оставляйте `DUMMYTAG`/обработку для диагностики unknown tags.
+- **DEFTAG/WEAPONTAG**: `DefTagBuilder` в `rts/Sim/Misc/DefinitionTag.h` поддерживает `externalName`, `fallbackName`, `description`, `defaultValue`, `minimumValue`, `maximumValue`, `scaleValue`, `scaleValueStr`, `tagFunctionPtr/Str`, но **не имеет fluent-метода `.deprecated`** в pinned commit. Для переименований используйте `.externalName()`/`.fallbackName()`: старый тег остаётся fallback, новый — основной. Устаревшее Lua-поле помечайте в `Lua*Defs.cpp` через `DataElement.deprecated`/`ADD_DEPRECATED_FUNCTION`/`ADD_DEPRECATED_LUADEF_KEY`; при удалении/ручном чтении тега оставляйте `DUMMYTAG` или обработку для диагностики unknown tags.
 - **`UnitDef`/`FeatureDef`/`MoveDef`** читаются вручную (`LuaTable::Get*`); при переименовании тега сохраните
   чтение старого имени как fallback (`GetFloat("newName", GetFloat("oldName", default))`), а в Lua-представлении
   (`Lua*Defs.cpp`) можно оставить deprecated-поле с warning (`ADD_DEPRECATED_FUNCTION`).
@@ -108,3 +102,36 @@
 > **Статус:** политика — `DOCUMENTED` (`coding-agents/BACKWARDS_COMPATIBILITY.md`, `contributing.md`);
 > конкретные механизмы/строки — `VERIFIED_SOURCE` по pinned-коммиту; проверки совместимости на реальных старых
 > модах/реплеях не выполнялись.
+
+## 7. Типичные ошибки
+
+| Ошибка | Последствие | Как исправить |
+|---|---|---|
+| Изменить существующую Lua-функцию/поле «на месте» | Ломает существующие моды | Сделать изменение аддитивным (новая функция/поле), добавить `Engine.FeatureSupport`/`Script.IsEngineMinVersion` |
+| Забыть про совместимость реплеев/сети после изменения симуляции | Старые реплеи не совпадают по checksum/версии | Согласуйте изменение с `synctest`/версией движка, см. [../networking/desync.md](../networking/desync.md) |
+| Переиспользовать старый `NETMSG_*` ID под другое значение | Несовместимость клиентов/демо | Добавьте новое сообщение/обновите `NetMessageTypes.h`, `BaseNetProtocol`, `ProtocolDef`, версию |
+| Не обновить `creg`-метаданные при изменении сохраняемых классов | Повреждённые/нечитаемые сохранения | Обновляйте `CR_REG_METADATA`, проверяйте `--test-creg`/`LoadBadSaves` |
+| Пытаться пометить `DefTagBuilder` через `.deprecated(true)` | Метода нет в pinned commit | Используйте `externalName`/`fallbackName` и deprecated-механизмы LuaDefs/Config |
+
+## 8. Связанные материалы
+
+- [adding-lua-api.md](adding-lua-api.md) — добавление новых функций Lua API с doc-комментариями.
+- [adding-definition-tag.md](adding-definition-tag.md) — теги определений и их совместимость.
+- [adding-config-variable.md](adding-config-variable.md) — `deprecated`/`readOnly` для config variables.
+- [architecture-decisions.md](architecture-decisions.md) — почему версии сети/реплеев жёстко связаны.
+- [preparing-upstream.md](preparing-upstream.md) — как описать влияние на совместимость в PR.
+- [../multiplayer/architecture.md](../multiplayer/architecture.md), [../networking/desync.md](../networking/desync.md) — сетевые версии и синхронность.
+- [../lua-api/index.md](../lua-api/index.md) — публичный Lua API как контракт.
+
+## Следующий шаг
+
+[Понять ключевые архитектурные компромиссы →](architecture-decisions.md)
+
+??? info "Источники и проверка достоверности"
+    Pinned commit `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00` (`2026.11.11`).
+
+    Файлы-источники: `coding-agents/BACKWARDS_COMPATIBILITY.md`, `rts/Game/GameVersion.{h,cpp}`, `rts/Lua/LuaConstEngine.cpp`, `rts/Lua/LuaHandle.cpp`, `rts/Lua/LuaUtils.h`, `rts/Lua/Lua*Defs.cpp`, `rts/System/LoadSave/DemoReader.cpp`, `rts/Net/Protocol/BaseNetProtocol.h`, `rts/System/Config/ConfigVariable.h`, `rts/Sim/Misc/DefinitionTag.h`, `doc/site/content/changelogs/*`, `test/synctest/README.md`, `AI_POLICY.md`, `contributing.md`.
+
+    Ключевые ссылки: [GameVersion.h:105](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/GameVersion.h#L105), [GameVersion.cpp:1](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/GameVersion.cpp#L1), [BaseNetProtocol.h:29](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Net/Protocol/BaseNetProtocol.h#L29), [GameServer.cpp:2959](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Net/GameServer.cpp#L2959), [DemoReader.cpp:12](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/LoadSave/DemoReader.cpp#L12), [DemoReader.cpp:28](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/LoadSave/DemoReader.cpp#L28), [LuaConstEngine.cpp:59](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaConstEngine.cpp#L59), [LuaConstEngine.cpp:71](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaConstEngine.cpp#L71), [LuaHandle.cpp:4676](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandle.cpp#L4676), [LuaDefs.h:60](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaDefs.h#L60), [ConfigVariable.h:74](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/Config/ConfigVariable.h#L74), [ConfigVariable.h:171](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/Config/ConfigVariable.h#L171), [ConfigHandler.cpp:160](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/Config/ConfigHandler.cpp#L160), [ConfigHandler.cpp:15](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/Config/ConfigHandler.cpp#L15), [DefinitionTag.h](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Misc/DefinitionTag.h#L130-L230).
+
+    Статус: политика — `DOCUMENTED`; конкретные механизмы и ссылки — `VERIFIED_SOURCE`; проверки на старых модах/реплеях не выполнялись. Уточнено: в `DefTagBuilder` нет `.deprecated`; `.deprecated(bool)` есть у `ConfigVariableBuilder` (`ConfigVariable.h:171`).

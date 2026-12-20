@@ -5,19 +5,65 @@ hide:
 
 # Урок 06. HUD и панель команд
 
-**Цели:** вывести выбранных юнитов и доступные команды, научиться переключать активную команду и перехватывать выдачу команд.  
+**Результат:** вы расширите HUD: покажете ресурсы, список выбранных юнитов и активные команды, научитесь активировать команду кликом и перехватывать её через `CommandNotify`.
+
+Продолжайте работать с `minimal-game.sdd` после [урока 02](02-first-unit.md) и [урока 05](05-first-widget.md).
+
 **Статус:** API сверены с `LuaUnsyncedRead.cpp`, `LuaUnsyncedCtrl.cpp`, `LuaHandle.cpp`; **в движке не запускалось** (`PARTIAL`).
 
-## Предварительные знания
+## Что это такое
 
-- Уроки [02-first-unit.md](02-first-unit.md), [05-first-widget.md](05-first-widget.md).
-- [../user-interface/command-panel.md](../user-interface/command-panel.md), [../user-interface/unit-selection.md](../user-interface/unit-selection.md).
+**HUD** (heads-up display) — информация поверх игрового мира: ресурсы, здоровье выделенных юнитов, время. **Панель команд** — набор доступных действий для текущего выделения: двигаться, атаковать, строить, самоуничтожиться.
 
-## Шаги
+В этом уроке виджет одновременно рисует собственный HUD и создаёт поверх экрана простую панель команд. Он читает данные через `Spring.*` в LuaUI и может перехватить команду до того, как она уйдёт в симуляцию.
 
-### 1. Создайте `LuaUI/Widgets/tutorial_commands.lua`
+## Зачем это нужно
 
-Виджет рисует HUD с ресурсами, списком выбранных юнитов и таблицей активных команд (`Spring.GetActiveCmdDescs()`), а по клику вызывает `Spring.SetActiveCommand`. Вторая часть — перехват команды `CommandNotify`.
+Стандартный интерфейс Recoil умеет показывать ресурсы и команды, но собственной игре часто нужен свой стиль и дополнительные сведения:
+
+- компактная сводка металла, энергии и выбранных юнитов;
+- список только нужных команд или кнопки с собственной логикой;
+- запрет опасных команд в учебном сценарии;
+- быстрый доступ к действиям без стандартной панели.
+
+Перехват `CommandNotify` полезен для валидации: например, можно не дать игроку случайно уничтожить важного юнита.
+
+## Как это работает
+
+1. `Spring.GetActiveCmdDescs()` возвращает **текущую панель** `CGuiHandler`, а не все возможные команды юнита. Индексация начинается с 1 при `CMD_INDEX_OFFSET = 1`.
+2. Виджет раскладывает видимые команды в сетку прямоугольников и запоминает их геометрию в `widget.lastLayout`.
+3. При `MousePress` координаты переводятся из экранных (сверху вниз) в GL-координаты (`glY = vsy - y`). Левый клик вызывает `Spring.SetActiveCommand(r.index, 1, true, false, false, false, false, false)`, правый — вариант `2`.
+4. `Spring.SetActiveCommand` принимает индекс в текущей панели и опциональные состояния кнопок/модификаторов.
+5. `CommandNotify(cmdID, params, options)` вызывается до отправки команды. Возврат `true` отменяет её; в примере так блокируется `CMD.SELFD`.
+6. `Spring.GetUnitHealth(unitID)` возвращает `health, maxHealth, paralyze, capture, buildProgress`. `UnitDefs[udid]` — прокси-таблица; если поле нужно каждый кадр, кэшируйте его.
+
+??? note "Внутреннее устройство движка (C++)"
+    - [`LuaUnsyncedRead.cpp` L3930](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L3930) и [`GuiHandler.cpp` L758](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/UI/GuiHandler.cpp#L758) — источник `GetActiveCmdDescs()` и индексация `CMD_INDEX_OFFSET`.
+    - [`LuaUnsyncedCtrl.cpp` L2830](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedCtrl.cpp#L2830) и [L2875](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedCtrl.cpp#L2875) — `Spring.SetActiveCommand` с индексом панели и состояниями кнопок.
+    - [`LuaHandle.cpp` L3946](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandle.cpp#L3946) — вызов `CommandNotify` перед отправкой команды.
+    - [`LuaSyncedRead.cpp` L4182](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedRead.cpp#L4182) — возвращаемые значения `Spring.GetUnitHealth`.
+    - [`addonRevisions.lua` L148](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/cont/base/springcontent/LuaHandler/Utilities/addonRevisions.lua#L148) — в `LuaHandler` rev2 `AddLayoutCommand` закомментирован, поэтому собственная панель переносима между менеджерами.
+    - [`LuaSyncedCtrl.cpp` L8071](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L8071) — `InsertUnitCmdDesc` зарегистрирован только в synced (`LuaSyncedCtrl`) и требует `FullCtrl`.
+
+## Практическая реализация
+
+1. Создайте `LuaUI/Widgets/tutorial_commands.lua` с кодом из раздела [«Пример кода»](#пример-кода).
+2. Запустите игру с юнитом `light_turret` (урок 02) или `pulse_tank` (урок 03) и выделите его.
+3. В левой части экрана появятся кнопки активных команд: клик ЛКМ активирует команду, ПКМ — правый вариант, если движок его поддерживает.
+4. Выполните `/cheat`, затем `/give light_turret`.
+5. Попробуйте команду `Self-Destruct` (кнопкой или через стандартную панель) — виджет должен заблокировать её и напечатать сообщение.
+
+Если вы хотите заменить встроенную раскладку, используйте legacy `layout.lua` (`LayoutButtons`/`CommandsChanged` + `ConfigLayoutHandler`) — см. [панель команд](../user-interface/command-panel.md). В `LuaHandler` rev2 `AddLayoutCommand` в текущей версии закомментирован, поэтому собственная панель, как в этом уроке, переносима между менеджерами.
+
+### Как проверить без движка
+
+```bash
+luac -p LuaUI/Widgets/tutorial_commands.lua
+```
+
+## Пример кода
+
+### `LuaUI/Widgets/tutorial_commands.lua`
 
 ```lua
 -- LuaUI/Widgets/tutorial_commands.lua
@@ -152,36 +198,57 @@ function widget:CommandNotify(cmdID, params, options)
 end
 ```
 
-### 2. Проверьте в игре
+### Как устроен код
 
-1. Запустите игру с юнитом `light_turret` (урок 02) или `pulse_tank` (урок 03) и выделите его.
-2. В левой части экрана появятся кнопки активных команд; клик ЛКМ по кнопке активирует команду, ПКМ — активирует правый вариант (если движок его поддерживает).
-3. Попробуйте `/cheat`, `/give light_turret`, затем командой `Self-Destruct` (или кнопкой) — виджет должен заблокировать команду и напечатать сообщение.
+- `GetCommandRects` превращает список команд в прямоугольники для клика. Скрытые команды (`cmd.hidden`) пропускаются. Координаты `y` отсчитываются сверху вниз, как в GL.
+- `Initialize` загружает шрифт и создаёт `widget.lastLayout` для хранения прямоугольников между `DrawScreen` и `MousePress`.
+- `DrawScreen` рисует HUD, первые пять выбранных юнитов с здоровьем и кнопки команд. При наведении меняется цвет кнопки.
+- `MousePress` проверяет попадание курсора в прямоугольник и вызывает `Spring.SetActiveCommand`. Возврат `true` означает, что клик обработан.
+- `CommandNotify` получает `cmdID, params, options` до отправки команды. Для `CMD.SELFD` он выводит сообщение и возвращает `true`, отменяя команду.
+- `CommandsChanged` сбрасывает `commandsVersion`; в примере пересчёт и так происходит в `DrawScreen`, но hook полезен для будущего кэширования.
 
-## Пояснения
+## Описание параметров
 
-- `Spring.GetActiveCmdDescs()` возвращает **текущую панель** `CGuiHandler` (а не все возможные команды юнита); индексация 1-based при `CMD_INDEX_OFFSET=1` ([`LuaUnsyncedRead.cpp#L3930`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L3930), [`GuiHandler.cpp#L758`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/UI/GuiHandler.cpp#L758)).
-- `Spring.SetActiveCommand` с аргументом-индексом принимает индекс в этой панели и опциональные состояния кнопок/модификаторов ([`LuaUnsyncedCtrl.cpp#L2830`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedCtrl.cpp#L2830), [`LuaUnsyncedCtrl.cpp#L2875`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedCtrl.cpp#L2875)).
-- `CommandNotify(cmdID, params, options)` вызывается до отправки команды; `return true` отменяет её ([`LuaHandle.cpp#L3946`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandle.cpp#L3946)).
-- `Spring.GetUnitHealth(unitID)` возвращает `health, maxHealth, paralyze, capture, buildProgress` ([`LuaSyncedRead.cpp#L4182`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedRead.cpp#L4182)); `UnitDefs[udid]` — прокси-таблица, кэшируйте поля при необходимости.
-- Если вы хотите заменить встроенную раскладку, используйте legacy `layout.lua` (`LayoutButtons`/`CommandsChanged` + `ConfigLayoutHandler`) — см. [../user-interface/command-panel.md](../user-interface/command-panel.md). В `LuaHandler` rev2 `AddLayoutCommand` в текущей версии закомментирован ([`addonRevisions.lua#L148`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/cont/base/springcontent/LuaHandler/Utilities/addonRevisions.lua#L148)), поэтому собственная панель, как в этом уроке, переносима между менеджерами.
+### Ключевые вызовы API
 
-## Как проверить статически
-
-```bash
-luac -p LuaUI/Widgets/tutorial_commands.lua
-```
+| Параметр / аргумент | Тип | По умолчанию | Назначение | Пример использования |
+|---|---|---|---|---|
+| `Spring.GetActiveCmdDescs()` | возвращает table | — | Текущие команды панели `CGuiHandler` | `local cmds = Spring.GetActiveCmdDescs()` |
+| `Spring.SetActiveCommand(index, button, ...)` | number, number, bool... | — | Активировать команду по индексу панели | `Spring.SetActiveCommand(r.index, 1, true, false, ...)` |
+| `CommandNotify(cmdID, params, options)` | number, table, table | — | Перехват команды до отправки; `true` отменяет | `if cmdID == CMD.SELFD then return true end` |
+| `Spring.GetUnitHealth(unitID)` | number | — | Возвращает `health, maxHealth, paralyze, capture, buildProgress` | `local h, hMax = Spring.GetUnitHealth(unitID)` |
+| `Spring.GetMouseState()` | возвращает `x, y, ...` | — | Позиция курсора в экранных координатах | `local mx, my = Spring.GetMouseState()` |
+| `Spring.IsGUIHidden()` | bool | — | Скрыт ли интерфейс (F5) | `if Spring.IsGUIHidden() then return end` |
+| `widget.lastLayout.rects` | table | пустая таблица в `Initialize` | Прямоугольники кнопок для обработки клика | `widget.lastLayout.rects = rects` |
 
 ## Типичные ошибки
 
-- `GetActiveCmdDescs()` возвращает пустую таблицу без выделения — это нормально (у пустого выделения нет команд).
-- Попытка вызвать `InsertUnitCmdDesc` из LuaUI — функция зарегистрирована только в synced (`LuaSyncedCtrl`) и требует `FullCtrl`; делайте это в synced-гаджете ([`LuaSyncedCtrl.cpp#L8071`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L8071)).
-- Забыть преобразование координат `vsy - y` — кнопки рисуются/ловятся зеркально.
-- Возврат `true` из `MousePress` без проверки попадания — виджет перехватывает всю мышь.
+| Симптом | Причина | Как проверить и исправить |
+|---|---|---|
+| `GetActiveCmdDescs()` возвращает пустую таблицу | нет выделения | это нормально: у пустого выделения нет команд |
+| `InsertUnitCmdDesc` не работает из LuaUI | функция зарегистрирована только в synced (`LuaSyncedCtrl`) и требует `FullCtrl` | добавляйте команды в synced-гаджете |
+| Кнопки рисуются или ловятся зеркально | забыто преобразование координат `vsy - y` | переводите экранный `y` в GL-координаты перед сравнением |
+| Виджет перехватывает всю мышь | `MousePress` возвращает `true` без проверки попадания | возвращайте `true` только при попадании в кнопку, иначе `false` |
+| Самоуничтожение не блокируется | `CommandNotify` не возвращает `true` или не сравнивает `CMD.SELFD` | проверьте условие `cmdID == CMD.SELFD` и возврат `true` |
 
-## Ссылки
+## Технические подробности
 
-- [../user-interface/hud.md](../user-interface/hud.md) · [../user-interface/command-panel.md](../user-interface/command-panel.md) · [../user-interface/unit-selection.md](../user-interface/unit-selection.md)
+??? info "Источники и проверка достоверности"
+    - API сверены с `LuaUnsyncedRead.cpp`, `LuaUnsyncedCtrl.cpp`, `LuaHandle.cpp`.
+    - Запуск в движке не выполнялся (`PARTIAL`).
+    - Дополнительно: [HUD](../user-interface/hud.md), [Панель команд](../user-interface/command-panel.md), [Выделение юнитов](../user-interface/unit-selection.md).
+
+## Связанные материалы
+
+- [HUD](../user-interface/hud.md)
+- [Панель команд](../user-interface/command-panel.md)
+- [Выделение юнитов](../user-interface/unit-selection.md)
+- [Команды и CommandAI](../units/commands.md)
+- [Добавить пользовательскую команду (кнопку) юниту](../cookbook/add-custom-command.md)
+
+## Следующий шаг
+
+Добавьте собственный ресурс, который считается в synced-гаджете и показывается в HUD: переходите к [уроку 07 «Своя экономика»](07-custom-economy.md).
 
 <div class="lesson-nav" markdown>
 

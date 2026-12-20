@@ -2,7 +2,9 @@
 
 **Статус:** `VERIFIED_SOURCE` по `WorldDrawer.cpp`, `Game.cpp`, `ModelDrawer*`, `LuaObjectDrawer.cpp`, `SceneTarget.cpp`; визуально в движке не проверялось (`PARTIAL`).
 
-## Общая схема
+Страница описывает, в каком порядке движок рисует кадр: от теней и мира до интерфейса. Она нужна, чтобы выбрать правильный draw call-in и понимать, что происходит с FBO/моделями/декалями/постобработкой.
+
+## Коротко: порядок кадра
 
 ```mermaid
 flowchart TD
@@ -27,9 +29,20 @@ flowchart TD
   end
 ```
 
+## Практический выбор call-in'а
+
+| Что нужно | Call-in | Почему |
+| --- | --- | --- |
+| Нарисовать что-то до юнитов, но в мире | `DrawWorldPreUnit` | После неба/выделения, перед моделями |
+| Нарисовать что-то после мира (world-space) | `DrawWorld` | После opaque и alpha фаз, до misc |
+| Экранный эффект поверх мира | `DrawScreenEffects` | До HUD; учитывайте `DisplayBoundary` |
+| HUD/виджет | `DrawScreen` | Input-receiver слой LuaUI |
+| Финальный оверлей поверх HUD | `DrawScreenPost` | После RmlUi/cursor |
+| Свой проход в тени/воду/декали | `DrawWorldShadow`, `DrawWorldReflection/Refraction`, `DrawPreDecals` | В соответствующих проходах |
+
 ## Opaque-фаза (`DrawOpaqueObjects`)
 
-Порядок из [WorldDrawer.cpp:329-391](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Rendering/WorldDrawer.cpp#L329-L391):
+Порядок:
 
 1. **Terrain:** если `globalRendering->drawGround` → `groundDrawer->Draw(DrawPass::Normal)`, затем `depthBufferCopy->MakeDepthBufferCopy()`.
 2. **Decals:** `DrawPreDecals` callin, `groundDecals->Draw()`, `projectileDrawer->DrawGroundFlashes()`.
@@ -42,15 +55,13 @@ flowchart TD
 9. **Projectiles opaque:** `projectileDrawer->DrawOpaque(false)`.
 10. **Debug/aux:** `DebugColVolDrawer::Draw()`, `DebugVisibilityDrawer::DrawWorld()`, `pathDrawer->DrawAll()`.
 
-Внутри моделей (`CModelDrawerBase::DrawImpl`, [ModelDrawer.h:325-350](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Rendering/Common/ModelDrawer.h#L325-L350)):
+Внутри моделей (`CModelDrawerBase::DrawImpl`):
 
 - если `AllowDeferredModelRendering` (default false) и `drawDeferred` → `LuaObjectDrawer::DrawDeferredPass(lot)` (заполнение GBuffer + `DrawUnitsPostDeferred`/`DrawFeaturesPostDeferred`);
 - затем `DrawOpaquePass(false, ...)`: выбирается реализация `MODEL_DRAWER_GL4` (если `haveGL4`) или legacy `MODEL_DRAWER_GLSL`; внутри — батчи по modelType (3DO/S3O/ASS), материалы, Lua-материалы (`DrawOpaqueMaterialObjects`), `DrawUnit`/`DrawFeature` callins при `luaDraw`.
 - В GL4 реализации opaque-объекты собираются в `S3DModelVAO` инстансы и рисуются через multi-draw indirect (см. [culling-lod-instancing.md](culling-lod-instancing.md)); в legacy — немедленный `glPushMatrix/glMultMatrixf` + VBO draw.
 
 ## Alpha-фаза (`DrawAlphaObjects`)
-
-Порядок из [WorldDrawer.cpp:393-470](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Rendering/WorldDrawer.cpp#L393-L470):
 
 - Включается blending, `depthFunc=GL_LEQUAL`, `depthMask=false` (в setup alpha).
 - Если вода видима (`drawWater && readMap->HasVisibleWater()`):
@@ -71,18 +82,19 @@ flowchart TD
 
 ## Тени и IBL
 
-`CWorldDrawer::GenerateIBLTextures()` ([WorldDrawer.cpp:257-295](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Rendering/WorldDrawer.cpp#L257-L295)):
+`CWorldDrawer::GenerateIBLTextures()`:
 
 1. `shadowHandler.CreateShadows()` (переключает активную камеру на `CAMTYPE_SHADOW`, `game->SetDrawMode(gameShadowDraw)`).
 2. `cubeMapHandler.UpdateReflectionTexture()` — 6 граней cubemap (сцена/скайбокс/терраин, в зависимости от настроек/воды).
 3. `cubeMapHandler.UpdateSpecularTexture()` при изменении направления солнца.
 4. `ISky::GetSky()->UpdateSkyTexture()` при изменении солнца/неба.
 5. `readMap->UpdateShadingTexture()` при изменении солнца/света/воды.
-   Детали — [lights-shadows.md](lights-shadows.md), [water-sky-fog.md](water-sky-fog.md).
+
+Детали — [lights-shadows.md](lights-shadows.md), [water-sky-fog.md](water-sky-fog.md).
 
 ## Water reflection/refraction passes
 
-Внутри `IWater::DrawReflections` / `DrawRefractions` ([IWater.cpp:139-223](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Rendering/Env/IWater.cpp#L139-L223)):
+Внутри `IWater::DrawReflections` / `DrawRefractions`:
 
 - выставляется `game->SetDrawMode(gameReflectionDraw)` / `gameRefractionDraw`;
 - `drawReflection`/`drawRefraction` флаги влияют на `LODScaleReflection`/`LODScaleRefraction`, `CModelDrawerHelper::ObjectVisibleReflection` и проходы;
@@ -92,14 +104,14 @@ flowchart TD
 
 ## Deferred модели и GBuffer
 
-`LuaObjectDrawer::DrawDeferredPass` ([LuaObjectDrawer.cpp:465-515](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Rendering/LuaObjectDrawer.cpp#L465-L515)):
+`LuaObjectDrawer::DrawDeferredPass`:
 
 - активируется только при `AllowDeferredModelRendering=true` и валидном `GeometryBuffer`;
 - `game->SetDrawMode(gameDeferredDraw)`, `geomBuffer->Bind()`, `SetDepthRange(1,0)`;
 - очищает буфер при `bufferClearFlags`; рисует `unitDrawer->DrawOpaquePass(true, false, false)` или `featureDrawer->DrawOpaquePass(true, false, false)`;
 - убирает FBO, возвращает `gameNormalDraw`, вызывает `DrawUnitsPostDeferred`/`DrawFeaturesPostDeferred` (в зависимости от `notifyEventFlags`), затем восстанавливает viewport.
 
-**GBuffer-аттачи** (`GL::GeometryBuffer`, [GeometryBuffer.h:11-25](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Rendering/GL/GeometryBuffer.h#L11-L25)):
+**GBuffer-аттачи** (`GL::GeometryBuffer`):
 
 | Индекс | Аттач | Формат | Lua-текстура |
 | ---: | --- | --- | --- |
@@ -111,7 +123,7 @@ flowchart TD
 | 5 | `ATTACHMENT_COLORTEX` | RGBA8 (optional) | — |
 | 6 | `ATTACHMENT_ZVALTEX` | Depth32F (depth attachment) | `$model_gbuffer_zvaltex` |
 
-- GBuffer-шейдеры: `ModelFragProgGL4.glsl` при `DEFERRED_MODE=1` пишет `fragColor[0..4]` в соответствующие аттачи (`GBUFFER_*_IDX`); для не-GL4? `ModelFragProg.glsl` (legacy GLSL) также поддерживает deferred при `DEFERRED_MODE` (проверяется в `ModelDrawerStateGLSL`).
+- GBuffer-шейдеры: `ModelFragProgGL4.glsl` при `DEFERRED_MODE=1` пишет `fragColor[0..4]` в соответствующие аттачи (`GBUFFER_*_IDX`); legacy `ModelFragProg.glsl` (GLSL) также поддерживает deferred при `DEFERRED_MODE` (проверяется в `ModelDrawerStateGLSL`).
 - `AllowMultiSampledFrameBuffers` (default false) включает MSAA для GBuffer (если `supportMSAAFrameBuffer`).
 
 ## SceneTarget (HDR display pass)
@@ -137,6 +149,13 @@ flowchart TD
 - `DrawUnitsPostDeferred`/`DrawFeaturesPostDeferred` вызываются только при включённом `AllowDeferredModelRendering` (и валидном GBuffer).
 - Встроенных bloom/SSAO/FXAA нет (см. [postprocessing.md](postprocessing.md)).
 
+| Симптом | Причина | Как проверить и исправить |
+| --- | --- | --- |
+| Декали/частицы перекрывают Lua-объект | Выбран не тот call-in (например, `DrawGenesis` или `DrawWorld` не там) | По таблице выше выбрать `DrawWorldPreUnit`/`DrawWorld` |
+| Эффект пропал при включении HDR | При `DisplayBoundary=after-world` `DrawScreenEffects` рисует уже в окно | Использовать `after-screen-effects` или `DrawSceneDisplay` |
+| Пост-эффект работает некорректно | Не восстановлен viewport/FBO после `DrawDeferredPass`/своего FBO | Использовать `gl.ActiveFBO`/`gl.PushAttrib`, вернуть FBO/viewport |
+| Не вызываются post-deferred callin'ы | `AllowDeferredModelRendering=false` или GBuffer не создан | Включить конфиг, проверить лог SceneTarget/GBuffer |
+
 ## Связанные разделы
 
 - [Архитектура рендеринга](index.md)
@@ -145,3 +164,25 @@ flowchart TD
 - [Вода, небо, туман](water-sky-fog.md)
 - [Частицы и декали](particles-decals.md)
 - [Материалы](../materials/index.md)
+- [Postprocessing](postprocessing.md)
+
+## Следующий шаг
+
+Изучите расположение камер: [Камеры и управление обзором](cameras.md).
+
+??? note "Внутреннее устройство движка (C++)"
+    Порядок и детали подтверждаются исходниками:
+
+    - `CWorldDrawer::DrawOpaqueObjects` — `WorldDrawer.cpp:329-391`, `DrawAlphaObjects` — `WorldDrawer.cpp:393-470`, `GenerateIBLTextures` — `WorldDrawer.cpp:257-295`.
+    - Внутри моделей: `CModelDrawerBase::DrawImpl` (`ModelDrawer.h:325-350`).
+    - Вода: `IWater.cpp:139-223`.
+    - Deferred: `LuaObjectDrawer.cpp:465-515`; GBuffer: `GeometryBuffer.h:11-25`.
+    - `IWater::SetModelClippingPlane` — clip plane 2; `DrawBelowWaterOverlay` — если камера под водой.
+    - `InputReceiver`/`RmlUi::RenderFrame()`/`videoCapturing->RenderFrame()` — экранная фаза `CGame::Draw`.
+
+??? info "Источники и проверка достоверности"
+    - [WorldDrawer.cpp:329-391](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Rendering/WorldDrawer.cpp#L329-L391), [WorldDrawer.cpp:393-470](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Rendering/WorldDrawer.cpp#L393-L470), [WorldDrawer.cpp:257-295](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Rendering/WorldDrawer.cpp#L257-L295)
+    - [ModelDrawer.h:325-350](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Rendering/Common/ModelDrawer.h#L325-L350), [LuaObjectDrawer.cpp:465-515](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Rendering/LuaObjectDrawer.cpp#L465-L515), [GeometryBuffer.h:11-25](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Rendering/GL/GeometryBuffer.h#L11-L25)
+    - [IWater.cpp:139-223](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Rendering/Env/IWater.cpp#L139-L223)
+    - [Game.cpp](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/Game.cpp), [SceneTarget.cpp](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Rendering/GL/SceneTarget.cpp)
+    - Статус: `VERIFIED_SOURCE`; визуально в рантайме не проверялось (`PARTIAL`).

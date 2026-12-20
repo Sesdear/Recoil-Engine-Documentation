@@ -10,11 +10,11 @@
     "pages_total": 553,
     "pages_generated": 147,
     "pages_authored": 406,
-    "words": 929830,
-    "lines": 119899,
-    "pages_with_pinned_sources": 513,
-    "pages_with_status": 478,
-    "pages_with_mermaid": 102
+    "words": 1334475,
+    "lines": 182241,
+    "pages_with_pinned_sources": 520,
+    "pages_with_status": 487,
+    "pages_with_mermaid": 112
   },
   "lua_api": {
     "entries_total": 1674,

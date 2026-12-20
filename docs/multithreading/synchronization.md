@@ -1,13 +1,6 @@
 # Синхронизация и потокобезопасность
 
-> Источники: `rts/System/Threading/{SpringThreading.h,WrappedSync.h,AtomicFirstIndex.hpp,ThreadPool.*}`,
-> `rts/System/Platform/Linux/Futex.{h,cpp}`, `rts/System/Platform/Win/CriticalSection.h`,
-> `rts/System/LoadLock.h`, `rts/Rendering/Models/ModelsLock.h`, `rts/System/FileSystem/VFSHandler.cpp`,
-> `rts/System/FileSystem/ArchiveScanner.cpp`, `rts/System/FileSystem/Archives/*`,
-> `rts/System/Config/ConfigHandler.cpp`, `rts/System/LoadSave/DemoRecorder.cpp`,
-> `rts/System/Sound/OpenAL/Sound.cpp`, `rts/Sim/Path/**`, `rts/Net/GameServer.cpp`,
-> `rts/Net/Protocol/NetProtocol.cpp`, `rts/System/Net/LocalConnection.cpp`, `rts/Net/GameParticipant.cpp`.
-> Pinned commit `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`.
+Страница описывает примитивы синхронизации Recoil Engine `2026.11.11`, реальные блокировки движка и правила безопасной работы из C++ и Lua. Она нужна разработчику движка или мода, который добавляет фоновую задачу, трогает VFS/сеть/звук или хочет понять, почему возникает дедлок. Утверждения сверены с pinned-коммитом `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`.
 
 ## 1. Базовые примитивы (`spring::*`)
 
@@ -110,6 +103,8 @@
 
 ## 4. Thread-safety для модов и C++-разработчиков
 
+### Lua и симуляция
+
 - **Lua (synced/unsynced)** — не потокобезопасен: все `lua_State` вызываются в главном потоке (или в потоке
   загрузки для `LuaIntro`/загрузочных call-in; в `LuaRules`/`LuaGaia` синхронизация обеспечивается движком).
   Никогда не вызывайте `Spring.*`/`Script.*` из `for_mt`/рабочих потоков.
@@ -118,6 +113,9 @@
   (только чтение/запись по индексу, без `push_back`), не используйте `std::unordered_map` для synced-итерации.
   В debug-сборке `DEBUG_SYNC_MT_CHECK` ассертит, что `CSyncChecker::Sync()` вызывается только в потоке 0
   ([SyncChecker.cpp:25](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/Sync/SyncChecker.cpp#L25) — `VERIFIED_SOURCE`).
+
+### Рендер, сеть, VFS и атомики
+
 - **GL/рендер**: только главный поток (или `CLoadLock`-контекст загрузки); не вызывайте `LuaOpenGL`/`gl*` из
   `ThreadPool::Enqueue`/`for_mt`.
 - **Сеть**: серверный поток `netcode` и главный клиентский поток общаются через очереди `CConnection` и мьютексы;
@@ -127,7 +125,19 @@
 - **`std::atomic` memory orders**: для флагов «готово/записано» используйте `release` при записи и `acquire` при
   чтении; для статистических счётчиков допустим `relaxed`; не смешивайте `volatile` и атомики.
 
-## 5. Известные ограничения
+## 5. Типичные ошибки
+
+| Ошибка | Причина | Как избежать |
+|---|---|---|
+| Вызов `Spring.*`/Lua из рабочего потока или `for_mt` | `lua_State` не потокобезопасен | Lua — только главный поток; результат вычислений возвращайте через данные |
+| Повторный вход в `serverConnMutex` | Это `spinlock`, а не рекурсивный мьютекс | Не вызывайте методы `CNetProtocol` повторно под тем же локом |
+| Долгая работа под `serverConnMutex`/`CLoadLock` | Спинлок не спит, а загрузочный лок сериализует GL-потоки | Держите критические секции короткими |
+| Взятие `CModelsLock` до `CLoadLock` | Нарушение фактического порядка `CLoadLock → CModelsLock` | Соблюдайте порядок; не берите новые блокировки под чужими |
+| Чтение VFS во время замены архивов | `CFileHandler` не берёт `vfsMutex` на каждое чтение | Не меняйте VFS после `PreGame`; синхронизируйте загрузчики |
+| `push_back`/`std::unordered_map` в `for_mt` | Гонки и недетерминированный порядок | Пишите по индексам в отдельный массив, агрегируйте последовательно |
+| Надежда на `Watchdog` как на исправление deadlock | Watchdog только логирует stacktrace при `HangTimeout` (default 60 с) | Устраняйте причину блокировки; см. [task-scheduling.md](task-scheduling.md) |
+
+## 6. Известные ограничения
 
 - `spring::spinlock` в `CNetProtocol::serverConnMutex` — не рекурсивный; повторный вход из того же потока
   приведёт к зависанию. `CGameServer::gameServerMutex` — рекурсивный.
@@ -137,3 +147,27 @@
 - `Watchdog` может прервать/залогировать зависание, но не устраняет deadlock; при `HangTimeout` (default 60 с)
   выводится stacktrace ([Watchdog.cpp:24](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/System/Platform/Watchdog.cpp#L24) — `VERIFIED_SOURCE`).
 - `LoadingMT` и `glThreadSupport` — `EXPERIMENTAL`, возможны deadlock/glitches по комментариям в коде.
+
+## Связанные материалы
+
+- [Многопоточность: обзор](index.md)
+- [Планирование задач и ThreadPool](task-scheduling.md)
+- [Детерминизм и отладка desync](../networking/desync.md)
+- [Управление памятью](../memory-management/index.md)
+- [Изменение симуляции без нарушения детерминизма](../engine-development/modifying-simulation.md)
+
+## Следующий шаг
+
+Разберите устройство очередей и планировщика задач: [Планирование задач и ThreadPool](task-scheduling.md).
+
+??? info "Источники и проверка достоверности"
+
+    Утверждения проверены по pinned-коммиту `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00` (`VERIFIED_SOURCE`).
+
+    Источники: `rts/System/Threading/{SpringThreading.h,WrappedSync.h,AtomicFirstIndex.hpp,ThreadPool.*}`,
+    `rts/System/Platform/Linux/Futex.{h,cpp}`, `rts/System/Platform/Win/CriticalSection.h`,
+    `rts/System/LoadLock.h`, `rts/Rendering/Models/ModelsLock.h`, `rts/System/FileSystem/VFSHandler.cpp`,
+    `rts/System/FileSystem/ArchiveScanner.cpp`, `rts/System/FileSystem/Archives/*`,
+    `rts/System/Config/ConfigHandler.cpp`, `rts/System/LoadSave/DemoRecorder.cpp`,
+    `rts/System/Sound/OpenAL/Sound.cpp`, `rts/Sim/Path/**`, `rts/Net/GameServer.cpp`,
+    `rts/Net/Protocol/NetProtocol.cpp`, `rts/System/Net/LocalConnection.cpp`, `rts/Net/GameParticipant.cpp`.

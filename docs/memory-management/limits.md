@@ -1,13 +1,6 @@
 # Лимиты памяти и численные ограничения
 
-> Источники: `rts/Sim/Misc/GlobalConstants.h`, `rts/Sim/Units/UnitMemPool.h`,
-> `rts/Sim/Features/FeatureMemPool.h`, `rts/Sim/Projectiles/ProjectileMemPool.h`,
-> `rts/Sim/Weapons/WeaponMemPool.h`, `rts/Lua/LuaAllocState.h`, `rts/Sim/Misc/ModInfo.cpp`,
-> `rts/Lua/LuaGarbageCollectCtrl.h`, `rts/Lua/LuaMemPool.h`, `rts/Sim/Units/CommandAI/CommandQueue.h`,
-> `rts/Sim/Units/CommandAI/Command.h`, `rts/System/Net/UDPConnection.{h,cpp}`,
-> `rts/Game/GameData.h`, `rts/Game/ChatMessage.h`, `rts/System/GlobalConfig.cpp`,
-> `rts/System/Threading/ThreadPool.cpp`, `rts/System/SpringApp.cpp`, `rts/Game/LoadScreen.cpp`,
-> `rts/Sim/Projectiles/ProjectileHandler.cpp`. Pinned commit `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`.
+Страница собирает жёсткие лимиты и конфигурационные ограничения Recoil Engine `2026.11.11`: размеры мира, число юнитов/снарядов/игроков, лимиты Lua и пулов, сетевые и серверные пороги. Она нужна разработчику мода и администратору сервера, чтобы понимать, что произойдёт при достижении предела. Утверждения сверены с pinned-коммитом `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`.
 
 ## 1. Жёсткие лимиты симуляции и протокола
 
@@ -79,3 +72,43 @@
 | `TextureMemPoolSize` | При исчерпании `TexMemPool` логирует ошибку `failed to allocate bitmap ... from pool`, `Alloc` может вернуть некорректный индекс/использовать fallback (см. `TexMemPool::AllocIdx`); при `0` используется `TexNoMemPool` (обычный new/delete) | [Bitmap.cpp:146](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Rendering/Textures/Bitmap.cpp#L146), [Bitmap.cpp:355](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Rendering/Textures/Bitmap.cpp#L355) |
 | `GameDataTooLarge` | Start script + хэши после zlib > 65535 байт → клиент не получит `GameData`, подключение отклоняется/сервер пишет `GameDataTooLarge` | [GameData.cpp:83](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/GameData.cpp#L83), [GameServer.cpp:200](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Net/GameServer.cpp#L200) |
 | Входящий трафик | Сервер отбрасывает/задерживает droppable-пакеты (`NETMSG_SYNCRESPONSE`/`KEYFRAME` не дропаются), может прислать предупреждение `Bandwidth limit ...`/`Waiting packet limit ...` | [GameServer.cpp:2020](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Net/GameServer.cpp#L2020) |
+
+## 5. Типичные ошибки
+
+| Ошибка | Что происходит | Как избежать |
+|---|---|---|
+| Планировать юнитов больше `MAX_UNITS`/`MaxUnits` | Лимит команды/`CalcMaxUnits` отклоняет создание; `StaticMemPool` в release не проверяет переполнение | Задавайте `MaxUnits` в разумных пределах и проверяйте лимиты |
+| Ожидать неограниченный Lua | `LuaAllocLimit` (default 1536 MiB) → `[OOM]`; synced OOM завершает игру | Настраивайте `system.LuaAllocLimit`, следите за утечками |
+| Держать `packetCache` без нужды | Кэш растёт при `canReconnect || allowSpecJoin` до конца партии | Отключайте reconnect/spectator join, если не нужны |
+| Считать `TextureMemPoolSize` лимитом VRAM | Это RAM-пул битмапов | VRAM контролируйте через Tracy/`GetVidMemUsage` |
+| Забыть про `GameDataTooLarge` | Start script + хэши > 65535 байт после сжатия — подключение не состоится | Сокращайте скрипт/опции |
+| Ожидать, что `spring-dedicated` освободит память клиента | Каждый клиент симулирует сам; dedicated лишь хранит кэш/демо | Планируйте RAM клиентов и сервера отдельно |
+
+## Связанные материалы
+
+- [Управление памятью: обзор](index.md)
+- [Lua GC и `LuaMemPool`](lua-gc.md)
+- [Пулы и аллокаторы](pools-and-allocators.md)
+- [Локальность данных и кэш](cache-locality.md)
+- [Сеть и синхронизация](../networking/index.md)
+- [Multiplayer: dedicated server](../multiplayer/dedicated-server.md)
+- [Конфигурация движка](../configuration/engine-config.md)
+
+## Следующий шаг
+
+Перейдите к измерению производительности и поиску узких мест: [Производительность](../performance/index.md).
+
+??? info "Источники и проверка достоверности"
+
+    Значения и поведение при достижении лимитов сверены с pinned-коммитом
+    `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00` (`VERIFIED_SOURCE`), кроме явно помеченных оценок из комментариев
+    (`DOCUMENTED`, не измерения).
+
+    Источники: `rts/Sim/Misc/GlobalConstants.h`, `rts/Sim/Units/UnitMemPool.h`,
+    `rts/Sim/Features/FeatureMemPool.h`, `rts/Sim/Projectiles/ProjectileMemPool.h`,
+    `rts/Sim/Weapons/WeaponMemPool.h`, `rts/Lua/LuaAllocState.h`, `rts/Sim/Misc/ModInfo.cpp`,
+    `rts/Lua/LuaGarbageCollectCtrl.h`, `rts/Lua/LuaMemPool.h`, `rts/Sim/Units/CommandAI/CommandQueue.h`,
+    `rts/Sim/Units/CommandAI/Command.h`, `rts/System/Net/UDPConnection.{h,cpp}`,
+    `rts/Game/GameData.h`, `rts/Game/ChatMessage.h`, `rts/System/GlobalConfig.cpp`,
+    `rts/System/Threading/ThreadPool.cpp`, `rts/System/SpringApp.cpp`, `rts/Game/LoadScreen.cpp`,
+    `rts/Sim/Projectiles/ProjectileHandler.cpp`.

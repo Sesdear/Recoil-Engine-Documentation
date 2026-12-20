@@ -1,5 +1,7 @@
 # Пользовательские команды и события команд
 
+Страница объясняет, как в Recoil Engine `2026.11.11` устроены команды юнитов: `Command`, встроенные `CMD.*`, `CMDTYPE.*` и `CMD.OPT_*`, очередь, путь `Spring.GiveOrderToUnit` → `AllowCommand` → `GiveCommandReal` → `AllowedCommand` → `CommandFallback`, описания кнопок `InsertUnitCmdDesc`, UI-хуки `CommandNotify`/`DefaultCommand` и `CWaitCommandsAI`. Практические API и примеры идут первыми, C++-детали и источники — в закрытых блоках.
+
 **Статус:** `VERIFIED_SOURCE` (Recoil Engine `2026.11.11`, commit `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`). Описаны `Command`, `CMD.*`/`CMDTYPE.*`/`CMD.OPT_*`, очередь команд, цепочка `AllowCommand` → `UnitCommand` → `GiveCommandReal` → `AllowedCommand`, `CommandFallback`, `InsertUnitCmdDesc`, `CommandNotify`, UI-хуки и `CWaitCommandsAI`. Все примеры — иллюстративные (не запускались).
 
 ## Структура команды
@@ -71,7 +73,7 @@
 |---|---|---|---|
 | 4 | `META_KEY` | `CMD.OPT_META` | Meta/Windows-клавиша; также lock-бит для `ATTACK`/`MANUALFIRE` (`ClearTargetLock` не сбрасывает цель) |
 | 8 | `INTERNAL_ORDER` | `CMD.OPT_INTERNAL` | Внутренний заказ (не пользовательский) |
-| 16 | `RIGHT_MOUSE_KEY` | `CMD.OPT_RIGHT` | Правый клик / уменьшение количества / вставка после tагa |
+| 16 | `RIGHT_MOUSE_KEY` | `CMD.OPT_RIGHT` | Правый клик / уменьшение количества / вставка после тега |
 | 32 | `SHIFT_KEY` | `CMD.OPT_SHIFT` | Поставить в очередь (а не выполнить немедленно); у фабрик ×5 |
 | 64 | `CONTROL_KEY` | `CMD.OPT_CTRL` | Ctrl; у фабрик ×20, выбор производственной очереди для `REMOVE`/`INSERT` |
 | 128 | `ALT_KEY` | `CMD.OPT_ALT` | Alt; «override»/вставка в начало/фильтр по ID в `REMOVE` |
@@ -155,7 +157,7 @@ sequenceDiagram
 
 ### 5. `CMD.INSERT` и `CMD.REMOVE`
 
-- `CMD.INSERT`: параметры `{tagOrPos, cmdID, options, ...params}` (минимум 3); `CCommandAI::ExecuteInsert` создаёт новую команду, проверяет `AllowedCommand`, выбирает очередь (`commandQue`; для фабрики: `CONTROL_KEY` → `commandQue`, иначе `newUnitCommands`), вставляет перед командой с `tag = param0` (если `ALT` — `param0` трактуется как индекс; отрицательные индексы считаются с конца; при `RIGHT` — после tагa). Для фабричной очереди вызывается `CFactoryCAI::InsertBuildCommand` ([`CommandAI.cpp#L1118-L1217`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/CommandAI/CommandAI.cpp#L1118-L1217), `VERIFIED_SOURCE`).
+- `CMD.INSERT`: параметры `{tagOrPos, cmdID, options, ...params}` (минимум 3); `CCommandAI::ExecuteInsert` создаёт новую команду, проверяет `AllowedCommand`, выбирает очередь (`commandQue`; для фабрики: `CONTROL_KEY` → `commandQue`, иначе `newUnitCommands`), вставляет перед командой с `tag = param0` (если `ALT` — `param0` трактуется как индекс; отрицательные индексы считаются с конца; при `RIGHT` — после тега). Для фабричной очереди вызывается `CFactoryCAI::InsertBuildCommand` ([`CommandAI.cpp#L1118-L1217`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/CommandAI/CommandAI.cpp#L1118-L1217), `VERIFIED_SOURCE`).
 - `CMD.REMOVE`: `ALT` → фильтр по `cmdID` (иначе по `tag`); для фабрики `CONTROL_KEY` → очередь производства `commandQue`, иначе `newUnitCommands`; при удалении головы вызывается `FinishCommand`/`RemoveBuildCommand`; `right`/`ctrl`/`alt` комбинации см. примеры в `LuaConstCMD.cpp` ([`CommandAI.cpp#L1220-L1305`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/CommandAI/CommandAI.cpp#L1220-L1305), `VERIFIED_SOURCE`).
 
 ### 6. `CMD.INTERNAL` и страницы команд
@@ -289,6 +291,32 @@ end
 
 `CommandNotify` вызывается до `selectedUnitsHandler.GiveCommand` в `CGuiHandler::GiveCommandsNow`; возврат `true` приводит к `continue` и команда не отправляется ([`GuiHandler.cpp#L990-L1005`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/UI/GuiHandler.cpp#L990-L1005), `VERIFIED_SOURCE`).
 
+## Описание параметров
+
+| Параметр | Тип | По умолчанию | Назначение | Пример использования |
+|---|---|---|---|---|
+| `cmdID` | int | — | ID команды; `< 0` — build-опция `-unitDefID`; custom > 150 | `CMD_ACTIVATE_SCAN = 200` |
+| `params` | table | `{}`/nil | До 8 float-параметров (для больших — пул) | `{ x, y, z }` |
+| `options` | int/table | `0` | Битовая маска `CMD.OPT_*` или таблица | `CMD.OPT_SHIFT` |
+| `timeout` | int | — | Абсолютный кадр отбрасывания команды | `Spring.GiveOrderToUnit(id, CMD.MOVE, {x,y,z}, 0, frame + 300)` |
+| `queueing` (cmdDesc) | bool | — | Ставить ли команду в очередь; `false` → `nonQueingCommands` | `queueing = true` |
+| `type` (cmdDesc) | int | — | `CMDTYPE.*` (ICON, ICON_MAP, ICON_UNIT и т. д.) | `type = CMDTYPE.ICON` |
+| `id` (cmdDesc) | int | — | ID описания; отрицательный для build-кнопок | `id = -unitDefID` |
+| `AllowCommand` | call-in | `true` | 10 аргументов; `false` блокирует команду | `function AllowCommand(unitID, ..., fromLua) ... end` |
+| `CommandFallback` | call-in | `true` | 7 аргументов; `false` оставляет команду в голове очереди | `return true` после выполнения |
+| `CommandNotify` | call-in | `false` | Unsynced UI-хук; `true` отменяет отправку | `return true` для запрета |
+| `CMD.INSERT` параметры | table | — | `{tagOrPos, cmdID, options, ...params}` (минимум 3) | `{tag, CMD.MOVE, 0, x, y, z}` |
+| `CMD.REMOVE` фильтр | int | tag | `ALT` — по `cmdID`; `CTRL` — очередь производства фабрики | `Spring.GiveOrderToUnit(id, CMD.REMOVE, {-defID}, CMD.OPT_CTRL + CMD.OPT_ALT)` |
+
+## Проверка в игре
+
+1. Добавьте synced-гаджет с примером `addScanButton`/`AllowCommand`/`CommandFallback` в игру; создайте юнит с `radarDistance > 0` (например, добавьте поле в `units/light_turret.lua`) и выполните `/cheat` + `/give light_turret`.
+2. Выделите юнит: в панели команд должна появиться кнопка **Scan**. Нажмите её (или выдайте команду из Lua `Spring.GiveOrderToUnit(unitID, CMD_ACTIVATE_SCAN, {}, 0)`).
+3. В `infolog.txt` проверьте `RulesParam` `scanCount`/`scanCooldown` (через свой тестовый вывод); повторная команда в течение 10 секунд должна быть отклонена `AllowCommand`.
+4. Проверьте `InsertUnitCmdDesc`/`RemoveUnitCmdDesc` для build-кнопки: `Spring.FindUnitCmdDesc(factoryID, -defID)` должен находить описание после вставки.
+5. В LuaUI-виджете проверьте `CommandNotify`: при попытке выполнить `CMD.SELFD` команда не отправляется и печатается сообщение; помните, что серверная валидация должна быть в `AllowCommand`/`CommandFallback`.
+6. Проверьте `Spring.GetUICommands()`: он возвращает список чат/консольных команд, а не custom-команды юнитов.
+
 ## Типичные ошибки
 
 | Ошибка | Причина / решение | Статус |
@@ -303,11 +331,42 @@ end
 | Забыть про `queueing=false` у встроенных ICON_MODE-команд | Такие команды (`FIRE_STATE`, `MOVE_STATE`, `CLOAK`, `ONOFF`, `REPEAT`) обрабатываются `ExecuteStateCommand` сразу при выдаче и не остаются в очереди | `VERIFIED_SOURCE` [`CommandAI.cpp#L941-L949`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/CommandAI/CommandAI.cpp#L941-L949) |
 | Для `CMD.REMOVE` фабрики не указать `OPT_CTRL` | Удалится из `newUnitCommands` (rally), а не из `commandQue` | `VERIFIED_SOURCE` [`CommandAI.cpp#L1235-L1243`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/CommandAI/CommandAI.cpp#L1235-L1243) |
 | Делать тяжёлые проверки в `AllowCommand` | Вызывается на каждый приказ, включая AI/массовые приказы; кэшируйте | `VERIFIED_SOURCE` |
+| Использовать `GetUnitsInCylinder(..., -4)` и ждать только врагов в LuaRules | В FullRead отрицательные значения трактуются как `AllUnits`; фильтруйте вручную или передавайте `teamID` | `VERIFIED_SOURCE` (см. [territory-control.md](territory-control.md)) |
+| Забыть очистить описание кнопки | `RemoveUnitCmdDesc` не вызывается — появится дубль; проверяйте `FindUnitCmdDesc` | `VERIFIED_SOURCE` |
+| Ждать синхронного выполнения команды в LuaUI | UI-хуки unsynced; серверная логика в `LuaRules` | `VERIFIED_SOURCE` |
 
-## Связанные разделы
+## Технические подробности
+
+??? note "Внутреннее устройство движка (C++)"
+
+    **`Command` и очередь.** `Command` хранит `id`, до 8 `float`-параметров inline (или пул для больших наборов), `options`, `tag`, `timeOut` ([`Command.h#L125-L150`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/CommandAI/Command.h#L125-L150), `VERIFIED_SOURCE`). `CCommandAI::GiveCommand` вызывает `AllowCommand`, `UnitCommand`, затем `GiveCommandReal`; `GiveAllowedCommand` обрабатывает state-команды, `nonQueingCommands`, очистку очереди без `SHIFT`, `CancelCommands`/`GetOverlapQueued` и `push_back` ([`CommandAI.cpp#L823-L1070`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/CommandAI/CommandAI.cpp#L823-L1070), `VERIFIED_SOURCE`). `SlowUpdate` раз в 15 кадров для неизвестных команд вызывает `CommandFallback`; `false` оставляет команду в голове, `true` удаляет `FinishCommand` ([`CommandAI.cpp#L1544-L1591`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/CommandAI/CommandAI.cpp#L1544-L1591), `VERIFIED_SOURCE`).
+
+    **`AllowCommand` args.** `CSyncedLuaHandle::AllowCommand` пушит 7 аргументов (`unitID, unitDefID, unitTeam, cmdID, cmdParams, cmdOptions, cmdTag`) + `playerID, fromSynced, fromLua` = 10 ([`LuaHandleSynced.cpp#L608-L649`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandleSynced.cpp#L608-L649), [`LuaUtils.cpp#L970-L983`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUtils.cpp#L970-L983), `VERIFIED_SOURCE`). `UnitCommand` также получает 10 аргументов ([`LuaHandle.cpp#L1363-L1394`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandle.cpp#L1363-L1394), `VERIFIED_SOURCE`).
+
+    **`InsertUnitCmdDesc`/`RemoveUnitCmdDesc`.** `ParseCommandDescription` читает поля `id, type, name, action, tooltip, texture, cursor, queueing, hidden, disabled, showUnique, onlyTexture, params`; `queueing=false` добавляет ID в `nonQueingCommands`; `id < 0` вызывает `HandleBuildOptionInsertion` (добавляет в `buildOptions`), удаление — `HandleBuildOptionRemoval` (очищает очередь) ([`LuaSyncedCtrl.cpp#L7984-L8128`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L7984-L8128), [`CommandAI.cpp#L410-L560`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/CommandAI/CommandAI.cpp#L410-L560), `VERIFIED_SOURCE`).
+
+    **`CommandNotify`.** `CGuiHandler::GiveCommandsNow` вызывает unsynced Lua-хуки `CommandNotify(cmdID, cmdParams, cmdOptions)`; возврат `true` приводит к `continue`, команда не отправляется ([`LuaHandle.cpp#L3940-L3975`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandle.cpp#L3940-L3975), [`GuiHandler.cpp#L990-L1006`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/UI/GuiHandler.cpp#L990-L1006), `VERIFIED_SOURCE`).
+
+    **`CWaitCommandsAI`.** Реализует `cmdTimeWait`, `cmdDeathWait`, `cmdSquadWait`, `cmdGatherWait`; wait-объекты сериализуются в `.ssf` через `CGameStateCollector` и удаляются при `CMD.REMOVE` ([`WaitCommandsAI.cpp#L28-L200`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/WaitCommandsAI.cpp#L28-L200), [`CommandAI.cpp#L1273-L1275`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/CommandAI/CommandAI.cpp#L1273-L1275), `VERIFIED_SOURCE`).
+
+??? info "Источники и проверка достоверности"
+
+    - `Command`/`CMD`/`CMDTYPE`/`OPT`: [`Command.h#L13-L150`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/CommandAI/Command.h#L13-L150), [`LuaConstCMD.cpp#L28-L145`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaConstCMD.cpp#L28-L145), [`LuaConstCMDTYPE.cpp#L19-L52`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaConstCMDTYPE.cpp#L19-L52).
+    - Жизненный цикл: [`CommandAI.cpp#L637-L1070`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/CommandAI/CommandAI.cpp#L637-L1070), [`CommandAI.cpp#L1118-L1591`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/CommandAI/CommandAI.cpp#L1118-L1591), [`LuaSyncedCtrl.cpp#L6025-L6300`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L6025-L6300), [`LuaUnsyncedCtrl.cpp#L3553-L3628`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedCtrl.cpp#L3553-L3628).
+    - Call-in'ы и описания команд: [`LuaHandleSynced.cpp#L575-L649`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandleSynced.cpp#L575-L649), [`LuaHandle.cpp#L1363-L1424`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandle.cpp#L1363-L1424), [`LuaHandle.cpp#L2826-L2877`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandle.cpp#L2826-L2877), [`LuaHandle.cpp#L3781-L3975`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandle.cpp#L3781-L3975), [`LuaSyncedCtrl.cpp#L7984-L8128`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedCtrl.cpp#L7984-L8128), [`LuaSyncedRead.cpp#L6851-L6915`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedRead.cpp#L6851-L6915), [`LuaUtils.cpp#L970-L983`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUtils.cpp#L970-L983), [`LuaUtils.cpp#L1595-L1627`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUtils.cpp#L1595-L1627).
+    - UI/текстовые команды: [`LuaUICommand.cpp#L21-L70`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUICommand.cpp#L21-L70), [`GuiHandler.cpp#L990-L1006`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/UI/GuiHandler.cpp#L990-L1006), [`LuaUnsyncedRead.cpp#L255-L259`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L255-L259), [`LuaUnsyncedRead.cpp#L3869-L3995`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedRead.cpp#L3869-L3995), [`LuaUnsyncedCtrl.cpp#L2893-L3179`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaUnsyncedCtrl.cpp#L2893-L3179).
+    - `WaitCommandsAI`: [`WaitCommandsAI.cpp#L28-L200`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Game/WaitCommandsAI.cpp#L28-L200), [`CommandAI.cpp#L1273-L1275`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Sim/Units/CommandAI/CommandAI.cpp#L1273-L1275).
+    - `VERIFIED_SOURCE`: структура команд, цепочка вызовов, API и call-in'ы подтверждены по pinned-исходникам; `PARTIAL`: примеры Lua иллюстративные и в движке не запускались; doc-комментарии `AllowCommand`/`UnitCommand` расходятся с фактическим числом аргументов.
+
+## Связанные материалы
 
 - [index.md](index.md), [support-matrix.md](support-matrix.md).
 - [../construction/factories-and-queues.md](../construction/factories-and-queues.md) — очередь фабрики, `newUnitCommands`, множители SHIFT/CTRL.
 - [../construction/repair-reclaim-assist.md](../construction/repair-reclaim-assist.md) — строительные команды и `AllowBuilderHoldFire`.
+- [../construction/capture.md](../construction/capture.md) — `CMD.CAPTURE` и `AllowUnitTransfer`.
 - [../configuration/commands.md](../configuration/commands.md), [../configuration/commands-synced.md](../configuration/commands-synced.md), [../configuration/commands-unsynced.md](../configuration/commands-unsynced.md) — команды движка.
 - [../lua-api/index.md](../lua-api/index.md) — полный справочник API.
+
+## Следующий шаг
+
+[Территориальный контроль и зоны влияния →](territory-control.md)

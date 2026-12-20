@@ -1,9 +1,10 @@
 # Карты: SMF, SMT, SMD и `mapinfo.lua`
 
-Краткий обзор форматов карт Recoil Engine 2026.11.11. Подробная
-бинарная спецификация SMF/SMT — в
-[../maps/smf-format.md](../maps/smf-format.md); поля `mapinfo.lua` —
-в [../maps/mapinfo.md](../maps/mapinfo.md).
+Краткий обзор форматов карт Recoil Engine `2026.11.11`: из каких файлов
+состоит карта, что читает `MapParser`/`CMapInfo` и чем отличаются
+`mapinfo.lua` и legacy `.smd`. Подробная бинарная спецификация SMF/SMT — в
+[../maps/smf-format.md](../maps/smf-format.md); поля `mapinfo.lua` — в
+[../maps/mapinfo.md](../maps/mapinfo.md).
 
 ## Состав карты
 
@@ -15,8 +16,10 @@
 | `mapinfo.lua` | Lua-описание карты (атмосфера, вода, свет, травы, сплаты, старт-позиции, опции) | `MapParser`/`CMapInfo` | `VERIFIED_SOURCE` |
 | `MapOptions.lua` (опционально в архиве карты) | Описание map options для лобби (`unitsync`) | `option_parseMapOptions` | `VERIFIED_SOURCE` |
 
-Формат SMF (подробности и точные смещения — в
-[../maps/smf-format.md](../maps/smf-format.md)):
+## Формат SMF
+
+Подробности и точные смещения — в
+[../maps/smf-format.md](../maps/smf-format.md). Основные факты:
 
 - `SMFHeader` (80 байт, little-endian): `magic "spring map file\0"`,
   `version == 1`, `mapid`, `mapx`, `mapy`, `squareSize == 8`,
@@ -27,8 +30,8 @@
   [`SMFMapFile.cpp`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Map/SMF/SMFMapFile.cpp#L16-L27)).
 - `CheckHeader` проверяет только `version/tilesize/texelPerSquare/squareSize/magic`;
   размеры карты и смещения не валидируются в заголовке.
-- `mapx`/`mapy` рекомендуется делать кратными 128 (комментарий формата; часть
-  кода делит на 128/4/2). Мир: `mapSizeX = mapx * 8` эльмов.
+- По комментарию формата `mapx`/`mapy` должны быть кратны 128 (часть кода
+  делит на 128/4/2). Мир: `mapSizeX = mapx * 8` эльмов.
 - Миникарта: `MINIMAP_SIZE = 699048` байт (DXT1 1024×1024 + 8 mip-уровней).
 - `TileFileHeader` `.smt`: `magic "spring tilefile\0"`, `version == 1`,
   `tileSize == 32`, `compressionType == 1` (DXT1).
@@ -42,7 +45,8 @@
 В окружение парсера передаётся таблица `Map` с полями `fileName`, `fullName`,
 `configFile`, а также `Spring.GetMapOptions` (кроме `UNITSYNC`/`DEDICATED`).
 `GetMapConfigName` для `.smf` возвращает `<dir>/<basename>.smd`, иначе сам
-`mapFileName` ([`MapParser.cpp`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Map/MapParser.cpp#L19-L66)).
+`mapFileName`
+([`MapParser.cpp`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Map/MapParser.cpp#L19-L66)).
 Если `mapinfo.lua` возвращает TDF-текст (например, содержимое `.smd`),
 `maphelper/mapinfo.lua` парсит его через `parse_tdf_map.lua`.
 
@@ -50,7 +54,8 @@
 `maphardness`, `notDeformable`, `gravity`, `tidalStrength`, `maxMetal`,
 `extractorRadius`, `voidAlphaMin`, `voidWater`, `voidGround`), а также таблицы
 `atmosphere`, `splats`, `grass`, `lighting`, `water`, `smf`, `terrainTypes`,
-`pfs`, `sound` ([`MapInfo.cpp`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Map/MapInfo.cpp#L50-L120)).
+`pfs`, `sound`
+([`MapInfo.cpp`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Map/MapInfo.cpp#L50-L120)).
 Значения по умолчанию и примеры — в [../maps/mapinfo.md](../maps/mapinfo.md).
 
 > В 2026.07 в `mapinfo.lua` добавлены/поддерживаются ключи blank map generator
@@ -70,7 +75,7 @@
 - Приоритет поиска VFS для карты: `mb` (архив карты, затем base) и `Mmeb` для
   общих запросов, если игра не переопределяет файл — см. [vfs.md](vfs.md).
 
-## Пример чтения заголовка SMF (Python)
+## Практическая реализация: пример чтения заголовка SMF (Python)
 
 ```python
 import struct, sys
@@ -101,16 +106,32 @@ print(vals["magic"].split(b"\0")[0].decode("ascii", "replace"),
 - Минимальные/максимальные значения высот, воды и т.д. могут переопределяться
   `mapinfo.lua` и `modrules` (`system.forcedMapGravityStrength`).
 
-## Связанные разделы
+## Типичные ошибки
+
+| Симптом | Причина | Как проверить и исправить |
+|---|---|---|
+| Карта не найдена сканером | Архив с расширением не `.sd7/.sdz/.sdd`, либо в корне нет `mapinfo.lua`/`.smf` | Проверьте расширение и корень архива ([archives.md](archives.md)) |
+| `corrupt header for ...` в логе | Неверный `magic`/`version`/`squareSize`/`texelPerSquare`/`tilesize` в `.smf` | Сверьте заголовок по `SMFFormat.h` и примеру выше |
+| Предупреждение `set the 'mapfile' key in mapinfo.lua ... for faster loading!` | В `mapinfo.lua` не указан `mapfile` | Добавьте `mapfile = "maps/..."` в `mapinfo.lua` |
+| `mapinfo.lua` не читается, но карта загружается как карта | Ошибка в `mapinfo.lua`/`.smd`; при этом сканер всё равно видит `mapinfo.lua` | Проверьте синтаксис и `LogSections`; `MapParser`/`CMapInfo` выдадут ошибку при парсинге ([../maps/mapinfo.md](../maps/mapinfo.md)) |
+| `.smt` не загружаются | Неверный `TileFileHeader` (`tileSize != 32`, `compressionType != 1`) или путь в `smfFileName` | Проверьте заголовок `.smt` и ссылки из `mapinfo.lua` |
+| Слишком большая карта вызывает assert/нестабильность | `mapx`/`mapy` больше `0xFFFF` или не кратны 128 | Уменьшите размер/выровняйте размеры карты |
+
+## Технические подробности
+
+??? info "Источники и проверка достоверности"
+    Исходники pinned commit: `rts/Map/SMF/SMFFormat.h`,
+    `SMFMapFile.cpp`, `SMFReadMap.cpp`, `SMFGroundTextures.cpp`,
+    `rts/Map/MapParser.cpp`, `MapInfo.cpp`,
+    `rts/System/FileSystem/ArchiveScanner.cpp`,
+    `rts/Map/Generation/BlankMapGenerator.cpp`,
+    `rts/Sim/Path/HAPFS/PathManager.cpp`, `rts/Sim/Path/QTPFS/Node.h`.
+    Статусы: `VERIFIED_SOURCE`; пример Python помечен `PARTIAL`.
+
+## Связанные материалы
 
 - [../maps/smf-format.md](../maps/smf-format.md),
   [../maps/mapinfo.md](../maps/mapinfo.md),
   [../maps/map-creation.md](../maps/map-creation.md)
 - [archives.md](archives.md), [vfs.md](vfs.md)
 - [../tools/model-and-map-editors.md](../tools/model-and-map-editors.md)
-
-## Источники
-
-`rts/Map/SMF/SMFFormat.h`, `SMFMapFile.cpp`, `SMFReadMap.cpp`,
-`SMFGroundTextures.cpp`, `rts/Map/MapParser.cpp`, `MapInfo.cpp`,
-`rts/System/FileSystem/ArchiveScanner.cpp`.
