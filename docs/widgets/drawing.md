@@ -1,6 +1,8 @@
 # Рисование виджетов (Lua OpenGL)
 
-**Статус:** `VERIFIED_SOURCE` (по `rts/Lua/LuaOpenGL.cpp`, `LuaFonts.cpp`, `LuaVBOImpl.cpp`, `LuaVAOImpl.cpp`, `LuaHandle.cpp`). Примеры в движке не запускались (`PARTIAL`).
+??? info "Источники и проверка достоверности"
+
+    **Статус:** `VERIFIED_SOURCE` (по `rts/Lua/LuaOpenGL.cpp`, `LuaFonts.cpp`, `LuaVBOImpl.cpp`, `LuaVAOImpl.cpp`, `LuaHandle.cpp`). Примеры в движке не запускались (`PARTIAL`).
 
 Страница описывает, как виджеты `LuaUI` рисуют через `gl` (OpenGL) и константы `GL.*`: в каких call-in'ах это разрешено, какие примитивы и шрифты доступны, как кэшировать геометрию и какие ограничения есть у мини-карты, мира и современных VBO/VAO.
 

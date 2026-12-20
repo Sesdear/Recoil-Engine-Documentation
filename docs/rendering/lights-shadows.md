@@ -1,6 +1,8 @@
 # Свет, тени и динамические источники
 
-**Статус:** `VERIFIED_SOURCE` по `SunLighting.*`, `ShadowHandler.*`, `GL/LightHandler.*`, `GL/Light.h`, `ModelDrawerState.cpp`, `LuaUnsyncedCtrl/Read.cpp`, `ModelVertProgGL4.glsl`/`ModelFragProgGL4.glsl`.
+??? info "Источники и проверка достоверности"
+
+    **Статус:** `VERIFIED_SOURCE` по `SunLighting.*`, `ShadowHandler.*`, `GL/LightHandler.*`, `GL/Light.h`, `ModelDrawerState.cpp`, `LuaUnsyncedCtrl/Read.cpp`, `ModelVertProgGL4.glsl`/`ModelFragProgGL4.glsl`.
 
 Страница объясняет, как в Recoil устроены направленный свет (солнце/луна), тени (одна ортогональная shadow map) и динамические источники света, как управлять ими из Lua и какие есть ограничения.
 

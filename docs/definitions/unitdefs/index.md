@@ -1,6 +1,10 @@
 # UnitDefs — определения юнитов
 
-**Статус:** `VERIFIED_SOURCE` (загрузка и парсинг: `cont/base/springcontent/gamedata/defs.lua`, `unitdefs.lua`, `unitdefs_post.lua`, `defs_post.lua`, `rts/Sim/Units/UnitDef.cpp`, `UnitDefHandler.cpp`, `rts/Lua/LuaUnitDefs.cpp`; полный справочник полей — [`reference.md`](reference.md), машинно-читаемый индекс — `inventory/unitdefs.json` (`253` поля, `209` изменяемых, `36` getter'ов, `8` устаревших).
+Чтобы впервые увидеть юнит в игре, начните с [урока](../../tutorials/02-first-unit.md). Возвращайтесь сюда, когда понадобится конкретное поле, например здоровье, размер занимаемой площадки или имя модели.
+
+??? info "Источники и проверка достоверности"
+
+    **Статус:** `VERIFIED_SOURCE` (загрузка и парсинг: `cont/base/springcontent/gamedata/defs.lua`, `unitdefs.lua`, `unitdefs_post.lua`, `defs_post.lua`, `rts/Sim/Units/UnitDef.cpp`, `UnitDefHandler.cpp`, `rts/Lua/LuaUnitDefs.cpp`; полный справочник полей — [`reference.md`](reference.md), машинно-читаемый индекс — `inventory/unitdefs.json` (`253` поля, `209` изменяемых, `36` getter'ов, `8` устаревших).
 
 `UnitDefs` — таблица определений юнитов: каждый элемент описывает тип юнита (танк, турель, фабрику) и загружается из `units/*.lua` или `units/*.fbi`. Страница объясняет формат, минимальный пример, ключевые отличия входных имён от Lua-полей и подводные камни; полный перечень полей — в [`reference.md`](reference.md).
 

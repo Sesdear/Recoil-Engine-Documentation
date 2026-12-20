@@ -1,6 +1,8 @@
 # Ремонт, реклейм, ресёррект, захват
 
-**Статус:** `VERIFIED_SOURCE` (`Builder.cpp`, `Unit.cpp`, `UnitDef.cpp`, `Feature.cpp`, `ModInfo.cpp`).
+??? info "Источники и проверка достоверности"
+
+    **Статус:** `VERIFIED_SOURCE` (`Builder.cpp`, `Unit.cpp`, `UnitDef.cpp`, `Feature.cpp`, `ModInfo.cpp`).
 
 Строитель умеет не только строить, но и восстанавливать здоровье (`repair`), разбирать юниты и фичи на ресурсы (`reclaim`), поднимать юнит из обломка (`resurrect`) и переводить чужой юнит под свою команду (`capture`). Страница описывает, как включить эти способности в `UnitDef`, отдать команду из Lua и как настроить их правила в `modrules.lua`.
 

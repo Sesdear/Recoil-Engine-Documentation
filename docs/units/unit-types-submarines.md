@@ -1,6 +1,8 @@
 # Подводные лодки (Submarine)
 
-**Статус:** `VERIFIED_SOURCE` (`MoveDefHandler.cpp`, `MoveMath.cpp`, `TorpedoLauncher.cpp`, `TorpedoProjectile.cpp`, `LosHandler.cpp`, `Unit.cpp`). Не путайте `MoveDef::subMarine` (подлодка) с `UnitDef::canSubmerge` (ныряющий самолёт).
+??? info "Источники и проверка достоверности"
+
+    **Статус:** `VERIFIED_SOURCE` (`MoveDefHandler.cpp`, `MoveMath.cpp`, `TorpedoLauncher.cpp`, `TorpedoProjectile.cpp`, `LosHandler.cpp`, `Unit.cpp`). Не путайте `MoveDef::subMarine` (подлодка) с `UnitDef::canSubmerge` (ныряющий самолёт).
 
 Подводная лодка — корабль (`speedModClass = 3`) с флагом `subMarine = true` в `MoveDef`: она скрыта под водой от радара, обнаруживается сонаром и вооружена торпедами. Страница описывает, как задать подлодку в `UnitDef`/`MoveDef`/`WeaponDef`, чем отличается `canSubmerge` и как проверить плавание/торпеды из Lua.
 

@@ -1,6 +1,8 @@
 # glTF / GLB в Recoil
 
-**Статус:** `VERIFIED_SOURCE` по `GLTFParser.cpp`, `GLTFModelAxisConversion.hpp`, `ModelUtils.cpp`, changelog 2026-09. В рантайме движка не проверялось (`PARTIAL`).
+??? info "Источники и проверка достоверности"
+
+    **Статус:** `VERIFIED_SOURCE` по `GLTFParser.cpp`, `GLTFModelAxisConversion.hpp`, `ModelUtils.cpp`, changelog 2026-09. В рантайме движка не проверялось (`PARTIAL`).
 
 Страница описывает поддержку glTF 2.0 в Recoil: какие данные загружаются, как задать текстуры и метаданные, какие возможности glTF игнорируются. Практический маршрут экспорта из Blender — в [blender-workflow.md](blender-workflow.md).
 

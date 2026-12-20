@@ -5,8 +5,6 @@
 
 **Каталог проекта:** [`examples/projects/04-first-unit-model/`](https://github.com/Sesdear/Recoil-Engine-Documentation/tree/main/examples/projects/04-first-unit-model/) · **Статус:** headless runtime smoke пройден (2026.11.11); рендер и полный матч не проверялись
 
-**Файлы проекта:** [`model_unit_spawn.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/04-first-unit-model/LuaRules/Gadgets/model_unit_spawn.lua), [`draw.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/04-first-unit-model/LuaRules/draw.lua), [`main.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/04-first-unit-model/LuaRules/main.lua), [`model_unit_hud.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/04-first-unit-model/LuaUI/Widgets/model_unit_hud.lua), [`main.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/04-first-unit-model/LuaUI/main.lua), [`README.md`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/04-first-unit-model/README.md), [`modrules.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/04-first-unit-model/gamedata/modrules.lua), [`modinfo.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/04-first-unit-model/modinfo.lua), [`model_unit.s3o`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/04-first-unit-model/objects3d/model_unit.s3o), [`pack.sh`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/04-first-unit-model/pack.sh), [`generate_assets.py`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/04-first-unit-model/tools/generate_assets.py), [`model_unit.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/04-first-unit-model/units/model_unit.lua), [`model_unit.tga`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/04-first-unit-model/unittextures/model_unit.tga), [`no_weapon.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/04-first-unit-model/weapons/no_weapon.lua)
-
 ## Назначение
 
 Подробный пример юнита с собственной S3O-моделью из двух pieces, TGA-текстурой
@@ -188,6 +186,363 @@ python3 ../../../tools/s3o/s3o_tool.py validate objects3d/model_unit.s3o
 - [Юнит: что это и из чего состоит](../units/what-is-unit.md)
 - [Коллизии и объёмы](../collision/volumes.md)
 - [`rts/Rendering/Models/s3o.h`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Rendering/Models/s3o.h), [`rts/Rendering/Models/S3OParser.cpp`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Rendering/Models/S3OParser.cpp), [`rts/Rendering/Textures/S3OTextureHandler.cpp`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Rendering/Textures/S3OTextureHandler.cpp)
+
+## Файлы примера на этой странице
+
+Все пути отсчитываются от папки с `modinfo.lua`. Для новой копии проекта сохраните пути как показано: одноимённые файлы в разных каталогах выполняют разные задачи. Для запуска нужны также модели, текстуры и прочие ресурсы из каталога проекта; их список и инструкции приведены на этой странице.
+
+??? example "`LuaRules/Gadgets/model_unit_spawn.lua`"
+
+    ```lua
+    -- Synced-гаджет проекта 04-first-unit-model.
+    -- Спавнит model_unit и выводит в лог pieces, radius/height из S3O-модели.
+
+    function gadget:GetInfo()
+        return {
+            name    = "Model Unit Spawner",
+            desc    = "Спавнит model_unit и печатает pieces/radius/height модели.",
+            author  = "Recoil Engine Documentation",
+            date    = "2026-12-19",
+            license = "GPL-3.0-or-later",
+            layer   = 0,
+            enabled = true,
+        }
+    end
+
+    if not gadgetHandler:IsSyncedCode() then
+        return false
+    end
+
+    local LOG_TAG = "[04-first-unit-model]"
+    local UNIT_NAME = "model_unit"
+    local spawnCounter = 0
+
+    local function SnapToGrid(x, z)
+        return 16 * math.floor((x + 8) / 16), 16 * math.floor((z + 8) / 16)
+    end
+
+    local function FindTeamOfPlayer(playerID)
+        for _, teamID in ipairs(Spring.GetTeamList()) do
+            if teamID ~= Spring.GetGaiaTeamID() then
+                local players = Spring.GetPlayerList(teamID, true)
+                if players then
+                    for i = 1, #players do
+                        if players[i] == playerID then
+                            return teamID
+                        end
+                    end
+                end
+            end
+        end
+        return nil
+    end
+
+    local function ListPieces(unitID)
+        local map = Spring.GetUnitPieceMap(unitID)
+        if not map then
+            return "?"
+        end
+        local names = {}
+        for name, index in pairs(map) do
+            names[#names + 1] = string.format("%s=%d", tostring(name), index)
+        end
+        table.sort(names)
+        return table.concat(names, ", ")
+    end
+
+    local function SpawnUnit(teamID, offsetX)
+        local x, _, z = Spring.GetTeamStartPosition(teamID)
+        if not x or not z then
+            x = Game.mapSizeX * 0.5
+            z = Game.mapSizeZ * 0.5
+        end
+        x, z = SnapToGrid(x + (offsetX or 0), z)
+        local y = Spring.GetGroundHeight(x, z)
+
+        local unitID = Spring.CreateUnit(UNIT_NAME, x, y, z, 0, teamID, false, false)
+        if not unitID then
+            Spring.Echo(LOG_TAG, "failed to spawn", UNIT_NAME, "for team", teamID)
+            return nil
+        end
+
+        local defID = Spring.GetUnitDefID(unitID)
+        local radius = Spring.GetUnitRadius(unitID) or 0
+        local height = Spring.GetUnitHeight(unitID) or 0
+        Spring.Echo(string.format(
+            "%s spawned %s unitID=%d defID=%s team=%d pos=(%.0f,%.0f,%.0f) radius=%.2f height=%.2f pieces=[%s]",
+            LOG_TAG, UNIT_NAME, unitID, tostring(defID), teamID, x, y, z,
+            radius, height, ListPieces(unitID)
+        ))
+        return unitID
+    end
+
+    local function OnChatSpawn(cmd, line, words, playerID)
+        local teamID = FindTeamOfPlayer(playerID)
+        if not teamID then
+            Spring.SendMessageToPlayer(playerID, "Не найдена ваша команда")
+            return true
+        end
+        spawnCounter = spawnCounter + 1
+        SpawnUnit(teamID, 96 + (spawnCounter % 4) * 64)
+        return true
+    end
+
+    local HELP = " — заспавнить model_unit возле стартовой позиции"
+
+    function gadget:Initialize()
+        gadgetHandler:AddChatAction("modelunit", OnChatSpawn, HELP)
+        Script.AddActionFallback("modelunit ", HELP)
+        Spring.Echo(LOG_TAG, "gadget initialized; chat action: /modelunit")
+    end
+
+    function gadget:GameStart()
+        local spawned = 0
+        for _, teamID in ipairs(Spring.GetTeamList()) do
+            if teamID ~= Spring.GetGaiaTeamID() then
+                if SpawnUnit(teamID, 48) then
+                    spawned = spawned + 1
+                end
+            end
+        end
+        Spring.Echo(string.format("%s GameStart: spawned %d unit(s)", LOG_TAG, spawned))
+    end
+
+    function gadget:Shutdown()
+        gadgetHandler:RemoveChatAction("modelunit")
+        Script.RemoveActionFallback("modelunit ")
+        Spring.Echo(LOG_TAG, "gadget shutdown")
+    end
+    ```
+
+??? example "`LuaRules/draw.lua`"
+
+    ```lua
+    -- Несинхронизированная точка входа LuaRules (draw.lua).
+    -- CSplitLuaHandle требует обе точки входа: без draw.lua LuaRules целиком
+    -- не инициализируется (rts/Lua/LuaHandleSynced.cpp).
+    -- Гаджеты загружаются тем же обработчиком; для synced-логики используется
+    -- gadgetHandler:IsSyncedCode().
+    VFS.Include("luagadgets/gadgets.lua", nil, VFS.BASE)
+    ```
+
+??? example "`LuaRules/main.lua`"
+
+    ```lua
+    -- Синхронизированная точка входа LuaRules.
+    -- Движок загружает этот файл с режимом VFS.GAME .. VFS.BASE (rts/Lua/LuaRules.cpp).
+    -- Подключаем стандартный обработчик гаджетов из basecontent
+    -- (cont/base/springcontent/LuaGadgets/gadgets.lua).
+    VFS.Include("luagadgets/gadgets.lua", nil, VFS.BASE)
+    ```
+
+??? example "`LuaUI/Widgets/model_unit_hud.lua`"
+
+    ```lua
+    -- Unsynced HUD-виджет проекта 04-first-unit-model.
+
+    function widget:GetInfo()
+        return {
+            name    = "Model Unit HUD",
+            desc    = "Подсказка по модельному юниту и ресурсы команды.",
+            author  = "Recoil Engine Documentation",
+            date    = "2026-12-19",
+            license = "GPL-3.0-or-later",
+            layer   = 0,
+            enabled = true,
+        }
+    end
+
+    function widget:Initialize()
+        Spring.Echo("[04-first-unit-model] HUD widget initialized")
+    end
+
+    function widget:DrawScreen(viewSizeX, viewSizeY)
+        local teamID = Spring.GetMyTeamID()
+        local metal = Spring.GetTeamResources(teamID, "metal") or 0
+        local energy = Spring.GetTeamResources(teamID, "energy") or 0
+        local seconds = Spring.GetGameSeconds() or 0
+
+        gl.Color(1.0, 1.0, 1.0, 0.95)
+        gl.Text("First Unit Model Project  |  t = " .. math.floor(seconds) .. " s",
+            viewSizeX * 0.5, 22, 17, "cs")
+
+        gl.Color(0.75, 0.9, 1.0, 0.95)
+        gl.Text(string.format("Metal: %d    Energy: %d", math.floor(metal), math.floor(energy)),
+            viewSizeX * 0.5, 48, 14, "cs")
+
+        gl.Color(0.85, 0.85, 0.85, 0.9)
+        gl.Text("model_unit: S3O из двух pieces (base, top), TGA-текстура, collisionVolume box. /modelunit — ещё один.",
+            viewSizeX * 0.5, 72, 12, "cs")
+    end
+
+    function widget:Shutdown()
+        Spring.Echo("[04-first-unit-model] HUD widget shutdown")
+    end
+    ```
+
+??? example "`LuaUI/main.lua`"
+
+    ```lua
+    --------------------------------------------------------------------------------
+    -- Точка входа LuaUI для минимального шаблона.
+    -- Адаптировано из точки входа RecoilExampleMod и basecontent:
+    --   rts/Lua/LuaUI.cpp (загрузка luaui.lua или LuaUI/main.lua)
+    --   cont/base/springcontent/LuaHandler/handler.lua (универсальный обработчик)
+    -- Движок сам по себе не считает этот файл виджетом: он лишь запускает
+    -- окружение LuaUI. Виджеты лежат в LuaUI/Widgets/*.lua.
+    --------------------------------------------------------------------------------
+
+    LUA_NAME    = Script.GetName()
+    LUA_DIRNAME = Script.GetName() .. "/"
+    LUA_VERSION = Script.GetName() .. " v1.0"
+
+    _G[("%s_DIRNAME"):format(LUA_NAME:upper())] = LUA_DIRNAME
+    _G[("%s_VERSION"):format(LUA_NAME:upper())] = LUA_VERSION
+
+    VFS.DEF_MODE = VFS.RAW_FIRST
+
+    if Spring.SetLogSectionFilterLevel then
+        Spring.SetLogSectionFilterLevel(LUA_NAME, "info")
+    else
+        local origSpringLog = Spring.Log
+        Spring.Log = function(name, level, ...)
+            if type(level) == "string" and level == "info" then
+                Spring.Echo(("[%s]"):format(name), ...)
+            else
+                origSpringLog(name, level, ...)
+            end
+        end
+    end
+
+    -- Утилиты и универсальный addon-обработчик из basecontent (springcontent.sdz).
+    VFS.Include("LuaHandler/Utilities/utils.lua", nil, VFS.DEF_MODE)
+    include "LuaHandler/handler.lua"
+
+    Spring.Log(LUA_NAME, "info", LUA_VERSION .. " (" .. _VERSION .. ")")
+    ```
+
+??? example "`gamedata/modrules.lua`"
+
+    ```lua
+    -- Минимальный пример собственных mod rules.
+    -- Движок читает gamedata/modrules.lua в CModInfo::Init()
+    -- (rts/Sim/Misc/ModInfo.cpp). В basecontent есть fallback-версия, которая
+    -- разбирает legacy modrules.tdf; этот файл её переопределяет.
+    -- Все поля необязательны и читаются через SubTable с значениями по умолчанию.
+    return {
+        construction = {
+            constructionDecay = false,
+        },
+    }
+    ```
+
+??? example "`modinfo.lua`"
+
+    ```lua
+    -- Метаданные игры 'First Unit Model Project' для Recoil Engine 2026.11.11.
+    -- Обязательные теги modinfo.lua: name и modtype (ArchiveScanner.cpp).
+    local modinfo = {
+        name        = "First Unit Model Project",
+        shortname   = "MODEL04",
+        game        = "First Unit Model Project",
+        shortgame   = "MODEL04",
+        description = "UnitDef с процедурной моделью, текстурой и collisionVolume.",
+        version     = "0.1.0",
+        modtype     = 1, -- primary game; движок сам добавляет зависимость "Spring content v1"
+
+        depend = {
+            "Spring Cursors",
+        },
+    }
+
+    return modinfo
+    ```
+
+??? example "`units/model_unit.lua`"
+
+    ```lua
+    -- UnitDef проекта 04-first-unit-model.
+    -- Демонстрирует модель S3O из двух pieces (base + top), текстуру,
+    -- collisionVolume и getter'ы radius/height, которые движок берёт из S3O.
+    return {
+        model_unit = {
+            name        = "model_unit",
+            humanname   = "Model Unit",
+            description = "Демонстрационный юнит с процедурной S3O-моделью из двух pieces.",
+
+            objectname  = "model_unit.s3o",
+            script      = "none.lua",
+
+            health      = 420,
+            metalcost   = 70,
+            energycost  = 30,
+            buildtime   = 8,
+            mass        = 70,
+
+            sightdistance = 360,
+            footprintx    = 2,
+            footprintz    = 2,
+
+            canmove     = false,
+            canattack   = false,
+            canguard    = false,
+            canpatrol   = false,
+            canrepeat   = false,
+            reclaimable = false,
+            repairable  = false,
+            capturable  = false,
+
+            -- Объём коллизии/выделения (elmo), центр по Y = 13.
+            collisionvolumetype    = "box",
+            collisionvolumescales  = "30 26 36",
+            collisionvolumeoffsets = "0 13 0",
+
+            explodeas      = "noweapon",
+            selfdestructas = "noweapon",
+
+            customparams = {
+                role = "model_demo",
+            },
+        },
+    }
+    ```
+
+??? example "`weapons/no_weapon.lua`"
+
+    ```lua
+    -- Заглушка NOWEAPON: на неё ссылаются explodeas/selfdestructas юнитов,
+    -- чтобы UnitDef.cpp не писал ошибку "Couldn't find WeaponDef NOWEAPON".
+    -- Файл загружается basecontent gamedata/weapondefs.lua из weapons/*.lua.
+    return {
+        noweapon = {
+            name           = "No Weapon",
+            weapontype     = "Cannon",
+            range          = 1,
+            reloadtime     = 1.0,
+            weaponvelocity = 100,
+            damage         = { default = 0 },
+            size           = 1,
+            rgbcolor       = { 0.2, 0.2, 0.2 },
+        },
+    }
+    ```
+
+??? info "Все файлы проекта и ресурсы"
+
+    - [`LuaRules/Gadgets/model_unit_spawn.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/04-first-unit-model/LuaRules/Gadgets/model_unit_spawn.lua)
+    - [`LuaRules/draw.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/04-first-unit-model/LuaRules/draw.lua)
+    - [`LuaRules/main.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/04-first-unit-model/LuaRules/main.lua)
+    - [`LuaUI/Widgets/model_unit_hud.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/04-first-unit-model/LuaUI/Widgets/model_unit_hud.lua)
+    - [`LuaUI/main.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/04-first-unit-model/LuaUI/main.lua)
+    - [`README.md`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/04-first-unit-model/README.md)
+    - [`gamedata/modrules.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/04-first-unit-model/gamedata/modrules.lua)
+    - [`modinfo.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/04-first-unit-model/modinfo.lua)
+    - [`objects3d/model_unit.s3o`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/04-first-unit-model/objects3d/model_unit.s3o)
+    - [`pack.sh`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/04-first-unit-model/pack.sh)
+    - [`tools/generate_assets.py`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/04-first-unit-model/tools/generate_assets.py)
+    - [`units/model_unit.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/04-first-unit-model/units/model_unit.lua)
+    - [`unittextures/model_unit.tga`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/04-first-unit-model/unittextures/model_unit.tga)
+    - [`weapons/no_weapon.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/04-first-unit-model/weapons/no_weapon.lua)
 
 <div class="lesson-nav" markdown>
 

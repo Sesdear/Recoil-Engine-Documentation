@@ -1,6 +1,8 @@
 # Инженеры и строители (Builder)
 
-**Статус:** `VERIFIED_SOURCE` (`UnitDef.cpp`, `UnitDef.h`, `Builder.cpp`, `BuilderCAI.cpp`). Механика стройки/ассиста/ремонта — [builders-and-factories.md](builders-and-factories.md), [repair-reclaim-capture.md](repair-reclaim-capture.md).
+??? info "Источники и проверка достоверности"
+
+    **Статус:** `VERIFIED_SOURCE` (`UnitDef.cpp`, `UnitDef.h`, `Builder.cpp`, `BuilderCAI.cpp`). Механика стройки/ассиста/ремонта — [builders-and-factories.md](builders-and-factories.md), [repair-reclaim-capture.md](repair-reclaim-capture.md).
 
 Инженер — мобильный юнит с `builder = true`, который строит здания, помогает фабрикам, ремонтирует и реклеймит. Страница показывает, какими полями `UnitDef` включаются способности строителя, как задать скорости и дистанцию и как управлять строителем из Lua.
 

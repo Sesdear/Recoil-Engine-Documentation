@@ -1,6 +1,8 @@
 # Камеры и управление обзором
 
-**Статус:** `VERIFIED_SOURCE` по `Game/Camera*`, `CameraHandler.*`, `LuaUnsyncedRead/Ctrl.cpp`.
+??? info "Источники и проверка достоверности"
+
+    **Статус:** `VERIFIED_SOURCE` по `Game/Camera*`, `CameraHandler.*`, `LuaUnsyncedRead/Ctrl.cpp`.
 
 Страница описывает типы камер Recoil, контроллеры (`fps`, `ta`, `spring`, `rot`, `free`, `ov`, `dolly`), их настройки и Lua API для чтения/управления камерой. Полезна для создания катсцен, кнопок обзора и виджетов, реагирующих на движение камеры.
 

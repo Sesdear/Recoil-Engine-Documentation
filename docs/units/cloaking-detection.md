@@ -1,6 +1,8 @@
 # Маскировка, сенсоры и обнаружение
 
-**Статус:** `VERIFIED_SOURCE` (`Unit.cpp`, `UnitDef.cpp`, `LosHandler.cpp`, `LosHandler.h`, `Weapon.cpp`, `ModInfo.cpp`, `LuaSyncedCtrl.cpp`, `LuaSyncedRead.cpp`). Поля `UnitDef` `cloakCost`/`cloakCostMoving` сохраняются и экспортируются в Lua, но в `2026.11.11` движок не списывает за них энергию автоматически.
+??? info "Источники и проверка достоверности"
+
+    **Статус:** `VERIFIED_SOURCE` (`Unit.cpp`, `UnitDef.cpp`, `LosHandler.cpp`, `LosHandler.h`, `Weapon.cpp`, `ModInfo.cpp`, `LuaSyncedCtrl.cpp`, `LuaSyncedRead.cpp`). Поля `UnitDef` `cloakCost`/`cloakCostMoving` сохраняются и экспортируются в Lua, но в `2026.11.11` движок не списывает за них энергию автоматически.
 
 Страница о том, как юнит становится невидимым для врага (маскировка), какими радиусами он видит и обнаруживает цели (LOS, радар, сонар, сейсмика, джаммеры) и как правила видимости влияют на наведение оружия. Основная часть — практическая настройка `UnitDef` и Lua; формулы и C++-логика — в раскрывающихся блоках.
 

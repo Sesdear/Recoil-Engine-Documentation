@@ -1,6 +1,8 @@
 # Фичи на карте
 
-**Статус:** `VERIFIED_SOURCE` (`FeatureHandler.cpp`, `FeatureDefHandler.cpp`, `Feature.cpp`, `mod-info`/`ModInfo.cpp`, `Map/ReadMap`).
+??? info "Источники и проверка достоверности"
+
+    **Статус:** `VERIFIED_SOURCE` (`FeatureHandler.cpp`, `FeatureDefHandler.cpp`, `Feature.cpp`, `mod-info`/`ModInfo.cpp`, `Map/ReadMap`).
 
 Страница объясняет, как движок загружает фичи из файла карты, какие определения создаются автоматически для деревьев и геотермальных источников и как работают плавающие и декоративные фичи. Если вы создаёте свою фичу, начните с [Features: как создать объект окружения](index.md).
 

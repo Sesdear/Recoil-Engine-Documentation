@@ -1,5 +1,7 @@
 # Движение юнитов (`MoveType`)
 
+Если юнит не едет, сначала проверьте, разрешено ли движение в `UnitDef`, затем — существует ли указанный класс движения. Начните с команды по ровной суше. Воду, уклоны и препятствия проверяйте отдельно.
+
 В этом разделе объясняется, как Recoil Engine `2026.11.11` (commit `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`) выбирает контроллер движения для юнита: наземный, воздушный, ганшип, статический или скриптовый. Вы увидите, как связать `UnitDef` с `MoveDef` через `movementClass`, как проверить выбранный тип движения в игре и какие ошибки возникают чаще всего.
 
 ## Что это такое
@@ -27,41 +29,49 @@
 
 ## Как это работает
 
-`MoveTypeFactory::GetMoveType(unit, unitDef)` создаёт объект `AMoveType` в заранее выделенном буфере юнита (`amtMemBuffer`); `MoveCtrl.Enable` создаёт `CScriptMoveType` в отдельном `smtMemBuffer`. Классификация задаётся предикатами `UnitDef`:
+Движку нужны две вещи: чем юнит умеет двигаться и по какой поверхности ему разрешено ехать. Возможности задаются в `UnitDef`, проходимость наземного юнита — в `MoveDef`. Если класс назван неверно, игра сообщает об ошибке при загрузке.
 
-| Условие `UnitDef` | MoveType | Примечание |
-|---|---|---|
-| `IsGroundUnit()`: `pathType != -1 && !canFly` | `CGroundMoveType` | Наземные/водные юниты; обязателен `MoveDef` (`movementClass`) |
-| `IsAirUnit()` и `IsStrafingAirUnit()`: `canFly && !(builder \|\| transport \|\| hoverAttack)` | `CStrafeAirMoveType` | Самолёты с аэродинамическим управлением |
-| `IsAirUnit()` и `IsHoveringAirUnit()`: `canFly && (builder \|\| transport \|\| hoverAttack)` | `CHoverAirMoveType` | Ганшипы, вертолёты-строители/транспорты, `hoverAttack` |
-| `IsImmobileUnit()`: `pathType == -1 && !canFly && speed <= 0` | `CStaticMoveType` | Здания/стационарные юниты |
-| `MoveCtrl.Enable(unitID)` | `CScriptMoveType` | Временно заменяет текущий MoveType, сохраняя `prevMoveType` |
+??? note "Подробности реализации"
 
-> Важно (`VERIFIED_SOURCE`): UnitDef-тег `airStrafe` **не переключает** класс `StrafeAirMoveType`/`HoverAirMoveType`. Он читается только в `CHoverAirMoveType` (влияет на манёвр кружения/атаки) и доступен через `SetGunshipMoveTypeData`. Выбор класса определяется `IsStrafingAirUnit()`/`IsHoveringAirUnit()`.
+    `MoveTypeFactory::GetMoveType(unit, unitDef)` создаёт объект `AMoveType` в заранее выделенном буфере юнита (`amtMemBuffer`); `MoveCtrl.Enable` создаёт `CScriptMoveType` в отдельном `smtMemBuffer`. Классификация задаётся предикатами `UnitDef`:
 
-`UnitDef` назначает `pathType` по `movementClass` при `RequireMoveDef()` (`canmove && speed > 0 && !canFly`); если `movementClass` не найден — ошибка загрузки определения. `Spring.MoveCtrl.SetMoveDef(unitID, moveDef)` умеет менять `MoveDef` у ground-юнита во время игры (по имени или `pathType`), но не для авиации/зданий.
+    | Условие `UnitDef` | MoveType | Примечание |
+    |---|---|---|
+    | `IsGroundUnit()`: `pathType != -1 && !canFly` | `CGroundMoveType` | Наземные/водные юниты; обязателен `MoveDef` (`movementClass`) |
+    | `IsAirUnit()` и `IsStrafingAirUnit()`: `canFly && !(builder \|\| transport \|\| hoverAttack)` | `CStrafeAirMoveType` | Самолёты с аэродинамическим управлением |
+    | `IsAirUnit()` и `IsHoveringAirUnit()`: `canFly && (builder \|\| transport \|\| hoverAttack)` | `CHoverAirMoveType` | Ганшипы, вертолёты-строители/транспорты, `hoverAttack` |
+    | `IsImmobileUnit()`: `pathType == -1 && !canFly && speed <= 0` | `CStaticMoveType` | Здания/стационарные юниты |
+    | `MoveCtrl.Enable(unitID)` | `CScriptMoveType` | Временно заменяет текущий MoveType, сохраняя `prevMoveType` |
 
-```mermaid
-flowchart TD
-    A[CUnit::Update] --> B[MoveType::Update]
-    B --> C{тип MoveType}
-    C -->|Ground| D["CGroundMoveType::Update\nTraversalPlan: path + avoidance + accel/heading\nPreCollisions: collisions/skid/falling"]
-    D --> E[HandleObjectCollisions → resultantForces]
-    E --> F[Update: Move + AdjustPosToWaterLine]
-    C -->|StrafeAir| G["CStrafeAirMoveType::Update\nUpdateAirPhysics / Maneuver / Attack / Land"]
-    C -->|HoverAir| H["CHoverAirMoveType::Update\nFlying / Hovering / Landing / Takeoff"]
-    C -->|Static| I["UpdateLanded: держит на ground/water"]
-    C -->|Script| J["CScriptMoveType::Update\nэкстраполяция velVec + gravity/wind/drag"]
-```
+    > Важно (`VERIFIED_SOURCE`): UnitDef-тег `airStrafe` **не переключает** класс `StrafeAirMoveType`/`HoverAirMoveType`. Он читается только в `CHoverAirMoveType` (влияет на манёвр кружения/атаки) и доступен через `SetGunshipMoveTypeData`. Выбор класса определяется `IsStrafingAirUnit()`/`IsHoveringAirUnit()`.
+
+    `UnitDef` назначает `pathType` по `movementClass` при `RequireMoveDef()` (`canmove && speed > 0 && !canFly`); если `movementClass` не найден — ошибка загрузки определения. `Spring.MoveCtrl.SetMoveDef(unitID, moveDef)` умеет менять `MoveDef` у ground-юнита во время игры (по имени или `pathType`), но не для авиации/зданий.
+
+    ```mermaid
+    flowchart TD
+        A[CUnit::Update] --> B[MoveType::Update]
+        B --> C{тип MoveType}
+        C -->|Ground| D["CGroundMoveType::Update\nTraversalPlan: path + avoidance + accel/heading\nPreCollisions: collisions/skid/falling"]
+        D --> E[HandleObjectCollisions → resultantForces]
+        E --> F[Update: Move + AdjustPosToWaterLine]
+        C -->|StrafeAir| G["CStrafeAirMoveType::Update\nUpdateAirPhysics / Maneuver / Attack / Land"]
+        C -->|HoverAir| H["CHoverAirMoveType::Update\nFlying / Hovering / Landing / Takeoff"]
+        C -->|Static| I["UpdateLanded: держит на ground/water"]
+        C -->|Script| J["CScriptMoveType::Update\nэкстраполяция velVec + gravity/wind/drag"]
+    ```
 
 ### Общая база `AMoveType`
 
-`AMoveType` хранит `goalPos`, `progressState` (`Done=0`, `Active=1`, `Failed=2`), `maxSpeed` (текущий лимит, эльмы/кадр), `maxSpeedDef` (из `UnitDef.speed / GAME_SPEED`), `maxWantedSpeed`, `maneuverLeash`, `waterline`, `useWantedSpeed[2]`; `GAME_SPEED = 30`.
+Для обычной настройки скорости не трогайте внутренний класс. Используйте `speed` у типа юнита и сравнивайте поведение на одинаковой местности.
 
-- `SetMaxSpeed` используется главным образом Lua (`MoveCtrl.SetGroundMoveTypeData("maxSpeed", ...)`) и клампится снизу к `0.001`.
-- `useWantedSpeed[0]` (индивидуальные приказы) и `useWantedSpeed[1]` (групповые/формационные) управляют тем, будет ли `CSelectedUnitsHandlerAI` перезаписывать `maxWantedSpeed` (см. [groups-formations.md](groups-formations.md)).
-- `AMoveType::SlowUpdate()` обновляет блокировочную карту (`UpdateGroundBlockMap`) для наземных юнитов на земле/в воде — юнит перерегистрируется в `GroundBlockingObjectMap` при смене клетки.
-- `UpdateCollisionMap()` вызывает `quadField.MovedUnit(owner)` при изменении позиции; частота задаётся modrule `unitQuadPositionUpdateRate` (по умолчанию 3 кадра).
+??? note "Подробности реализации"
+
+    `AMoveType` хранит `goalPos`, `progressState` (`Done=0`, `Active=1`, `Failed=2`), `maxSpeed` (текущий лимит, эльмы/кадр), `maxSpeedDef` (из `UnitDef.speed / GAME_SPEED`), `maxWantedSpeed`, `maneuverLeash`, `waterline`, `useWantedSpeed[2]`; `GAME_SPEED = 30`.
+
+    - `SetMaxSpeed` используется главным образом Lua (`MoveCtrl.SetGroundMoveTypeData("maxSpeed", ...)`) и клампится снизу к `0.001`.
+    - `useWantedSpeed[0]` (индивидуальные приказы) и `useWantedSpeed[1]` (групповые/формационные) управляют тем, будет ли `CSelectedUnitsHandlerAI` перезаписывать `maxWantedSpeed` (см. [groups-formations.md](groups-formations.md)).
+    - `AMoveType::SlowUpdate()` обновляет блокировочную карту (`UpdateGroundBlockMap`) для наземных юнитов на земле/в воде — юнит перерегистрируется в `GroundBlockingObjectMap` при смене клетки.
+    - `UpdateCollisionMap()` вызывает `quadField.MovedUnit(owner)` при изменении позиции; частота задаётся modrule `unitQuadPositionUpdateRate` (по умолчанию 3 кадра).
 
 ### `MoveDef` (movement class)
 

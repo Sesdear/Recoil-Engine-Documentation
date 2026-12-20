@@ -32,32 +32,34 @@
 
 `rts/Lua/LuaHandle.cpp:4442`:
 
-```cpp
-void CLuaHandle::CollectGarbage(bool forced) {
-    const float gcMemLoadMult = D.gcCtrl.baseMemLoadMult;
-    const float gcRunTimeMult = D.gcCtrl.baseRunTimeMult;
-    if (!forced && spring_lua_alloc_skip_gc(gcMemLoadMult))
-        return;
-    LUA_CALL_IN_CHECK_NAMED(L, (GetLuaContextData(L)->synced)? "Lua::CollectGarbage::Synced": "Lua::CollectGarbage::Unsynced");
-    lua_lock(L_GC); SetHandleRunning(L_GC, true);
-    int gcMemFootPrint = lua_gc(L_GC, LUA_GCCOUNT, 0);
-    int gcItersInBatch = 0;
-    int& gcStepsPerIter = D.gcCtrl.numStepsPerIter;
-    const float gcSpeedFactor = clamp(gs->speedFactor * (1 - gs->PreSimFrame()) * (1 - gs->paused), 1.0f, 50.0f);
-    const float gcBaseRunTime = smoothstep(10.0f, 100.0f, gcMemFootPrint / 1024);
-    const float gcLoopRunTime = clamp((gcBaseRunTime * gcRunTimeMult) / gcSpeedFactor,
-                                      D.gcCtrl.minLoopRunTime, D.gcCtrl.maxLoopRunTime);
-    ... while (forced || (gcItersInBatch < D.gcCtrl.itersPerBatch && now < endTime)) {
-        gcItersInBatch++;
-        if (!lua_gc(L_GC, LUA_GCSTEP, gcStepsPerIter)) continue;
-        ... early exit if memory didn't shrink ...
+??? note "Внутреннее устройство движка (C++)"
+
+    ```cpp
+    void CLuaHandle::CollectGarbage(bool forced) {
+        const float gcMemLoadMult = D.gcCtrl.baseMemLoadMult;
+        const float gcRunTimeMult = D.gcCtrl.baseRunTimeMult;
+        if (!forced && spring_lua_alloc_skip_gc(gcMemLoadMult))
+            return;
+        LUA_CALL_IN_CHECK_NAMED(L, (GetLuaContextData(L)->synced)? "Lua::CollectGarbage::Synced": "Lua::CollectGarbage::Unsynced");
+        lua_lock(L_GC); SetHandleRunning(L_GC, true);
+        int gcMemFootPrint = lua_gc(L_GC, LUA_GCCOUNT, 0);
+        int gcItersInBatch = 0;
+        int& gcStepsPerIter = D.gcCtrl.numStepsPerIter;
+        const float gcSpeedFactor = clamp(gs->speedFactor * (1 - gs->PreSimFrame()) * (1 - gs->paused), 1.0f, 50.0f);
+        const float gcBaseRunTime = smoothstep(10.0f, 100.0f, gcMemFootPrint / 1024);
+        const float gcLoopRunTime = clamp((gcBaseRunTime * gcRunTimeMult) / gcSpeedFactor,
+                                          D.gcCtrl.minLoopRunTime, D.gcCtrl.maxLoopRunTime);
+        ... while (forced || (gcItersInBatch < D.gcCtrl.itersPerBatch && now < endTime)) {
+            gcItersInBatch++;
+            if (!lua_gc(L_GC, LUA_GCSTEP, gcStepsPerIter)) continue;
+            ... early exit if memory didn't shrink ...
+        }
+        lua_gc(L_GC, LUA_GCSTOP, 0); SetHandleRunning(L_GC, false); lua_unlock(L_GC);
+        ... adapt gcStepsPerIter: +/- based on average iteration time vs gcRunTimeMult*{0.150,0.075} ms,
+            clamp [minStepsPerIter, maxStepsPerIter]
+        eventHandler.DbgTimingInfo(TIMING_GC, startTime, finishTime);
     }
-    lua_gc(L_GC, LUA_GCSTOP, 0); SetHandleRunning(L_GC, false); lua_unlock(L_GC);
-    ... adapt gcStepsPerIter: +/- based on average iteration time vs gcRunTimeMult*{0.150,0.075} ms,
-        clamp [minStepsPerIter, maxStepsPerIter]
-    eventHandler.DbgTimingInfo(TIMING_GC, startTime, finishTime);
-}
-```
+    ```
 
 Источник: [LuaHandle.cpp:4442](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaHandle.cpp#L4442) — `VERIFIED_SOURCE`.
 

@@ -142,16 +142,18 @@ python3 scripts/run_runtime_smoke.py \
 
 Порядок вызовов для сканирования контента:
 
-```c
-// Псевдокод последовательности вызовов libunitsync
-Init(false, 0);                 // isServer = false, id = 0
-int mods = GetPrimaryModCount();
-// ... GetPrimaryModName(i) / ProcessUnits() / GetUnitCount() ...
-int maps = GetMapCount();
-// ... GetMapName(i) / GetMapInfo(mapName) ...
-const char* err = GetNextError();
-UnInit();
-```
+??? note "Внутреннее устройство движка (C++)"
+
+    ```c
+    // Псевдокод последовательности вызовов libunitsync
+    Init(false, 0);                 // isServer = false, id = 0
+    int mods = GetPrimaryModCount();
+    // ... GetPrimaryModName(i) / ProcessUnits() / GetUnitCount() ...
+    int maps = GetMapCount();
+    // ... GetMapName(i) / GetMapInfo(mapName) ...
+    const char* err = GetNextError();
+    UnInit();
+    ```
 
 ??? note "Внутреннее устройство движка (C++)"
     Основные группы функций `unitsync_api.h`: `Init(bool isServer, int id)` /

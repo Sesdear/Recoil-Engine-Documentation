@@ -1,6 +1,8 @@
 # Пользовательские снаряды и взрывы через Lua
 
-**Статус:** `VERIFIED_SOURCE` (`rts/Lua/LuaSyncedCtrl.cpp`, `LuaSyncedRead.cpp`, `rts/Sim/Projectiles/WeaponProjectiles/WeaponProjectileFactory.cpp`, `ProjectileHandler.cpp`, `LuaHandle.cpp`). Все функции ниже — синхронизированные (`LuaRules`/`LuaGaia`).
+??? info "Источники и проверка достоверности"
+
+    **Статус:** `VERIFIED_SOURCE` (`rts/Lua/LuaSyncedCtrl.cpp`, `LuaSyncedRead.cpp`, `rts/Sim/Projectiles/WeaponProjectiles/WeaponProjectileFactory.cpp`, `ProjectileHandler.cpp`, `LuaHandle.cpp`). Все функции ниже — синхронизированные (`LuaRules`/`LuaGaia`).
 
 Страница описывает Lua API для создания снарядов, взрывов, CEG-эффектов и управления ими. Если вы только знакомитесь с системой снарядов, начните с [Снаряды: как WeaponDef определяет снаряд](index.md); примеры конфигурации `WeaponDef` — в [weapons/examples.md](../weapons/examples.md).
 

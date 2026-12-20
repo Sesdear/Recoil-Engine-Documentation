@@ -1,6 +1,10 @@
 # Features: как создать объект окружения
 
-**Статус:** `VERIFIED_SOURCE` (`FeatureDef.h/.cpp`, `Feature.h/.cpp`, `FeatureDefHandler.cpp`, `FeatureHandler.cpp`, `LuaFeatureDefs.cpp`). Пример ниже согласован с `starter_rock` из шаблона `examples/templates/rts-starter`.
+Добавьте один объект карты, например дерево, и проверьте две вещи отдельно: виден ли он и мешает ли юниту пройти. Видимая модель сама по себе не задаёт правила движения.
+
+??? info "Источники и проверка достоверности"
+
+    **Статус:** `VERIFIED_SOURCE` (`FeatureDef.h/.cpp`, `Feature.h/.cpp`, `FeatureDefHandler.cpp`, `FeatureHandler.cpp`, `LuaFeatureDefs.cpp`). Пример ниже согласован с `starter_rock` из шаблона `examples/templates/rts-starter`.
 
 На этой странице вы узнаете, что такое **фича** (Feature), как описать её в `FeatureDef`, создать в мире через карту или `Spring.CreateFeature` и проверить в игре. В конце — таблица параметров, типичные ошибки и карта раздела.
 

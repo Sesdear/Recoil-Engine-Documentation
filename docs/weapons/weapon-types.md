@@ -1,6 +1,8 @@
 # Типы оружия
 
-**Статус:** `VERIFIED_SOURCE` (`WeaponLoader.cpp`, `WeaponDef.cpp`, классы `rts/Sim/Weapons/*`). `weaponType` задаёт и класс `CWeapon`, и тип создаваемого снаряда.
+??? info "Источники и проверка достоверности"
+
+    **Статус:** `VERIFIED_SOURCE` (`WeaponLoader.cpp`, `WeaponDef.cpp`, классы `rts/Sim/Weapons/*`). `weaponType` задаёт и класс `CWeapon`, и тип создаваемого снаряда.
 
 Страница помогает выбрать `weaponType` для нового оружия и понять, чем один тип отличается от другого. Если вы только начинаете, сначала прочитайте [Оружие: как добавить пушку юниту](index.md).
 

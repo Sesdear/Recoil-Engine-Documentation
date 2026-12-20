@@ -1,6 +1,8 @@
 # Ссылочные строки текстур
 
-**Статус:** `VERIFIED_SOURCE` по [LuaOpenGLUtils.cpp](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaOpenGLUtils.cpp), [NamedTextures.cpp](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Rendering/Textures/NamedTextures.cpp), [LuaTextures.h](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaTextures.h), [LuaAtlasTextures.h](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaAtlasTextures.h).
+??? info "Источники и проверка достоверности"
+
+    **Статус:** `VERIFIED_SOURCE` по [LuaOpenGLUtils.cpp](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaOpenGLUtils.cpp), [NamedTextures.cpp](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Rendering/Textures/NamedTextures.cpp), [LuaTextures.h](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaTextures.h), [LuaAtlasTextures.h](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaAtlasTextures.h).
 
 Справочник по строкам-ссылкам на текстуры в Recoil: как сослаться на Lua-текстуру, атлас, текстуру модели, buildpic, встроенную или файловую текстуру с qualifiers. Такие строки используются в `gl.Texture(image)`, `gl.TextureInfo`, Lua-материалах (`texunitN`/`texunits`), шейдерных `textures = {[unit] = "..."}` и Lua-шейдерных параметрах.
 

@@ -1,6 +1,8 @@
 # Главное меню (LuaMenu)
 
-**Статус:** `VERIFIED_SOURCE` для загрузки, API и цикла отрисовки; примеры не запускались (`PARTIAL`).
+??? info "Источники и проверка достоверности"
+
+    **Статус:** `VERIFIED_SOURCE` для загрузки, API и цикла отрисовки; примеры не запускались (`PARTIAL`).
 
 `LuaMenu` — unsynced Lua-окружение для главного меню и экранов лобби/загрузки. Движок загружает **`LuaMenu/main.lua`** из VFS в режиме `MENU .. MOD .. BASE` (`SPRING_VFS_MENU SPRING_VFS_MOD SPRING_VFS_BASE`) и исполняет его как код окружения ([`LuaMenu.cpp#L59`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaMenu.cpp#L59), [`LuaMenu.cpp#L123`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaMenu.cpp#L123)).
 

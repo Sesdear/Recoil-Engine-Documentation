@@ -1,6 +1,8 @@
 # Ввести собственный ресурс (исследования, очки, топливо)
 
-**Статус:** `VERIFIED_SOURCE` для `RulesParam`, `GetTeamResources`, `AddTeamResource`, `UseTeamResource`, `SetTeamResource`; пример проверен статически (`luac -p`), **в движке не запускался** (`PARTIAL`).
+??? info "Источники и проверка достоверности"
+
+    **Статус:** `VERIFIED_SOURCE` для `RulesParam`, `GetTeamResources`, `AddTeamResource`, `UseTeamResource`, `SetTeamResource`; пример проверен статически (`luac -p`), **в движке не запускался** (`PARTIAL`).
 
 ## Задача
 

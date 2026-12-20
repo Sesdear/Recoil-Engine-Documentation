@@ -1,6 +1,8 @@
 # Вода, небо и туман
 
-**Статус:** `VERIFIED_SOURCE` по `IWater.*`, `BasicWater/AdvWater/DynWater/RefractWater/BumpWater`, `ISky.*`, `ModernSky/SkyBox/NullSky`, `WaterRendering.*`, `MapRendering.*`, `MapInfo.cpp`, `LuaUnsyncedCtrl/Read.cpp`, `LuaOpenGL.cpp`.
+??? info "Источники и проверка достоверности"
+
+    **Статус:** `VERIFIED_SOURCE` по `IWater.*`, `BasicWater/AdvWater/DynWater/RefractWater/BumpWater`, `ISky.*`, `ModernSky/SkyBox/NullSky`, `WaterRendering.*`, `MapRendering.*`, `MapInfo.cpp`, `LuaUnsyncedCtrl/Read.cpp`, `LuaOpenGL.cpp`.
 
 Страница описывает рендереры воды, настройки неба и тумана, соответствующий Lua API и прохождение воды через пайплайн кадра. Полезна для настройки атмосферы карты и виджетов, меняющих воду/небо.
 

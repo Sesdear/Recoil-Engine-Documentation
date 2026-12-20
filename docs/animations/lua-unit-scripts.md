@@ -1,8 +1,54 @@
 # Lua Unit Scripts
 
-**Статус:** `VERIFIED_SOURCE` (`rts/Sim/Units/Scripts/LuaUnitScript.cpp/.h`, `LuaScriptNames.cpp/.h`, `cont/base/springcontent/LuaGadgets/Gadgets/unit_script.lua`, `cont/base/springcontent/gamedata/unit_script_header.lua`, `LuaSyncedCtrl.cpp`, `LuaSyncedRead.cpp`).
+Напишем обработчик, который оставит строку в логе при создании юнита. Это проверяет цепочку от поля `script` в определении до Lua-файла, не требуя модели с отдельными деталями.
+
+??? info "Источники и проверка достоверности"
+
+    **Статус:** `VERIFIED_SOURCE` (`rts/Sim/Units/Scripts/LuaUnitScript.cpp/.h`, `LuaScriptNames.cpp/.h`, `cont/base/springcontent/LuaGadgets/Gadgets/unit_script.lua`, `cont/base/springcontent/gamedata/unit_script_header.lua`, `LuaSyncedCtrl.cpp`, `LuaSyncedRead.cpp`).
 
 Lua Unit Script (LUS) — синхронизированный Lua-скрипт, привязанный к юниту; он может заменить COB-скрипт в рантайме. Страница объясняет, как подключить скрипт, что предоставляет штатный фреймворк и как устроен низкоуровневый `Spring.UnitScript`.
+
+## Первый скрипт: проверка загрузки
+
+Возьмите игру, которая уже запускается и в которой вы можете создать юнит. Существующую модель менять не нужно.
+
+1. Убедитесь, что `LuaRules/main.lua` подключает обработчик гаджетов. Если в проекте его ещё нет, минимальный **`LuaRules/main.lua`** выглядит так:
+
+    ```lua
+    return VFS.Include("luagadgets/gadgets.lua", nil, VFS.BASE)
+    ```
+
+2. Если загрузчик скриптов ещё не подключён, создайте **`LuaRules/Gadgets/unit_script.lua`**:
+
+    ```lua
+    UNITSCRIPT_DIR = "scripts/"
+    return VFS.Include("luagadgets/gadgets/unit_script.lua", gadget, VFS.BASE)
+    ```
+
+3. В существующем определении юнита в `units/` задайте поле `script = "probe.lua",` внутри его таблицы. В **`scripts/probe.lua`** запишите весь файл:
+
+    ```lua
+    function script.Create()
+        Spring.Echo("[script-probe] unit", unitID)
+    end
+    ```
+
+4. Запустите новый матч и создайте этот юнит. В `infolog.txt` сначала ищите `Loading unit script: scripts/probe.lua`, а затем `[script-probe] unit` с числовым ID. Первая строка означает, что загрузчик увидел файл; вторая, что обработчик запустился у конкретного юнита.
+
+| Имя | Что это |
+| --- | --- |
+| `script.Create` | Обработчик, который вы определяете в файле юнита. Таблицу `script` подставляет загрузчик. |
+| `Script.GetName()` | Функция для получения имени Lua-контекста. Не относится к обработчикам юнита. |
+| `Spring.UnitScript` | Низкоуровневые операции, на которых работает загрузчик. Для первого скрипта напрямую их вызывать не надо. |
+| `gadget:UnitCreated` | Событие гаджета о создании юнита в матче; не функция в `scripts/probe.lua`. |
+
+> **Проверка запуска.** Пример сверен с исходниками. В отдельном headless-тесте Recoil 2026.11.11 подключил загрузчик, но при создании маяка завершился с `CallAsUnit(): Bad unitID` до строки из `script.Create`. Поэтому успешный запуск обработчика в этой проверке не подтверждён. Если видите эту ошибку, ищите её в игровом логе, а не в настройках EmmyLua.
+
+Не добавляйте `local script = {}`: тогда вы заполните свою таблицу, а не таблицу, которую читает загрузчик. Если предупреждение `undefined-global` есть только в EmmyLua, добавьте описание для редактора; не подменяйте переменную в файле игры.
+
+??? info "Источники и проверка достоверности"
+
+    Загрузка файла и создание окружения проверены по [загрузчику версии 2026.11.11](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/cont/base/springcontent/LuaGadgets/Gadgets/unit_script.lua#L638-L675). Пример не требует знать внутреннее устройство движка.
 
 ## Два уровня использования
 

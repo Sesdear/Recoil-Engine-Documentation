@@ -1,6 +1,8 @@
 # Жизненный цикл снаряда
 
-**Статус:** `VERIFIED_SOURCE` (`rts/Sim/Projectiles/Projectile.cpp`, `ProjectileHandler.cpp`, `WeaponProjectiles/WeaponProjectile.cpp`, `WeaponProjectiles/WeaponProjectileFactory.cpp`, `Lua/LuaHandle.cpp`, `Lua/LuaSyncedCtrl.cpp`, `Lua/LuaSyncedRead.cpp`).
+??? info "Источники и проверка достоверности"
+
+    **Статус:** `VERIFIED_SOURCE` (`rts/Sim/Projectiles/Projectile.cpp`, `ProjectileHandler.cpp`, `WeaponProjectiles/WeaponProjectile.cpp`, `WeaponProjectiles/WeaponProjectileFactory.cpp`, `Lua/LuaHandle.cpp`, `Lua/LuaSyncedCtrl.cpp`, `Lua/LuaSyncedRead.cpp`).
 
 Страница описывает путь снаряда от создания до удаления: где он регистрируется, как обновляется в synced/unsynced потоке, как происходят коллизии и какие функции Lua позволяют читать и менять его состояние.
 

@@ -1,6 +1,8 @@
 # Как составить `WeaponDef`
 
-**Статус:** `VERIFIED_SOURCE` в части имён тегов, значений по умолчанию и загрузки (`WeaponDef.cpp`, `weapondefs.lua`, `weapondefs_post.lua`, `WeaponDefHandler.cpp`). Полные таблицы 182 тегов — [`../definitions/weapondefs/reference.md`](../definitions/weapondefs/reference.md) и `inventory/weapondefs.json`.
+??? info "Источники и проверка достоверности"
+
+    **Статус:** `VERIFIED_SOURCE` в части имён тегов, значений по умолчанию и загрузки (`WeaponDef.cpp`, `weapondefs.lua`, `weapondefs_post.lua`, `WeaponDefHandler.cpp`). Полные таблицы 182 тегов — [`../definitions/weapondefs/reference.md`](../definitions/weapondefs/reference.md) и `inventory/weapondefs.json`.
 
 Страница объясняет, откуда движок берёт `WeaponDef`, какие поля обязательны для простого оружия и какие ловушки встречаются при составлении таблицы. Готовые примеры для разных типов оружия собраны в [examples.md](examples.md).
 

@@ -46,17 +46,19 @@
 
 `VFSModes.h` (строки 6–20):
 
-```c
-#define SPRING_VFS_PWD  "p"
-#define SPRING_VFS_RAW  "r"
-#define SPRING_VFS_MOD  "M"
-#define SPRING_VFS_MAP  "m"
-#define SPRING_VFS_BASE "b"
-#define SPRING_VFS_MENU "e"
-#define SPRING_VFS_ZIP        "Mmeb"
-#define SPRING_VFS_RAW_FIRST  "rMmeb"
-#define SPRING_VFS_ZIP_FIRST  "Mmebr"
-```
+??? note "Внутреннее устройство движка (C++)"
+
+    ```c
+    #define SPRING_VFS_PWD  "p"
+    #define SPRING_VFS_RAW  "r"
+    #define SPRING_VFS_MOD  "M"
+    #define SPRING_VFS_MAP  "m"
+    #define SPRING_VFS_BASE "b"
+    #define SPRING_VFS_MENU "e"
+    #define SPRING_VFS_ZIP        "Mmeb"
+    #define SPRING_VFS_RAW_FIRST  "rMmeb"
+    #define SPRING_VFS_ZIP_FIRST  "Mmebr"
+    ```
 
 | Lua-константа | Строка | Значение |
 |---|---|---|

@@ -1,6 +1,8 @@
 # Урон, броня, AoE и специальные эффекты
 
-**Статус:** `VERIFIED_SOURCE` (`WeaponDef.cpp`, `DamageArray.h/.cpp`, `GameHelper.cpp`, `Unit.cpp`, `DamageArrayHandler.cpp`, `PlasmaRepulser.cpp`).
+??? info "Источники и проверка достоверности"
+
+    **Статус:** `VERIFIED_SOURCE` (`WeaponDef.cpp`, `DamageArray.h/.cpp`, `GameHelper.cpp`, `Unit.cpp`, `DamageArrayHandler.cpp`, `PlasmaRepulser.cpp`).
 
 Страница объясняет, как `WeaponDef.damage` превращается в урон по конкретному юниту, как работает взрыв по площади (`areaOfEffect`, `edgeEffectiveness`), динамический урон от расстояния и паралич. Если вы ещё не составляли `WeaponDef`, начните с [Как составить WeaponDef](weapon-definition-guide.md).
 

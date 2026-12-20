@@ -9,7 +9,9 @@ hide:
 
 Продолжайте работать с `minimal-game.sdd` из [урока 01](01-first-game.md).
 
-**Статус:** сверено с `LuaUI.cpp`, `cont/LuaUI/widgets.lua`, `LuaHandler/handler.lua`, `LuaOpenGL.cpp`; **в движке не запускалось** (`PARTIAL`).
+??? info "Источники и проверка достоверности"
+
+    **Статус:** сверено с `LuaUI.cpp`, `cont/LuaUI/widgets.lua`, `LuaHandler/handler.lua`, `LuaOpenGL.cpp`; **в движке не запускалось** (`PARTIAL`).
 
 ## Что это такое
 

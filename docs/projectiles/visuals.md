@@ -1,6 +1,8 @@
 # Визуал снарядов
 
-**Статус:** `VERIFIED_SOURCE` (`WeaponDef.cpp`, `ProjectileDrawer.cpp`, `WeaponProjectile.cpp`, `ExpGenSpawnable.cpp`, `LaserProjectile.cpp`, `BeamLaserProjectile.cpp`, `LargeBeamLaserProjectile.cpp`, `ExplosiveProjectile.cpp`, `FlameProjectile.cpp`, `MissileProjectile.cpp`, `StarburstProjectile.cpp`, `TorpedoProjectile.cpp`, `LightningProjectile.cpp`, `ExplosionGenerator.cpp`, `LuaObjectRendering.cpp`, `LuaHandleSynced.cpp`).
+??? info "Источники и проверка достоверности"
+
+    **Статус:** `VERIFIED_SOURCE` (`WeaponDef.cpp`, `ProjectileDrawer.cpp`, `WeaponProjectile.cpp`, `ExpGenSpawnable.cpp`, `LaserProjectile.cpp`, `BeamLaserProjectile.cpp`, `LargeBeamLaserProjectile.cpp`, `ExplosiveProjectile.cpp`, `FlameProjectile.cpp`, `MissileProjectile.cpp`, `StarburstProjectile.cpp`, `TorpedoProjectile.cpp`, `LightningProjectile.cpp`, `ExplosionGenerator.cpp`, `LuaObjectRendering.cpp`, `LuaHandleSynced.cpp`).
 
 Визуальные теги `WeaponDef` (`WeaponDef.h` `Visuals`) не влияют на урон и коллизии (кроме размеров, используемых при отрисовке и предсказании видимости). Страница объясняет, какие теги за что отвечают, какие текстуры используются по умолчанию для каждого типа и как управлять видимостью и отрисовкой снарядов.
 

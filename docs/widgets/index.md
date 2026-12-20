@@ -1,6 +1,10 @@
 # Widgets (LuaUI)
 
-**Статус:** `VERIFIED_SOURCE` для загрузки, полей `GetInfo()`, порядка сортировки и прав окружения. Примеры в движке не запускались (`PARTIAL`); шаблон `minimal-game` подтверждён headless-запуском, но без отрисовки кадров.
+Виджет работает у конкретного игрока: например, показывает надпись, счётчик или панель. Сначала выведите одну строку на экран, прежде чем передавать туда данные гаджета.
+
+??? info "Источники и проверка достоверности"
+
+    **Статус:** `VERIFIED_SOURCE` для загрузки, полей `GetInfo()`, порядка сортировки и прав окружения. Примеры в движке не запускались (`PARTIAL`); шаблон `minimal-game` подтверждён headless-запуском, но без отрисовки кадров.
 
 В этом разделе — всё о виджетах `LuaUI`: что это, как менеджер находит и загружает файлы, как написать и проверить первый HUD-виджет, какие поля обязательны в `GetInfo()` и где чаще всего ошибаются.
 
@@ -22,36 +26,44 @@
 
 ## Как это работает
 
-```mermaid
-flowchart TD
-    A["CLuaUI: luaui.lua или LuaUI/main.lua"] --> B["менеджер: LuaHandler или widgets.lua"]
-    B --> C["сканирование LuaUI/Widgets/*.lua"]
-    C --> D["loadstring + setfenv(chunk, widget)"]
-    D --> E{"return false?"}
-    E -- да --> X["тихо не загружать"]
-    E -- нет --> F["GetInfo() обязателен; проверка имени"]
-    F --> G["сортировка: layer, orderList, name"]
-    G --> H["SetConfigData (если есть данные)"]
-    H --> I["InsertWidget → Initialize()"]
-    I --> J["Update, DrawScreen, MousePress, KeyPress, ..."]
-```
+Точка входа `LuaUI/main.lua` подключает менеджер виджетов. Менеджер загружает файлы из `LuaUI/Widgets/`, а затем вызывает ваши функции. Например, `DrawScreen` вызывается, когда нужно нарисовать интерфейс.
 
-1. `CLuaUI` выбирает точку входа: `luaui.lua`, если файл есть в VFS, иначе `LuaUI/main.lua`. В обычном режиме используется `SPRING_VFS_MOD`, в dev-режиме — `RAW_FIRST`.
-2. Точка входа игры подключает менеджер: legacy `cont/LuaUI/main.lua` → `widgets.lua` либо универсальный `LuaHandler/handler.lua` из basecontent (его использует шаблон `minimal-game`).
-3. Менеджер сканирует `LuaUI/Widgets/*.lua`, компилирует каждый файл через `loadstring` и исполняет его в отдельной таблице `widget`.
-4. Возврат `false` из тела файла означает «тихо не загружать» этот экземпляр.
-5. Менеджер проверяет `GetInfo()`, сортирует виджеты по `layer` (возрастание), потом по `orderList[name]`, затем по имени.
-6. Виджет попадает в списки call-in'ов, ему вызывается `SetConfigData(data)` (если есть сохранённые данные), затем `Initialize()`.
-7. Во время работы менеджер вызывает `Update(dt)`, `DrawScreen`, `DrawWorld`, `MousePress`, `KeyPress` и другие call-in'ы, а при выгрузке — `Shutdown()`.
+??? note "Подробности реализации"
+
+    ```mermaid
+    flowchart TD
+        A["CLuaUI: luaui.lua или LuaUI/main.lua"] --> B["менеджер: LuaHandler или widgets.lua"]
+        B --> C["сканирование LuaUI/Widgets/*.lua"]
+        C --> D["loadstring + setfenv(chunk, widget)"]
+        D --> E{"return false?"}
+        E -- да --> X["тихо не загружать"]
+        E -- нет --> F["GetInfo() обязателен; проверка имени"]
+        F --> G["сортировка: layer, orderList, name"]
+        G --> H["SetConfigData (если есть данные)"]
+        H --> I["InsertWidget → Initialize()"]
+        I --> J["Update, DrawScreen, MousePress, KeyPress, ..."]
+    ```
+
+    1. `CLuaUI` выбирает точку входа: `luaui.lua`, если файл есть в VFS, иначе `LuaUI/main.lua`. В обычном режиме используется `SPRING_VFS_MOD`, в dev-режиме — `RAW_FIRST`.
+    2. Точка входа игры подключает менеджер: legacy `cont/LuaUI/main.lua` → `widgets.lua` либо универсальный `LuaHandler/handler.lua` из basecontent (его использует шаблон `minimal-game`).
+    3. Менеджер сканирует `LuaUI/Widgets/*.lua`, компилирует каждый файл через `loadstring` и исполняет его в отдельной таблице `widget`.
+    4. Возврат `false` из тела файла означает «тихо не загружать» этот экземпляр.
+    5. Менеджер проверяет `GetInfo()`, сортирует виджеты по `layer` (возрастание), потом по `orderList[name]`, затем по имени.
+    6. Виджет попадает в списки call-in'ов, ему вызывается `SetConfigData(data)` (если есть сохранённые данные), затем `Initialize()`.
+    7. Во время работы менеджер вызывает `Update(dt)`, `DrawScreen`, `DrawWorld`, `MousePress`, `KeyPress` и другие call-in'ы, а при выгрузке — `Shutdown()`.
 
 ### Два поколения менеджеров
 
-| Менеджер | Точка входа | Особенности |
-|---|---|---|
-| Legacy `cont/LuaUI/widgets.lua` | `cont/luaui.lua` → `LuaUI/main.lua` | `DrawScreen()` вызывается **без аргументов**; `GetInfo()` обязателен; конфиг `LuaUI/Config/<Game.modShortName>.lua` |
-| `cont/base/springcontent/LuaHandler/handler.lua` | `LuaUI/main.lua` игры (например, в шаблоне `minimal-game`) | rev1/rev2 API, `InGetInfo`, зависимости `before/after/depend`; аргументы call-in'ов пробрасываются как есть, поэтому `DrawScreen(viewSizeX, viewSizeY)` получает размеры вида |
+Для этого урока подойдёт уже подключённый менеджер из учебного шаблона. Если пример запускается в другой игре, проверьте, какой менеджер там загружается: одинаковые имена событий не всегда означают одинаковые аргументы.
 
-В `LuaHandler` rev2 вместо `GetInfo()` используется шапка `if addon.InGetInfo then return {...} end` (rev1-совместимость с `widget:GetInfo()` сохранена). Движок не навязывает ни один из менеджеров: игра может написать собственную точку входа `LuaUI/main.lua` или `luaui.lua`.
+??? note "Подробности реализации"
+
+    | Менеджер | Точка входа | Особенности |
+    |---|---|---|
+    | Legacy `cont/LuaUI/widgets.lua` | `cont/luaui.lua` → `LuaUI/main.lua` | `DrawScreen()` вызывается **без аргументов**; `GetInfo()` обязателен; конфиг `LuaUI/Config/<Game.modShortName>.lua` |
+    | `cont/base/springcontent/LuaHandler/handler.lua` | `LuaUI/main.lua` игры (например, в шаблоне `minimal-game`) | rev1/rev2 API, `InGetInfo`, зависимости `before/after/depend`; аргументы call-in'ов пробрасываются как есть, поэтому `DrawScreen(viewSizeX, viewSizeY)` получает размеры вида |
+
+    В `LuaHandler` rev2 вместо `GetInfo()` используется шапка `if addon.InGetInfo then return {...} end` (rev1-совместимость с `widget:GetInfo()` сохранена). Движок не навязывает ни один из менеджеров: игра может написать собственную точку входа `LuaUI/main.lua` или `luaui.lua`.
 
 ## Практическая реализация
 

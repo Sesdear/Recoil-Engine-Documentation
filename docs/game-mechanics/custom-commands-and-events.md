@@ -2,7 +2,9 @@
 
 Страница объясняет, как в Recoil Engine `2026.11.11` устроены команды юнитов: `Command`, встроенные `CMD.*`, `CMDTYPE.*` и `CMD.OPT_*`, очередь, путь `Spring.GiveOrderToUnit` → `AllowCommand` → `GiveCommandReal` → `AllowedCommand` → `CommandFallback`, описания кнопок `InsertUnitCmdDesc`, UI-хуки `CommandNotify`/`DefaultCommand` и `CWaitCommandsAI`. Практические API и примеры идут первыми, C++-детали и источники — в закрытых блоках.
 
-**Статус:** `VERIFIED_SOURCE` (Recoil Engine `2026.11.11`, commit `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`). Описаны `Command`, `CMD.*`/`CMDTYPE.*`/`CMD.OPT_*`, очередь команд, цепочка `AllowCommand` → `UnitCommand` → `GiveCommandReal` → `AllowedCommand`, `CommandFallback`, `InsertUnitCmdDesc`, `CommandNotify`, UI-хуки и `CWaitCommandsAI`. Все примеры — иллюстративные (не запускались).
+??? info "Источники и проверка достоверности"
+
+    **Статус:** `VERIFIED_SOURCE` (Recoil Engine `2026.11.11`, commit `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`). Описаны `Command`, `CMD.*`/`CMDTYPE.*`/`CMD.OPT_*`, очередь команд, цепочка `AllowCommand` → `UnitCommand` → `GiveCommandReal` → `AllowedCommand`, `CommandFallback`, `InsertUnitCmdDesc`, `CommandNotify`, UI-хуки и `CWaitCommandsAI`. Все примеры — иллюстративные (не запускались).
 
 ## Структура команды
 

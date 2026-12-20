@@ -2,7 +2,9 @@
 
 На странице собраны два иллюстративных примера: Lua-бот для команды с `[TEAM] LuaAI`/`[AI0] ShortName` (экономика, очередь фабрики, волны атак) и краткий C++ эскиз внешнего Skirmish AI через wrapper. Также приведены инструменты проверки и отладки AI в игре. Все примеры учебные (`PARTIAL`, не запускались/не компилировались); C++-детали и источники — в закрытых блоках.
 
-**Статус:** `PARTIAL` — код ниже **иллюстративный** (не запускался в движке и не компилировался). API/структуры сверены с Recoil Engine `2026.11.11` (commit `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`, `VERIFIED_SOURCE`), но это не готовые боты: перед использованием нужны проверка баланса, обработка ошибок, тестирование и учёт ограничений конкретного мода.
+??? info "Источники и проверка достоверности"
+
+    **Статус:** `PARTIAL` — код ниже **иллюстративный** (не запускался в движке и не компилировался). API/структуры сверены с Recoil Engine `2026.11.11` (commit `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`, `VERIFIED_SOURCE`), но это не готовые боты: перед использованием нужны проверка баланса, обработка ошибок, тестирование и учёт ограничений конкретного мода.
 
 ## 1. Lua AI: экономика, очередь фабрики и волны атак
 
@@ -196,49 +198,51 @@ end
 
 Полный ABI и C-скелет — в [cpp-ai.md](cpp-ai.md) и [skirmish-ai.md](skirmish-ai.md). Ниже — краткий C++ эскиз по образцу `CppTestAI` (требует собранного `Cpp_AIWRAPPER`, `springai::OOAICallback` и заголовков `Unit.h`/`UnitDef.h`/`Game.h`; **не компилировался**):
 
-```cpp
-// Иллюстративно; не компилировалось. Требует C++ wrapper (AI/Wrappers/Cpp).
-#include "OOAICallback.h"
-#include "Unit.h"
-#include "UnitDef.h"
-#include "Game.h"
-#include <map>
-#include <string>
-#include <vector>
+??? note "Внутреннее устройство движка (C++)"
 
-class SimpleAI {
-public:
-    explicit SimpleAI(springai::OOAICallback* cb)
-        : callback(cb), aiId(cb ? cb->GetSkirmishAIId() : -1) {}
+    ```cpp
+    // Иллюстративно; не компилировалось. Требует C++ wrapper (AI/Wrappers/Cpp).
+    #include "OOAICallback.h"
+    #include "Unit.h"
+    #include "UnitDef.h"
+    #include "Game.h"
+    #include <map>
+    #include <string>
+    #include <vector>
 
-    int HandleEvent(int topic, const void* data) {
-        switch (topic) {
-            case EVENT_INIT:
-                // В C++ wrapper инициализация обычно уже прошла в конструкторе.
-                return 0;
-            case EVENT_UNIT_FINISHED: {
-                const auto* evt = static_cast<const SUnitFinishedEvent*>(data);
-                const int unitId = evt->unit;
-                // ... сохранить unitId; при необходимости выдать приказ через wrapper
-                return 0;
-            }
-            case EVENT_UPDATE: {
-                const auto* evt = static_cast<const SUpdateEvent*>(data);
-                if ((evt->frame % 30) == 0) {   // раз в секунду
-                    // Экономика/планирование: не вызывать тяжёлые запросы каждый кадр.
+    class SimpleAI {
+    public:
+        explicit SimpleAI(springai::OOAICallback* cb)
+            : callback(cb), aiId(cb ? cb->GetSkirmishAIId() : -1) {}
+
+        int HandleEvent(int topic, const void* data) {
+            switch (topic) {
+                case EVENT_INIT:
+                    // В C++ wrapper инициализация обычно уже прошла в конструкторе.
+                    return 0;
+                case EVENT_UNIT_FINISHED: {
+                    const auto* evt = static_cast<const SUnitFinishedEvent*>(data);
+                    const int unitId = evt->unit;
+                    // ... сохранить unitId; при необходимости выдать приказ через wrapper
+                    return 0;
                 }
-                return 0;
+                case EVENT_UPDATE: {
+                    const auto* evt = static_cast<const SUpdateEvent*>(data);
+                    if ((evt->frame % 30) == 0) {   // раз в секунду
+                        // Экономика/планирование: не вызывать тяжёлые запросы каждый кадр.
+                    }
+                    return 0;
+                }
+                default:
+                    return 0;
             }
-            default:
-                return 0;
         }
-    }
 
-private:
-    springai::OOAICallback* callback;
-    int aiId;
-};
-```
+    private:
+        springai::OOAICallback* callback;
+        int aiId;
+    };
+    ```
 
 Реалистичный внешний AI хранит собственные списки юнитов (обновляемые по `EVENT_UNIT_CREATED/FINISHED/DESTROYED/GIVEN/CAPTURED`), кэширует `UnitDef`-данные, планирует раз в N кадров и отправляет команды через `Engine_handleCommand`/wrapper. Не полагайтесь на `getEnemyUnits` каждый кадр: без читов он отфильтрован по LOS (`getEnemyUnitsInRadarAndLos` — по LOS/радару), а с читами ломает мультиплеер ([skirmish-ai.md](skirmish-ai.md)).
 

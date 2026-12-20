@@ -1,6 +1,8 @@
 # Гоншипы и вертолёты (Hover Air)
 
-**Статус:** `VERIFIED_SOURCE` (`UnitDef.h`, `MoveTypeFactory.cpp`, `HoverAirMoveType.cpp`, `MobileCAI.cpp`).
+??? info "Источники и проверка достоверности"
+
+    **Статус:** `VERIFIED_SOURCE` (`UnitDef.h`, `MoveTypeFactory.cpp`, `HoverAirMoveType.cpp`, `MobileCAI.cpp`).
 
 Гоншип или вертолёт — летающий юнит, который может висеть на месте, останавливаться и садиться (в отличие от самолёта). Страница объясняет, как включить hover-режим полёта в `UnitDef`, какие поля управляют высотой и поведением и чем этот класс отличается от `CStrafeAirMoveType`.
 

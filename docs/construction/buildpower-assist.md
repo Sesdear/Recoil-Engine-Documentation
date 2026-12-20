@@ -2,7 +2,9 @@
 
 Страница объясняет, что такое **build power** в Recoil Engine, как скорость `workerTime` складывается при нескольких строителях, как работает assist через `CMD.REPAIR`/`CMD.GUARD` и какие ограничения действуют на ремонт, стройку и лимиты. Сначала — практическое описание и Lua API, затем C++-механизм и источники в закрытых блоках.
 
-**Статус:** `VERIFIED_SOURCE` (Recoil Engine `2026.11.11`, commit `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`). Термин **build power** в документации движка соответствует полю `workerTime` в UnitDef и `buildSpeed` в C++/Lua `UnitDefs`.
+??? info "Источники и проверка достоверности"
+
+    **Статус:** `VERIFIED_SOURCE` (Recoil Engine `2026.11.11`, commit `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`). Термин **build power** в документации движка соответствует полю `workerTime` в UnitDef и `buildSpeed` в C++/Lua `UnitDefs`.
 
 ## Что такое build power
 

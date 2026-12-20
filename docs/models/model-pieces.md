@@ -1,6 +1,8 @@
 # Pieces, иерархия, LOD и collision volumes
 
-**Статус:** `VERIFIED_SOURCE` по `3DModel.hpp`, `3DModelPiece.*`, `LocalModel*`, `LuaSyncedRead/Ctrl.cpp`, `LuaObjectRendering.cpp`, `LuaObjectDrawer.cpp`.
+??? info "Источники и проверка достоверности"
+
+    **Статус:** `VERIFIED_SOURCE` по `3DModel.hpp`, `3DModelPiece.*`, `LocalModel*`, `LuaSyncedRead/Ctrl.cpp`, `LuaObjectRendering.cpp`, `LuaObjectDrawer.cpp`.
 
 Страница объясняет, из чего состоит модель на уровне движка: **pieces** (части), их иерархия и индексация, доступ из Lua, collision volumes, LOD и материалы. Она нужна, если вы пишете Lua-скрипт, работаете с частями модели или настраиваете отрисовку/LOD.
 

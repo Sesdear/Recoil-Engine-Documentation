@@ -1,6 +1,8 @@
 # Потоки, ожидания и сигналы
 
-**Статус:** `VERIFIED_SOURCE` (`CobEngine.cpp/.h`, `CobThread.cpp/.h`, `CobInstance.cpp/.h`, `LuaUnitScript.cpp`, `UnitScript.cpp`, `cont/base/springcontent/LuaGadgets/Gadgets/unit_script.lua`).
+??? info "Источники и проверка достоверности"
+
+    **Статус:** `VERIFIED_SOURCE` (`CobEngine.cpp/.h`, `CobThread.cpp/.h`, `CobInstance.cpp/.h`, `LuaUnitScript.cpp`, `UnitScript.cpp`, `cont/base/springcontent/LuaGadgets/Gadgets/unit_script.lua`).
 
 Unit Scripts — событийно-управляемые программы. Вызов call-in'а может запустить длительную анимацию и несколько потоков. В Recoil Engine `2026.11.11` потоки COB и Lua-скриптов устроены по-разному, хотя набор операций (`Sleep`, `WaitForTurn/Move/Scale`, `Signal`) похож.
 

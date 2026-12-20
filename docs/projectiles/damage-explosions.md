@@ -1,6 +1,8 @@
 # Взрывы, урон и CEG
 
-**Статус:** `VERIFIED_SOURCE` (`rts/Game/GameHelper.cpp`, `rts/Sim/Projectiles/ExplosionGenerator.*`, `rts/Sim/Projectiles/ExpGenSpawnable.*`, `rts/Sim/Weapons/WeaponDef.cpp`, `rts/Lua/LuaSyncedCtrl.cpp`, `cont/base/springcontent/gamedata/explosions.lua`, `explosion_alias.lua`).
+??? info "Источники и проверка достоверности"
+
+    **Статус:** `VERIFIED_SOURCE` (`rts/Game/GameHelper.cpp`, `rts/Sim/Projectiles/ExplosionGenerator.*`, `rts/Sim/Projectiles/ExpGenSpawnable.*`, `rts/Sim/Weapons/WeaponDef.cpp`, `rts/Lua/LuaSyncedCtrl.cpp`, `cont/base/springcontent/gamedata/explosions.lua`, `explosion_alias.lua`).
 
 Страница описывает, как устроен взрыв (`CExplosionParams`), в каком порядке применяется урон по площади и как задать собственный визуальный эффект — **CEG** (Custom Explosion Generator). Практические примеры вызовов из Lua — в [custom-projectiles.md](custom-projectiles.md).
 

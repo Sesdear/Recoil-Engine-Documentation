@@ -1,6 +1,8 @@
 # Читать и записывать RulesParams (данные игры для UI)
 
-**Статус:** `VERIFIED_SOURCE` для `Set*RulesParam`, `Get*RulesParam`, `Get*RulesParams`, `losAccess`; пример проверен статически (`luac -p`), **в движке не запускался** (`PARTIAL`).
+??? info "Источники и проверка достоверности"
+
+    **Статус:** `VERIFIED_SOURCE` для `Set*RulesParam`, `Get*RulesParam`, `Get*RulesParams`, `losAccess`; пример проверен статически (`luac -p`), **в движке не запускался** (`PARTIAL`).
 
 ## Задача
 

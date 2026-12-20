@@ -1,6 +1,8 @@
 # Alpha, прозрачность и mipmaps
 
-**Статус:** `VERIFIED_SOURCE` по `ModelFragProgGL4.glsl`, `ModelDrawerState.cpp`, `S3OTextureHandler.cpp`, `Bitmap.cpp`, `TextureCreationParams.cpp`, `NamedTextures.cpp`.
+??? info "Источники и проверка достоверности"
+
+    **Статус:** `VERIFIED_SOURCE` по `ModelFragProgGL4.glsl`, `ModelDrawerState.cpp`, `S3OTextureHandler.cpp`, `Bitmap.cpp`, `TextureCreationParams.cpp`, `NamedTextures.cpp`.
 
 Страница объясняет, как в Recoil устроены прозрачность моделей (`alpha`/`opacity`), альфа-проходы, mipmaps и фильтрация текстур. Здесь же практические рекомендации по настройке и проверке в игре.
 

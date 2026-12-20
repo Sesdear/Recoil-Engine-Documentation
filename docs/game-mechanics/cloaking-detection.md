@@ -2,7 +2,9 @@
 
 Страница объясняет, как в Recoil Engine `2026.11.11` работает маскировка юнитов: поля `UnitDef`, переключение `CMD_CLOAK`, проверки `AllowUnitCloak`/`AllowUnitDecloak`, `Spring.SetUnitCloak`, а также её взаимодействие с LOS, радаром, сонаром и `alwaysVisible`. Практические поля, API и примеры идут первыми, C++-механизм и источники — в закрытых блоках.
 
-**Статус:** `VERIFIED_SOURCE` (Recoil Engine `2026.11.11`, commit `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`). Разобраны поля `UnitDef`, `wantCloak`/`isCloaked`, `CMD_CLOAK`, `SlowUpdateCloak`, `AllowUnitCloak`/`AllowUnitDecloak`, `Spring.SetUnitCloak`, обнаружение и проверенные ограничения. Ключевые особенности: **`cloakCost`/`cloakCostMoving` не списываются симуляцией**, а **`minCloakDistance` сам по себе не снимает маскировку** без Lua-колбэка `AllowUnitCloak`.
+??? info "Источники и проверка достоверности"
+
+    **Статус:** `VERIFIED_SOURCE` (Recoil Engine `2026.11.11`, commit `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`). Разобраны поля `UnitDef`, `wantCloak`/`isCloaked`, `CMD_CLOAK`, `SlowUpdateCloak`, `AllowUnitCloak`/`AllowUnitDecloak`, `Spring.SetUnitCloak`, обнаружение и проверенные ограничения. Ключевые особенности: **`cloakCost`/`cloakCostMoving` не списываются симуляцией**, а **`minCloakDistance` сам по себе не снимает маскировку** без Lua-колбэка `AllowUnitCloak`.
 
 ## Поля `UnitDef`
 

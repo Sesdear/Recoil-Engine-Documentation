@@ -1,6 +1,8 @@
 # Части модели (`piece`) и трансформации
 
-**Статус:** `VERIFIED_SOURCE` (`rts/Rendering/Models/LocalModel.hpp/.cpp`, `LocalModelPiece.hpp/.cpp`, `3DModelPiece.*`, `rts/Sim/Units/Scripts/UnitScript.h/.cpp`, `LuaUnitScript.cpp`, `LuaSyncedRead.cpp`).
+??? info "Источники и проверка достоверности"
+
+    **Статус:** `VERIFIED_SOURCE` (`rts/Rendering/Models/LocalModel.hpp/.cpp`, `LocalModelPiece.hpp/.cpp`, `3DModelPiece.*`, `rts/Sim/Units/Scripts/UnitScript.h/.cpp`, `LuaUnitScript.cpp`, `LuaSyncedRead.cpp`).
 
 Страница объясняет, как устроены части модели во время игры (runtime), какие трансформации им задаёт скрипт, как читать/менять части из Lua и как избежать путаницы с индексацией. Для формата файлов и collision volumes см. [models/model-pieces.md](../models/model-pieces.md).
 

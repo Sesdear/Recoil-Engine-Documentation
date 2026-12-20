@@ -1,6 +1,8 @@
 # Postprocessing и HDR Scene Target
 
-**Статус:** `VERIFIED_SOURCE` по `GL/SceneTarget.*`, `GL/DisplayTransforms.h`, `DisplayCurves.glsl`, `DisplayFS.glsl`, `Game.cpp`, `LuaUnsyncedRead/Ctrl.cpp`; в движке не запускалось (`PARTIAL`).
+??? info "Источники и проверка достоверности"
+
+    **Статус:** `VERIFIED_SOURCE` по `GL/SceneTarget.*`, `GL/DisplayTransforms.h`, `DisplayCurves.glsl`, `DisplayFS.glsl`, `Game.cpp`, `LuaUnsyncedRead/Ctrl.cpp`; в движке не запускалось (`PARTIAL`).
 
 Страница описывает встроенный постпроцессинг Recoil: опциональный HDR Scene Target и единственный display pass (tone mapping, exposure, dither, sRGB). Здесь же — как сделать собственный экранный эффект и какие ограничения есть у `DisplayBoundary` и `DrawSceneDisplay`.
 

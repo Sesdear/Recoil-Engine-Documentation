@@ -1,6 +1,8 @@
 # Команды и `CommandAI`
 
-**Статус:** `VERIFIED_SOURCE` (`Command.h`, `CommandAI.h/.cpp`, `MobileCAI.cpp`, `BuilderCAI.cpp`, `FactoryCAI.cpp`, `LuaConstCMD.cpp`). Полный список CMD-констант с описаниями — в [Lua API](../lua-api/index.md) (`inventory/lua-api.json`, enum `CMD`) и [`LuaConstCMD.cpp`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaConstCMD.cpp#L12).
+??? info "Источники и проверка достоверности"
+
+    **Статус:** `VERIFIED_SOURCE` (`Command.h`, `CommandAI.h/.cpp`, `MobileCAI.cpp`, `BuilderCAI.cpp`, `FactoryCAI.cpp`, `LuaConstCMD.cpp`). Полный список CMD-констант с описаниями — в [Lua API](../lua-api/index.md) (`inventory/lua-api.json`, enum `CMD`) и [`LuaConstCMD.cpp`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaConstCMD.cpp#L12).
 
 Команда — это приказ юниту: двигаться в точку, атаковать цель, строиться, включить маскировку или самоуничтожиться. Страница описывает структуру команды, очереди `CommandAI`, константы `CMD`, события и функции для выдачи приказов из Lua.
 

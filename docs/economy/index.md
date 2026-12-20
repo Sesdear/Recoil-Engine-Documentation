@@ -1,8 +1,12 @@
 # Экономика
 
+У команды есть два встроенных ресурса: металл и энергия. Для каждого отдельно проверяйте запас, доход и вместимость склада. На этой странице вы добавите добычу и генерацию, а затем проверите числа в логе.
+
 Этот раздел объясняет встроенную экономику Recoil Engine `2026.11.11`: два нативных ресурса (`metal` и `energy`), склады команды, доход, расход, переполнение и шаринг. Сначала вы создадите добытчик металла и генератор энергии, проверите их работу через `Spring.GetTeamResources` и `Spring.GetUnitMetalExtraction`, а затем найдёте в конце страницы карту остальных материалов раздела.
 
-**Статус:** `VERIFIED_SOURCE` для нативной модели ресурсов (Recoil Engine `2026.11.11`, commit `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`). Материал описывает только встроенные в движок механизмы; всё, что выходит за два нативных ресурса, явно помечено как Lua-реализация или как требующее модификации C++. Примеры ниже — иллюстративные (`PARTIAL`: сверены с API и исходниками, но отдельно в движке не запускались).
+??? info "Источники и проверка достоверности"
+
+    **Статус:** `VERIFIED_SOURCE` для нативной модели ресурсов (Recoil Engine `2026.11.11`, commit `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`). Материал описывает только встроенные в движок механизмы; всё, что выходит за два нативных ресурса, явно помечено как Lua-реализация или как требующее модификации C++. Примеры ниже — иллюстративные (`PARTIAL`: сверены с API и исходниками, но отдельно в движке не запускались).
 
 ## Что это такое
 
@@ -24,28 +28,36 @@
 
 ## Как это работает
 
-Упрощённый поток ресурсов команды:
+- **Запас** — сколько ресурса есть у команды сейчас.
+- **Доход** — сколько она получает за секунду, пока источники работают.
+- **Вместимость** — сколько помещается на складе. Большой доход не помогает, если склад переполнен.
 
-```mermaid
-flowchart LR
-    SRC["Экстракторы, генераторы,<br/>Lua-начисления"] --> RES["CTeam.res<br/>(metal, energy)"]
-    RES --> LIM["CTeam.resStorage<br/>(лимит склада)"]
-    RES --> SPEND["Стройка, производство,<br/>оружие, upkeep"]
-    RES -->|"больше лимита"| EXCESS["Избыток за кадр<br/>→ ResourceExcess"]
-    EXCESS --> SHARE["resDelayedShare<br/>→ автошаринг союзникам"]
-    RES --> READ["Spring.GetTeamResources<br/>Statistics / UI"]
-```
+Для первого теста создайте солнечную панель и отдельно сравните запас, доход и вместимость. Для добычи металла поставьте экстрактор на участок карты, где есть металл.
 
-Ключевые правила нативной экономики:
+??? note "Внутреннее устройство движка (C++) и правила учёта"
 
-- **Юнит сам добавляет ресурсы в котёл команды.** Доход задаётся полями `UnitDef` (`metalMake`, `energyMake`, `extractsMetal`, `windGenerator`, `tidalGenerator`, `makesMetal`) или Lua-функциями `Spring.AddTeamResource`/`Spring.SetUnitResourcing`.
-- **Доход и расход считаются в пересчёте на секунду.** `CUnit::SlowUpdate` выполняется раз в 15 кадров при 30 кадрах симуляции в секунду, поэтому значения `UnitDef` умножаются на `0.5` за обновление.
-- **Склады складываются из зданий.** `metalStorage` и `energyStorage` прибавляются к `resStorage` команды после завершения постройки здания и снимаются при превращении в нанофрейм, уничтожении или смене команды.
-- **Списание атомарно.** Перед шагом стройки или выстрелом движок проверяет наличие всей суммы; при нехватке ресурсов прогресс не идёт, а запрос учитывается в `pull` (см. [construction-costs.md](construction-costs.md)).
-- **Переполнение и шаринг.** Излишек сверх склада либо обрабатывается Lua-call-in'ом `ResourceExcess`, либо раздаётся союзникам по `AllyTeam` (см. [storage-and-income.md](storage-and-income.md)).
-- **Третий ресурс, топливо, рынок и технологии не нативны.** Единственный штатный контейнер расширяемого состояния — `RulesParam` (`Game`/`Team`/`Player`/`Unit`/`Feature`) плюс synced-call-in'ы; готовые Lua-паттерны собраны в [custom-resources.md](custom-resources.md) и [examples.md](examples.md).
+    Упрощённый поток ресурсов команды:
 
-> **Важно про `Spring.GetTeamResources`.** Функция возвращает **девять** значений для запрошенного ресурса: `currentLevel, storage, pull, income, expense, share, sent, received, excess` ([`LuaSyncedRead.cpp#L1833-L1890`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedRead.cpp#L1833-L1890), `VERIFIED_SOURCE`). Если вам нужно только текущее количество, берите первый возврат: `local metal = Spring.GetTeamResources(teamID, "m")`.
+    ```mermaid
+    flowchart LR
+        SRC["Экстракторы, генераторы,<br/>Lua-начисления"] --> RES["CTeam.res<br/>(metal, energy)"]
+        RES --> LIM["CTeam.resStorage<br/>(лимит склада)"]
+        RES --> SPEND["Стройка, производство,<br/>оружие, upkeep"]
+        RES -->|"больше лимита"| EXCESS["Избыток за кадр<br/>→ ResourceExcess"]
+        EXCESS --> SHARE["resDelayedShare<br/>→ автошаринг союзникам"]
+        RES --> READ["Spring.GetTeamResources<br/>Statistics / UI"]
+    ```
+
+    Ключевые правила нативной экономики:
+
+    - **Юнит сам добавляет ресурсы в котёл команды.** Доход задаётся полями `UnitDef` (`metalMake`, `energyMake`, `extractsMetal`, `windGenerator`, `tidalGenerator`, `makesMetal`) или Lua-функциями `Spring.AddTeamResource`/`Spring.SetUnitResourcing`.
+    - **Доход и расход считаются в пересчёте на секунду.** `CUnit::SlowUpdate` выполняется раз в 15 кадров при 30 кадрах симуляции в секунду, поэтому значения `UnitDef` умножаются на `0.5` за обновление.
+    - **Склады складываются из зданий.** `metalStorage` и `energyStorage` прибавляются к `resStorage` команды после завершения постройки здания и снимаются при превращении в нанофрейм, уничтожении или смене команды.
+    - **Списание атомарно.** Перед шагом стройки или выстрелом движок проверяет наличие всей суммы; при нехватке ресурсов прогресс не идёт, а запрос учитывается в `pull` (см. [construction-costs.md](construction-costs.md)).
+    - **Переполнение и шаринг.** Излишек сверх склада либо обрабатывается Lua-call-in'ом `ResourceExcess`, либо раздаётся союзникам по `AllyTeam` (см. [storage-and-income.md](storage-and-income.md)).
+    - **Третий ресурс, топливо, рынок и технологии не нативны.** Единственный штатный контейнер расширяемого состояния — `RulesParam` (`Game`/`Team`/`Player`/`Unit`/`Feature`) плюс synced-call-in'ы; готовые Lua-паттерны собраны в [custom-resources.md](custom-resources.md) и [examples.md](examples.md).
+
+    > **Важно про `Spring.GetTeamResources`.** Функция возвращает **девять** значений для запрошенного ресурса: `currentLevel, storage, pull, income, expense, share, sent, received, excess` ([`LuaSyncedRead.cpp#L1833-L1890`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/Lua/LuaSyncedRead.cpp#L1833-L1890), `VERIFIED_SOURCE`). Если вам нужно только текущее количество, берите первый возврат: `local metal = Spring.GetTeamResources(teamID, "m")`.
 
 ## Практическая реализация
 

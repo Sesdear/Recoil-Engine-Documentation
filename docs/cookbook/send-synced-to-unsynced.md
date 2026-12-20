@@ -1,6 +1,8 @@
 # Отправить данные из synced в unsynced (и в LuaUI)
 
-**Статус:** `VERIFIED_SOURCE` для `SendToUnsynced`, `RecvFromSynced`, `Script.LuaUI`, `SendLuaRulesMsg`, `AddSyncAction`; пример проверен статически (`luac -p`), **в движке не запускался** (`PARTIAL`).
+??? info "Источники и проверка достоверности"
+
+    **Статус:** `VERIFIED_SOURCE` для `SendToUnsynced`, `RecvFromSynced`, `Script.LuaUI`, `SendLuaRulesMsg`, `AddSyncAction`; пример проверен статически (`luac -p`), **в движке не запускался** (`PARTIAL`).
 
 ## Задача
 

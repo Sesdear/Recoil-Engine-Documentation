@@ -1,6 +1,8 @@
 # Перезарядка, бурсты и точность
 
-**Статус:** `VERIFIED_SOURCE` (`Weapon.cpp`, `WeaponDef.cpp`, `WeaponLoader.cpp`, `Cannon.cpp`, `BeamLaser.cpp`). Все временные интервалы внутри симуляции — в кадрах при `GAME_SPEED = 30`; в тегах `WeaponDef` — секунды, если не указано иное.
+??? info "Источники и проверка достоверности"
+
+    **Статус:** `VERIFIED_SOURCE` (`Weapon.cpp`, `WeaponDef.cpp`, `WeaponLoader.cpp`, `Cannon.cpp`, `BeamLaser.cpp`). Все временные интервалы внутри симуляции — в кадрах при `GAME_SPEED = 30`; в тегах `WeaponDef` — секунды, если не указано иное.
 
 Страница объясняет, как настраивать темп стрельбы (`reloadTime`, `burst`, `burstRate`, `windup`, `projectiles`), накопление боеприпасов (`stockpile`) и неточность (`accuracy`, `sprayAngle`, `movingAccuracy`). Готовый пример очереди — в конце страницы.
 

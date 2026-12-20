@@ -1,6 +1,8 @@
 # Жизненный цикл виджета
 
-**Статус:** `VERIFIED_SOURCE` (порядок вызовов и условия проверены по `cont/LuaUI/widgets.lua`, `cont/LuaUI/main.lua`, `cont/base/springcontent/LuaHandler/*`, `rts/Lua/LuaUI.cpp`, `rts/Game/UI/GuiHandler.cpp`). В движке виджеты не запускались, кроме загрузки `Hello HUD` в headless-режиме (`PARTIAL`).
+??? info "Источники и проверка достоверности"
+
+    **Статус:** `VERIFIED_SOURCE` (порядок вызовов и условия проверены по `cont/LuaUI/widgets.lua`, `cont/LuaUI/main.lua`, `cont/base/springcontent/LuaHandler/*`, `rts/Lua/LuaUI.cpp`, `rts/Game/UI/GuiHandler.cpp`). В движке виджеты не запускались, кроме загрузки `Hello HUD` в headless-режиме (`PARTIAL`).
 
 Страница описывает полный путь виджета: от выбора точки входа `LuaUI` и сканирования папки `Widgets/` до вызовов `Initialize`, `Update`, `DrawScreen`, горячей перезагрузки и сохранения конфигурации.
 

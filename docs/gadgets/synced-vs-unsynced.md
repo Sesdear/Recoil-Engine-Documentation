@@ -1,6 +1,8 @@
 # Synced и unsynced в LuaRules
 
-**Статус:** `VERIFIED_SOURCE` (по `rts/Lua/LuaRules.cpp`, `rts/Lua/LuaHandleSynced.cpp`, `rts/Lua/LuaSyncedTable.cpp`, `LuaSyncedCtrl.cpp`, `LuaRulesParams.h`). В запущенном матче примеры не проверялись (`PARTIAL`).
+??? info "Источники и проверка достоверности"
+
+    **Статус:** `VERIFIED_SOURCE` (по `rts/Lua/LuaRules.cpp`, `rts/Lua/LuaHandleSynced.cpp`, `rts/Lua/LuaSyncedTable.cpp`, `LuaSyncedCtrl.cpp`, `LuaRulesParams.h`). В запущенном матче примеры не проверялись (`PARTIAL`).
 
 Страница объясняет, чем отличаются два Lua-состояния `LuaRules`, какие API в них доступны, как передать данные из synced в unsynced и как через RulesParams показать игровое состояние в LuaUI.
 

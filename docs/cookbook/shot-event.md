@@ -1,6 +1,8 @@
 # Отследить выстрел / появление снаряда
 
-**Статус:** `VERIFIED_SOURCE` для `ProjectileCreated`/`ProjectileDestroyed`, `Script.SetWatchProjectile` и LUS call-in'ов `Shot`/`FireWeapon`; пример проверен статически (`luac -p`), **в движке не запускался** (`PARTIAL`).
+??? info "Источники и проверка достоверности"
+
+    **Статус:** `VERIFIED_SOURCE` для `ProjectileCreated`/`ProjectileDestroyed`, `Script.SetWatchProjectile` и LUS call-in'ов `Shot`/`FireWeapon`; пример проверен статически (`luac -p`), **в движке не запускался** (`PARTIAL`).
 
 ## Задача
 

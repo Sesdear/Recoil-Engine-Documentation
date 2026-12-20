@@ -1,6 +1,8 @@
 # Группы и выделение
 
-**Статус:** `VERIFIED_SOURCE` (`rts/Game/SelectedUnitsHandler.h/.cpp`, `rts/Game/UI/Groups/Group.h/.cpp`, `GroupHandler.h/.cpp`, `rts/Lua/LuaUnsyncedCtrl.cpp`, `LuaUnsyncedRead.cpp`, `rts/Sim/Units/Unit.cpp`, `rts/System/Events.def`). Выделение и UI-группы — клиентское (unsynced) состояние; они не входят в синхронную симуляцию и могут различаться у игроков. Для синхронной логики храните собственные Lua-таблицы/`modParams`.
+??? info "Источники и проверка достоверности"
+
+    **Статус:** `VERIFIED_SOURCE` (`rts/Game/SelectedUnitsHandler.h/.cpp`, `rts/Game/UI/Groups/Group.h/.cpp`, `GroupHandler.h/.cpp`, `rts/Lua/LuaUnsyncedCtrl.cpp`, `LuaUnsyncedRead.cpp`, `rts/Sim/Units/Unit.cpp`, `rts/System/Events.def`). Выделение и UI-группы — клиентское (unsynced) состояние; они не входят в синхронную симуляцию и могут различаться у игроков. Для синхронной логики храните собственные Lua-таблицы/`modParams`.
 
 Выделение (какие юниты сейчас выбраны игроком) и группы (горячие клавиши 0–9 и специальные группы) нужны для интерфейса и управления игроком. Страница описывает, как читать и менять их из LuaUI/LuaRules unsynced и как устроены группы.
 

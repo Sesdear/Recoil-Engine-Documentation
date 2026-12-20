@@ -1,6 +1,8 @@
 # Перехватчики и щиты
 
-**Статус:** `VERIFIED_SOURCE` (`rts/Sim/Misc/InterceptHandler.cpp`, `rts/Sim/Weapons/WeaponDef.cpp`, `rts/Sim/Weapons/PlasmaRepulser.cpp`, `rts/Sim/Weapons/Weapon.cpp`, `rts/Sim/Projectiles/WeaponProjectiles/WeaponProjectile.cpp`, `rts/Sim/Projectiles/ProjectileHandler.cpp`, `rts/Game/Game.cpp`, `rts/Lua/LuaHandleSynced.cpp`, `rts/Lua/LuaSyncedCtrl.cpp`, `rts/Lua/LuaSyncedRead.cpp`).
+??? info "Источники и проверка достоверности"
+
+    **Статус:** `VERIFIED_SOURCE` (`rts/Sim/Misc/InterceptHandler.cpp`, `rts/Sim/Weapons/WeaponDef.cpp`, `rts/Sim/Weapons/PlasmaRepulser.cpp`, `rts/Sim/Weapons/Weapon.cpp`, `rts/Sim/Projectiles/WeaponProjectiles/WeaponProjectile.cpp`, `rts/Sim/Projectiles/ProjectileHandler.cpp`, `rts/Game/Game.cpp`, `rts/Lua/LuaHandleSynced.cpp`, `rts/Lua/LuaSyncedCtrl.cpp`, `rts/Lua/LuaSyncedRead.cpp`).
 
 Страница объясняет две связанные механики: **перехватчики** (`interceptor`) сбивают летящие снаряды, а **щиты** (`weaponType = "Shield"`) поглощают или отражают их. Со стороны снаряда те же процессы описаны в [projectiles/interceptors.md](../projectiles/interceptors.md).
 

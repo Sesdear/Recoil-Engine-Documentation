@@ -1,6 +1,8 @@
 # Жизненный цикл гаджета
 
-**Статус:** `VERIFIED_SOURCE` (по `rts/Lua/LuaRules.cpp`, `rts/Lua/LuaHandleSynced.cpp`, `cont/base/springcontent/LuaGadgets/*`). В движке не запускалось (`PARTIAL`).
+??? info "Источники и проверка достоверности"
+
+    **Статус:** `VERIFIED_SOURCE` (по `rts/Lua/LuaRules.cpp`, `rts/Lua/LuaHandleSynced.cpp`, `cont/base/springcontent/LuaGadgets/*`). В движке не запускалось (`PARTIAL`).
 
 Страница описывает, в каком порядке загружаются и вызываются гаджеты `LuaRules`, как влияют `layer` и возврат `false`, какие команды перезагружают гаджеты и почему гаджет может не загрузиться.
 

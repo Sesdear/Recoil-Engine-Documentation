@@ -2,7 +2,9 @@
 
 Страница объясняет, как в Recoil Engine рассчитываются стоимость и длительность постройки: какие поля `UnitDef` задают цену и скорость, как работает `CUnit::AddBuildPower`, сколько времени занимает стройка у одного и нескольких строителей и какими Lua-функциями читать и менять эти параметры. Практические поля и примеры идут первыми, C++-формулы и источники — в закрытых блоках в конце.
 
-**Статус:** `VERIFIED_SOURCE` (Recoil Engine `2026.11.11`, commit `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`). Формулы выведены из `CUnit::AddBuildPower`, `CBuilder::PreInit`, `CFactory::PreInit`, `UnitDef.cpp` и Lua API чтения/записи.
+??? info "Источники и проверка достоверности"
+
+    **Статус:** `VERIFIED_SOURCE` (Recoil Engine `2026.11.11`, commit `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`). Формулы выведены из `CUnit::AddBuildPower`, `CBuilder::PreInit`, `CFactory::PreInit`, `UnitDef.cpp` и Lua API чтения/записи.
 
 ## Поля `UnitDef`, задающие стоимость и скорость
 

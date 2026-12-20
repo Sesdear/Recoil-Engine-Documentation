@@ -1,6 +1,8 @@
 # `FeatureDef`: входные ключи и Lua-прокси
 
-**Статус:** `VERIFIED_SOURCE` (`FeatureDef.h`, `FeatureDefHandler.cpp`, `LuaFeatureDefs.cpp`, `cont/base/springcontent/gamedata/featuredefs.lua`, `featuredefs_post.lua`). Сгенерированный справочник 43 Lua-полей — [`../definitions/featuredefs/reference.md`](../definitions/featuredefs/reference.md); машинный индекс — `inventory/featuredefs.json`.
+??? info "Источники и проверка достоверности"
+
+    **Статус:** `VERIFIED_SOURCE` (`FeatureDef.h`, `FeatureDefHandler.cpp`, `LuaFeatureDefs.cpp`, `cont/base/springcontent/gamedata/featuredefs.lua`, `featuredefs_post.lua`). Сгенерированный справочник 43 Lua-полей — [`../definitions/featuredefs/reference.md`](../definitions/featuredefs/reference.md); машинный индекс — `inventory/featuredefs.json`.
 
 Страница перечисляет входные ключи `FeatureDef`, их значения по умолчанию и отличия от Lua-полей `FeatureDefs[id]`. Практический пример создания камня — в [Features: как создать объект окружения](index.md), обломки — в [wrecks.md](wrecks.md).
 

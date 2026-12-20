@@ -9,7 +9,9 @@ hide:
 
 Продолжайте работать с папкой `Recoil/games/minimal-game.sdd` из [урока 02](02-first-unit.md).
 
-**Статус:** API и формат сверены с `WeaponDef.cpp`, `LuaUnitScript.cpp`, `unit_script.lua`; **в движке не запускалось** (`PARTIAL`).
+??? info "Источники и проверка достоверности"
+
+    **Статус:** API и формат сверены с `WeaponDef.cpp`, `LuaUnitScript.cpp`, `unit_script.lua`; **в движке не запускалось** (`PARTIAL`).
 
 ## Что это такое
 

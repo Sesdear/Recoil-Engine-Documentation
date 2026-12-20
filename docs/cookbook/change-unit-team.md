@@ -1,6 +1,8 @@
 # Передать юнит другой команде (given / captured)
 
-**Статус:** `VERIFIED_SOURCE` для `Spring.TransferUnit`, `CUnit::ChangeTeam`, `AllowUnitTransfer`, `UnitGiven`/`UnitTaken`; пример проверен статически (`luac -p`), **в движке не запускался** (`PARTIAL`).
+??? info "Источники и проверка достоверности"
+
+    **Статус:** `VERIFIED_SOURCE` для `Spring.TransferUnit`, `CUnit::ChangeTeam`, `AllowUnitTransfer`, `UnitGiven`/`UnitTaken`; пример проверен статически (`luac -p`), **в движке не запускался** (`PARTIAL`).
 
 ## Задача
 

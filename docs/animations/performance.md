@@ -1,6 +1,8 @@
 # Производительность Unit Scripts
 
-**Статус:** `VERIFIED_SOURCE` в части архитектуры и выполняемых операций (`UnitScriptEngine.cpp`, `UnitScript.cpp`, `CobEngine.cpp`, `CobThread.cpp`, `CobInstance.cpp`, `LuaUnitScript.cpp`, `unit_script.lua`, `UnitScript.h`). **Бенчмарки не запускались**; численных сравнений COB и Lua в этой версии нет. Рекомендации ниже следуют из кода, а не из измерений.
+??? info "Источники и проверка достоверности"
+
+    **Статус:** `VERIFIED_SOURCE` в части архитектуры и выполняемых операций (`UnitScriptEngine.cpp`, `UnitScript.cpp`, `CobEngine.cpp`, `CobThread.cpp`, `CobInstance.cpp`, `LuaUnitScript.cpp`, `unit_script.lua`, `UnitScript.h`). **Бенчмарки не запускались**; численных сравнений COB и Lua в этой версии нет. Рекомендации ниже следуют из кода, а не из измерений.
 
 Страница объясняет, что происходит с Unit Scripts каждый тик, какие факторы влияют на стоимость и как писать скрипты экономнее. Числа FPS/бенчмарков здесь намеренно не приводятся — их нет в проверенных материалах.
 

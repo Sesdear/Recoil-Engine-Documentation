@@ -121,14 +121,16 @@ return {
 
 `CGroundMoveType::GetGroundHeight`:
 
-```cpp
-gh = CGround::GetHeightReal(x, z)
-if (owner->FloatOnWater()) {
-    wh = (md->overrideUnitWaterline ? -md->waterline : -unitDef->waterline) * (gh <= 0)
-    return max(gh, wh);   // на воде не ниже -waterline, на суше — фактическая земля
-}
-return gh;
-```
+??? note "Внутреннее устройство движка (C++)"
+
+    ```cpp
+    gh = CGround::GetHeightReal(x, z)
+    if (owner->FloatOnWater()) {
+        wh = (md->overrideUnitWaterline ? -md->waterline : -unitDef->waterline) * (gh <= 0)
+        return max(gh, wh);   // на воде не ниже -waterline, на суше — фактическая земля
+    }
+    return gh;
+    ```
 
 - `AdjustPosToWaterLine()` (вызывается в `UpdateOwnerPos`/`Update`/`UpdateSkid`):
   - при `modInfo.allowGroundUnitGravity = false` (по умолчанию) — `pos.y` жёстко ставится в `GetGroundHeight(pos)`;

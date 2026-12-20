@@ -2,7 +2,9 @@
 
 Страница объясняет, как устроен внешний **Skirmish AI** в Recoil Engine `2026.11.11`: движок загружает разделяемую библиотеку AI (`libSkirmishAI.so`/`SkirmishAI.dll`) через интерфейс `C 0.1`, передаёт ей события `EVENT_*` и callback `SSkirmishAICallback` для чтения состояния и отправки команд. Вы разберёте жизненный цикл, обязательные экспорты, события/команды, `AIInfo.lua`/`AIOptions.lua`, фильтрацию событий по LOS, читы и установку. C++-детали загрузки и источники — в закрытых блоках.
 
-**Статус:** `VERIFIED_SOURCE` (Recoil Engine `2026.11.11`, commit `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`) для интерфейса `C 0.1`, загрузчика, событий, команд и callback-структуры; `VERIFIED_RUNTIME` для состава установленных AI (см. `inventory/runtime/skirmish-ais.txt`, `ai-interfaces.txt`). Архитектура внешнего AI: движок загружает разделяемую библиотеку AI через библиотеку-интерфейс, передаёт ей события и callback для чтения состояния и отправки команд.
+??? info "Источники и проверка достоверности"
+
+    **Статус:** `VERIFIED_SOURCE` (Recoil Engine `2026.11.11`, commit `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`) для интерфейса `C 0.1`, загрузчика, событий, команд и callback-структуры; `VERIFIED_RUNTIME` для состава установленных AI (см. `inventory/runtime/skirmish-ais.txt`, `ai-interfaces.txt`). Архитектура внешнего AI: движок загружает разделяемую библиотеку AI через библиотеку-интерфейс, передаёт ей события и callback для чтения состояния и отправки команд.
 
 ## Компоненты и поток управления
 
@@ -121,25 +123,29 @@ sequenceDiagram
 
 Структура команд содержит `unitId`, `groupId`, `options` (`UNIT_COMMAND_OPTION_*`: `INTERNAL_ORDER=8`, `RIGHT_MOUSE_KEY=16`, `SHIFT=32`, `CONTROL=64`, `ALT=128`), `timeOut` и параметры. Пример `SBuildUnitCommand` ([`AISCommands.h#L590-L609`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/ExternalAI/Interface/AISCommands.h#L590-L609), `VERIFIED_SOURCE`):
 
-```c
-struct SBuildUnitCommand {
-    int unitId;
-    int groupId;
-    short options;             // см. UnitCommandOptions
-    int timeOut;               // кадр отмены; MAX_INT = не отменять
-    int toBuildUnitDefId;
-    float* buildPos_posF3;     // [x, y, z]
-    int facing;                // UNIT_COMMAND_BUILD_NO_FACING (-1) или 0..3
-};
-```
+??? note "Внутреннее устройство движка (C++)"
+
+    ```c
+    struct SBuildUnitCommand {
+        int unitId;
+        int groupId;
+        short options;             // см. UnitCommandOptions
+        int timeOut;               // кадр отмены; MAX_INT = не отменять
+        int toBuildUnitDefId;
+        float* buildPos_posF3;     // [x, y, z]
+        int facing;                // UNIT_COMMAND_BUILD_NO_FACING (-1) или 0..3
+    };
+    ```
 
 Отправка:
 
-```c
-int ret = callback->Engine_handleCommand(
-    skirmishAIId, COMMAND_TO_ID_ENGINE, -1, COMMAND_UNIT_BUILD, &cmd);
-// ret == 0 — команда принята; != 0 — ошибка/отказ
-```
+??? note "Внутреннее устройство движка (C++)"
+
+    ```c
+    int ret = callback->Engine_handleCommand(
+        skirmishAIId, COMMAND_TO_ID_ENGINE, -1, COMMAND_UNIT_BUILD, &cmd);
+    // ret == 0 — команда принята; != 0 — ошибка/отказ
+    ```
 
 `COMMAND_TO_ID_ENGINE = -1` ([`AISCommands.h#L18`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/ExternalAI/Interface/AISCommands.h#L18), `VERIFIED_SOURCE`). Команды `COMMAND_SEND_RESOURCES`/`SEND_UNITS` не проверяют союз, но LuaRules может запретить перевод; AI должен проверять фактические результаты (поля `ret_isExecuted`/`ret_sentUnits`, а также события `UNIT_GIVEN`/`UNIT_CAPTURED`) ([`AISCommands.h#L312-L340`](https://github.com/beyond-all-reason/RecoilEngine/blob/bf703434be9d504d48ccbf3d2ca5ee8f37e37d00/rts/ExternalAI/Interface/AISCommands.h#L312-L340), `VERIFIED_SOURCE`).
 

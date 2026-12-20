@@ -1,6 +1,8 @@
 # COB и BOS
 
-**Статус:** `VERIFIED_SOURCE` (`rts/Sim/Units/Scripts/CobFile.cpp`, `CobFile.h`, `CobInstance.h/.cpp`, `CobThread.cpp`, `CobOpCodes.h`, `CobScriptNames.cpp`, `UnitScriptFactory.cpp`). **Частично `PARTIAL`:** движок не содержит компилятора BOS → COB, поэтому синтаксис исходного BOS здесь не проверялся; описан только загружаемый бинарный формат COB и его интерпретация.
+??? info "Источники и проверка достоверности"
+
+    **Статус:** `VERIFIED_SOURCE` (`rts/Sim/Units/Scripts/CobFile.cpp`, `CobFile.h`, `CobInstance.h/.cpp`, `CobThread.cpp`, `CobOpCodes.h`, `CobScriptNames.cpp`, `UnitScriptFactory.cpp`). **Частично `PARTIAL`:** движок не содержит компилятора BOS → COB, поэтому синтаксис исходного BOS здесь не проверялся; описан только загружаемый бинарный формат COB и его интерпретация.
 
 Страница описывает поддержку TA-совместимых скриптов COB: когда они загружаются, какие опкоды/единицы используются, как имена call-in'ов и частей сопоставляются с моделью и чем COB отличается от Lua Unit Scripts.
 

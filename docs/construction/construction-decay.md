@@ -2,7 +2,9 @@
 
 Страница объясняет, что происходит с недостроенным нанофреймом, если строитель перестал вливать в него build power: как настроить `constructionDecay` в `gamedata/modrules.lua`, как считается распад, чем он отличается от отмены на фабрике и какие Lua-call-in'ы его отслеживают. Практические настройки и пример идут первыми, C++-подробности и источники — в закрытых блоках.
 
-**Статус:** `VERIFIED_SOURCE` (Recoil Engine `2026.11.11`, commit `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`). Механизм описан по `ModInfo.cpp`, `Unit.cpp` и `LuaConstGame.cpp`.
+??? info "Источники и проверка достоверности"
+
+    **Статус:** `VERIFIED_SOURCE` (Recoil Engine `2026.11.11`, commit `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`). Механизм описан по `ModInfo.cpp`, `Unit.cpp` и `LuaConstGame.cpp`.
 
 ## Настройка в `gamedata/modrules.lua`
 

@@ -2,7 +2,9 @@
 
 Страница описывает, как в Recoil Engine работать с фабриками и их очередями из Lua: чем отличаются `commandQue` и `newUnitCommands`, как поставить build-заказ через `Spring.GiveOrderToUnit`, какие множители дают `SHIFT`/`CTRL`/`ALT`, как читать очередь (`GetFactoryCommands`/`GetFactoryCounts`), отменять производство с возвратом и добавлять кнопки через `InsertUnitCmdDesc`. Экономическая сторона (стоимость, доход, `stockpile`) вынесена в [../economy/production.md](../economy/production.md); C++-детали — в закрытый блок.
 
-**Статус:** `VERIFIED_SOURCE` (Recoil Engine `2026.11.11`, commit `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`). Разбор `CFactoryCAI`/`CFactory`, очередей `commandQue`/`newUnitCommands`, `Spring.GiveOrderToUnit`, отмены/возврата, `Spring.GetFactoryCommands` и `fullHealthFactory`. Экономическая сторона (доход/стоимость) — в [../economy/production.md](../economy/production.md).
+??? info "Источники и проверка достоверности"
+
+    **Статус:** `VERIFIED_SOURCE` (Recoil Engine `2026.11.11`, commit `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`). Разбор `CFactoryCAI`/`CFactory`, очередей `commandQue`/`newUnitCommands`, `Spring.GiveOrderToUnit`, отмены/возврата, `Spring.GetFactoryCommands` и `fullHealthFactory`. Экономическая сторона (доход/стоимость) — в [../economy/production.md](../economy/production.md).
 
 ## Две очереди фабрики
 

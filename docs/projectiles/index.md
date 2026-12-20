@@ -1,6 +1,10 @@
 # Снаряды: как `WeaponDef` определяет снаряд и визуал
 
-**Статус:** `VERIFIED_SOURCE` (`rts/Sim/Projectiles/*`, `WeaponProjectileFactory.cpp`, `ProjectileHandler.cpp`, `WeaponDef.cpp`). Здесь описаны снаряды оружия и прочие симулируемые/визуальные `CProjectile`-объекты Recoil Engine `2026.11.11`. Примеры согласованы с проектами [05-first-weapon-unit](../projects/05-first-weapon-unit.md) и [06-tank-rotating-turret](../projects/06-tank-rotating-turret.md).
+Снаряд — отдельный игровой объект между выстрелом и попаданием. Видимый эффект и объект симуляции — не одно и то же. Если в игре пропал только след или вспышка, сначала проверяйте эффект и ресурсы, а не правила попадания.
+
+??? info "Источники и проверка достоверности"
+
+    **Статус:** `VERIFIED_SOURCE` (`rts/Sim/Projectiles/*`, `WeaponProjectileFactory.cpp`, `ProjectileHandler.cpp`, `WeaponDef.cpp`). Здесь описаны снаряды оружия и прочие симулируемые/визуальные `CProjectile`-объекты Recoil Engine `2026.11.11`. Примеры согласованы с проектами [05-first-weapon-unit](../projects/05-first-weapon-unit.md) и [06-tank-rotating-turret](../projects/06-tank-rotating-turret.md).
 
 На этой странице вы увидите, как тип и теги `WeaponDef` превращаются в конкретный снаряд, как настроить его визуал и эффект попадания (CEG) и как проверить результат в игре. В конце — краткий обзор классов и карта остальных статей раздела.
 

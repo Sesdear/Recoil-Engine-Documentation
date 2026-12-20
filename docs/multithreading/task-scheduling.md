@@ -33,17 +33,19 @@
 
 ### 2.1 `for_mt` / `for_mt_chunk`
 
-```cpp
-template <typename F>
-static inline void for_mt(int start, int end, int step, F&& f);
-template <typename F>
-static inline void for_mt(int start, int end, F&& f); // step=1
+??? note "Внутреннее устройство движка (C++)"
 
-template <typename F>
-static inline void for_mt_chunk(int b, int e, F&& f,
-                                int minChunkSize = 1,
-                                int maxChunkSize = std::numeric_limits<int>::max());
-```
+    ```cpp
+    template <typename F>
+    static inline void for_mt(int start, int end, int step, F&& f);
+    template <typename F>
+    static inline void for_mt(int start, int end, F&& f); // step=1
+
+    template <typename F>
+    static inline void for_mt_chunk(int b, int e, F&& f,
+                                    int minChunkSize = 1,
+                                    int maxChunkSize = std::numeric_limits<int>::max());
+    ```
 
 - Если `THREADPOOL` не определён или `!ThreadPool::HasThreads()`/`(end-start)<step` — последовательный цикл.
 - Иначе: `MultithreadedSection mtSection` (выставляет `inMultiThreadedSection=true`), `SCOPED_MT_TIMER("ThreadPool::AddTask")`,
@@ -70,14 +72,16 @@ static inline void for_mt_chunk(int b, int e, F&& f,
 
 ### 2.2 Фоновые задачи (`for_mt_background`)
 
-```cpp
-template <typename F>
-static inline auto for_mt_background(int start, int end, int step, F&& f);
-template <typename F>
-static inline auto for_mt_background(int start, int end, F&& f); // step=1
-template <typename F>
-static inline void wait_for_mt_background(F taskGroup);
-```
+??? note "Внутреннее устройство движка (C++)"
+
+    ```cpp
+    template <typename F>
+    static inline auto for_mt_background(int start, int end, int step, F&& f);
+    template <typename F>
+    static inline auto for_mt_background(int start, int end, F&& f); // step=1
+    template <typename F>
+    static inline void wait_for_mt_background(F taskGroup);
+    ```
 
 - `ForBackgroundTaskGroup` — низкоприоритетная (`IsHighPriority()==false`) группа с `ShouldReschedule()==!IsFinished()`;
   `ExecuteStep(tid)` выполняет один элемент и возвращает `(tid == 0)` (если группа исполняется главным потоком,
@@ -108,29 +112,31 @@ static inline void wait_for_mt_background(F taskGroup);
 
 ### 2.4 `ThreadPool::Enqueue`, `AddExtJob`, управление потоками
 
-```cpp
-namespace ThreadPool {
-  template<class F, class... Args>
-  std::shared_future<std::invoke_result_t<F, Args...>> Enqueue(F&& f, Args&&... args);
+??? note "Внутреннее устройство движка (C++)"
 
-  void AddExtJob(spring::thread&& t);
-  void AddExtJob(std::future<void>&& f);
-  void ClearExtJobs();
+    ```cpp
+    namespace ThreadPool {
+      template<class F, class... Args>
+      std::shared_future<std::invoke_result_t<F, Args...>> Enqueue(F&& f, Args&&... args);
 
-  void SetMaximumThreadCount();
-  void SetDefaultThreadCount();
-  void SetThreadCount(int num);
+      void AddExtJob(spring::thread&& t);
+      void AddExtJob(std::future<void>&& f);
+      void ClearExtJobs();
 
-  int GetThreadNum();
-  bool HasThreads();
-  int GetMaxThreads();
-  int GetNumThreads();
-  void NotifyWorkerThreads(bool force, bool async);
-  bool IsInMultiThreadedSection();
-  void SetInMultiThreadedSection(const bool value);
-  static constexpr int MAX_THREADS = 32;
-}
-```
+      void SetMaximumThreadCount();
+      void SetDefaultThreadCount();
+      void SetThreadCount(int num);
+
+      int GetThreadNum();
+      bool HasThreads();
+      int GetMaxThreads();
+      int GetNumThreads();
+      void NotifyWorkerThreads(bool force, bool async);
+      bool IsInMultiThreadedSection();
+      void SetInMultiThreadedSection(const bool value);
+      static constexpr int MAX_THREADS = 32;
+    }
+    ```
 
 - `Enqueue`: если воркеров нет — выполняет `packaged_task` синхронно и возвращает готовый `shared_future`;
   иначе создаёт `AsyncTask` (self-delete, `std::packaged_task`), назначает `wantedThread = 1 + id %

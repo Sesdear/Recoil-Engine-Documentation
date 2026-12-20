@@ -2,7 +2,9 @@
 
 Страница описывает встроенный **Unit AI** Recoil Engine `2026.11.11` — иерархию `CCommandAI` и её наследников (`CMobileCAI`, `CAirCAI`, `CBuilderCAI`, `CFactoryCAI`), выбор класса по `UnitDef`, обработку очередей, `fireState`/`moveState` и автонаведение. Это не Skirmish AI: Unit AI выполняется движком для каждого юнита независимо от того, управляет командой игрок, Lua AI или внешний AI. Практические способы влияния из Lua идут первыми, C++-детали и источники — в закрытых блоках.
 
-**Статус:** `VERIFIED_SOURCE` (Recoil Engine `2026.11.11`, commit `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`). Описана иерархия `CCommandAI` и её наследников в `rts/Sim/Units/CommandAI/`, выбор класса в `CUnitLoader::NewCommandAI`, обработка очередей, fire/move state и автонаведение. Этот уровень не является «Skirmish AI»: он выполняется движком для каждого юнита независимо от того, управляет командой игрок, Lua AI или внешний AI.
+??? info "Источники и проверка достоверности"
+
+    **Статус:** `VERIFIED_SOURCE` (Recoil Engine `2026.11.11`, commit `bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`). Описана иерархия `CCommandAI` и её наследников в `rts/Sim/Units/CommandAI/`, выбор класса в `CUnitLoader::NewCommandAI`, обработка очередей, fire/move state и автонаведение. Этот уровень не является «Skirmish AI»: он выполняется движком для каждого юнита независимо от того, управляет командой игрок, Lua AI или внешний AI.
 
 ## Какой Unit AI получит юнит
 

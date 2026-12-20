@@ -1,6 +1,8 @@
 # Классы снарядов
 
-**Статус:** `VERIFIED_SOURCE` (`rts/Sim/Projectiles/**`, `WeaponProjectiles/WeaponProjectileTypes.h`, `WeaponProjectiles/WeaponProjectileFactory.cpp`, `PieceProjectile.*`, `FireProjectile.*`, `FlareProjectile.*`). Классы C++ выбираются движком; Lua/мод не могут создать произвольный C++-класс снаряда, кроме `Spring.SpawnProjectile` с существующим `WeaponDef` (тип определяется `WeaponDef::projectileType`).
+??? info "Источники и проверка достоверности"
+
+    **Статус:** `VERIFIED_SOURCE` (`rts/Sim/Projectiles/**`, `WeaponProjectiles/WeaponProjectileTypes.h`, `WeaponProjectiles/WeaponProjectileFactory.cpp`, `PieceProjectile.*`, `FireProjectile.*`, `FlareProjectile.*`). Классы C++ выбираются движком; Lua/мод не могут создать произвольный C++-класс снаряда, кроме `Spring.SpawnProjectile` с существующим `WeaponDef` (тип определяется `WeaponDef::projectileType`).
 
 Страница перечисляет классы снарядов, которые создаёт движок, и их особенности. Если вы выбираете тип оружия для нового юнита, начните с [Снаряды: как WeaponDef определяет снаряд](index.md); здесь — подробный справочник.
 

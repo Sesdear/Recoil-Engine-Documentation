@@ -1,6 +1,8 @@
 # Обломки (wrecks) и цепочка `featureDead`
 
-**Статус:** `VERIFIED_SOURCE` (`Unit.cpp`, `FeatureHandler.cpp`, `Feature.cpp`, `LuaSyncedCtrl.cpp`). См. также [units/wrecks-and-death.md](../units/wrecks-and-death.md).
+??? info "Источники и проверка достоверности"
+
+    **Статус:** `VERIFIED_SOURCE` (`Unit.cpp`, `FeatureHandler.cpp`, `Feature.cpp`, `LuaSyncedCtrl.cpp`). См. также [units/wrecks-and-death.md](../units/wrecks-and-death.md).
 
 Страница описывает, как юнит назначает себе обломок, как уровень обломка из скрипта смерти выбирает `FeatureDef` и как цепочка `featureDead` продолжается дальше. Если вы создаёте фичу с нуля, начните с [Features: как создать объект окружения](index.md).
 

@@ -1,6 +1,8 @@
 # Call-in'ы Lua Unit Scripts
 
-**Статус:** `VERIFIED_SOURCE` (`rts/Sim/Units/Scripts/LuaScriptNames.h/.cpp`, `LuaUnitScript.cpp`, `UnitScript.h/.cpp`, `CobInstance.cpp`, `UnitLoader.cpp`, `Weapon.cpp`, `PlasmaRepulser.cpp`, `MobileCAI.cpp`, `Unit.cpp`, `GroundMoveType.cpp`, `HoverAirMoveType.cpp`, `cont/base/springcontent/LuaGadgets/Gadgets/unit_script.lua`).
+??? info "Источники и проверка достоверности"
+
+    **Статус:** `VERIFIED_SOURCE` (`rts/Sim/Units/Scripts/LuaScriptNames.h/.cpp`, `LuaUnitScript.cpp`, `UnitScript.h/.cpp`, `CobInstance.cpp`, `UnitLoader.cpp`, `Weapon.cpp`, `PlasmaRepulser.cpp`, `MobileCAI.cpp`, `Unit.cpp`, `GroundMoveType.cpp`, `HoverAirMoveType.cpp`, `cont/base/springcontent/LuaGadgets/Gadgets/unit_script.lua`).
 
 Справочник по всем 40 call-in'ам Lua Unit Scripts: аргументы, возвращаемые значения и момент вызова. Полезен при написании `scripts/<unit>.lua` и отладке реакций юнита на события.
 

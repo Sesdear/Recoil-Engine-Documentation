@@ -1,6 +1,8 @@
 # Обмен данными в Gadgets
 
-**Статус:** `VERIFIED_SOURCE` (по `LuaGadgets/gadgets.lua`, `actions.lua`, `LuaInterCall.cpp`, `LuaHandleSynced.cpp`, `LuaHandle.cpp`, `LuaUnsyncedCtrl.cpp`). Примеры не запускались (`PARTIAL`).
+??? info "Источники и проверка достоверности"
+
+    **Статус:** `VERIFIED_SOURCE` (по `LuaGadgets/gadgets.lua`, `actions.lua`, `LuaInterCall.cpp`, `LuaHandleSynced.cpp`, `LuaHandle.cpp`, `LuaUnsyncedCtrl.cpp`). Примеры не запускались (`PARTIAL`).
 
 Страница о том, как гаджеты `LuaRules` обмениваются данными: через общую таблицу `GG`, глобальные функции `Script.Lua*`, `SendToUnsynced`/`RecvFromSynced`, сообщения `SendLuaRulesMsg`/`SendLuaUIMsg` и RulesParams. Для синхронизации игрового состояния с интерфейсом используйте тот же канал, что и для виджетов.
 

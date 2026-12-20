@@ -5,8 +5,6 @@
 
 **Каталог проекта:** [`examples/projects/17-custom-gadget/`](https://github.com/Sesdear/Recoil-Engine-Documentation/tree/main/examples/projects/17-custom-gadget/) · **Статус:** headless runtime smoke пройден (2026.11.11); рендер и полный матч не проверялись
 
-**Файлы проекта:** [`stats_synced.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/17-custom-gadget/LuaRules/Gadgets/stats_synced.lua), [`stats_unsynced.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/17-custom-gadget/LuaRules/Gadgets/stats_unsynced.lua), [`draw.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/17-custom-gadget/LuaRules/draw.lua), [`main.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/17-custom-gadget/LuaRules/main.lua), [`gadget_state_hud.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/17-custom-gadget/LuaUI/Widgets/gadget_state_hud.lua), [`main.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/17-custom-gadget/LuaUI/main.lua), [`README.md`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/17-custom-gadget/README.md), [`assets.json`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/17-custom-gadget/assets.json), [`modrules.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/17-custom-gadget/gamedata/modrules.lua), [`movedefs.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/17-custom-gadget/gamedata/movedefs.lua), [`sidedata.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/17-custom-gadget/gamedata/sidedata.lua), [`unitdefs.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/17-custom-gadget/gamedata/unitdefs.lua), [`weapondefs.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/17-custom-gadget/gamedata/weapondefs.lua), [`modinfo.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/17-custom-gadget/modinfo.lua), [`g17_scout.s3o`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/17-custom-gadget/objects3d/g17_scout.s3o), [`pack.sh`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/17-custom-gadget/pack.sh), [`generate_assets.py`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/17-custom-gadget/tools/generate_assets.py), [`g17_unit.tga`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/17-custom-gadget/unittextures/g17_unit.tga)
-
 Учебный проект для Recoil Engine `2026.11.11`
 (`bf703434be9d504d48ccbf3d2ca5ee8f37e37d00`): synced-гаджет считает события
 `UnitCreated`/`UnitDestroyed` и состояние мира, передаёт его через
@@ -233,6 +231,480 @@ python3 -m json.tool assets.json >/dev/null
 
 См. также шаблон [minimal-game](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/templates/minimal-game/README.md) и
 [CLI движка](../getting-started/cli.md).
+
+## Файлы примера на этой странице
+
+Все пути отсчитываются от папки с `modinfo.lua`. Для новой копии проекта сохраните пути как показано: одноимённые файлы в разных каталогах выполняют разные задачи. Для запуска нужны также модели, текстуры и прочие ресурсы из каталога проекта; их список и инструкции приведены на этой странице.
+
+??? example "`LuaRules/Gadgets/stats_synced.lua`"
+
+    ```lua
+    -- Synced-гаджет: ведёт счётчики юнитов и синхронизирует их в UI.
+    -- Обмен в unsynced LuaRules: SendToUnsynced("g17_stats", ...).
+    -- Публичные GameRulesParams (g17_*) служат резервным каналом для виджета.
+
+    function gadget:GetInfo()
+        return {
+            name = "State Tracker (Synced)",
+            desc = "Считает UnitCreated/UnitDestroyed и отправляет состояние в unsynced.",
+            author = "Recoil Engine Documentation",
+            date = "2026-12-19",
+            license = "GPL-3.0-or-later",
+            layer = 0,
+            enabled = true,
+        }
+    end
+
+    if not gadgetHandler:IsSyncedCode() then
+        return false
+    end
+
+    local LOG_TAG = "[gadget-state]"
+    local stats = {
+        created = 0,
+        destroyed = 0,
+        lastReason = "init",
+    }
+
+    local function Publish(reason)
+        local frame = Spring.GetGameFrame() or 0
+        local units = #Spring.GetAllUnits()
+        stats.lastReason = reason or stats.lastReason
+
+        Spring.SetGameRulesParam("g17_units", units)
+        Spring.SetGameRulesParam("g17_created", stats.created)
+        Spring.SetGameRulesParam("g17_destroyed", stats.destroyed)
+        Spring.SetGameRulesParam("g17_frame", frame)
+        Spring.SetGameRulesParam("g17_reason", stats.lastReason)
+
+        SendToUnsynced("g17_stats", units, stats.created, stats.destroyed, frame, stats.lastReason)
+    end
+
+    local function Snap(x, z)
+        return 16 * math.floor((x + 8) / 16), 16 * math.floor((z + 8) / 16)
+    end
+
+    local function SpawnScoutsIfNeeded()
+        if #Spring.GetAllUnits() > 0 then
+            return
+        end
+        local gaiaTeam = Spring.GetGaiaTeamID()
+        for _, teamID in ipairs(Spring.GetTeamList()) do
+            if teamID ~= gaiaTeam then
+                local x, _, z = Spring.GetTeamStartPosition(teamID)
+                if x and z then
+                    x, z = Snap(x, z)
+                    local y = Spring.GetGroundHeight(x, z)
+                    local a = Spring.CreateUnit("g17_scout", x, y, z, "east", teamID)
+                    local b = Spring.CreateUnit("g17_scout", x + 64, y, z + 48, "east", teamID)
+                    Spring.Echo(LOG_TAG, "spawned scouts", a, b, "for team", teamID)
+                end
+                Spring.SetTeamResource(teamID, "ms", 600)
+                Spring.SetTeamResource(teamID, "m", 0)
+                Spring.AddTeamResource(teamID, "m", 600)
+                Spring.SetTeamResource(teamID, "es", 600)
+                Spring.SetTeamResource(teamID, "e", 0)
+                Spring.AddTeamResource(teamID, "e", 600)
+            end
+        end
+    end
+
+    function gadget:Initialize()
+        Spring.Echo(LOG_TAG, "synced gadget initialized")
+        Spring.SetGameRulesParam("g17_units", #Spring.GetAllUnits())
+        Spring.SetGameRulesParam("g17_created", 0)
+        Spring.SetGameRulesParam("g17_destroyed", 0)
+    end
+
+    function gadget:GameStart()
+        SpawnScoutsIfNeeded()
+        Publish("gamestart")
+        Spring.Echo(LOG_TAG, "GameStart, units:", #Spring.GetAllUnits())
+    end
+
+    function gadget:GameFrame(frame)
+        if frame % 30 == 0 then
+            Publish("tick")
+        end
+        if frame % 300 == 0 then
+            Spring.Echo(string.format("%s frame=%d created=%d destroyed=%d units=%d",
+                LOG_TAG, frame, stats.created, stats.destroyed, #Spring.GetAllUnits()))
+        end
+    end
+
+    function gadget:UnitCreated(unitID, unitDefID, unitTeam)
+        stats.created = stats.created + 1
+        local ud = UnitDefs[unitDefID]
+        local defName = ud and (ud.name or "") or ""
+        Spring.SetUnitRulesParam(unitID, "g17_def", defName, { allied = true })
+        Spring.SetUnitRulesParam(unitID, "g17_created_frame", Spring.GetGameFrame(), { allied = true })
+        Spring.SetUnitRulesParam(unitID, "g17_team", unitTeam, { allied = true })
+        Publish("unit_created")
+        Spring.Echo(string.format("%s UnitCreated id=%d def=%s team=%d",
+            LOG_TAG, unitID, tostring(defName), unitTeam))
+    end
+
+    function gadget:UnitDestroyed(unitID, unitDefID, unitTeam)
+        stats.destroyed = stats.destroyed + 1
+        Publish("unit_destroyed")
+        Spring.Echo(string.format("%s UnitDestroyed id=%d defID=%s team=%d",
+            LOG_TAG, unitID, tostring(unitDefID), tostring(unitTeam)))
+    end
+
+    function gadget:UnitTaken(unitID, unitDefID, oldTeam, newTeam)
+        Spring.SetUnitRulesParam(unitID, "g17_team", newTeam, { allied = true })
+        Publish("unit_taken")
+    end
+
+    function gadget:UnitGiven(unitID, unitDefID, newTeam, oldTeam)
+        Spring.SetUnitRulesParam(unitID, "g17_team", newTeam, { allied = true })
+        Publish("unit_given")
+    end
+
+    function gadget:Shutdown()
+        Spring.Echo(LOG_TAG, "synced gadget shutdown")
+    end
+    ```
+
+??? example "`LuaRules/Gadgets/stats_unsynced.lua`"
+
+    ```lua
+    -- Unsynced-гаджет: принимает RecvFromSynced от synced-гаджета и передаёт
+    -- состояние в LuaUI через Script.LuaUI (глобальная функция виджета) и
+    -- SendLuaUIMsg -> widget:RecvLuaMsg.
+
+    function gadget:GetInfo()
+        return {
+            name = "State Relay (Unsynced)",
+            desc = "Ретранслирует RecvFromSynced в LuaUI.",
+            author = "Recoil Engine Documentation",
+            date = "2026-12-19",
+            license = "GPL-3.0-or-later",
+            layer = 0,
+            enabled = true,
+        }
+    end
+
+    if gadgetHandler:IsSyncedCode() then
+        return false
+    end
+
+    local LOG_TAG = "[gadget-state]"
+
+    function gadget:Initialize()
+        Spring.Echo(LOG_TAG, "unsynced relay initialized")
+    end
+
+    function gadget:RecvFromSynced(magic, units, created, destroyed, frame, reason)
+        if magic ~= "g17_stats" then
+            return false
+        end
+
+        if Script.LuaUI("G17Update") then
+            Script.LuaUI.G17Update(units, created, destroyed, frame, reason)
+        end
+
+        Spring.SendLuaUIMsg(string.format("g17_stats:%d:%d:%d:%d:%s",
+            tonumber(units) or 0, tonumber(created) or 0,
+            tonumber(destroyed) or 0, tonumber(frame) or 0, tostring(reason or "")))
+        return true
+    end
+
+    function gadget:Shutdown()
+        Spring.Echo(LOG_TAG, "unsynced relay shutdown")
+    end
+    ```
+
+??? example "`LuaRules/draw.lua`"
+
+    ```lua
+    -- Unsynced-точка входа LuaRules (rts/Lua/LuaRules.cpp: LuaRules/draw.lua).
+    -- Обязательна для инициализации split-обработчика LuaRules.
+    VFS.Include("luagadgets/gadgets.lua", nil, VFS.BASE)
+    ```
+
+??? example "`LuaRules/main.lua`"
+
+    ```lua
+    -- Synced-точка входа LuaRules (rts/Lua/LuaRules.cpp: LuaRules/main.lua).
+    -- Обработчик гаджетов берём из basecontent (VFS.BASE -> springcontent.sdz).
+    VFS.Include("luagadgets/gadgets.lua", nil, VFS.BASE)
+    ```
+
+??? example "`LuaUI/Widgets/gadget_state_hud.lua`"
+
+    ```lua
+    -- Виджет отображает состояние synced-гаджета. Получает данные:
+    --   1) напрямую из unsynced LuaRules через Script.LuaUI -> глобальная G17Update;
+    --   2) из RecvLuaMsg (SendLuaUIMsg из unsynced-гаджета);
+    --   3) fallback: читает публичные GameRulesParams g17_*.
+
+    function widget:GetInfo()
+        return {
+            name = "Gadget State HUD",
+            desc = "Показывает счётчики UnitCreated/UnitDestroyed из synced-гаджета.",
+            author = "Recoil Engine Documentation",
+            date = "2026-12-19",
+            license = "GPL-3.0-or-later",
+            layer = 0,
+            enabled = true,
+        }
+    end
+
+    local stats = {
+        units = 0,
+        created = 0,
+        destroyed = 0,
+        frame = 0,
+        reason = "ожидание",
+        source = "rulesparams",
+    }
+
+    local function ApplyStats(units, created, destroyed, frame, reason, source)
+        stats.units = tonumber(units) or stats.units
+        stats.created = tonumber(created) or stats.created
+        stats.destroyed = tonumber(destroyed) or stats.destroyed
+        stats.frame = tonumber(frame) or stats.frame
+        stats.reason = tostring(reason or stats.reason)
+        stats.source = source
+    end
+
+    function G17Update(units, created, destroyed, frame, reason)
+        ApplyStats(units, created, destroyed, frame, reason, "Script.LuaUI")
+    end
+
+    function widget:Initialize()
+        if widgetHandler.RegisterGlobal then
+            widgetHandler:RegisterGlobal("G17Update", G17Update)
+        end
+        Spring.Echo("[gadget-state] HUD widget initialized")
+    end
+
+    function widget:RecvLuaMsg(msg, playerID)
+        if type(msg) ~= "string" or msg:sub(1, 10) ~= "g17_stats:" then
+            return false
+        end
+        local units, created, destroyed, frame, reason =
+            msg:match("^g17_stats:(%-?%d+):(%-?%d+):(%-?%d+):(%-?%d+):(.*)$")
+        if units then
+            ApplyStats(units, created, destroyed, frame, reason, "SendLuaUIMsg")
+        end
+        return false
+    end
+
+    function widget:DrawScreen(viewSizeX, viewSizeY)
+        -- Fallback: публичные GameRulesParam доступны всегда.
+        local units = Spring.GetGameRulesParam("g17_units")
+        if type(units) == "number" then
+            stats.units = units
+            stats.created = Spring.GetGameRulesParam("g17_created") or stats.created
+            stats.destroyed = Spring.GetGameRulesParam("g17_destroyed") or stats.destroyed
+            stats.frame = Spring.GetGameRulesParam("g17_frame") or stats.frame
+            stats.reason = tostring(Spring.GetGameRulesParam("g17_reason") or stats.reason)
+            stats.source = "GameRulesParam"
+        end
+
+        local lines = {
+            "Пользовательский Gadget — состояние",
+            string.format("Юнитов сейчас: %d", stats.units),
+            string.format("Создано (UnitCreated): %d", stats.created),
+            string.format("Уничтожено (UnitDestroyed): %d", stats.destroyed),
+            string.format("Последнее событие: %s (frame %d)", stats.reason, stats.frame),
+            string.format("Источник данных: %s", stats.source),
+            "Уничтожьте юнита командой /destroy или постройте нового.",
+        }
+
+        local x, y = 16, viewSizeY - 200
+        gl.Color(0.03, 0.06, 0.04, 0.72)
+        gl.Rect(x, y, x + 420, y + 184)
+        gl.Color(0.45, 0.9, 0.55, 0.9)
+        gl.Rect(x, y + 182, x + 420, y + 184)
+        for i, line in ipairs(lines) do
+            if i == 1 then
+                gl.Color(0.7, 1.0, 0.75, 0.98)
+            elseif i == #lines then
+                gl.Color(0.65, 0.72, 0.68, 0.9)
+            else
+                gl.Color(0.92, 0.98, 0.93, 0.95)
+            end
+            gl.Text(line, x + 12, y + 166 - (i - 1) * 22, i == 1 and 15 or 13, "so")
+        end
+    end
+
+    function widget:Shutdown()
+        if widgetHandler.DeregisterGlobal then
+            widgetHandler:DeregisterGlobal("G17Update")
+        end
+        Spring.Echo("[gadget-state] HUD widget shutdown")
+    end
+    ```
+
+??? example "`LuaUI/main.lua`"
+
+    ```lua
+    --------------------------------------------------------------------------------
+    -- Точка входа LuaUI шаблона RTS Starter.
+    -- Адаптировано из RecoilExampleMod и basecontent:
+    --   rts/Lua/LuaUI.cpp
+    --   cont/base/springcontent/LuaHandler/handler.lua
+    -- Виджеты находятся в LuaUI/Widgets/*.lua.
+    --------------------------------------------------------------------------------
+
+    LUA_NAME    = Script.GetName()
+    LUA_DIRNAME = Script.GetName() .. "/"
+    LUA_VERSION = Script.GetName() .. " v1.0"
+
+    _G[("%s_DIRNAME"):format(LUA_NAME:upper())] = LUA_DIRNAME
+    _G[("%s_VERSION"):format(LUA_NAME:upper())] = LUA_VERSION
+
+    VFS.DEF_MODE = VFS.RAW_FIRST
+
+    if Spring.SetLogSectionFilterLevel then
+        Spring.SetLogSectionFilterLevel(LUA_NAME, "info")
+    else
+        local origSpringLog = Spring.Log
+        Spring.Log = function(name, level, ...)
+            if type(level) == "string" and level == "info" then
+                Spring.Echo(("[%s]"):format(name), ...)
+            else
+                origSpringLog(name, level, ...)
+            end
+        end
+    end
+
+    VFS.Include("LuaHandler/Utilities/utils.lua", nil, VFS.DEF_MODE)
+    include "LuaHandler/handler.lua"
+
+    Spring.Log(LUA_NAME, "info", LUA_VERSION .. " (" .. _VERSION .. ")")
+    ```
+
+??? example "`gamedata/modrules.lua`"
+
+    ```lua
+    return {
+        construction = {
+            constructionDecay = false,
+        },
+    }
+    ```
+
+??? example "`gamedata/movedefs.lua`"
+
+    ```lua
+    return {
+        {
+            name = "ground_small",
+            footprintx = 2,
+            footprintz = 2,
+            maxslope = 30,
+            maxwaterdepth = 12,
+            speedmodclass = 0,
+            crushstrength = 0,
+        },
+    }
+    ```
+
+??? example "`gamedata/sidedata.lua`"
+
+    ```lua
+    return {
+        {
+            name = "GadgetDemo",
+            startUnit = "g17_scout",
+        },
+    }
+    ```
+
+??? example "`gamedata/unitdefs.lua`"
+
+    ```lua
+    local unitDefs = {
+        g17_scout = {
+            name = "Gadget Scout",
+            description = "Мобильный разведчик для наблюдения UnitCreated/UnitDestroyed.",
+            objectname = "g17_scout.s3o",
+            script = "none.lua",
+            health = 260,
+            metalcost = 60,
+            energycost = 40,
+            buildtime = 80,
+            canmove = true,
+            speed = 110,
+            turnrate = 900,
+            footprintx = 2,
+            footprintz = 2,
+            movementclass = "ground_small",
+            canattack = false,
+            canguard = true,
+            canpatrol = true,
+            sightdistance = 600,
+            collisionvolumescales = "26 18 32",
+            collisionvolumetype = "box",
+            explodeas = "noweapon",
+            selfdestructas = "noweapon",
+        },
+    }
+
+    return unitDefs
+    ```
+
+??? example "`gamedata/weapondefs.lua`"
+
+    ```lua
+    return {
+        noweapon = {
+            weapontype = "Cannon",
+            name = "No Weapon",
+            range = 1,
+            reloadtime = 1.0,
+            damage = { default = 0 },
+            weaponvelocity = 100,
+            size = 1,
+            rgbcolor = [[0.2 0.2 0.2]],
+        },
+    }
+    ```
+
+??? example "`modinfo.lua`"
+
+    ```lua
+    local modinfo = {
+        name        = "Gadget State Demo",
+        shortname   = "GSYNC",
+        game        = "Gadget State Demo",
+        shortgame   = "GSYNC",
+        description = "Демо пользовательского gadget: synced-состояние, SendToUnsynced/RecvFromSynced и UI.",
+        version     = "0.1.0",
+        modtype     = 1,
+
+        depend = {
+            "Spring Cursors",
+        },
+    }
+
+    return modinfo
+    ```
+
+??? info "Все файлы проекта и ресурсы"
+
+    - [`LuaRules/Gadgets/stats_synced.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/17-custom-gadget/LuaRules/Gadgets/stats_synced.lua)
+    - [`LuaRules/Gadgets/stats_unsynced.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/17-custom-gadget/LuaRules/Gadgets/stats_unsynced.lua)
+    - [`LuaRules/draw.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/17-custom-gadget/LuaRules/draw.lua)
+    - [`LuaRules/main.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/17-custom-gadget/LuaRules/main.lua)
+    - [`LuaUI/Widgets/gadget_state_hud.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/17-custom-gadget/LuaUI/Widgets/gadget_state_hud.lua)
+    - [`LuaUI/main.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/17-custom-gadget/LuaUI/main.lua)
+    - [`README.md`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/17-custom-gadget/README.md)
+    - [`assets.json`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/17-custom-gadget/assets.json)
+    - [`gamedata/modrules.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/17-custom-gadget/gamedata/modrules.lua)
+    - [`gamedata/movedefs.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/17-custom-gadget/gamedata/movedefs.lua)
+    - [`gamedata/sidedata.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/17-custom-gadget/gamedata/sidedata.lua)
+    - [`gamedata/unitdefs.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/17-custom-gadget/gamedata/unitdefs.lua)
+    - [`gamedata/weapondefs.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/17-custom-gadget/gamedata/weapondefs.lua)
+    - [`modinfo.lua`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/17-custom-gadget/modinfo.lua)
+    - [`objects3d/g17_scout.s3o`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/17-custom-gadget/objects3d/g17_scout.s3o)
+    - [`pack.sh`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/17-custom-gadget/pack.sh)
+    - [`tools/generate_assets.py`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/17-custom-gadget/tools/generate_assets.py)
+    - [`unittextures/g17_unit.tga`](https://github.com/Sesdear/Recoil-Engine-Documentation/blob/main/examples/projects/17-custom-gadget/unittextures/g17_unit.tga)
 
 <div class="lesson-nav" markdown>
 
